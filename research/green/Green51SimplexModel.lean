@@ -16,20 +16,8 @@ def model : Finset V := rows 10 units ∪ rows 10 extras
 theorem model_card : model.card=15 := by decide +kernel
 
 theorem model_free (T : Finset V) (sub : T⊆model) (sz : T.card=4 ∨ T.card=6) :
-    (∑ t∈T,t)≠0 := by
-  have ok : test 10 0 0 extras=true := by decide +kernel
-  have heavy (U : Finset V) (sub : U⊆rows 10 extras) (non : U.Nonempty) :
-      6<U.card+(supp (∑ u∈U,u)).card := by
-    have h := test_sound 10 extras 0 0 ok U sub
-    have zero : point 10 0 = 0 := by funext i; simp [point]
-    simpa only [Nat.zero_add,zero,zero_add,show U.card≠0 from ne_of_gt (card_pos.mpr non),false_or] using h
-  have check : units.all (fun v => decide ((supp (point 10 v)).card≤1))=true := by decide +kernel
-  have small (x) (hx : x∈rows 10 units) : (supp x).card≤1 := by
-    obtain ⟨v,hv,rfl⟩ := (mem_rows units).mp hx
-    simpa using List.all_eq_true.mp check v hv
-  have inc : model⊆ball 10 1 ∪ rows 10 extras := union_subset_union
-    (fun x hx => mem_filter.mpr ⟨mem_univ _,small x hx⟩) Subset.rfl
-  exact Green51SmallWitnesses.add_labels_of_distance _ heavy T (sub.trans inc) sz
+    (∑ t∈T,t)≠0 :=
+  no_short_sum 10 units extras (by decide +kernel) (by decide +kernel) T sub sz
 
 theorem model_no_affine : ¬∃ p, FlatAt model p := by
   have no : ¬FlatAt model 0 := by

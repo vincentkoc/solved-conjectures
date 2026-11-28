@@ -109,7 +109,8 @@ theorem disjoint_supports {G : Type*} [AddCommGroup G] [Module F G]
     (fun u => mem_filter.mpr ⟨mem_univ _,(two u).le⟩) maps short
   omega
 
-private theorem five_labels {G : Type*} [AddCommGroup G] [Module F G] [Fintype G] [DecidableEq G]
+/-- A double containing an affine flat of dimension at least three needs at least five labels. -/
+theorem five_labels {G : Type*} [AddCommGroup G] [Module F G] [Fintype G] [DecidableEq G]
     (A : Finset G) (W : Submodule F G) (t : G)
     (inside : t +ᵥ (W : Set G) ⊆ ↑(A+A)) (high : 3≤Module.finrank F W) : 5≤A.card := by
   classical
@@ -231,3 +232,4 @@ end Green51AffineMatchings
 #print axioms Green51AffineMatchings.least_labels
 
 #print axioms Green51AffineMatchings.weight_sum
+#print axioms Green51AffineMatchings.five_labels

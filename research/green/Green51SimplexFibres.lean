@@ -1,4 +1,5 @@
 import Green51SimplexExtension
+import Green51PairSupport
 
 /-! # Extending a fifteen-point simplex section inside an ambient binary cube -/
 
@@ -9,25 +10,6 @@ namespace Green51SimplexFibres
 local notation "F" => ZMod 2
 local notation "V" => Cube 10
 variable {G : Type*} [AddCommGroup G] [Module F G] [DecidableEq G]
-
-private theorem conflict {A : Finset G} (size : 5≤A.card) (avoid : ¬∃ p, FlatAt A p)
-    {a b c d : G} (ha : a∈A) (hb : b∈A) (hc : c∈A) (hd : d∈A)
-    (ab : a≠b) (cd : c≠d) (ac : a≠c) (ad : a≠d) (bc : b≠c) (bd : b≠d) :
-    a+b≠c+d := by
-  intro eq
-  have sub : ({a,b,c,d}:Finset G)⊆A := by
-    intro x hx
-    simp only [mem_insert,mem_singleton] at hx
-    rcases hx with rfl|rfl|rfl|rfl <;> assumption
-  apply avoid
-  refine ⟨0,(flat_zero A).mpr ((Green51SparseDimensions.linear_three_iff A size).mpr
-    ⟨{a,b,c,d},sub,Or.inl ?_,?_⟩)⟩
-  · simp [ab,ac,ad,bc,bd,cd]
-  · simp only [sum_insert,mem_insert,mem_singleton,ab,ac,ad,bc,bd,cd,or_self,
-      not_false_eq_true,Finset.sum_singleton]
-    calc
-      a+(b+(c+d)) = (a+b)+(c+d) := by abel
-      _ = 0 := by rw [eq,ZModModule.add_self]
 
 private theorem transfer_frame (L : V →ₗ[F] G) (inj : Function.Injective L)
     (A : Finset G) (S : Finset V) (hs : ∀ x∈S,L x∈A+A)
@@ -70,9 +52,12 @@ theorem pair_direction {L : V →ₗ[F] G} (inj : Function.Injective L) {t : G} 
     have eq : a+b=(L u+t)+(L v+t) := by
       rw [←rep,←sum,map_add,add_add_add_comm (L u) t (L v) t,ZModModule.add_self,add_zero]
     have diff : L u+t≠L v+t := fun h => non (eq.trans (h ▸ ZModModule.add_self (L v+t)))
-    exact conflict size avoid ha hb (inc cu) (inc cv) ab diff
-      (fun h => na (h ▸ cu)) (fun h => na (h ▸ cv))
-      (fun h => nb (h ▸ cu)) (fun h => nb (h ▸ cv)) eq
+    have pairs := Green51PairSupport.pair_eq size (fun h => avoid ⟨0, h⟩)
+      ha hb (inc cu) (inc cv) ab diff eq
+    have endpoint : L u + t ∈ ({a,b} : Finset G) := pairs.symm ▸ mem_insert_self _ _
+    rcases mem_insert.mp endpoint with h | h
+    · exact na (h ▸ cu)
+    · exact nb ((mem_singleton.mp h) ▸ cu)
   · apply avoid (transfer_frame L inj A _ ?_ frame)
     intro z hz
     rcases mem_insert.mp hz with rfl|h
@@ -111,15 +96,8 @@ theorem plane_maximal {L : V →ₗ[F] G} (inj : Function.Injective L) {t : G} {
 theorem pair_equal {A:Finset G} (size:5≤A.card) (avoid:¬∃p,FlatAt A p)
     {a b c d:G} (ha:a∈A) (hb:b∈A) (hc:c∈A) (hd:d∈A) (ab:a≠b) (cd:c≠d)
     (eq:a+b=c+d) : c∈({a,b}:Finset G) ∧ d∈({a,b}:Finset G) := by
-  by_cases ac:a=c
-  · subst c;have bd := add_left_cancel eq;subst d;simp
-  by_cases ad:a=d
-  · subst d;rw [add_comm c a] at eq;have bc := add_left_cancel eq;subst c;simp
-  by_cases bc:b=c
-  · subst c;rw [add_comm b d] at eq;have ad := add_right_cancel eq;subst d;simp
-  by_cases bd:b=d
-  · subst d;have ac := add_right_cancel eq;subst c;simp
-  exact False.elim (conflict size avoid ha hb hc hd ab cd ac ad bc bd eq)
+  rw [Green51PairSupport.pair_eq size (fun h => avoid ⟨0, h⟩) ha hb hc hd ab cd eq]
+  simp
 
 /-- Any exterior pair with direction in the core space must lie in a given
 exterior three-point fibre, whenever the ambient double has no three-flat. -/

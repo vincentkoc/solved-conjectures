@@ -1,4 +1,5 @@
 import Green51OctadFlats
+import Green51PairSupport
 
 /-! # Affine three-space incidence in extremal twenty-four-label doubles -/
 
@@ -10,19 +11,8 @@ local notation "V" => Cube 11
 
 private theorem pair_inj {A:Finset V} (size:A.card=24) (avoid:¬FlatAt A 0)
     {S T:Finset V} (sa:S⊆A) (ta:T⊆A) (s2:S.card=2) (t2:T.card=2)
-    (sum:syndrome S=syndrome T) : S=T := by
-  have small:=card_union_le S T
-  have outside:¬A⊆S∪T := fun sub => by have le:=card_le_card sub; omega
-  obtain ⟨a,ha,notin⟩:=not_subset.mp outside
-  obtain ⟨hs,ht⟩:=notMem_union.mp notin
-  have mem {U:Finset V} (ua:U⊆A) (u2:U.card=2) (un:a∉U) : insert a U∈oddSets A :=
-    mem_union_right _ (mem_powersetCard.mpr ⟨insert_subset ha ua,by rw [card_insert_of_notMem un,u2]⟩)
-  have inj : Set.InjOn syndrome ↑(oddSets A) := Green51SparseDimensions.odd_sum_inj A
-    (by omega) (fun h => avoid ((flat_zero A).mpr h))
-  have eq := inj (mem sa s2 hs) (mem ta t2 ht) (by
-    change (∑x∈insert a S,x)=∑x∈insert a T,x
-    rw [sum_insert hs,sum_insert ht];exact congrArg (a+·) sum)
-  simpa only [erase_insert hs,erase_insert ht] using congrArg (fun R:Finset V => R.erase a) eq
+    (sum:syndrome S=syndrome T) : S=T :=
+  Green51PairSupport.pair_support_eq (by omega) avoid sa ta s2 t2 sum
 
 private theorem common_double {A B C:Finset V} (size:A.card=24) (avoid:¬FlatAt A 0)
     (ba:B⊆A) (ca:C⊆A) (non:(B∩C).Nonempty) :

@@ -38,20 +38,9 @@ theorem sizes : full.card=24 ∧ shortened.card=18 := by decide +kernel
 cancel with at most six of the full collection of columns. -/
 theorem avoids_of_certificate (rs : List ℕ) (oc : test 0 0 rs = true)
     (large : 5 ≤ (rows units ∪ rows rs).card) : ¬FlatAt (rows units ∪ rows rs) 0 := by
-  have dist (U : Finset V) (sub : U ⊆ rows rs) (inh : U.Nonempty) :
-      6 < U.card+(supp (∑ u∈U,u)).card := by
-    have b := Green51SystematicChecks.test_sound 11 rs 0 0 oc U sub
-    have z : point 0 = 0 := by funext i; simp [point, Green51SystematicChecks.point]
-    simpa only [Nat.zero_add,z,zero_add,show U.card≠0 from ne_of_gt (card_pos.mpr inh),false_or] using b
-  have checks : units.all (fun v => decide ((supp (point v)).card ≤ 1)) = true := by decide +kernel
-  have base (x) (hx : x ∈ rows units) : (supp x).card ≤ 1 := by
-    obtain ⟨v,hv,rfl⟩ := (Green51SystematicChecks.mem_rows units).mp hx
-    simpa using List.all_eq_true.mp checks v hv
-  have inside : rows units ∪ rows rs ⊆ ball 11 1 ∪ rows rs := union_subset_union
-    (fun u hu => mem_filter.mpr ⟨mem_univ _,base u hu⟩) Subset.rfl
   intro flat
   obtain ⟨T,sub,sz,sum⟩ := (Green51SparseDimensions.linear_three_iff _ large).mp ((flat_zero _).mp flat)
-  exact Green51SmallWitnesses.add_labels_of_distance _ dist T (sub.trans inside) sz sum
+  exact Green51SystematicChecks.no_short_sum 11 units rs (by decide +kernel) oc T sub sz sum
 
 theorem no_linear : ¬FlatAt full 0 :=
   avoids_of_certificate extra checked (by change 5 ≤ full.card;rw [sizes.1];decide)
