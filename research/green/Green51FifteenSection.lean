@@ -9,9 +9,12 @@ namespace Green51SimplexSection
 local notation "F" => ZMod 2
 local notation "V" => Cube 10
 
-private theorem present {n : ℕ} (A : Finset V) (size : A.card=n)
+/-- Indexing the points of a binary configuration identifies its affine relations
+with a binary code of minimum distance at least eight. -/
+theorem present_labels {G : Type*} [AddCommGroup G] [Module F G] [DecidableEq G]
+    {n : ℕ} (A : Finset G) (size : A.card=n)
     (free : ∀ T⊆A, T.card=4 ∨ T.card=6 → (∑ t∈T,t)≠0) :
-    ∃ a : Fin n → V, univ.image a=A ∧
+    ∃ a : Fin n → G, univ.image a=A ∧ Function.Injective a ∧
       ∀ z:(augmented a).ker, z≠0 → 8≤(supp z.val).card := by
   classical
   subst n
@@ -33,7 +36,7 @@ private theorem present {n : ℕ} (A : Finset V) (size : A.card=n)
     apply sum_congr rfl
     intro i _
     rcases (show ∀ u:F,u=0 ∨ u=1 from by decide) (z i) with h|h <;> simp [h,a]
-  refine ⟨a,image,?_⟩
+  refine ⟨a,image,Subtype.val_injective.comp A.equivFin.symm.injective,?_⟩
   intro z nz
   have zero : P z.val=0 := (LinearMap.congr_fun same z.val).symm.trans z.property
   have h := parity _ zero
@@ -57,8 +60,8 @@ theorem affine_unique (A B : Finset V) (aSize : A.card=15) (bSize : B.card=15)
     (bFree : ∀ T⊆B, T.card=4 ∨ T.card=6 → (∑ t∈T,t)≠0) :
     ∃ (g : V ≃ₗ[F] V) (t : V), A.image (fun x => g x+t)=B := by
   classical
-  obtain ⟨a,ha,ad⟩ := present A aSize aFree
-  obtain ⟨b,hb,bd⟩ := present B bSize bFree
+  obtain ⟨a,ha,_,ad⟩ := present_labels A aSize aFree
+  obtain ⟨b,hb,_,bd⟩ := present_labels B bSize bFree
   obtain ⟨σ,hs⟩ := simplex_permutation (augmented a).ker (augmented b).ker
     (kernel_card a) (kernel_card b) (fun z nz => by have := ad z nz; omega)
     (fun z nz => by have := bd z nz; omega)
@@ -79,4 +82,5 @@ theorem affine_unique (A B : Finset V) (aSize : A.card=15) (bSize : B.card=15)
     exact ⟨σ i,by simpa using map (σ i)⟩
 
 end Green51SimplexSection
+#print axioms Green51SimplexSection.present_labels
 #print axioms Green51SimplexSection.affine_unique
