@@ -1,0 +1,24 @@
+import HosoyaCubicExclusionDensity
+import Erdos478NaturalDensity
+
+/-! Ordinary prime counts for the cubic exclusion on both Hosoya diagonals. -/
+namespace Arxiv.«2211.10788».CubicDensity
+open Filter Topology
+open scoped Classical
+
+/-- One ninth of rational primes pass the degree-three Dickson exclusion test. -/
+theorem natural_density :
+    Tendsto (fun X : ℕ => (((Nat.primesLE X).filter DicksonDivisors.cubicObstruction).card : ℝ) /
+      X.primeCounting) atTop (𝓝 (1/9)) :=
+  proportion_of_prime_ideal_theorem Erdos478.GapDensity.degree_one_prime_ideal_theorem
+
+/-- Every real number below one ninth eventually bounds from below the fraction
+of primes dividing no term of either diagonal. -/
+theorem eventually_missing {c : ℝ} (hc : c < 1/9) :
+    ∀ᶠ X : ℕ in atTop,
+      c < (((Nat.primesLE X).filter missesBoth).card : ℝ) / X.primeCounting :=
+  eventually_missing_of_prime_ideal_theorem Erdos478.GapDensity.degree_one_prime_ideal_theorem hc
+
+#print axioms natural_density
+#print axioms eventually_missing
+end Arxiv.«2211.10788».CubicDensity
