@@ -25,7 +25,8 @@ private theorem image_double (f : G →ₗ[F] H) (A : Finset G) :
     A.image f+A.image f=(A+A).image f := by
   rw [image_add]
 
-private theorem flat_image (f : G →ₗ[F] H) (inj : Function.Injective f) (A : Finset G) (p : G) :
+/-- An injective linear map preserves and reflects an affine three-space at the image point. -/
+theorem flat_image (f : G →ₗ[F] H) (inj : Function.Injective f) (A : Finset G) (p : G) :
     FlatAt (A.image f) (f p) ↔ FlatAt A p := by
   constructor
   · rintro ⟨V,dim,sub⟩
@@ -195,3 +196,4 @@ end Green51TenDimensions
 
 #print axioms Green51TenDimensions.flat_zero
 #print axioms Green51TenDimensions.separates_image
+#print axioms Green51TenDimensions.flat_image
