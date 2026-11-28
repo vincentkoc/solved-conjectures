@@ -1,0 +1,35 @@
+# Typical asymmetry with arbitrary Latin cubes on every base block
+
+Let $n=2^d$, $d\ge3$, and $b(n)=\binom n3/4$. Fix the path matching on the affine quadruple system on $n$ binary vectors. Choose any of the 55,296 labelled Latin cubes of order four independently on each base block. The resulting $T=55296^{b(n)}$ block sets on $4n$ labelled points are distinct. Each satisfies the pinned predicate `IsBlockDesign 3 4` and has binary incidence rank $4n-d-1$. Let $C$ count classes under every permutation of the $4n$ points. Let $A$ count the classes with trivial automorphism group and no base point at which every incident transversal graph is affine. Then
+\[
+A\sim C\sim T/4^n \qquad (d\to\infty).
+\]
+For $d\ge8$, every class counted by $A$ lies outside both preceding marked families. [Rank and labelled recovery](Erdos722FullLatinDesigns.lean) · [class asymptotics](Erdos722FullFillingAsymptotics.lean) · [disjointness and representatives](Erdos722UnrestrictedSteinerClasses.lean)
+
+On 32 points, more than 95% of the $55296^{14}$ labelled fillings have trivial point automorphism group. On 1,024 points, the number of asymmetric classes of binary rank 1,015 outside both preceding families is at least
+\[
+(1-2^{-64761})\,55296^{690880}/4^{256}.
+\]
+The 1,024-point error accounts for both symmetry and the presence of any affine star. The 32-point estimate concerns symmetry alone. [32-point bound](Erdos722FullLatinDesigns.lean) · [1,024-point bound](Erdos722UnmarkedClassError.lean)
+
+## Why the matching determines the point maps
+
+The binary parity checks recover the partition into four-point fibres. A point map induces a base permutation and a linear part in $S_3$ at each fibre. Each row of the path array has at most two odd entries. Avoiding three such exceptional sets in the pair-matching equations gives a common sign for the linear parts once the base has at least seven points. The induced permutation preserves the graph of odd edges, whose isolated vertices are 0 and 1. Through 0 there is just one flat triangle, $\{0,1,2\}$. The flat triangle $\{1,2,4\}$ rules out interchanging 0 and 1. Normalization at 0 and rigidity of the numbered path leave only translations $x\mapsto x+t_i$ inside the fibres, for every choice of the transversal cubes. Agreement on an affine basis determines a translation isomorphism, giving at most $4^{d+1}=4n^2$ point maps between any two fillings. [Parity](Erdos722PathTransportParity.lean) · [root recovery](Erdos722PathTransportRoot.lean) · [translation theorem](Erdos722UniversalPathTranslations.lean) · [basis bound](Erdos722UnrestrictedPathIsomorphismCount.lean)
+
+## How much a symmetry costs
+
+Given a nonzero translation of the four symbol coordinates of a Latin cube, conjugate one of its moved coordinates into each of the three nonzero directions. The three images of the fixed-cube set are disjoint. A cube in two images would admit a symmetry moving only that coordinate, contradicting unique completion of a Latin graph. Thus at most one third of all cubes admit the given translation. [One-coordinate separation](Erdos722LatinShiftSeparation.lean) · [three-way injection](Erdos722LatinShiftCounting.lean)
+
+If a translation preserves a filling, the base points where it vanishes are closed under ternary completion. A proper nonempty closed set has a disjoint translate and hence at most $n/2$ elements. Triple counting bounds the number of blocks in that set by $b(n/2)$. Thus a nonzero symmetry constrains at least $D=b(n)-b(n/2)$ independent sites. Summing over the $4^n-1$ nonzero translations bounds the fraction of labelled fillings admitting a nonidentity automorphism by $(4^n-1)3^{-D}$. Burnside's lemma bounds the relative excess $C4^n/T-1$ by the same quantity. [Affected blocks](Erdos722AffectedLatinBlocks.lean) · [independent restrictions](Erdos722OneTranslationCount.lean) · [symmetry bound](Erdos722TypicalUnrestrictedFillings.lean) · [Burnside count](Erdos722FullFillingBurnside.lean)
+
+Exactly 864 of the 55,296 labelled cubes have affine graph over $\mathbb F_2^2$. Each base point lies on $P=(n-1)(n-2)/6$ blocks, so the fraction with any affine star is at most $n64^{-P}$. All $4^n$ fibre translations act on the space of fillings. Consequently each asymmetric class has exactly $4^n$ labelled representatives in this family. The two excluded families have respectively at least two stars and exactly one. The existence of a star is invariant under arbitrary point isomorphism between these designs. [Pencil probability](Erdos722AffinePencilProbability.lean) · [full translation action](Erdos722FullFillingTranslations.lean) · [unrestricted orbits](Erdos722FullFillingOrbits.lean) · [preceding coset family](https://github.com/vincentkoc/solved-conjectures/pull/450) · [preceding one-star family](https://github.com/vincentkoc/solved-conjectures/pull/458)
+
+## Scope and sources
+
+Zinoviev and Zinoviev's Construction II supplies the four-point fibres and independent transversal codes. Krotov and Potapov give the order-four quasigroup count. Enumeration by binary rank and existence of quadruple systems with prescribed finite automorphism group also predate this work. The results here concern point-map rigidity for one fixed matching, the fraction of its fillings with symmetry, and the asymptotic count of its star-free asymmetric classes. Historical priority for these particular estimates is unestablished. [Construction II](https://www.moi.math.bas.bg/oc2013/a33.pdf) · [non-full-rank enumeration](https://www.sciencedirect.com/science/article/pii/S0012365X20300352) · [Krotov and Potapov](https://arxiv.org/abs/0912.5453) · [Mendelsohn](https://doi.org/10.1016/0097-3165%2878%2990072-9)
+
+The pinned Erdős 722 statement asks for existence for all $1\le r<k$ at all sufficiently large admissible orders. These bounds use its exact block predicate for $(r,k)=(3,4)$ at orders $4\cdot2^d$. The class counts apply to the specified path matching. Live DeepMind, Left to Solve, OMA and notebook checks located the general existence work and the two earlier marked families. They returned no matching unrestricted-filling count. [Pinned statement](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/ErdosProblems/722.lean) · [Left to Solve](https://www.lefttosolve.com/p/Erdos722.erdos_722) · [OMA existence assembly](https://github.com/lefttosolve2/open-math-agents/pull/35115)
+
+From the pinned Formal Conjectures checkout, run `lake env python3 "$NOTEBOOK/scripts/replay-research" Erdos722UnrestrictedSteinerClasses`.
+
+Independent Lean 4.33.1 replay rebuilt and kernel-checked 150 modules. All 25 new objects matched the development build byte for byte. The audit checked all 93 new public declarations. One is axiom-free and the rest use only `propext`, `Classical.choice` and `Quot.sound`. The 23 direct comparisons cover the pinned host quantifiers, its exact block predicate, arbitrary point permutations, binary incidence rank, the 32-point proportion and the 1,024-point class bound.
