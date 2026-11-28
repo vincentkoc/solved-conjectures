@@ -82,6 +82,26 @@ theorem test_sound (n : ℕ) (rs : List ℕ) (v k : ℕ) (ok : test n v k rs=tru
       intro u hu
       exact (mem_insert.mp (sub hu)).resolve_left (fun e => h (e ▸ hu))
 
+/-- The executable checks exclude four- and six-point zero sums in the union
+of two decoded lists. The first list is supported on the coordinate simplex. -/
+theorem no_short_sum (n : ℕ) (units extra : List ℕ)
+    (light : units.all (fun v => decide ((supp (point n v)).card ≤ 1)) = true)
+    (ok : test n 0 0 extra = true) (T : Finset (Cube n))
+    (sub : T ⊆ rows n units ∪ rows n extra) (size : T.card = 4 ∨ T.card = 6) :
+    (∑ x ∈ T, x) ≠ 0 := by
+  have heavy (U : Finset (Cube n)) (inc : U ⊆ rows n extra) (non : U.Nonempty) :
+      6 < U.card + (supp (∑ u ∈ U, u)).card := by
+    have bound := test_sound n extra 0 0 ok U inc
+    have z : point n 0 = 0 := by funext i; simp [point]
+    simpa only [Nat.zero_add, z, zero_add, ne_of_gt (card_pos.mpr non), false_or] using bound
+  have small : rows n units ⊆ ball n 1 := by
+    intro x hx
+    obtain ⟨v, hv, rfl⟩ := (mem_rows units).mp hx
+    exact mem_filter.mpr ⟨mem_univ _, of_decide_eq_true (List.all_eq_true.mp light v hv)⟩
+  exact Green51SmallWitnesses.add_labels_of_distance _ heavy T
+    (sub.trans (union_subset_union small Subset.rfl)) size
+
 end Green51SystematicChecks
 #print axioms Green51SystematicChecks.test_sound
 #print axioms Green51SystematicChecks.mem_rows
+#print axioms Green51SystematicChecks.no_short_sum

@@ -18,21 +18,8 @@ def labels : Finset V := rows 12 units ∪ rows 12 extra
 theorem labels_card : labels.card = 20 := by decide +kernel
 
 private theorem free (T : Finset V) (sub : T⊆labels) (sz : T.card=4 ∨ T.card=6) :
-    (∑ x∈T,x) ≠ 0 := by
-  have ok : test 12 0 0 extra = true := by decide +kernel
-  have heavy (U : Finset V) (sub : U⊆rows 12 extra) (non : U.Nonempty) :
-      6 < U.card+(supp (∑ u∈U,u)).card := by
-    have b := test_sound 12 extra 0 0 ok U sub
-    have z : point 12 0 = 0 := by funext i; simp [point]
-    simpa only [Nat.zero_add,z,zero_add,show U.card≠0 from ne_of_gt (card_pos.mpr non),false_or] using b
-  have unitWeights : units.all (fun v => decide ((supp (point 12 v)).card ≤ 1)) = true := by
-    decide +kernel
-  have small (x) (hx : x ∈ rows 12 units) : (supp x).card ≤ 1 := by
-    obtain ⟨v, hv, rfl⟩ := (mem_rows units).mp hx
-    simpa using List.all_eq_true.mp unitWeights v hv
-  have inc : labels ⊆ ball 12 1 ∪ rows 12 extra :=
-    union_subset_union (fun x hx => mem_filter.mpr ⟨mem_univ _, small x hx⟩) Subset.rfl
-  exact Green51SmallWitnesses.add_labels_of_distance _ heavy T (sub.trans inc) sz
+    (∑ x∈T,x) ≠ 0 :=
+  no_short_sum 12 units extra (by decide +kernel) (by decide +kernel) T sub sz
 
 /-- If twenty labels have no four- or six-point relations and their sum is a
 pair of distinct labels, their double contains no affine three-space. -/
