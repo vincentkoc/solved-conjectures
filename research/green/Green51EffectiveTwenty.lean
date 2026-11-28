@@ -12,35 +12,40 @@ local notation "F" => ZMod 2
 local notation "V" => Cube 12
 set_option Elab.async false
 
-/-- The first model has an explicit affine three-space in its double. The
-other twenty-one have certified affine identifications with the published
-presentations. -/
+/-- Catalogue index of each full-length terminal frame model after the omitted model. -/
+def destination : Fin 21 → Fin 21 := ![0,20,16,18,15,17,13,6,19,14,5,4,1,7,10,3,2,12,11,8,9]
+
+theorem terminal_orbit (i : Fin 21) :
+    SameOrbit (sites (labels ((models 7).getD (i.val+1) []))) (labelSet (destination i)) := by
+  fin_cases i
+  · exact identifies _ _ 0xb49e4520833635cf (by decide +kernel)
+  · exact identifies _ _ 0xa2a2098c8e378a6e (by decide +kernel)
+  · exact identifies _ _ 0xc9889243a0679549 (by decide +kernel)
+  · exact identifies _ _ 0x84c493341c703c6b (by decide +kernel)
+  · exact identifies _ _ 0x369d249ba0850965 (by decide +kernel)
+  · exact identifies _ _ 0xc9396940c2522a70 (by decide +kernel)
+  · exact identifies _ _ 0xc7a200335c508923 (by decide +kernel)
+  · exact identifies _ _ 0x831e45206625aa09 (by decide +kernel)
+  · exact identifies _ _ 0x9790ad405825c66a (by decide +kernel)
+  · exact identifies _ _ 0xc740679290d7ae65 (by decide +kernel)
+  · exact identifies _ _ 0x983cf144c4191464 (by decide +kernel)
+  · exact identifies _ _ 0xb53cf14124510660 (by decide +kernel)
+  · exact identifies _ _ 0xa5b0201149289d06 (by decide +kernel)
+  · exact identifies _ _ 0xa5a4b22083341cd1 (by decide +kernel)
+  · exact identifies _ _ 0xd71148886627ad90 (by decide +kernel)
+  · exact identifies _ _ 0x941c922cc417358f (by decide +kernel)
+  · exact identifies _ _ 0xa0926591dcd8a1ec (by decide +kernel)
+  · exact identifies _ _ 0x885ae289489bce4 (by decide +kernel)
+  · exact identifies _ _ 0x60808e6adf153209 (by decide +kernel)
+  · exact identifies _ _ 0xa944875a5b09b8cf (by decide +kernel)
+  · exact identifies _ _ 0xa90a6f6ace8041cc (by decide +kernel)
+
 private theorem final_case (i : Fin 22) :
     let A := sites (labels ((models 7).getD i.val []))
     (∃ p,FlatAt A p) ∨ ∃ k : Fin 21,SameOrbit A (labelSet k) := by
-  fin_cases i
-  · exact Or.inl omitted
-  · exact Or.inr ⟨0,identifies _ _ 0xb49e4520833635cf (by decide +kernel)⟩
-  · exact Or.inr ⟨20,identifies _ _ 0xa2a2098c8e378a6e (by decide +kernel)⟩
-  · exact Or.inr ⟨16,identifies _ _ 0xc9889243a0679549 (by decide +kernel)⟩
-  · exact Or.inr ⟨18,identifies _ _ 0x84c493341c703c6b (by decide +kernel)⟩
-  · exact Or.inr ⟨15,identifies _ _ 0x369d249ba0850965 (by decide +kernel)⟩
-  · exact Or.inr ⟨17,identifies _ _ 0xc9396940c2522a70 (by decide +kernel)⟩
-  · exact Or.inr ⟨13,identifies _ _ 0xc7a200335c508923 (by decide +kernel)⟩
-  · exact Or.inr ⟨6,identifies _ _ 0x831e45206625aa09 (by decide +kernel)⟩
-  · exact Or.inr ⟨19,identifies _ _ 0x9790ad405825c66a (by decide +kernel)⟩
-  · exact Or.inr ⟨14,identifies _ _ 0xc740679290d7ae65 (by decide +kernel)⟩
-  · exact Or.inr ⟨5,identifies _ _ 0x983cf144c4191464 (by decide +kernel)⟩
-  · exact Or.inr ⟨4,identifies _ _ 0xb53cf14124510660 (by decide +kernel)⟩
-  · exact Or.inr ⟨1,identifies _ _ 0xa5b0201149289d06 (by decide +kernel)⟩
-  · exact Or.inr ⟨7,identifies _ _ 0xa5a4b22083341cd1 (by decide +kernel)⟩
-  · exact Or.inr ⟨10,identifies _ _ 0xd71148886627ad90 (by decide +kernel)⟩
-  · exact Or.inr ⟨3,identifies _ _ 0x941c922cc417358f (by decide +kernel)⟩
-  · exact Or.inr ⟨2,identifies _ _ 0xa0926591dcd8a1ec (by decide +kernel)⟩
-  · exact Or.inr ⟨12,identifies _ _ 0x885ae289489bce4 (by decide +kernel)⟩
-  · exact Or.inr ⟨11,identifies _ _ 0x60808e6adf153209 (by decide +kernel)⟩
-  · exact Or.inr ⟨8,identifies _ _ 0xa944875a5b09b8cf (by decide +kernel)⟩
-  · exact Or.inr ⟨9,identifies _ _ 0xa90a6f6ace8041cc (by decide +kernel)⟩
+  cases i using Fin.cases with
+  | zero => exact Or.inl omitted
+  | succ j => exact Or.inr ⟨_,terminal_orbit j⟩
 
 private theorem reverse {A B : Finset V} (h : SameOrbit A B) : SameOrbit B A := by
   obtain ⟨g,t,rfl⟩ := h
@@ -76,3 +81,5 @@ theorem classification (A : Finset V) (size : A.card=20) :
 
 end Green51EffectiveTwenty
 #print axioms Green51EffectiveTwenty.classification
+
+#print axioms Green51EffectiveTwenty.terminal_orbit
