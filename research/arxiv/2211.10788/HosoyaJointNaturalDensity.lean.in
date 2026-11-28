@@ -1,0 +1,34 @@
+import HosoyaJointExclusionCounts
+import Erdos478NaturalDensity
+
+/-! The joint natural prime density of the quadratic and cubic Hosoya obstructions. -/
+namespace Arxiv.«2211.10788».JointExclusion
+open Finset Filter Topology
+open scoped Classical
+open Erdos478.GapDensity (degree_one_prime_ideal_theorem)
+
+/-- Four joint probabilities for cubic and quadratic exclusion, in that order. -/
+theorem ordinary_joint_law (v : Bool → Bool → ℝ) :
+    Tendsto (fun X : ℕ => (∑ p ∈ X.primesLE, primeStatistic v p)/X.primeCounting)
+      atTop (𝓝 (table v)) := ordinary_law_of_pit degree_one_prime_ideal_theorem v
+
+/-- Relative natural density of the union among all rational primes. -/
+theorem union_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter unionObstruction).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/3)) := union_of_pit degree_one_prime_ideal_theorem
+
+/-- Relative natural density of the overlap among all rational primes. -/
+theorem intersection_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter (fun p => DicksonDivisors.cubicObstruction p ∧ quadraticObstruction p)).card:ℝ) /
+      X.primeCounting) atTop (𝓝 (1/36)) := intersection_of_pit degree_one_prime_ideal_theorem
+
+/-- The primes missing both Hosoya diagonals have lower relative density at least one third. -/
+theorem eventually_missing {c : ℝ} (hc : c<1/3) :
+    ∀ᶠ X : ℕ in atTop, c < ((X.primesLE.filter CubicDensity.missesBoth).card:ℝ)/X.primeCounting :=
+  missing_lower_of_pit degree_one_prime_ideal_theorem hc
+
+#print axioms ordinary_joint_law
+#print axioms union_density
+#print axioms intersection_density
+#print axioms eventually_missing
+end Arxiv.«2211.10788».JointExclusion
