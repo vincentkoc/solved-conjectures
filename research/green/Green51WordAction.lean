@@ -1,5 +1,6 @@
 import Green51SiteStabilizer
 import Green51TwentyRelationLists
+
 /-! # Action of affine site symmetries on the binary relation table -/
 open Finset Green50Downsets Green50Sharp Green51SimplexSection Green51SystematicChecks
 open Green51TwentyCodeModels

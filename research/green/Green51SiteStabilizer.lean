@@ -30,6 +30,7 @@ theorem change_unique {n : ℕ} (s : Fin n → V)
   intro j
   obtain ⟨i,hi⟩ := contains j
   simpa only [hi] using agree i
+
 /-- For a set spanning the reference frame, its site permutations count each
 affine symmetry exactly once. -/
 theorem group_card {n : ℕ} (s : Fin n → V) (inj : Function.Injective s)
@@ -82,5 +83,4 @@ theorem group_card {n : ℕ} (s : Fin n → V) (inj : Function.Injective s)
 end Green51SiteStabilizer
 #print axioms Green51SiteStabilizer.group
 #print axioms Green51SiteStabilizer.change_unique
-
 #print axioms Green51SiteStabilizer.group_card

@@ -1,6 +1,7 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Data.Fintype.Perm
+
+/-! # Refining the colours of an incidence graph -/
 
 namespace Green51IncidenceRefinement
 open Finset

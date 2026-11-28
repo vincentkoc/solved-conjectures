@@ -11,7 +11,7 @@ local notation "V" => Cube 12
 
 def Extremal (A : Finset V) : Prop := A.card=20 ∧ ¬∃ p,FlatAt A p
 
-private theorem flip {A B : Finset V} (h : SameOrbit A B) : SameOrbit B A := by
+theorem reverse_orbit {A B : Finset V} (h : SameOrbit A B) : SameOrbit B A := by
   obtain ⟨g,t,rfl⟩ := h
   refine ⟨g.symm,-g.symm t,?_⟩
   simp [image_image,Function.comp_def,add_assoc]
@@ -27,7 +27,7 @@ theorem partition : Nat.card {A : Finset V // Extremal A} =
     simp [labelSet,card_image_of_injective _ (injective_site _)]
   · rintro A ⟨size,h⟩
     obtain ⟨j,rel,unique⟩ := (Green51EffectiveTwenty.classification A size).mp h
-    exact ⟨j,flip rel,fun k hk => unique k (flip hk)⟩
+    exact ⟨j,reverse_orbit rel,fun k hk => unique k (reverse_orbit hk)⟩
 
 noncomputable def symmetryCount (j : Fin 21) :=
   Nat.card {a : Change // (labelSet j).image (applyChange a)=labelSet j}
@@ -54,7 +54,7 @@ theorem total_of_orders (given : ∀ j∈surviving,symmetryCount j=orders j) :
       exact Nat.eq_div_of_mul_eq_right nz (by first | exact h | simpa only [Nat.mul_comm] using h)
     _ = _ := by decide +kernel
 end Green51TwentyLabelCount
+#print axioms Green51TwentyLabelCount.reverse_orbit
 #print axioms Green51TwentyLabelCount.partition
 #print axioms Green51TwentyLabelCount.single
-
 #print axioms Green51TwentyLabelCount.total_of_orders
