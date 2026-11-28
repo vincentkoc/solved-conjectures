@@ -30,12 +30,12 @@ theorem mem_rows {n : ℕ} {x : Cube n} (rs : List ℕ) :
       · exact Or.inl eq.symm
       · exact Or.inr ⟨w, hw, eq⟩
 
-private theorem point_xor (n v r : ℕ) : point n (v ^^^ r)=point n v+point n r := by
+protected theorem point_xor (n v r : ℕ) : point n (v ^^^ r)=point n v+point n r := by
   funext i
   cases h:v.testBit i.val <;> cases j:r.testBit i.val <;>
     simp [point,Nat.testBit_xor,h,j,show (1:F)+1=0 by decide]
 
-private def bitCount (v : ℕ) : ℕ → ℕ
+def bitCount (v : ℕ) : ℕ → ℕ
   | 0 => 0
   | n+1 => bitCount v n + if v.testBit n then 1 else 0
 
@@ -45,7 +45,7 @@ private theorem bitCount_sum (v n : ℕ) :
   | zero => simp [bitCount]
   | succ n ih => simp only [Fin.sum_univ_castSucc,Fin.val_castSucc,Fin.val_last,bitCount,ih]
 
-private theorem point_weight (n v : ℕ) : (supp (point n v)).card=bitCount v n := by
+theorem point_weight (n v : ℕ) : (supp (point n v)).card=bitCount v n := by
   rw [←bitCount_sum,supp,card_filter]
   apply sum_congr rfl
   intro i _
@@ -76,7 +76,7 @@ theorem test_sound (n : ℕ) (rs : List ℕ) (v k : ℕ) (ok : test n v k rs=tru
       have count : k+1+(U.erase (point n r)).card=k+U.card := by
         have := card_erase_add_one h; omega
       have sum : point n r+(∑ u∈U.erase (point n r),u)=∑ u∈U,u := U.add_sum_erase id h
-      rw [count,point_xor,add_assoc (point n v),sum] at bound
+      rw [count,Green51SystematicChecks.point_xor,add_assoc (point n v),sum] at bound
       exact bound
     · apply ih v k left U
       intro u hu
@@ -103,5 +103,7 @@ theorem no_short_sum (n : ℕ) (units extra : List ℕ)
 
 end Green51SystematicChecks
 #print axioms Green51SystematicChecks.test_sound
+#print axioms Green51SystematicChecks.point_xor
+#print axioms Green51SystematicChecks.point_weight
 #print axioms Green51SystematicChecks.mem_rows
 #print axioms Green51SystematicChecks.no_short_sum
