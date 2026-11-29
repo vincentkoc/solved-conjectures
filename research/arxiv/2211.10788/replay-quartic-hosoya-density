@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Replay the ordinary prime density for rootless low-degree Hosoya fibres."""
+
+import argparse
+import gzip
+import io
+import json
+import os
+from graphlib import TopologicalSorter
+from pathlib import Path
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from urllib.request import urlopen
+
+
+TOPIC = Path(__file__).resolve().parent
+REPO = TOPIC.parents[2]
+ERDOS = REPO / "research/erdos/478"
+TARGET = "HosoyaQuarticObstructionDensity"
+IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([^\s/]+)", re.M)
+
+KERNEL = """import LeanChecker
+#eval show IO Unit from do
+  let some name ← IO.getEnv "HOSOYA_PORT_MODULE" | throw (IO.userError "missing module")
+  let some paths ← IO.getEnv "LEAN_PATH" | throw (IO.userError "missing Lake environment")
+  Lean.initSearchPath (← Lean.findSysroot) (System.SearchPath.parse paths)
+  replayFromImports ((name.splitOn ".").foldl Lean.Name.str .anonymous)
+"""
+
+
+def stage_notebook(root):
+    sources = {p.stem: p for directory in (TOPIC, ERDOS) for p in directory.glob("*.lean")}
+    sources[TARGET] = TOPIC / (TARGET + ".lean.in")
+    sources["Erdos478NaturalDensity"] = ERDOS / "Erdos478NaturalDensity.lean.in"
+    seen = set()
+
+    def visit(name):
+        if name in seen:
+            return
+        seen.add(name)
+        original = sources[name]
+        dest = root / original.parent.relative_to(REPO) / (name + ".lean")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, dest)
+        for dep in IMPORT.findall(dest.read_text()):
+            local = dep.split(".")[-1] if dep.startswith("research.") else dep
+            if local in sources:
+                visit(local)
+
+    visit(TARGET)
+    runner = root / "scripts/replay-research"
+    runner.parent.mkdir()
+    shutil.copyfile(REPO / "scripts/replay-research", runner)
+    return runner
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="use the pinned Tau Ceti source tarball offline")
+    args = parser.parse_args()
+    fc = Path.cwd()
+    provider = runpy.run_path(str(ERDOS / "replay-natural-density"))
+    manifest = json.loads((fc / "lake-manifest.json").read_text())
+    if "version 4.33.1," not in subprocess.check_output(["lean", "--version"], text=True) or not any(
+        p["name"] == "mathlib" and p.get("rev") == provider["MATHLIB"] for p in manifest["packages"]
+    ):
+        parser.error("run in the pinned Formal Conjectures Lake environment")
+    with tempfile.TemporaryDirectory(prefix="hosoya-quartic-") as directory:
+        work = Path(directory)
+        port = work / "port"
+        port.mkdir()
+        if args.archive:
+            data = args.archive.read_bytes()
+        else:
+            with urlopen(provider["URL"], timeout=120) as response:
+                data = response.read()
+        # The notebook's prime ideal theorem replay checks the source digest.
+        with tarfile.open(fileobj=io.BytesIO(gzip.decompress(data)), mode="r:") as archive:
+            paths, graph = provider["collect"](archive, port, "Erdos478NaturalDensity")
+        external = {name: deps for name, deps in graph.items() if provider["external"](name)}
+        if len(external) != 197:
+            raise ValueError("unexpected prime ideal theorem closure")
+        env = os.environ.copy()
+        for var in ("LEAN_PATH", "LEAN_SRC_PATH"):
+            env[var] = os.pathsep.join([str(port), env[var]])
+        for name in TopologicalSorter(external).static_order():
+            source = paths[name].relative_to(port)
+            print(f"Checking {name}", flush=True)
+            subprocess.run(["lean", "-DautoImplicit=true", "-o", source.with_suffix(".olean"), source],
+                           cwd=port, env=env, check=True)
+            subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, check=True,
+                           env=env | {"HOSOYA_PORT_MODULE": name})
+        runner = stage_notebook(work / "notebook")
+        subprocess.run([sys.executable, "-u", runner, TARGET], env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()
