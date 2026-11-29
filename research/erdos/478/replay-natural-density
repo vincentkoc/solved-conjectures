@@ -30,6 +30,7 @@ ADAPTERS = {
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
+    "gap-forecasts": "Erdos478NaturalGapForecasts",
     "first-collisions": "Erdos478NaturalFirstCollisions",
     "window-spacing": "Erdos478NaturalWindowSpacing",
     "window-incidence": "Erdos478NaturalWindowIncidence",
