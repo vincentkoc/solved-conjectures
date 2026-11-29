@@ -1,0 +1,50 @@
+import Green51JointOmissionPoissonLaw
+import Green51CriticalColourParameters
+import Green51UniformQuotaTransport
+
+/-! # The Poisson window for all colour and direction pairs of the binary cube -/
+
+open scoped Pointwise
+
+open Filter Real Finset Green50Downsets Green51PartitionFailure Green51PartitionConcentration
+open scoped Topology Classical Pointwise
+namespace Green51BalancedOmissions
+
+noncomputable def missing_cell_count {V : Type*} [AddCommGroup V] [Fintype V] [DecidableEq V]
+    {L : ℕ} (C : Fin L → Finset V) : ℕ :=
+  ((pair_space V L).filter (fun p => p.2∉C p.1+C p.1)).card
+
+theorem balanced_cube_window (L : ℕ → ℕ) (lp : ∀ n,1 ≤ L n) (cap : ∀ᶠ n in atTop,L n ≤ 2^n) {t : ℝ}
+    (center : Tendsto (fun n => (2:ℝ)^n/(2*(L n:ℝ)^2)-log ((L n*(2^n-1):ℕ):ℝ)) atTop (𝓝 t)) (b : ℕ) :
+    Tendsto (fun n => balanced_event (univ : Finset (Cube n))
+      (fun C : Fin (L n) → Finset (Cube n) => missing_cell_count C=b)) atTop
+      (𝓝 ((exp (-t))^b/b.factorial*exp (-exp (-t)))) := by
+  classical
+  let N := fun n => Fintype.card (Cube n)
+  have count (n : ℕ) : N n=2^n := by simp [N,Cube]
+  have grow : Tendsto N atTop atTop := by
+    exact (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℕ)<2)).congr (fun n => (count n).symm)
+  have valid : ∀ᶠ n in atTop,1 ≤ L n ∧ L n ≤ N n := by
+    filter_upwards [cap] with n h
+    exact ⟨lp n,(count n).symm ▸ h⟩
+  have window : Tendsto (fun n => (N n:ℝ)/(2*(L n:ℝ)^2)-log ((L n*(N n-1):ℕ):ℝ)) atTop (𝓝 t) := by
+    simpa only [count,Nat.cast_pow,Nat.cast_ofNat] using center
+  obtain ⟨sites,kp,small,tiny,rate⟩ := critical_sample_sizes N L grow valid window
+  choose u hu using fun n => balanced_word_exists (univ : Finset (Cube n)) (lp n)
+  let w := fun n => u n ∘ (whole_equiv (Cube n)).symm
+  have size (n : ℕ) (i : Fin (L n)) : N n/L n ≤ (word_cell (w n) i).card ∧
+      (word_cell (w n) i).card ≤ N n/L n+1 := by
+    have c := congrArg Finset.card (word_cell_transport (whole_equiv (Cube n)) (u n) i)
+    rw [card_map] at c
+    rw [←c,(mem_filter.mp (hu n)).2 i,card_univ]
+    exact ⟨Green51ColouredSubbases.quota_floor _ _ _,Green51ColouredSubbases.quota_ceiling _ _ _⟩
+  have law := quota_poisson_of_load L (fun n => N n/L n) w
+    (tendsto_natCast_atTop_atTop.comp grow) sites kp (.of_forall size) small tiny rate b
+  apply law.congr
+  intro n
+  exact (balanced_full_event (u n) (hu n) (fun C => missing_cell_count C=b)).symm
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.missing_cell_count
+#print axioms Green51BalancedOmissions.balanced_cube_window

@@ -1,0 +1,45 @@
+import Green51BalancedCubePoissonWindow
+import Green51FiniteOmissionAtoms
+
+/-! # Configuration probabilities in the original balanced word law -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PartitionFailure Green51PartitionConcentration
+open scoped Classical Pointwise
+namespace Green51BalancedOmissions
+
+noncomputable def omitted_cells {V : Type*} [AddCommGroup V] [Fintype V] [DecidableEq V]
+    {L : ℕ} (C : Fin L → Finset V) : Finset (Fin L × V) :=
+  (pair_space V L).filter fun p => p.2∉C p.1+C p.1
+
+noncomputable def balanced_atom {n L : ℕ} (S : Finset (Fin L × Cube n)) : ℝ :=
+  balanced_event (univ : Finset (Cube n)) (fun C => omitted_cells C=S)
+
+theorem balanced_atom_eq {n L : ℕ} (f : ↥(univ : Finset (Cube n)) → Fin L)
+    (ok : f∈balanced_words univ L) (S : Finset (Fin L × Cube n)) :
+    balanced_atom S=configuration_mass (fun w : quota_words (f ∘ (whole_equiv (Cube n)).symm) => missing_pairs w.val) S := by
+  unfold balanced_atom configuration_mass
+  rw [balanced_full_event f ok,quota_event_mean _ (fun w => missing_pairs w=S)]
+  rfl
+
+theorem quota_sample_exists (L : ℕ → ℕ) (lp : ∀ n,1 ≤ L n) :
+    ∃ w : ∀ n,Cube n → Fin (L n),
+      (∀ n i,Fintype.card (Cube n)/L n ≤ (word_cell (w n) i).card ∧
+          (word_cell (w n) i).card ≤ Fintype.card (Cube n)/L n+1) ∧
+      ∀ n S,balanced_atom S=configuration_mass (fun z : quota_words (w n) => missing_pairs z.val) S := by
+  classical
+  choose u hu using fun n => balanced_word_exists (univ : Finset (Cube n)) (lp n)
+  refine ⟨fun n => u n ∘ (whole_equiv (Cube n)).symm,?_,fun n S => balanced_atom_eq (u n) (hu n) S⟩
+  intro n i
+  have c := congrArg Finset.card (word_cell_transport (whole_equiv (Cube n)) (u n) i)
+  rw [card_map] at c
+  rw [←c,(mem_filter.mp (hu n)).2 i,card_univ]
+  exact ⟨Green51ColouredSubbases.quota_floor _ _ _,Green51ColouredSubbases.quota_ceiling _ _ _⟩
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.omitted_cells
+#print axioms Green51BalancedOmissions.balanced_atom
+#print axioms Green51BalancedOmissions.balanced_atom_eq
+#print axioms Green51BalancedOmissions.quota_sample_exists
