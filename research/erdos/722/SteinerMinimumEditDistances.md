@@ -1,0 +1,25 @@
+# Minimum table edits for the attainable index-four point groups
+
+Fix a maximal member of the labelled four-fibre construction on the binary affine space with $n=2^d$ base points, $d\ge3$. Its Steiner quadruple system has $4n$ points and its full point group $G$ has order $4^{d+1}$. Keep the base and the fibre paths fixed. An edit changes the ternary Latin table on one base block.
+
+Every index-four subgroup of $G$ that occurs as $G\cap\operatorname{Aut}(b)$ for any filling $b$ occurs as the **full labelled point group** of a filling within two edits of the centre. The minimum edit counts are exact. If $N_1$ and $N_2$ count distinct subgroups with minimum one and two, respectively, then
+\[
+2N_1+12n=5n^3+9n^2,\qquad N_2=3(n-1)(n-2).
+\]
+At 32 points these counts are 1,520 and 126. At 64 points they are 11,296 and 630. Each subgroup is counted on the original labelled points. The preceding intersection census supplies their sum. [Minimum-distance theorem and small orders](Erdos722SteinerMinimumEditDistances.lean) · [intersection census](https://github.com/vincentkoc/solved-conjectures/pull/568)
+
+## Which groups need the second edit?
+
+A simple binary equation has a nonzero colour $c\in\mathbb F_2^2$ on a nonempty set $S$ of affine coordinates and vanishes elsewhere. Among the three nonzero defining equations of an index-four subgroup, the obstruction consists of two simple equations with **different colours and distinct even supports**. Their sum is nonsimple. All other reachable subgroups need exactly one edit. [One-table equivalence](Erdos722SimpleOneTableCriterion.lean) · [local parity test](Erdos722LocalSimpleEditParity.lean)
+
+Both simple equations can be read on a common base block. Each is a point evaluation with a possible correction at the origin. Choose a block through the origin and the two evaluation sites. On the three local inputs, vanishing on every constant field tests parity of a simple support. An independent pair of simple local rows permits a Latin table with their joint kernel exactly when their sum is simple or one row detects a constant field. Checking the local test on all ordered independent simple rows rules out the exceptional pairs regardless of the chosen block. [Common placement](Erdos722IncidentCharacterPlacement.lean) · [one-table necessity](Erdos722OneTableDescent.lean)
+
+For the exceptional pairs, place each equation on its own block through the origin. Select the second block through a point outside the first. The two four-point blocks cover at most seven sites, leaving an exterior point even when $d=3$. Its motion constraints force every automorphism back into the original group. The two replacement tables then cut out precisely the desired subgroup. [Two-table construction](Erdos722TwoIncidentTableEdits.lean) · [full-group argument](Erdos722EditKernelPointGroups.lean)
+
+Deleting the origin coordinate bijects even supports, including the empty support, with the $2^d$ subsets of the other $d$ coordinates. There are six ordered choices of distinct colours and $(n-1)(n-2)$ ordered choices of distinct nonempty even supports. Each exceptional subgroup has exactly two such presentations, obtained by exchanging the two simple equations. [Even supports](Erdos722EvenMonochromaticSupports.lean) · [ordered frames](Erdos722BadSimpleEditFrames.lean) · [subgroup count](Erdos722ExceptionalEditSubgroups.lean)
+
+## Scope and sources
+
+The quadrupling construction is related to Zinoviev and Zinoviev’s Construction II. Krotov and Potapov give the structure theory of order-four Latin hypercubes. The edit count here concerns actual point subgroups within the fixed-path family. The pinned host quantifies over all $1\le r<k$ and every sufficiently large admissible order. This proof supplies its exact block-design predicate at $(r,k)=(3,4)$ and $v=4\cdot2^d$ together with the minimum-edit counts above. General design existence is due to Keevash. Historical priority for the edit-count formulas is unestablished. [Construction II](https://www.moi.math.bas.bg/oc2013/a33.pdf) · [Latin hypercubes](https://arxiv.org/abs/math/0701519) · [Keevash](https://arxiv.org/abs/1401.3665) · [pinned DeepMind statement](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/ErdosProblems/722.lean) · [Left to Solve](https://www.lefttosolve.com/p/Erdos722.erdos_722) · [Open Math Agents R1](https://github.com/lefttosolve2/open-math-agents/pull/17505)
+
+Eleven modules compiled twice on Lean 4.33.1 with warnings treated as errors and byte-identical objects. The independent exact-name kernel replay covered 243 modules. All 40 public declarations use only a subset of `propext`, `Classical.choice` and `Quot.sound`. The host comparison checked 21 signatures and edge cases. Separately, lifting all 208 local kernels on the 14 and 140 base blocks reproduced both small-order splits. In the pinned Lake environment pass `Erdos722SteinerMinimumEditDistances` to the [notebook replay script](../../../scripts/replay-research).
