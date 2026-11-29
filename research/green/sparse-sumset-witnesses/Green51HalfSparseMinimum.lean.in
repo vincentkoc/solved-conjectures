@@ -1,0 +1,24 @@
+import Green51MinimumSubbasisSize
+import Green51HalfDensitySparseSubbasis
+
+/-! # Finite bounds on the minimum at half density -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Module
+open scoped Classical Pointwise
+namespace Green51SparseExtraction
+
+theorem half_minimum :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset (Cube n), 2^n≤2*A.card →
+    2^(n-1) ≤ (minimum A 1)^2 ∧ Nat.log 16 n*(minimum A 1-1)^2 ≤ 4*n*(n+1)*2^n := by
+  filter_upwards [half_hyperplane] with n pick A dense
+  obtain ⟨C,sub,S,alive,dim,cover,small⟩ := pick A dense
+  have can : feasible A 1 C.card := ⟨C,sub,rfl,S,alive,dim,cover⟩
+  obtain ⟨best,le⟩ := least can
+  refine ⟨binary_lower best,le_trans ?_ small⟩
+  gcongr
+
+end Green51SparseExtraction
+
+#print axioms Green51SparseExtraction.half_minimum

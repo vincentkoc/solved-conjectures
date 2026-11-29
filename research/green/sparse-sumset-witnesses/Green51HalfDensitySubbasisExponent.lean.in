@@ -1,0 +1,21 @@
+import Green51SparseWitnessExponent
+import Green51HalfSparseMinimum
+
+/-! # Exact exponential rate at half density -/
+
+open scoped Pointwise
+
+open Filter Real Green50Downsets
+open scoped Topology
+namespace Green51SparseExtraction
+
+theorem half_exponent (A : (n : ℕ) → Finset (Cube n)) (dense : ∀ᶠ n in atTop, 2^n ≤ 2*(A n).card) :
+    Tendsto (fun n : ℕ => log (minimum (A n) 1:ℝ)/n) atTop (𝓝 (log 2/2)) := by
+  apply logarithmic_size 1
+  filter_upwards [half_minimum,dense,eventually_ge_atTop 16] with n opt mass hn
+  obtain ⟨lo,hi⟩ := opt (A n) mass
+  exact ⟨lo,(Nat.le_mul_of_pos_left _ (Nat.log_pos (by decide) hn)).trans hi⟩
+
+end Green51SparseExtraction
+
+#print axioms Green51SparseExtraction.half_exponent

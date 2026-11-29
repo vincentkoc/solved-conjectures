@@ -1,0 +1,44 @@
+import Green51SparseSubbasisSize
+import Green51OptimalAffinePopularity
+
+/-! # Sparse witnesses for an affine hyperplane at half density -/
+
+open scoped Pointwise
+
+open Finset Filter Real Green50Downsets Green51PopularLayers Green51AffineMultiplicity Green51AffineInfluence Module
+open scoped Classical Pointwise Topology
+namespace Green51SparseExtraction
+
+theorem half_hyperplane :
+    ∀ᶠ n : ℕ in atTop, ∀ A : Finset (Cube n), 2^n ≤ 2*A.card →
+    ∃ C ⊆ A,∃ S : AffineSubspace (ZMod 2) (Cube n), (S:Set (Cube n)).Nonempty ∧
+      n ≤ finrank (ZMod 2) S.direction+1 ∧ (∀ z∈S,z∈C+C) ∧
+      Nat.log 16 n*(C.card-1)^2 ≤ 4*n*(n+1)*2^n := by
+  filter_upwards [logarithmic_flat,eventually_ge_atTop 16] with n flats hn A dense
+  have size := half_identity (n:=n) (by omega)
+  obtain ⟨B,sub,cnt⟩ := exists_subset_card_eq (s:=A) (show 2^(n-1) ≤ A.card by omega)
+  obtain ⟨S,live,dim,rich⟩ := flats B (by omega)
+  let D := (S:Set (Cube n)).toFinset
+  have pos : 0 < (n:ℝ) := by exact_mod_cast (show 0<n by omega)
+  have L : 0 < Nat.log 16 n := Nat.log_pos (by decide) hn
+  let c : ℝ := (2:ℝ)^n*(Nat.log 16 n:ℝ)/(8*n)
+  have cpos : 0<c := by dsimp [c];positivity
+  have lower (z : Cube n) (hz : z∈D) : c ≤ ((representatives B z).card:ℝ) := by
+    have r := rich z (Set.mem_toFinset.mp hz)
+    have cast : (2:ℝ)^n*(Nat.log 16 n:ℝ)<8*(n:ℝ)*(representatives B z).card := by exact_mod_cast r
+    apply (div_le_iff₀ (by positivity)).mpr
+    nlinarith
+  obtain ⟨C,inc,cover,cost⟩ := square_budget B D cpos lower
+  refine ⟨C,inc.trans sub,S,live,dim,fun z hz => cover (Set.mem_toFinset.mpr hz),?_⟩
+  have h : 2*(B.card:ℝ)=(2:ℝ)^n := by exact_mod_cast (show 2*B.card=2^n by omega)
+  have hB : (B.card:ℝ)=(2:ℝ)^n/2 := by linarith
+  dsimp [c] at cost
+  rw [hB] at cost
+  field_simp at cost
+  have answer : (Nat.log 16 n:ℝ)*(((C.card-1:ℕ):ℝ))^2 ≤ 4*(n:ℝ)*(n+1)*(2:ℝ)^n := by
+    nlinarith only [cost]
+  exact_mod_cast answer
+
+end Green51SparseExtraction
+
+#print axioms Green51SparseExtraction.half_hyperplane
