@@ -16,7 +16,7 @@ Encoding \(q\) by \(k\) and the integer \(2q-(k-1)^2\) gives the counting estima
 
 ## How the same pair surplus pays for both counts
 
-Fix a reflection center \(c\), put \(C=A\cap(c-A)\), and let \(U=A\setminus C\), \(u=|U|\), \(g=k^2-2q\). Write \(x_s=r_C(s)\) and \(y_s=r_U(s)\) for ordered sum counts. A hole of \(C+C\) and its reflection about \(2c\) must both be supplied by the other labels. Outside \(U+U\) and its reflected image, the two mixed representations give an ordered pair in each of \(C\) and \(U\) with the same sum. Hence
+Fix a reflection center \(c\), put \(C=A\cap(c-A)\), and let \(U=A\setminus C\), \(u=|U|\), \(g=k^2-2q\). Write \(x_s=r_C(s)\) and \(y_s=r_U(s)\) for ordered sum counts. If \(z\) is a hole of \(C+C\), so is \(2c-z\). Both require a label from \(U\). Outside \(U+U\) and its reflected image, the two mixed representations give an ordered pair in each of \(C\) and \(U\) with the same sum. Hence
 \[
           2ku\le g+5u^2+2+2Q,\qquad Q=\sum_s x_s y_s .
 \]
