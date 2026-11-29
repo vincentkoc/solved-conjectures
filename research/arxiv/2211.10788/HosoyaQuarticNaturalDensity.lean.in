@@ -1,0 +1,33 @@
+import HosoyaQuarticExclusionDensity
+import Erdos478NaturalDensity
+
+/-! Ordinary prime densities of the quadratic, cubic and quartic Hosoya tests. -/
+namespace Arxiv.«2211.10788».QuarticTests
+open Finset Filter Topology
+open scoped Classical
+open Erdos478.GapDensity (degree_one_prime_ideal_theorem)
+
+/-- The full eight-cell law, with the arguments of the statistic in cubic,
+quadratic and quartic order. -/
+theorem ordinary_joint_law (v : Bool → Bool → Bool → ℝ) :
+    Tendsto (fun X : ℕ => (∑ p ∈ X.primesLE, outcomes v p)/X.primeCounting)
+      atTop (𝓝 (jointTable v)) := ordinary_law_of_pit degree_one_prime_ideal_theorem v
+
+/-- Ordinary relative density of primes excluded by at least one of the three tests. -/
+theorem union_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter combinedObstruction).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (13/36)) := union_of_pit degree_one_prime_ideal_theorem
+
+theorem additional_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter additionalQuartic).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/36)) := additional_of_pit degree_one_prime_ideal_theorem
+
+theorem eventually_missing {c : ℝ} (hc : c < 13/36) :
+    ∀ᶠ X : ℕ in atTop, c < ((X.primesLE.filter CubicDensity.missesBoth).card:ℝ)/X.primeCounting :=
+  missing_of_pit degree_one_prime_ideal_theorem hc
+
+#print axioms ordinary_joint_law
+#print axioms union_density
+#print axioms additional_density
+#print axioms eventually_missing
+end Arxiv.«2211.10788».QuarticTests
