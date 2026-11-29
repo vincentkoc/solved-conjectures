@@ -1,0 +1,72 @@
+import Green51TranslateCuts
+
+open Green51SeparatorNames Green51 Finset
+
+namespace Green51CutGame
+
+/-- A finite mixture of arbitrary vertex cuts with a pointwise edge guarantee
+can be replaced by parity cuts with the same guarantee on every direction. -/
+theorem replace_cuts {n : ℕ} {I : Type*} [Fintype I] (w : I → ℝ)
+    (hw : w ∈ stdSimplex ℝ I) (c : I → 𝔽₂ n → Bool) (D : Set (𝔽₂ n)) (δ : ℝ)
+    (edge : ∀ d ∈ D, ∀ v, (∑ i, if c i v = c i (v+d) then w i else 0) ≤ δ) :
+    ∃ x ∈ stdSimplex ℝ (𝔽₂ n), ∀ d ∈ D,
+      ∑ r ∈ univ.filter (fun r => g51_dot r d = 0), x r ≤ δ := by
+  classical
+  choose X simplex cost using fun i => translate_cut (c i)
+  let x (r : 𝔽₂ n) := ∑ i, w i * X i r
+  have mass : ∑ r, x r = 1 := by
+    dsimp only [x]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum,fun i => (simplex i).2,mul_one]
+    exact hw.2
+  refine ⟨x,⟨fun r => sum_nonneg fun i _ => mul_nonneg (hw.1 i) ((simplex i).1 r),mass⟩,?_⟩
+  intro d hd
+  let Q := (2:ℝ)^n
+  have hQ : 0 < Q := by dsimp [Q]; positivity
+  have count (i) : ((univ.filter fun v => c i v = c i (v+d)).card : ℝ) =
+      ∑ v, if c i v = c i (v+d) then 1 else 0 := by
+    rw [Finset.card_filter,Nat.cast_sum]
+    apply sum_congr rfl
+    intro v _
+    split <;> norm_num
+  calc
+    _ = (∑ v, ∑ i, if c i v = c i (v+d) then w i else 0)/Q := by
+      dsimp only [x]
+      rw [Finset.sum_comm]
+      simp_rw [← Finset.mul_sum, cost, count, mul_div_assoc', Finset.mul_sum, mul_ite,
+        mul_one, mul_zero]
+      rw [← Finset.sum_div, Finset.sum_comm]
+    _ ≤ δ := by
+      apply (div_le_iff₀ hQ).mpr
+      calc
+        _ ≤ ∑ _v : 𝔽₂ n, δ := sum_le_sum fun v _ => edge d hd v
+        _ = δ * Q := by simp [Q, g51_card_f2, mul_comm]
+
+/-- In a cubelike graph, parity cuts and arbitrary vertex cuts have the same
+fractional feasibility threshold, including its endpoint. -/
+theorem parity_iff_cuts {n : ℕ} (D : Set (𝔽₂ n)) (δ : ℝ) :
+    (∃ x ∈ stdSimplex ℝ (𝔽₂ n), ∀ d ∈ D,
+      ∑ r ∈ univ.filter (fun r => g51_dot r d = 0), x r ≤ δ) ↔
+    ∃ (I : Type) (_ : Fintype I) (w : I → ℝ), w ∈ stdSimplex ℝ I ∧
+      ∃ c : I → 𝔽₂ n → Bool, ∀ d ∈ D, ∀ v,
+        (∑ i, if c i v = c i (v+d) then w i else 0) ≤ δ := by
+  classical
+  constructor
+  · rintro ⟨x,hx,ok⟩
+    let c (r v : 𝔽₂ n) := decide (g51_dot r v = 0)
+    refine ⟨𝔽₂ n,inferInstance,x,hx,c,fun d hd v => ?_⟩
+    have equivalence (r) : c r v = c r (v+d) ↔ g51_dot r d = 0 := by
+      simp only [c, g51_dot_add_right]
+      generalize g51_dot r v = a
+      generalize g51_dot r d = b
+      simp only [decide_eq_decide]
+      have bits : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
+      rcases bits a with rfl|rfl <;> rcases bits b with rfl|rfl <;> simp [ZModModule.add_self]
+    simpa only [Finset.sum_filter, equivalence] using ok d hd
+  · rintro ⟨I,inst,w,hw,c,h⟩
+    exact replace_cuts w hw c D δ h
+
+end Green51CutGame
+
+#print axioms Green51CutGame.replace_cuts
+#print axioms Green51CutGame.parity_iff_cuts
