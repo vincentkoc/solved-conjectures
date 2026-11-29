@@ -1,0 +1,108 @@
+import Erdos478LinearForecastObstruction
+import Erdos478PolynomialPrimeWitnesses
+import Erdos478IndependentForecastOptimum
+import Erdos478NaturalForecastLists
+
+/-! # Polynomial forecast lists and the ordinary-prime factorial residue deficit -/
+
+namespace Erdos478.CollisionPatterns
+open Finset Filter Topology Real FirstCollision BinaryGap BandWeights GapDensity GapSieve SplittingDensity
+open scoped Classical
+noncomputable section
+
+def imageDeficit (J p : ℕ) : Prop :=
+  (((Ico 1 p).image (fun k => k.factorial%p)).card:ℝ)+(1/9:ℝ)*J/log J≤((p-1:ℕ):ℝ)
+
+private theorem image_frequency {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ J : ℕ in atTop, ∀ᶠ X : ℕ in atTop, 1-ε<fraction X (imageDeficit J) := by
+  have empty : listExponent (fun _ => 0) 0 := by
+    intro τ _
+    filter_upwards with J
+    simpa only [Nat.cast_zero] using rpow_nonneg (Nat.cast_nonneg J) τ
+  filter_upwards [ordinary_list_image_deficit empty 0 ep] with J h
+  filter_upwards [h] with X hx
+  exact (hx Fin.elim0).trans_le (prime_fraction_mono X (fun _ _ h => h.2))
+
+theorem ordinary_atom_frequency (J : ℕ) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, ∀ (L : ℕ) (P : Fin L → Forecast) (s : Finset ℕ),
+      (∀ l∈s, l.Prime ∧ broad l ∧ 3<l ∧ l≤J) →
+      fraction X (covered P s)<ForecastAtoms.best s L+ε :=
+  majorization_frequency degree_one_prime_ideal_theorem J ep
+
+/-- The same number bounds every actual adaptive menu and is attained by an independent menu. -/
+theorem ordinary_product_comparison (J L : ℕ) (s : Finset ℕ)
+    (good : ∀ l∈s, l.Prime ∧ broad l ∧ 3<l ∧ l≤J) :
+    (∃ f : Finset (Finset ℕ), f.card≤L ∧
+      ForecastAtoms.wordMass s (fun t : f => ForecastAtoms.wordScript t.val)=ForecastAtoms.best s L) ∧
+    ∀ ε : ℝ, 0<ε → ∀ᶠ X : ℕ in atTop, ∀ P : Fin L → Forecast,
+      fraction X (covered P s)<ForecastAtoms.best s L+ε := by
+  refine ⟨ForecastAtoms.word_mass_attained s L,fun ε ep => ?_⟩
+  exact (ordinary_atom_frequency J ep).mono (fun _ all P => all L P s good)
+
+theorem ordinary_poisson_bound {α β R : ℝ} (hp : 0<β) (h1 : β<1) (m M : ℕ) (hm : 0 < m)
+    (gap : α+(M:ℝ)≤β*(m:ℝ)) (margin : poissonBelow β m<R) :
+    ∀ᶠ J : ℕ in atTop, ∀ᶠ X : ℕ in atTop, ∀ (L : ℕ) (P : Fin L → Forecast),
+      (L:ℝ)≤(J:ℝ)^α → fraction X (withinErrors M P (eligible J))<R :=
+  boundary_polynomial_menu degree_one_prime_ideal_theorem FrobeniusBands.broad_mass hp h1 m M hm gap margin
+
+/-- One set of primes defeats every forecast on the list and certifies holes in the host image. -/
+theorem ordinary_polynomial_image {α β δ : ℝ} (hp : 0<β) (h1 : β<1) (m M : ℕ) (hm : 0 < m)
+    (gap : α+(M:ℝ)≤β*(m:ℝ)) (margin : δ<1-poissonBelow β m) :
+    ∀ᶠ J : ℕ in atTop, ∀ᶠ X : ℕ in atTop, ∀ (L : ℕ) (P : Fin L → Forecast),
+      (L:ℝ)≤(J:ℝ)^α →
+      δ<fraction X (fun p => (∀ i, M<primeErrors (eligible J) (P i) p) ∧ imageDeficit J p) := by
+  let ε := (1-poissonBelow β m-δ)/3
+  have ep : 0<ε := by dsimp [ε];linarith only [margin]
+  have bd := ordinary_poisson_bound (α:=α) hp h1 m M hm gap (show poissonBelow β m<poissonBelow β m+ε by linarith)
+  filter_upwards [bd,image_frequency ep] with J jbound jimage
+  filter_upwards [jbound,jimage] with X count image
+  intro L P budget
+  have both := fraction_remove X (imageDeficit J) (withinErrors M P (eligible J))
+  simp only [withinErrors,not_exists,not_le] at both
+  have miss := count L P budget
+  dsimp only [ε] at image miss
+  linarith only [both,image,miss,margin]
+
+theorem ordinary_any_polynomial {α : ℝ} (M : ℕ) :
+    ∃ δ : ℝ, 0<δ ∧ ∀ᶠ J : ℕ in atTop, ∀ᶠ X : ℕ in atTop,
+      ∀ (L : ℕ) (P : Fin L → Forecast), (L:ℝ)≤(J:ℝ)^α →
+      δ<fraction X (fun p => (∀ i, M<primeErrors (eligible J) (P i) p) ∧ imageDeficit J p) := by
+  obtain ⟨n,large⟩ := exists_nat_gt (2*(α+(M:ℝ)))
+  let m := n+1
+  have gap : α+(M:ℝ)≤(1/2:ℝ)*(m:ℝ) := by dsimp [m];push_cast;linarith only [large]
+  have pos := sub_pos.mpr (poisson_below_lt_one (by norm_num : (0:ℝ)<1/2) (by norm_num) m)
+  exact ⟨_,half_pos pos,ordinary_polynomial_image (by norm_num) (by norm_num) m M (Nat.succ_pos _) gap (half_lt_self pos)⟩
+
+theorem ordinary_linear_image :
+    ∀ᶠ J : ℕ in atTop, ∀ᶠ X : ℕ in atTop, ∀ (L : ℕ) (P : Fin L → Forecast), L≤J →
+      (229/10000:ℝ)<fraction X (fun p => (∀ i, 0<primeErrors (eligible J) (P i) p) ∧ imageDeficit J p) := by
+  have b := ordinary_polynomial_image (α:=1) (β:=1/2) (δ:=229/10000) (by norm_num) (by norm_num) 2 0
+    (by decide) (by norm_num) (by linarith only [linear_poisson_bound])
+  simpa only [rpow_one,Nat.cast_le] using b
+
+/-- For each requested deficit and error threshold, every sufficiently large cutoff has
+arbitrarily large prime witnesses against every polynomial-size menu at that cutoff. -/
+theorem ordinary_unbounded_witnesses (α : ℝ) (T : ℕ) :
+    ∀ᶠ J : ℕ in atTop, ∀ (L : ℕ) (P : Fin L → Forecast), (L:ℝ)≤(J:ℝ)^α →
+      ∃ᶠ p : ℕ in atTop, p.Prime ∧ 2*J<p ∧ (∀ i, T<primeErrors (eligible J) (P i) p) ∧
+        ((Ico 1 p).image (fun k => k.factorial%p)).card+T≤p-1 := by
+  obtain ⟨δ,positive,large⟩ := ordinary_any_polynomial (α:=α) T
+  filter_upwards [large,deficit_scale T] with J bounds scale
+  intro L P size
+  have many := frequently_of_lower_frequency positive (bounds.mono (fun _ h => h L P size))
+  apply (many.and_eventually (eventually_gt_atTop (2*J))).mono
+  rintro p ⟨⟨prime,errs,loss⟩,big⟩
+  refine ⟨prime,big,errs,?_⟩
+  unfold imageDeficit at loss
+  have bound : (((Ico 1 p).image (fun k => k.factorial%p)).card:ℝ)+(T:ℝ)≤((p-1:ℕ):ℝ) := by linarith only [loss,scale]
+  exact_mod_cast bound
+
+#print axioms ordinary_unbounded_witnesses
+#print axioms ordinary_product_comparison
+#print axioms ordinary_atom_frequency
+#print axioms ordinary_poisson_bound
+#print axioms ordinary_polynomial_image
+#print axioms ordinary_any_polynomial
+#print axioms ordinary_linear_image
+end
+end Erdos478.CollisionPatterns
