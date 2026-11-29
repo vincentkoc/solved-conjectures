@@ -1,0 +1,30 @@
+import HosoyaFifthTowerDensity
+import HosoyaTowerOrdinaryDensity
+
+/-! Ordinary prime counts for the fifth-power Hosoya test tower. -/
+namespace Arxiv.«2211.10788».FifthTower
+open Filter Topology PrimaryObstructions Erdos478.GapDensity
+open scoped Classical
+
+/-- First loss at degree 5^(e+1) has relative prime density 1/(25·125^e). -/
+theorem ordinary_first_failure (e : ℕ) :
+    Tendsto (share (firstFailure e)) atTop (𝓝 ((1/25)*(1/125)^e)) :=
+  first_count_of_pit degree_one_prime_ideal_theorem e
+
+/-- Testing the first r powers of five excludes a proportion 5(1−125^(-r))/124. -/
+theorem ordinary_truncation (r : ℕ) :
+    Tendsto (share (trunc r)) atTop (𝓝 ((5/124)*(1-(1/125)^r))) := by
+  have h := ordinary_finite_density {five} r
+  rw [finite_value degree_one_prime_ideal_theorem] at h
+  exact h
+
+/-- The union of the exclusions over every positive fifth-power degree has
+relative natural density 5/124 among all rational primes. -/
+theorem ordinary_fifth_tower : Tendsto (share (towerFailure {five})) atTop (𝓝 (5/124)) := by
+  have h := ordinary_tower_density {five}
+  rwa [tower_value degree_one_prime_ideal_theorem] at h
+
+#print axioms ordinary_first_failure
+#print axioms ordinary_truncation
+#print axioms ordinary_fifth_tower
+end Arxiv.«2211.10788».FifthTower
