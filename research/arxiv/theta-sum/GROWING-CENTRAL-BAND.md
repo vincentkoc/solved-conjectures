@@ -1,0 +1,27 @@
+# Localizing the leading theta sum outside a growing band
+
+## Kernel replay
+
+Lean 4.33.1 checked 13 modules in fresh kernel processes, including every new proof and the pinned DeepMind statement. For 151 unchanged notebook modules, the check reused independent kernel receipts after matching their sources, compiled objects and transitive imports. The closure covers 163 notebook sources and 432 distinct axiom reports. Every report uses only a subset of `propext`, `Classical.choice` and `Quot.sound`.
+
+There exists a nondecreasing integer sequence \(w(p)\to\infty\) such that one can delete **every even row** with
+\[
+  e^{-w(p)}\sqrt p < |S'(h,p)|\le e^{w(p)}\sqrt p
+\]
+and the surviving original sum divided by \(p\log p\) still tends to \(1/2\) through primes outside one exceptional set \(E\). Inside the deleted band the positive and negative absolute masses, each divided by \(p\log p\), both equal \(w(p)/\pi^2+o(1)\). Hence its signed contribution is \(o(p\log p)\) even though each sign contributes an unbounded multiple of \(p\log p\). The surviving sum is taken over the actual complementary subset of \(1\le h<p\). [Growing-band theorem](ThetaHardyCentralBand.lean) · [Exact partition of the original sum](ThetaHardyBandLocalization.lean) · [Pinned canonical rows and total](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean)
+
+For each prescribed \(r(p)\to\infty\), the theorem selects \(w\) with \(e^{w(p)}\le\min(r(p),\log p)\) eventually. This is an existence statement about a slowly widening band. For every integer \(X\ge2\), its exceptional primes satisfy
+\[
+ \#\{p\le X:p\in E\}\le \frac{X}{\log X\sqrt{\log X}} .
+\]
+Their proportion among primes tends to zero, their reciprocal sum is finite, and the primes outside \(E\) have divergent reciprocal sum in every reduced residue class, including \(1\bmod 8\). The exceptional set controls this row partition. Fraser proved the full prime aggregate asymptotic, and Matt Gaiser's accepted OMA proof gives eventual pointwise growth of the original total. [Fraser](https://zenodo.org/records/23935368) · [Gaiser](https://github.com/lefttosolve2/open-math-agents/pull/84530) [Choice of the widening rate](ThetaHardyWideningBand.lean) · [Reciprocal exception bound](ThetaHardyBandReciprocals.lean) · [Prime-count normalization](ThetaHardyBandDensity.lean)
+
+## The fixed band
+
+For fixed \(0<a<b\), the absolute mass of the canonical even rows with \(a\sqrt p<|S'(h,p)|\le b\sqrt p\), divided by \(p\log p\), tends to \(\log(b/a)/\pi^2\) along **all** odd primes. Each sign's absolute contribution tends to \(\log(b/a)/(2\pi^2)\) in relative prime density, with \(O_{a,b,\varepsilon}(X/\log^2 X)\) exceptions for each tolerance. The surviving signed total has coefficient \(1/2\) with the same order of exceptions. The cumulative absolute mass below \(b\sqrt p\), divided by \(p\log p\), tends to infinity for every fixed \(b>0\) along all odd primes. Each sign has the corresponding divergence on the quantitative prime filter. [Band weights](ThetaHardyCriticalBand.lean) · [Complementary signed sum](ThetaHardyBandLocalization.lean) · [Subthreshold variation](ThetaHardySubthresholdMass.lean) · [Earlier square-root counts](ALL-HEIGHT-HARDY-ROWS.md)
+
+For a finite sample let \(T(x)\) count its entries exceeding \(x\). Its weight on \((a,b]\) is exactly \(aT(a)-bT(b)+\int_a^b T(x)\,dx\). The normalized tail counts have limit \(c/x\), with \(c=1/\pi^2\) for absolute heights and \(c=1/(2\pi^2)\) for a single sign. Monotonicity brackets every intermediate height between nearby fixed test points. Compactness makes convergence uniform on \([a,b]\), so the integral tends to \(c\log(b/a)\), and the two boundary terms cancel. This works for the quantitative prime filter without a countable-basis assumption. [Finite identity](ThetaHardyBandLayers.lean) · [Uniform integral convergence](ThetaHardyBandUniformity.lean) · [Reciprocal tail transfer](ThetaHardyBandTransfer.lean)
+
+At level \(k\), test both signs on \((e^{-k},e^k]\) and the original complementary sum at tolerance \(1/(k+1)\). Denote the prime-count constants by \(C_k\). Admit only levels whose cumulative constants fit within \(\sqrt{\log X}\). One can delay each level until its remaining exceptional reciprocal mass is at most \(2^{-k}\). The greatest admitted level is monotone and tends to infinity, and the same exceptional set works for all three signed limits. [Level tests](ThetaHardyWideningTests.lean) · [Counting the union over admitted levels](ThetaHardyBandDiagonal.lean)
+
+Liu's short-interval signed means sample the same Hardy sum at rational arguments specified by intervals of numerator and denominator indices. Lägeler studies Hardy sums via continued fractions. Here the selection depends on the absolute value of the row itself. The fixed-band limits use the pointwise-in-height tail estimates and the earlier prime-density asymptotic for the original sum. The formalization was assisted by Codex. [Liu, Theorem 1](https://real.mtak.hu/187561/1/28_01.pdf#page=2) · [Lägeler](https://doi.org/10.1007/s12188-024-00283-3) · [Original aggregate problem](https://arxiv.org/abs/2501.03234) · [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/7589) · [OMA reduction](https://github.com/lefttosolve2/open-math-agents/pull/21388) · [Left to Solve](https://lefttosolve.com/api/solved)
