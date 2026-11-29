@@ -1,0 +1,66 @@
+import Green51CenteredTernaryLifts
+import Green51CircuitSignPatterns
+
+/-! # Finite mixed bounds for density deficit and ordered representations on an odd circuit -/
+
+open scoped Pointwise
+
+open Finset Green51SeparatorNames Green51PopularLayers Green51PopularHyperplanes Green53ParityThreshold Green51GirthFrame Module Real
+open scoped Classical
+namespace Green51NoisyHyperplanes
+
+theorem circuit_cost {n : ℕ} (A : Finset (𝔽₂ n)) {C D : Finset (𝔽₂ n)} (c : ShortestOddCircuit D C)
+    {ε η : ℝ} (hA : 1/2-ε≤(A.dens:ℝ)) (rare : ∀ d∈C, ((representatives A d).card:ℝ)/(2:ℝ)^n≤η) :
+    1 ≤ sqrt (2*(C.card:ℝ)+1)*(2*(ε+η))+2*C.card*η := by
+  let e : Fin C.card ≃ C := (Fintype.equivFinOfCardEq (by simp : Fintype.card C=C.card)).symm
+  let d (j : Fin C.card) : 𝔽₂ n := (e j).val
+  have conflict (r : 𝔽₂ n) : ∃ j, g51_dot r (d j)=0 := by
+    let f : Dual F (𝔽₂ n) := ∑ i : Fin n, r i • (LinearMap.proj i : Dual F (𝔽₂ n))
+    obtain ⟨j,hj⟩ := odd_zeros c f
+    obtain ⟨x,hx⟩ := card_pos.mp (show 0<(zeros C f).card by omega)
+    obtain ⟨mem,zero⟩ := mem_filter.mp hx
+    let v : C := ⟨x,mem⟩
+    refine ⟨e.symm v,?_⟩
+    have eq : d (e.symm v)=x := by dsimp [d,v]; simp
+    rw [eq]
+    simpa [f,g51_dot,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul] using zero
+  obtain ⟨i,hi⟩ := c.2.1
+  obtain ⟨d₀,mem⟩ := card_pos.mp (show 0<C.card by omega)
+  have h := list_cost A d₀ d conflict (fun j => rare _ (e j).property)
+  have small := rare d₀ mem
+  rw [mul_div_assoc] at h
+  have beta : 1-2*(A.dens:ℝ)+2*(((representatives A d₀).card:ℝ)/(2:ℝ)^n) ≤ 2*(ε+η) := by linarith
+  exact h.trans (add_le_add (mul_le_mul_of_nonneg_left beta (sqrt_nonneg _)) le_rfl)
+
+theorem hyperplane {n : ℕ} (A : Finset (𝔽₂ n)) {ε η : ℝ} (eps : 0≤ε) (eta : 0≤η)
+    (hA : 1/2-ε≤(A.dens:ℝ))
+    (margin : sqrt (2*(n:ℝ)+3)*(2*(ε+η))+2*(n+1)*η<1) :
+    ∃ H : Submodule F (𝔽₂ n), n≤finrank F H+1 ∧ ∀ z∈H, η<((representatives A z).card:ℝ)/(2:ℝ)^n := by
+  let D := univ.filter fun d : 𝔽₂ n => ((representatives A d).card:ℝ)/(2:ℝ)^n≤η
+  rcases choose_circuit D with ⟨f,works⟩ | ⟨C,c⟩
+  · refine ⟨f.ker,?_,?_⟩
+    · have rank := f.finrank_range_add_finrank_ker
+      have cap := Submodule.finrank_le f.range
+      rw [finrank_self] at cap
+      rw [finrank_fin_fun] at rank
+      omega
+    · intro z hz
+      by_contra! miss
+      exact zero_ne_one (LinearMap.mem_ker.mp hz ▸ works z (mem_filter.mpr ⟨mem_univ _,miss⟩))
+  · have rare d (hd : d∈C) := (mem_filter.mp (c.1 hd)).2
+    have h := circuit_cost A c hA rare
+    have rank := circuit_rank c
+    have cap := Submodule.finrank_le (Submodule.span F (C : Set (𝔽₂ n)))
+    rw [finrank_fin_fun] at cap
+    obtain ⟨i,hi⟩ := c.2.1
+    have big : (C.card:ℝ)≤n+1 := by exact_mod_cast (show C.card≤n+1 by omega)
+    have sq := sqrt_le_sqrt (by linarith only [big] : 2*(C.card:ℝ)+1≤2*n+3)
+    have amp := mul_le_mul_of_nonneg_right sq (show 0≤2*(ε+η) by positivity)
+    have last := mul_le_mul_of_nonneg_right big eta
+    exfalso
+    linarith
+
+end Green51NoisyHyperplanes
+
+#print axioms Green51NoisyHyperplanes.circuit_cost
+#print axioms Green51NoisyHyperplanes.hyperplane
