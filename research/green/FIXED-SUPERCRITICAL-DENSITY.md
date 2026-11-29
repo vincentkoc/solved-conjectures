@@ -4,7 +4,7 @@ Let $F(n,\alpha)$ be the largest affine dimension guaranteed in $A+A$ for every 
 $$
 \frac{1}{\sqrt{2\pi}}<c<\sqrt{\frac{3}{4\pi}},
 $$
-all sufficiently large $n$ satisfy $F(n,1/2-c/\sqrt n)=n-2$. For example, $c=3/7$ works. Every qualifying double contains a linear subspace of codimension at most two, and the Hamming ball supplies the upper bound on the affine guarantee. The full density interval giving $n-2$ remains open. [Fixed coefficients](Green51FixedSupercriticalDensity.lean) · [Pinned Green 51](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
+all sufficiently large $n$ satisfy $F(n,1/2-c/\sqrt n)=n-2$. For example, $c=3/7$ works. Every qualifying double contains a linear subspace of codimension at most two, and the Hamming ball supplies the upper bound on the affine guarantee. The [closed endpoint theorem](CLOSED-SQUARE-ROOT-ENDPOINT.md) covers $c=\sqrt{3/(4\pi)}$ in every dimension from four. The full density interval giving $n-2$ remains open. [Fixed coefficients](Green51FixedSupercriticalDensity.lean) · [Pinned Green 51](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
 
 Set $h_j=1/2-\binom{2t}{t}/(2\cdot4^t)$ for $t=\lfloor j/2\rfloor$. The finite interval is
 $$
