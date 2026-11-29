@@ -1,0 +1,56 @@
+import Green51TwoPopularCoordinates
+
+/-! # The moving odd-circuit cost at the two-coordinate rank threshold -/
+
+open scoped Pointwise
+
+open Filter Real
+open scoped Topology
+namespace Green51TwoPopular
+
+theorem length_ratio : Tendsto (fun n : ℕ => lengthBound n/(n:ℝ)) atTop (𝓝 (542/818:ℝ)) := by
+  have small : Tendsto (fun n : ℕ => 1301/(n:ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have lim := ((tendsto_const_nhds (x:=(542:ℝ))).add small).div_const 818
+  apply (show Tendsto (fun n : ℕ => (542+1301/(n:ℝ))/818) atTop (𝓝 (542/818:ℝ)) by simpa using lim).congr'
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (n:ℝ)≠0 := by positivity
+  unfold lengthBound;field_simp <;>ring
+
+theorem square_ratio : Tendsto (fun n : ℕ => sqrt (2*lengthBound n+1)/sqrt (n:ℝ)) atTop (𝓝 (sqrt (2*(542/818:ℝ)))) := by
+  have small : Tendsto (fun n : ℕ => 1/(n:ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have lim := (continuous_sqrt.tendsto _).comp ((length_ratio.const_mul 2).add small)
+  apply (show Tendsto (fun n : ℕ => sqrt (2*(lengthBound n/n)+1/n)) atTop (𝓝 (sqrt (2*(542/818:ℝ)))) by
+    simpa [Function.comp_def] using lim).congr
+  intro n
+  rw [←sqrt_div (by unfold lengthBound;positivity)]
+  congr 1;ring
+
+theorem cost_limit {ε η : ℕ→ℝ} {a c : ℝ}
+    (loss : Tendsto (fun n : ℕ => sqrt (n:ℝ)*ε n) atTop (𝓝 c))
+    (pop : Tendsto (fun n : ℕ => (n:ℝ)*η n) atTop (𝓝 a)) :
+    Tendsto (fun n : ℕ => sqrt (2*lengthBound n+1)*(2*(ε n+η n))+2*lengthBound n*η n) atTop
+      (𝓝 (2*sqrt (2*(542/818:ℝ))*c+2*(542/818:ℝ)*a)) := by
+  have small := pop.div_atTop (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ)))
+  have near : Tendsto (fun n : ℕ => sqrt (n:ℝ)*η n) atTop (𝓝 0) := by
+    apply small.congr'
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have sp := sqrt_pos.mpr (by positivity : (0:ℝ) < n)
+    change (n:ℝ)*η n/sqrt (n:ℝ)=sqrt (n:ℝ)*η n
+    rw [div_eq_iff sp.ne']
+    nlinarith only [congrArg (fun z : ℝ => z*η n) (sq_sqrt (Nat.cast_nonneg n))]
+  have lim := (square_ratio.mul ((loss.add near).const_mul 2)).add ((length_ratio.const_mul 2).mul pop)
+  apply (show Tendsto _ atTop (𝓝 (2*sqrt (2*(542/818:ℝ))*c+2*(542/818:ℝ)*a)) from
+    by convert lim using 2 <;>ring).congr'
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have np : (0:ℝ) < n := by positivity
+  have sp := sqrt_pos.mpr np
+  try dsimp only
+  field_simp <;>ring
+
+end Green51TwoPopular
+
+#print axioms Green51TwoPopular.length_ratio
+#print axioms Green51TwoPopular.square_ratio
+#print axioms Green51TwoPopular.cost_limit

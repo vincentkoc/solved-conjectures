@@ -1,0 +1,65 @@
+import PrimeGapsTheory.Sieve.S2m.Error.Main
+import Mathlib.Tactic
+
+namespace CunninghamChain.AffineSieve
+open Finset Filter Real MaynardS2Error
+open scoped BigOperators
+
+/-- Every prime in a fixed positive slope eventually occurs in the sieve primorial. -/
+theorem eventually_slope_cover {a : ℕ} (ha : 0<a) :
+    ∀ᶠ N : ℝ in atTop, ∀ p : ℕ, p.Prime → p ∣ a → p ∣ primorial ⌊PrimeGaps.D₀ N⌋₊ := by
+  filter_upwards [PrimeGaps.D0_tendsto_atTop.eventually_ge_atTop (a:ℝ)] with N h p hp hd
+  exact hp.dvd_primorial_iff.mpr ((Nat.le_floor_iff' hp.ne_zero).mpr
+    ((by exact_mod_cast Nat.le_of_dvd ha hd : (p:ℝ)≤a).trans h))
+
+theorem coprime_scaled {d a W : ℕ} (cop : d.Coprime W)
+    (cover : ∀ p : ℕ, p.Prime → p ∣ a → p ∣ W) : d.Coprime (a*W) := by
+  refine Nat.Coprime.mul_right ?_ cop
+  by_contra bad
+  obtain ⟨p,hp,pd,pa⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,pd,cover p hp pa⟩ cop
+
+private theorem lcm_budget {k : ℕ} {N θ δ : ℝ} (hN : 0≤N)
+    (w : SieveWeights k N θ δ) {d e : Fin k → ℕ} (hd : w.lam d≠0) (he : w.lam e≠0) :
+    ((∏ i, (d i).lcm (e i):ℕ):ℝ) ≤ (N^(θ/2-δ))^2 := by
+  have bound (f : Fin k → ℕ) (hf : w.lam f≠0) :
+      ((∏ i, f i:ℕ):ℝ)≤N^(θ/2-δ) :=
+    (by exact_mod_cast (Finset.mem_permissibleSupport_iff.mp
+      (w.support (Finsupp.mem_support_iff.mpr hf))).1 :
+      ((∏ i, f i:ℕ):ℝ)≤(⌊N^(θ/2-δ)⌋₊:ℕ)).trans (Nat.floor_le (rpow_nonneg hN _))
+  have pos (f : Fin k → ℕ) (hf : w.lam f≠0) (i : Fin k) : 0<f i :=
+    Nat.pos_of_ne_zero (Finset.squarefree_of_mem_permissibleSupport
+      (w.support (Finsupp.mem_support_iff.mpr hf)) i).ne_zero
+  have H : (∏ i, (d i).lcm (e i)) ≤ (∏ i, d i)*(∏ i, e i) := by
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_le_prod (fun _ _ => Nat.zero_le _) (fun i _ => Nat.lcm_le_mul (pos d hd i) (pos e he i))
+  rw [pow_two]
+  exact (by exact_mod_cast H : ((∏ i, (d i).lcm (e i):ℕ):ℝ)≤
+    ((∏ i, d i:ℕ):ℝ)*((∏ i, e i:ℕ):ℝ)).trans
+    (mul_le_mul (bound d hd) (bound e he) (by positivity) (rpow_nonneg hN _))
+
+/-- A fixed slope in the progression modulus fits inside the existing level of
+distribution because the two divisor products leave a positive power of slack. -/
+theorem eventually_scaled_qmod {k a : ℕ} (ha : 0<a) {θ δ : ℝ} (hδ : 0<δ) :
+    ∀ᶠ N : ℝ in atTop, ∀ (w : SieveWeights k N θ δ) (d e : Fin k → ℕ),
+      w.lam d≠0 → w.lam e≠0 →
+      (PrimeGaps.qMod (a*primorial ⌊PrimeGaps.D₀ N⌋₊) d e : ℝ)<N^θ := by
+  obtain ⟨N₀,hW⟩ := primorial_D0_Rsq_lt_Npow (θ:=θ-δ) (δ:=δ/2) (half_pos hδ)
+  filter_upwards [eventually_ge_atTop N₀,eventually_ge_atTop (1:ℝ),
+    (tendsto_rpow_atTop hδ).eventually_ge_atTop (a:ℝ)] with N h0 h1 hs
+  intro w d e hd he
+  have np : 0<N := by linarith
+  have W := hW N h0
+  rw [show (θ-δ)/2-δ/2=θ/2-δ by ring] at W
+  dsimp only [PrimeGaps.qMod]
+  push_cast
+  calc
+    _ ≤ (a:ℝ)*((primorial ⌊PrimeGaps.D₀ N⌋₊:ℝ)*(N^(θ/2-δ))^2) := by
+      rw [←mul_assoc]; gcongr
+      exact_mod_cast lcm_budget np.le w hd he
+    _ < (a:ℝ)*N^(θ-δ) := mul_lt_mul_of_pos_left W (by exact_mod_cast ha)
+    _ ≤ N^δ*N^(θ-δ) := mul_le_mul_of_nonneg_right hs (rpow_nonneg np.le _)
+    _ = _ := by rw [←rpow_add np]; congr 1; ring
+
+#print axioms eventually_scaled_qmod
+end CunninghamChain.AffineSieve

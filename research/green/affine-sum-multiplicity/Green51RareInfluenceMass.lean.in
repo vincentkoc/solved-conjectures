@@ -1,0 +1,87 @@
+import Green51CoordinateFourierSlice
+
+/-! # Fourth-moment control for the low-degree contribution of one Boolean coordinate -/
+
+open scoped Pointwise
+
+open Finset BooleanAnalysis
+namespace Green51AffineInfluence
+
+noncomputable def change {n : ℕ} (f : BooleanFunc n) (i : Fin n) : BooleanFunc n :=
+  fun x => (f x-f (flipBit x i))/2
+
+theorem change_sq {n : ℕ} (f : BooleanFunc n) (i : Fin n) :
+    BooleanAnalysis.expect (fun x => (change f i x)^2) = influence i f := by
+  unfold influence change
+  congr 1
+  funext x
+  ring
+
+theorem signal {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) :
+    innerProduct (change f i) (low f i k)=mass f i k := by
+  rw [←(moments f i k).1]
+  let e : BoolCube n ≃ BoolCube n := ⟨fun x => flipBit x i,fun x => flipBit x i,
+    fun x => flipBit_flipBit x i,fun x => flipBit_flipBit x i⟩
+  have sw := e.sum_comp (fun x => f x*low f i k x)
+  change ∑ x, f (flipBit x i)*low f i k (flipBit x i)=∑ x,f x*low f i k x at sw
+  simp only [antisymmetric,mul_neg,Finset.sum_neg_distrib] at sw
+  unfold innerProduct BooleanAnalysis.expect change
+  congr 1
+  calc ∑ x,(f x-f (flipBit x i))/2*low f i k x =
+      ∑ x,(f x*low f i k x-f (flipBit x i)*low f i k x)/2 := by apply sum_congr rfl;intros;ring
+    _ = _ := by rw [←Finset.sum_div,Finset.sum_sub_distrib];linarith only [sw]
+
+theorem expect_cs {n : ℕ} (g h : BooleanFunc n) :
+    (BooleanAnalysis.expect fun x => g x*h x)^2 ≤
+      (BooleanAnalysis.expect fun x => (g x)^2)*(BooleanAnalysis.expect fun x => (h x)^2) := by
+  simpa only [expect_eq_fintypeExpect] using Finset.expect_mul_sq_le_sq_mul_sq univ g h
+
+theorem fourth_holder {n : ℕ} (g u : BooleanFunc n) (ternary : ∀ x,g x=0 ∨ g x=1 ∨ g x= -1) :
+    (innerProduct g u)^4 ≤ (BooleanAnalysis.expect fun x => (g x)^2)^3 * BooleanAnalysis.expect (fun x => (u x)^4) := by
+  let I := BooleanAnalysis.expect fun x => (g x)^2
+  let J := BooleanAnalysis.expect fun x => (g x)^2*(u x)^2
+  have i0 : 0≤I := BooleanAnalysis.Hypercontractivity.expect_sq_nonneg g
+  have j0 : 0≤J := BooleanAnalysis.Hypercontractivity.expect_sq_nonneg_prod g u
+  have a : (innerProduct g u)^2 ≤ I*J := by
+    have h := expect_cs g (fun x => (g x)^2*u x)
+    have left : (fun x => g x*((g x)^2*u x))=(fun x => g x*u x) := by
+      funext x;rcases ternary x with h|h|h <;> rw [h] <;>ring
+    have right : (fun x => ((g x)^2*u x)^2)=(fun x => (g x)^2*(u x)^2) := by
+      funext x;rcases ternary x with h|h|h <;> rw [h] <;>ring
+    rwa [left,right] at h
+  have b : J^2≤I*BooleanAnalysis.expect (fun x => (u x)^4) := by
+    have h := expect_cs (fun x => (g x)^2) (fun x => (u x)^2)
+    have left : (fun x => ((g x)^2)^2)=(fun x => (g x)^2) := by
+      funext x;rcases ternary x with h|h|h <;> rw [h] <;>ring
+    have right : (fun x => ((u x)^2)^2)=(fun x => (u x)^4) := by funext;ring
+    rwa [left,right] at h
+  calc (innerProduct g u)^4 = ((innerProduct g u)^2)^2 := by ring
+    _ ≤ (I*J)^2 := pow_le_pow_left₀ (sq_nonneg _) a 2
+    _ = I^2*J^2 := mul_pow _ _ _
+    _ ≤ I^2*(I*BooleanAnalysis.expect (fun x => (u x)^4)) := mul_le_mul_of_nonneg_left b (sq_nonneg _)
+    _ = _ := by dsimp [I];ring
+
+theorem slice_bound {n : ℕ} (f : BooleanFunc n) (pm : isPmOne f) (i : Fin n) (k : ℕ) :
+    (mass f i k)^2 ≤ (9:ℝ)^k*(influence i f)^3 := by
+  have ternary (x : BoolCube n) : change f i x=0 ∨ change f i x=1 ∨ change f i x= -1 := by
+    rcases pm x with h|h <;> rcases pm (flipBit x i) with r|r <;> simp [change,h,r] <;>norm_num
+  have h := fourth_holder _ (low f i k) ternary
+  rw [signal,change_sq] at h
+  have b := BooleanAnalysis.Hypercontractivity.bonami_expect k (low f i k) (small_degree f i k)
+  rw [(moments f i k).2] at b
+  have ni := influence_nonneg i f
+  have w := h.trans (mul_le_mul_of_nonneg_left b (pow_nonneg ni 3))
+  by_cases z : mass f i k=0
+  · rw [z,zero_pow (by decide : 2≠0)]
+    exact mul_nonneg (by positivity) (pow_nonneg ni 3)
+  · apply (mul_le_mul_iff_of_pos_right (sq_pos_of_ne_zero z)).mp
+    linarith only [w]
+
+end Green51AffineInfluence
+
+#print axioms Green51AffineInfluence.change
+#print axioms Green51AffineInfluence.change_sq
+#print axioms Green51AffineInfluence.signal
+#print axioms Green51AffineInfluence.expect_cs
+#print axioms Green51AffineInfluence.fourth_holder
+#print axioms Green51AffineInfluence.slice_bound

@@ -1,0 +1,63 @@
+import Green51DeletionQuantifiers
+import Green51FirstPositiveMultiplicity
+import Green51OptimalAffinePopularity
+
+/-! # Exact deletion thresholds at half density for both quantifier orders -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PopularLayers Green51AffineMultiplicity
+open scoped Classical Pointwise
+namespace Green51DeletionPolicy
+
+def middle (n : ℕ) : ℕ := 2^(n%2)*((2*(n/2)).choose (n/2))
+
+def afterBudget (n : ℕ) := middle n/2
+
+noncomputable def beforeBudget (n b : ℕ) := capacity n (2^(n-1)) b/2
+
+theorem twice_after {n : ℕ} (hn : 2 ≤ n) : 2*afterBudget n = middle n := by
+  obtain ⟨w,hw⟩ := Nat.two_dvd_centralBinom_of_one_le (show 0 < n/2 by omega)
+  change (2*(n/2)).choose (n/2) = 2*w at hw
+  simp only [afterBudget,middle,hw]
+  rw [show 2^(n%2)*(2*w) = (2^(n%2)*w)*2 by ring]
+  simp [Nat.mul_comm 2]
+
+theorem middle_le (n : ℕ) : middle n ≤ 2^n := by
+  have bound := Nat.mul_le_mul_left (2^(n%2)) (Nat.choose_le_two_pow (2*(n/2)) (n/2))
+  simpa only [middle,←pow_add,Nat.mod_add_div] using bound
+
+theorem twice_before {n b : ℕ} (hn : 0 < n) (hb : b < n) :
+    2*beforeBudget n b = capacity n (2^(n-1)) b := by
+  have e := half_identity hn
+  obtain ⟨v,eq⟩ := even_capacity (k:=2^(n-1)) (by omega) hb
+  dsimp [beforeBudget]; omega
+
+theorem adaptive_half {n t : ℕ} (hn : 2 ≤ n) :
+    reselected n (2^(n-1)) 1 t ↔ t < afterBudget n := by
+  have h := half_identity (n:=n) (by omega)
+  have k : 2^(n-1) ≤ 2^n := by omega
+  rw [reselected_iff k]
+  have zero := last_zero_iff (k:=2^(n-1)-t) hn ((Nat.sub_le ..).trans k)
+  change capacity n (2^(n-1)-t) 1=0 ↔ 2*(2^(n-1)-t)+middle n ≤ 2^n at zero
+  have cap := middle_le n
+  have twice := twice_after hn
+  omega
+
+theorem fixed_half {n b t : ℕ} (hn : 0 < n) (hb : b < n) :
+    preselected n (2^(n-1)) b t ↔ t < beforeBudget n b := by
+  have h := half_identity hn
+  rw [preselected_iff (by omega) hb]
+  have twice := twice_before hn hb
+  omega
+
+end Green51DeletionPolicy
+
+#print axioms Green51DeletionPolicy.middle
+#print axioms Green51DeletionPolicy.afterBudget
+#print axioms Green51DeletionPolicy.beforeBudget
+#print axioms Green51DeletionPolicy.twice_after
+#print axioms Green51DeletionPolicy.middle_le
+#print axioms Green51DeletionPolicy.twice_before
+#print axioms Green51DeletionPolicy.adaptive_half
+#print axioms Green51DeletionPolicy.fixed_half

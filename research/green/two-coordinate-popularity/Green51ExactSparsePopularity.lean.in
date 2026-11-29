@@ -1,0 +1,32 @@
+import Green51PopularCosetDimension
+import Green51SparseTwoCoordinatePopularity
+
+/-! # Exact affine dimension with a sparse strict representation threshold -/
+
+open scoped Pointwise
+
+open Finset Filter Real Green53ParityThreshold Green50Downsets Green51PopularLayers
+open scoped Topology
+namespace Green51TwoPopular
+
+theorem exact_sparse {a c : ℝ} (ap : 0≤a) (cp : 0<c) (above : 1<2*π*c^2)
+    (margin : (c+(542/818:ℝ)*a/2)*sqrt (542/818:ℝ)<1/sqrt (2*π)) :
+    ∀ᶠ n : ℕ in atTop, guaranteed n (1/2-c/sqrt (n:ℝ)) (a/((n:ℝ)*sqrt (n:ℝ)))=n-2 := by
+  have rp : 0<sqrt (542/818:ℝ) := by positivity
+  have pp : 0<sqrt (2*π) := by positivity
+  have low : c*sqrt (542/818:ℝ)<1/sqrt (2*π) :=
+    (mul_le_mul_of_nonneg_right (show c≤c+(542/818:ℝ)*a/2 by linarith only [ap]) rp.le).trans_lt margin
+  have product := (lt_div_iff₀ pp).mp low
+  have sq : (c*sqrt (542/818:ℝ)*sqrt (2*π))^2<1 := by
+    simpa only [one_pow] using pow_lt_pow_left₀ product (by positivity) (by decide : 2≠0)
+  rw [mul_pow,mul_pow,sq_sqrt (by norm_num),sq_sqrt (by positivity)] at sq
+  have less : 2*π*c^2<409/271 := by linarith only [sq]
+  filter_upwards [sparse_fixed ap margin,Green51MatchingDeficits.fixed_coefficient cp above less] with n hit ord
+  have one : 1/2-c/sqrt (n:ℝ)≤1 := by
+    have nn : 0≤c/sqrt (n:ℝ) := by positivity
+    linarith
+  exact le_antisymm ((upper one (show 0≤a/((n:ℝ)*sqrt (n:ℝ)) by positivity)).trans_eq ord) (kernel_lower one hit)
+
+end Green51TwoPopular
+
+#print axioms Green51TwoPopular.exact_sparse
