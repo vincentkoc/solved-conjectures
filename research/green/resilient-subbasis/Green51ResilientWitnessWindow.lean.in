@@ -1,0 +1,26 @@
+import Green51ResilientSparseHyperplanes
+import Green51MinimumResilientSubbasis
+
+/-! # Upper and lower size bounds for fixed erasure budgets -/
+
+open scoped Pointwise
+
+open Finset Filter Green50Downsets
+open scoped Classical Pointwise
+namespace Green51SparseReliability
+
+theorem half_cost_window :
+    ∀ᶠ n : ℕ in atTop, ∀ A : Finset (Cube n),2^n≤2*A.card → ∀ t : ℕ,
+      8*n*(2*t+1)≤2^n*Nat.log 16 n →
+      (2*t+2)*2^(n-1) ≤ (cost A 1 t)^2 ∧
+      Nat.log 16 n*(cost A 1 t-1)^2 ≤ 32*n*(2*t+n+2)*2^n := by
+  filter_upwards [half_resilient,eventually_ge_atTop 2] with n pick hn A dense t ht
+  obtain ⟨C,sub,S,live,dim,safe,small⟩ := pick A dense t ht
+  have ok : eligible A 1 t C.card := ⟨C,sub,rfl,S,live,dim,safe⟩
+  obtain ⟨yes,le⟩ := least_cost ok
+  refine ⟨lower_cost (by omega) yes,le_trans ?_ small⟩
+  gcongr
+
+end Green51SparseReliability
+
+#print axioms Green51SparseReliability.half_cost_window
