@@ -1,0 +1,71 @@
+import Green51BalancedSubsetEvents
+import Green53RestrictedOmissionSites
+
+/-! # Selected colours and the law of their omitted directions -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PartitionFailure Green51PartitionConcentration
+open scoped Classical Pointwise
+namespace Green51BalancedOmissions
+
+def colour_sites (V : Type*) [Zero V] [DecidableEq V] [Fintype V] {L : ℕ} (I : Finset (Fin L)) :
+    Finset (Fin L × V) := I ×ˢ (univ.erase 0)
+
+theorem colour_sites_subset (V : Type*) [Zero V] [DecidableEq V] [Fintype V]
+    {L : ℕ} (I : Finset (Fin L)) : colour_sites V I⊆pair_space V L :=
+  product_subset_product (subset_univ _) Subset.rfl
+
+theorem colour_sites_card (V : Type*) [Zero V] [DecidableEq V] [Fintype V]
+    {L : ℕ} (I : Finset (Fin L)) : (colour_sites V I).card=I.card*(Fintype.card V-1) := by
+  simp [colour_sites]
+
+theorem complete_selected_iff {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+    [Fintype V] [DecidableEq V] {L : ℕ} (C : Fin L → Finset V) (I : Finset (Fin L)) (nz : ∃ z : V,z≠0) :
+    restricted_pairs (colour_sites V I) (omitted_cells C)=∅ ↔ ∀ i∈I,C i+C i=univ := by
+  classical
+  rw [eq_empty_iff_forall_notMem]
+  have absent (p : Fin L × V) : p∈restricted_pairs (colour_sites V I) (omitted_cells C) ↔
+      p.1∈I ∧ p.2≠0 ∧ p.2∉C p.1+C p.1 := by
+    simp [restricted_pairs,omitted_cells,pair_space,colour_sites]
+    tauto
+  constructor
+  · intro h i hi
+    have contains (z : V) (hz : z≠0) : z∈C i+C i := by
+      by_contra bad
+      exact h (i,z) ((absent _).mpr ⟨hi,hz,bad⟩)
+    apply eq_univ_iff_forall.mpr
+    intro z
+    by_cases ne : z=0
+    · obtain ⟨w,hw⟩ := nz
+      obtain ⟨x,hx,_,_,_⟩ := mem_add.mp (contains w hw)
+      exact ne ▸ mem_add.mpr ⟨x,hx,x,hx,ZModModule.add_self x⟩
+    · exact contains z ne
+  · intro h z hz
+    obtain ⟨hi,_,bad⟩ := (absent _).mp hz
+    exact bad ((h _ hi).symm ▸ mem_univ _)
+
+theorem balanced_observable_law {n L : ℕ} (hl : 1 ≤ L) (w : Cube n → Fin L)
+    (atoms : ∀ S,balanced_atom S=configuration_mass (fun z : quota_words w => missing_pairs z.val) S)
+    (P : Finset (Fin L × Cube n) → Prop) :
+    balanced_event univ (fun C => P (omitted_cells C))=event_mean (fun z : quota_words w => P (missing_pairs z.val)) := by
+  classical
+  let U := pair_space (Cube n) L
+  let E := U.powerset.filter P
+  have eq' (S : Finset (Fin L × Cube n)) (sub : S⊆U) : S∈E ↔ P S := by
+    simp [E,mem_powerset.mpr sub]
+  calc _ = balanced_event univ (fun C => omitted_cells C∈E) := by
+          congr 1;funext C;exact propext (eq' _ (filter_subset ..)).symm
+       _ = ∑ S∈E,balanced_atom S := balanced_event_atoms hl E
+       _ = _ := by
+         simp_rw [atoms]
+         rw [configuration_event]
+         congr 1;funext z;exact propext (eq' _ (filter_subset ..))
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.colour_sites
+#print axioms Green51BalancedOmissions.colour_sites_subset
+#print axioms Green51BalancedOmissions.colour_sites_card
+#print axioms Green51BalancedOmissions.complete_selected_iff
+#print axioms Green51BalancedOmissions.balanced_observable_law
