@@ -1,0 +1,54 @@
+import Erdos478GrowingAffineBoxBudgets
+import Erdos478NaturalDensity
+
+/-! Unconditional natural density for factorial deficits under erasure of
+arbitrary modular boxes. The prime ideal theorem comes from the pinned port. -/
+namespace Erdos478.AffineEndpointSets
+open Finset Filter Topology Real PrimeSpacing GapDensity
+open scoped Classical
+noncomputable section
+
+theorem positive_critical_box_volume (r b D : ℕ) {ε : ℝ} (ep : 0<ε) :
+    ∃ δ : ℝ,0<δ ∧ δ≤1 ∧ ∀ᶠ X : ℕ in atTop,
+      primeFraction X (fun p => ¬within_volume r b D δ p)<ε :=
+  critical_quantile degree_one_prime_ideal_theorem r b D ep
+
+theorem box_erasure_density_one (r : ℕ) (H : ℕ → ℕ)
+    (thin : CriticalErasures.Subcritical (fun p => volume r (H p))) (b D : ℕ) :
+    Tendsto (fun X : ℕ =>
+      (((Nat.primesLE X).filter fun p =>
+        ∀ J∈({Ico 1 (p/2),Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ),W.card≤b →
+            (∀ w∈W,∃ (o : ZMod p) (g : Fin r → ZMod p),∀ x∈w,
+              ∃ c : Fin r → ℕ,(∀ j,c j≤H p) ∧ (x:ZMod p)=o+∑ j,(c j:ZMod p)*g j) →
+              let S := J \ W.biUnion id
+              (S.image (fun i => i.factorial % p)).card+D≤S.card).card:ℝ)/X.primeCounting)
+      atTop (𝓝 1) := by
+  apply (subcritical_density degree_one_prime_ideal_theorem r H thin b D).congr
+  intro X
+  unfold primeFraction
+  congr 3
+
+theorem box_erasure_of_limit (r : ℕ) (H : ℕ → ℕ)
+    (h : Tendsto (fun p : ℕ => (H p:ℝ)^(r*(r+1))*log p/p) atTop (𝓝 0)) (b D : ℕ) :
+    Tendsto (fun X => primeFraction X (fun p => BoxSurvival r b D p (H p))) atTop (𝓝 1) :=
+  subcritical_density degree_one_prime_ideal_theorem r H (volume_subcritical r H h) b D
+
+theorem two_stride_erasure_of_limit (H : ℕ → ℕ)
+    (h : Tendsto (fun p : ℕ => (H p:ℝ)^6*log p/p) atTop (𝓝 0)) (b D : ℕ) :
+    Tendsto (fun X => primeFraction X (fun p => BoxSurvival 2 b D p (H p))) atTop (𝓝 1) :=
+  box_erasure_of_limit 2 H h b D
+
+theorem growing_erasures_and_deficit (r : ℕ) (H : ℕ → ℕ)
+    (h : Tendsto (fun p : ℕ => (H p:ℝ)^(r*(r+1))*log p/p) atTop (𝓝 0)) :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun X => primeFraction X (fun p => BoxSurvival r (L p) (L p) p (H p))) atTop (𝓝 1) :=
+  growing_box_budgets degree_one_prime_ideal_theorem r H (volume_subcritical r H h)
+
+#print axioms growing_erasures_and_deficit
+#print axioms positive_critical_box_volume
+#print axioms box_erasure_density_one
+#print axioms box_erasure_of_limit
+#print axioms two_stride_erasure_of_limit
+end
+end Erdos478.AffineEndpointSets
