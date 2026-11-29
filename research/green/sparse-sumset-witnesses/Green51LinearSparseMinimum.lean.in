@@ -1,0 +1,26 @@
+import Green51MinimumLinearSubbasisSize
+import Green51NearHalfSparseLinearSubbasis
+
+/-! # Finite bounds on the minimum near half density -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Module
+open scoped Classical Pointwise
+namespace Green51SparseExtraction
+
+theorem linear_minimum (c : ℝ) (hc : 0≤c) :
+    ∃ b : ℕ, ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset (Cube n), 1/2-c/Real.sqrt (n:ℝ)≤(A.dens:ℝ) →
+    2^(n-b) ≤ (linearMinimum A b)^2 ∧ (linearMinimum A b-1)^2 ≤ 2*n*(n+1)*2^n := by
+  obtain ⟨b,pick⟩ := near_half_linear c hc
+  refine ⟨b,?_⟩
+  filter_upwards [pick] with n lift A dense
+  obtain ⟨C,sub,H,dim,cover,small⟩ := lift A dense
+  have can : linearFeasible A b C.card := ⟨C,sub,rfl,H,dim,cover⟩
+  obtain ⟨best,le⟩ := least_linear can
+  refine ⟨binary_lower (affine_of_linear best),le_trans ?_ small⟩
+  gcongr
+
+end Green51SparseExtraction
+
+#print axioms Green51SparseExtraction.linear_minimum

@@ -1,0 +1,25 @@
+import Green51SparseWitnessExponent
+import Green51LinearSparseMinimum
+
+/-! # Exact exponential rate for linear witnesses near half density -/
+
+open scoped Pointwise
+
+open Filter Real Green50Downsets
+open scoped Topology
+namespace Green51SparseExtraction
+
+theorem linear_exponent (c : ℝ) (hc : 0 ≤ c) :
+    ∃ b : ℕ, ∀ A : (n : ℕ) → Finset (Cube n),
+    (∀ᶠ n : ℕ in atTop, 1/2-c/sqrt (n:ℝ) ≤ ((A n).dens:ℝ)) →
+    Tendsto (fun n : ℕ => log (linearMinimum (A n) b:ℝ)/n) atTop (𝓝 (log 2/2)) := by
+  obtain ⟨b,opt⟩ := linear_minimum c hc
+  refine ⟨b,fun A dense => logarithmic_size b _ ?_⟩
+  filter_upwards [opt,dense] with n law mass
+  obtain ⟨lo,hi⟩ := law (A n) mass
+  refine ⟨lo,hi.trans ?_⟩
+  calc 2*n*(n+1)*2^n ≤ 4*n*(n+1)*2^n := by gcongr <;> norm_num
+
+end Green51SparseExtraction
+
+#print axioms Green51SparseExtraction.linear_exponent
