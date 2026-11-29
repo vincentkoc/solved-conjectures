@@ -1,0 +1,49 @@
+import CunninghamClusterMaskedCount
+
+/-! Transport a lower count from a parameter window to its increasing affine image. -/
+namespace CunninghamChain.AffineSieve
+open Finset ClusterCounts
+open scoped Classical
+noncomputable section
+
+theorem map_dyadic_count (W B N : ℕ) (wp : 0<W) (P : ℕ → Prop) (T : Finset ℕ)
+    (inside : T ⊆ Ioc N (2*N)) (realizes : ∀ n∈T,P (W*n+B)) :
+    T.card ≤ (ClusterCounts.window (W*N+B) P).card := by
+  let e : ℕ ↪ ℕ := ⟨fun n => W*n+B,fun _ _ h => Nat.eq_of_mul_eq_mul_left wp (Nat.add_right_cancel h)⟩
+  have sub : T.map e ⊆ ClusterCounts.window (W*N+B) P := by
+    intro x hx
+    obtain ⟨n,hn,rfl⟩ := mem_map.mp hx
+    obtain ⟨lo,hi⟩ := mem_Ioc.mp (inside hn)
+    apply ClusterCounts.mem_window.mpr
+    refine ⟨⟨Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left lo wp) B,?_⟩,realizes n hn⟩
+    change W*n+B≤2*(W*N+B)
+    nlinarith [Nat.mul_le_mul_left W hi]
+  simpa only [card_map] using card_le_card sub
+
+theorem log_factor_mono {N X : ℕ} (np : 0<N) (nx : N≤X) (E : ℕ) :
+    logFactor E N ≤ logFactor E X := by
+  have a : (1:ℝ)≤(3*N:ℕ) := by exact_mod_cast (show 1≤3*N by omega)
+  have le : ((3*N:ℕ):ℝ)≤(3*X:ℕ) := by exact_mod_cast (Nat.mul_le_mul_left 3 nx)
+  exact pow_le_pow_left₀ (by linarith [Real.log_nonneg a] : 0≤1+Real.log (3*N:ℕ))
+    (by linarith [Real.log_le_log (zero_lt_one.trans_le a) le] : 1+Real.log (3*N:ℕ)≤1+Real.log (3*X:ℕ)) E
+
+/-- A finite coloring of a large window gives one color with at least the average count. -/
+theorem abundant_fiber {α β : Type*} [DecidableEq β] (T : Finset α) (f : α → β) (A : Finset β)
+    (ne : T.Nonempty) (maps : ∀ x∈T,f x∈A) :
+    ∃ u∈T.image f,T.card≤A.card*(T.filter fun x => f x=u).card := by
+  obtain ⟨u,hu,high⟩ := exists_max_image (T.image f) (fun u => (T.filter fun x => f x=u).card) (ne.image f)
+  refine ⟨u,hu,?_⟩
+  have sub : T.image f ⊆ A := by
+    intro v hv
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hv
+    exact maps x hx
+  calc
+    _ = _ := card_eq_sum_card_image f T
+    _ ≤ ∑ _v∈T.image f,(T.filter fun x => f x=u).card := sum_le_sum high
+    _ = _ := by simp
+    _ ≤ _ := Nat.mul_le_mul_right _ (card_le_card sub)
+
+#print axioms map_dyadic_count
+#print axioms abundant_fiber
+end
+end CunninghamChain.AffineSieve

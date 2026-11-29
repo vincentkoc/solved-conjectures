@@ -1,0 +1,45 @@
+import HosoyaSplitStephensUpper
+import HosoyaInertOrdinary
+
+/-! The unconditional upper relative prime density for divisors of either Hosoya diagonal. -/
+namespace Arxiv.«2211.10788».HosoyaSplitDensity
+open Filter Topology OddHosoyaAction PrimaryObstructions Erdos478.GapDensity
+open scoped Classical
+noncomputable section
+
+def diagonalDivisor (p : ℕ) : Prop :=
+  (∃ n, p∣lucasFibonacciSum n) ∨ ∃ n, p∣lowerNeighborAtAddTwo n
+
+theorem ordinary_split_upper {c : ℝ} (hc : (712671/1569610:ℝ)*stephens<c) :
+    ∀ᶠ X : ℕ in atTop, share splitDivisor X<c := split_upper_of_pit degree_one_prime_ideal_theorem hc
+
+theorem diagonal_partition (X : ℕ) :
+    share diagonalDivisor X=share splitDivisor X+share Inert.inertDivisor X := by
+  have indicator (P : ℕ → Prop) :
+      share P X=(∑ p ∈ X.primesLE,if P p then (1:ℝ) else 0)/X.primeCounting := by
+    rw [←Finset.sum_filter]; simp [share]
+  simp only [indicator,←add_div,←Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro p _
+  by_cases hit : diagonalDivisor p <;> by_cases sq : IsSquare (5:ZMod p) <;>
+    simp only [diagonalDivisor] at hit <;> simp [diagonalDivisor,splitDivisor,Inert.inertDivisor,sq,hit]
+
+/-- The upper bound equals the Moree–Stevenhagen prediction for the density.
+It only uses convergence of fixed finite splitting conditions. -/
+theorem ordinary_diagonal_upper {c : ℝ} (hc : (1573727/1569610:ℝ)*stephens<c) :
+    ∀ᶠ X : ℕ in atTop, share diagonalDivisor X<c := by
+  let ε := (c-(1573727/1569610:ℝ)*stephens)/2
+  have pos : 0<ε := by dsimp [ε]; linarith
+  have hs := ordinary_split_upper (show (712671/1569610:ℝ)*stephens<(712671/1569610:ℝ)*stephens+ε by linarith)
+  have hi := Inert.divisor_upper (c:=(61504/112115:ℝ)*stephens+ε) (by change _*stephens<_*stephens+ε; linarith)
+  filter_upwards [hs,hi] with X s i
+  rw [diagonal_partition]
+  dsimp [ε] at s i
+  linarith
+
+#print axioms ordinary_split_upper
+#print axioms diagonal_partition
+#print axioms ordinary_diagonal_upper
+end
+end Arxiv.«2211.10788».HosoyaSplitDensity

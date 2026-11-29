@@ -1,0 +1,74 @@
+import CunninghamAffineScoreTransfer
+import CunninghamAffineDivisorMoments
+
+/-! A margin in the reference sieve forces a positive total weight on prime-rich parameters. -/
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps
+open scoped PrimeGaps.sieveModulus Classical
+noncomputable section
+
+def primeSites {k : ℕ} (a c : Fin k → ℕ) (n : ℕ) := (univ.filter (fun i => (a i*n+c i).Prime)).card
+def rich {k : ℕ} (a c : Fin k → ℕ) (m N : ℕ) := (Ioc N (2*N)).filter (fun n => m<primeSites a c n)
+def richMass {k : ℕ} (a c : Fin k → ℕ) (m N : ℕ) (l : (Fin k → ℕ) →₀ ℝ) := ∑ n∈rich a c m N,natWeight a c l n
+
+theorem site_sum {k : ℕ} (a c : Fin k → ℕ) (n : ℕ) :
+    (∑ i,chiP ((a i:ℤ)*n+c i))=(primeSites a c n:ℝ) := by
+  have h (x : ℕ) : chiP (x:ℤ)=if x.Prime then 1 else 0 := by
+    by_cases p : x.Prime
+    · simp [chiP,p,p.pos]
+    · simp [chiP,p]
+  simp only [←Nat.cast_mul,←Nat.cast_add,h]
+  simp [primeSites]
+
+theorem bound_numerator {k m : ℕ} (a c : Fin k → ℕ) (modulus v N : ℕ) (l : (Fin k → ℕ) →₀ ℝ) :
+    (∑ i, moment a c modulus v N l (fun n => chiP ((a i:ℤ)*n+c i))) ≤
+      (m:ℝ)*moment a c modulus v N l (fun _ => 1)+k*richMass a c m N l := by
+  let V := (Ioc N (2*N)).filter (fun n => n ≡ v [MOD modulus])
+  let wtN := natWeight a c l
+  have wn (n : ℕ) : 0≤wtN n := sq_nonneg _
+  have bound (n : ℕ) : wtN n*primeSites a c n ≤ (m:ℝ)*wtN n+(k:ℝ)*(if m<primeSites a c n then wtN n else 0) := by
+    by_cases high : m<primeSites a c n
+    · rw [if_pos high]
+      have le : (primeSites a c n:ℝ)≤k := by exact_mod_cast (card_filter_le _ _).trans_eq (card_fin k)
+      nlinarith [mul_le_mul_of_nonneg_left le (wn n),mul_nonneg (Nat.cast_nonneg (α:=ℝ) m) (wn n)]
+    · rw [if_neg high,mul_zero,add_zero,mul_comm]
+      exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (le_of_not_gt high)) (wn n)
+  have total := sum_le_sum (s:=V) fun n _ => bound n
+  rw [sum_add_distrib,←mul_sum,←mul_sum,←sum_filter] at total
+  have sub : V.filter (fun n => m<primeSites a c n) ⊆ rich a c m N := filter_subset_filter _ (filter_subset ..)
+  have bigger := sum_le_sum_of_subset_of_nonneg (f:=wtN) sub (fun n _ _ => wn n)
+  simp_rw [moment_on_naturals]
+  rw [sum_comm]
+  simp_rw [←mul_sum,site_sum,mul_one]
+  change (∑ n∈V,wtN n*primeSites a c n)≤(m:ℝ)*(∑ n∈V,wtN n)+k*richMass a c m N l
+  exact total.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left bigger (Nat.cast_nonneg k)))
+
+theorem reference_le_rich_mass {k m R v b N : ℕ} {a c h : Fin k → ℕ}
+    {l : (Fin k → ℕ) →₀ ℝ} (p : Prepared a c (W N) v) (ref : Prepared (fun _ => 1) h (W N) b)
+    (supp : l.HasPermissibleSupport R (W N)) (small : R≤N) (np : 0<mass N)
+    (ratio : ∀ i, (1/8:ℝ)≤(mass (a i*N)/a i)/mass N ∧ (mass (a i*N)/a i)/mass N≤4) :
+    S₂ h l N b-(8*(m:ℝ)+1)*S₁ h l N b ≤ 8*transferCost a c h m N l+8*k*richMass a c m N l := by
+  have row (i : Fin k) := transfer_prime p ref supp small i np (ratio i).1 (ratio i).2
+  have rows := sum_le_sum (s:=univ) (fun i _ => row i)
+  simp_rw [add_assoc] at rows
+  rw [←Finset.sum_div,PrimeGaps.sum_S₂m_eq_S₂,Finset.sum_add_distrib] at rows
+  have score := bound_numerator (m:=m) a c (W N) v N l
+  have denom := mul_le_mul_of_nonneg_left (transfer_total p ref supp) (Nat.cast_nonneg (α:=ℝ) m)
+  have pos : 0≤S₁ h l N b := sum_nonneg (fun _ _ => PrimeGaps.w_nonneg)
+  unfold transferCost
+  linarith
+
+theorem rich_mass_square {k : ℕ} (a c : Fin k → ℕ) (m N : ℕ) (l : (Fin k → ℕ) →₀ ℝ) :
+    richMass a c m N l ^2 ≤ ((rich a c m N).card:ℝ)*∑ n∈Ioc N (2*N),natWeight a c l n^2 := by
+  let G := rich a c m N
+  let wtN := natWeight a c l
+  have cs : (∑ n∈G,wtN n)^2≤(G.card:ℝ)*∑ n∈G,wtN n^2 := by
+    simpa using sum_mul_sq_le_sq_mul_sq G (fun _ => (1:ℝ)) wtN
+  have larger := sum_le_sum_of_subset_of_nonneg (f:=fun n => wtN n^2)
+    (show G ⊆ Ioc N (2*N) from filter_subset ..) (fun _ _ _ => sq_nonneg _)
+  exact cs.trans (mul_le_mul_of_nonneg_left larger (Nat.cast_nonneg _))
+
+#print axioms reference_le_rich_mass
+#print axioms rich_mass_square
+end
+end CunninghamChain.AffineSieve
