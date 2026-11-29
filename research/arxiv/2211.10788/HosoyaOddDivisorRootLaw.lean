@@ -6,7 +6,8 @@ open Polynomial Finset Filter Topology DicksonModels Erdos478 Erdos478.Frobenius
 open scoped Classical
 noncomputable section
 
-private theorem Layer.model_splits {K : Type*} [Field K] [Algebra ℚ K] {d : ℕ} [NeZero d]
+/-- A layer supplies every root of each of its two trace polynomials. -/
+theorem Layer.model_splits {K : Type*} [Field K] [Algebra ℚ K] {d : ℕ} [NeZero d]
     (L : Layer K d) (b : Bool) : (model K d b).Splits := by
   let P := model K d b
   have md := model_degree K (NeZero.pos d) b
@@ -47,6 +48,7 @@ theorem divisor_root_mean (A : PrimeAverage) {n : ℕ} [NeZero n] (odd : Odd n)
   exact (LowGapAction.quotient_mean L.action (L.action_surjective odd)
     (fun M => w (fun i => (M.reduce (hd i.1)).fixedCount i.2))) ▸ mean
 
+#print axioms Layer.model_splits
 #print axioms divisor_root_mean
 end
 end Arxiv.«2211.10788».OddHosoyaAction
