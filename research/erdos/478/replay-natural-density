@@ -32,6 +32,7 @@ ADAPTERS = {
     "robust-half-deficits": "Erdos478NaturalRobustHalfDeficit",
     "robust-half-density-one": "Erdos478NaturalRobustHalfDensityOne",
     "critical-erasure-widths": "Erdos478NaturalCriticalErasures",
+    "modular-progression-erasures": "Erdos478NaturalProgressionErasures",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",

@@ -1,0 +1,86 @@
+import CunninghamLinearSieveScales
+import ChenTheorem.Lemma9.BombieriVinogradov.PrimeWeights
+
+/-! Weighted Cunningham companions in one reduced seed class and the maximal
+Chebyshev theta remainder of Chen's distribution theorem. -/
+namespace CunninghamChain.LinearPrefix
+open Finset Filter Real Chen.BombieriVinogradov
+open scoped Classical
+noncomputable section
+
+def seedWeight (first : Bool) (n : ℕ) : ℝ := log (if first then n/2 else (n+1)/2 : ℕ)
+
+theorem weight_nonneg (first : Bool) (n : ℕ) : 0 ≤ seedWeight first n := by
+  unfold seedWeight
+  exact Real.log_natCast_nonneg _
+
+theorem weight_at (first : Bool) (p : ℕ) : seedWeight first (next first p) = log p := by
+  have eq : (if first then (next first p)/2 else (next first p+1)/2)=p := by
+    cases first <;> simp [next] <;> omega
+  simp only [seedWeight,eq]
+
+def thetaError (x m : ℕ) : ℝ :=
+  (range (m+1)).sup' (nonempty_range_iff.mpr (Nat.succ_ne_zero _)) (reducedThetaError x m)
+
+theorem thetaError_nonneg (x m : ℕ) : 0 ≤ thetaError x m :=
+  (reducedThetaError_nonneg x m 0).trans (le_sup' _ (show 0∈range (m+1) by simp))
+
+theorem weighted_divisors (first : Bool) (x d : ℕ) (odd : Nat.Coprime 2 d)
+    (fiveFree : Nat.Coprime 5 d) (dp : 0<d) :
+    (∑ n∈images first x, if d∣n then seedWeight first n else 0) =
+      progressionTheta x (5*d) (combined first d odd fiveFree).val := by
+  let r := combined first d odd fiveFree
+  have : NeZero (5*d) := ⟨by omega⟩
+  have cls (p : ℕ) : p ≡ r.val [MOD 5*d] ↔ (p:ZMod (5*d))=r := by
+    rw [←ZMod.natCast_eq_natCast_iff,ZMod.natCast_zmod_val]
+  have eq : (seeds first x).filter (fun p => d∣next first p) =
+      (Icc 1 x).filter (fun p => p.Prime ∧ p ≡ r.val [MOD 5*d]) := by
+    ext p
+    simp only [seeds,mem_filter,mem_range,mem_Icc,cls]
+    constructor
+    · rintro ⟨⟨hi,pr,rc⟩,div⟩
+      exact ⟨⟨pr.one_le,by omega⟩,pr,(combined_iff first pr.pos odd fiveFree).mpr ⟨rc,div⟩⟩
+    · rintro ⟨⟨_,px⟩,pr,hc⟩
+      obtain ⟨rc,div⟩ := (combined_iff first pr.pos odd fiveFree).mp hc
+      exact ⟨⟨by omega,pr,rc⟩,div⟩
+  rw [sum_images]
+  simp only [weight_at]
+  change (∑ p∈seeds first x, if d∣next first p then log p else 0) =
+    ∑ p∈Icc 1 x, if p.Prime ∧ p ≡ r.val [MOD 5*d] then log p else 0
+  rw [←sum_filter,←sum_filter,eq]
+
+theorem theta_discrepancy (first : Bool) (x d : ℕ) (odd : Nat.Coprime 2 d)
+    (fiveFree : Nat.Coprime 5 d) (dp : 0<d) :
+    |(∑ n∈images first x, if d∣n then seedWeight first n else 0) - (d.totient:ℝ)⁻¹*(x/4:ℝ)| ≤
+      thetaError x (5*d) := by
+  let r := combined first d odd fiveFree
+  have : NeZero (5*d) := ⟨by omega⟩
+  have un : IsUnit r := combined_unit first d odd fiveFree
+  have cop : r.val.Coprime (5*d) := by simpa only [un.unit_spec] using ZMod.val_coe_unit_coprime un.unit
+  have small := le_sup' (reducedThetaError x (5*d)) (mem_range.mpr (Nat.lt_succ_of_le (ZMod.val_lt r).le))
+  rw [reducedThetaError,if_pos cop] at small
+  rw [weighted_divisors first x d odd fiveFree dp]
+  have tot := Nat.totient_mul fiveFree
+  rw [show Nat.totient 5=4 by decide] at tot
+  have eq : (d.totient:ℝ)⁻¹*(x/4:ℝ)=(x:ℝ)/(5*d).totient := by rw [tot];push_cast;ring
+  rw [eq]
+  exact small
+
+theorem sum_thetaError (theta : ThetaStatement) (A : ℝ) (ha : 0<A) :
+    ∃ B C : ℝ, 0<B ∧ 0<C ∧ ∀ᶠ x : ℕ in atTop, ∀ Q : ℕ,
+      (Q:ℝ) ≤ sqrt x/log x^B → ∑ q∈Icc 1 Q,thetaError x q ≤ C*x/log x^A := by
+  obtain ⟨B,C,hB,hC,bound⟩ := thetaStatement_reduced_errors theta A ha
+  refine ⟨B,C,hB,hC,?_⟩
+  filter_upwards [bound] with x hx
+  intro Q logRoom
+  have spec (q : ℕ) : ∃ a, a∈range (q+1) ∧ thetaError x q=reducedThetaError x q a :=
+    exists_mem_eq_sup' (nonempty_range_iff.mpr (Nat.succ_ne_zero _)) _
+  choose a _ eq using spec
+  simp_rw [eq]
+  exact hx Q logRoom a
+
+#print axioms weighted_divisors
+#print axioms theta_discrepancy
+#print axioms sum_thetaError
+end
+end CunninghamChain.LinearPrefix
