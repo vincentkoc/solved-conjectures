@@ -1,0 +1,73 @@
+import CunninghamSuccessorRosserCount
+import ChenTheorem.Lemma9.LinearSieve.MiddlePrimeErrors
+
+/-! Rosser bounds on Cunningham companions with a prescribed additional divisor. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Chen.LinearSieve Finset Real
+open scoped Classical
+noncomputable section
+
+def markedSieve (first : Bool) (x y k : ℕ) : BoundingSieve :=
+  { companionSieve first x y with
+    weights := fun n => if k∣n then seedWeight first n else 0
+    weights_nonneg := fun n => by split_ifs; exact weight_nonneg ..; exact le_rfl
+    totalMass := (x:ℝ)/4*(k.totient:ℝ)⁻¹ }
+
+def siftedMass (first : Bool) (x y k : ℕ) : ℝ :=
+  ∑ p∈seeds first x, if (modulus y).Coprime (next first p) ∧ k∣next first p then log p else 0
+
+theorem marked_mass (first : Bool) (x y k : ℕ) :
+    (markedSieve first x y k).siftedSum=siftedMass first x y k := by
+  change (∑ n∈images first x, if (modulus y).Coprime n then
+    (if k∣n then seedWeight first n else 0) else 0)=_
+  rw [sum_images]
+  unfold siftedMass
+  apply sum_congr rfl
+  intro p _
+  rw [weight_at]
+  split_ifs <;> simp_all
+
+theorem marked_remainder (first : Bool) (x y k d : ℕ) (cp : d.Coprime k)
+    (odd : Nat.Coprime 2 (d*k)) (five : Nat.Coprime 5 (d*k)) (dp : 0<d*k) :
+    |(markedSieve first x y k).rem d| ≤ thetaError x (5*(d*k)) := by
+  have same : (markedSieve first x y k).multSum d =
+      ∑ n∈images first x,if d*k∣n then seedWeight first n else 0 := by
+    apply sum_congr rfl
+    intro n _
+    have iff : d*k∣n ↔ d∣n ∧ k∣n :=
+      ⟨fun h => ⟨(dvd_mul_right ..).trans h,(dvd_mul_left ..).trans h⟩,
+       fun h => cp.mul_dvd_of_dvd_of_dvd h.1 h.2⟩
+    change (if d∣n then (if k∣n then seedWeight first n else 0) else 0)=_
+    simp only [iff]
+    split_ifs <;> simp_all
+  have base := theta_discrepancy first x (d*k) odd five dp
+  rw [BoundingSieve.rem,same]
+  convert base using 2
+  simp [markedSieve,companionSieve,primeDensity_apply,Nat.totient_mul cp]
+  ring
+
+/-- Both Rosser bounds retain the true small-divisor support in the error. -/
+theorem marked_rosser (first : Bool) (x y k Q : ℕ) (D : ℝ) (dp : 1<D) (room : D≤Q)
+    (kp : 0<k) (kos : Nat.Coprime 2 k) (kf : Nat.Coprime 5 k) (kc : (modulus y).Coprime k) :
+    (x:ℝ)/4*(k.totient:ℝ)⁻¹*rosserEval (smallPrimes y) primeDensity (y+1) false D -
+        (∑ d∈(modulus y).divisors with d≤Q,thetaError x (5*(d*k))) ≤ siftedMass first x y k ∧
+    siftedMass first x y k ≤ (x:ℝ)/4*(k.totient:ℝ)⁻¹*rosserEval (smallPrimes y) primeDensity (y+1) true D +
+        (∑ d∈(modulus y).divisors with d≤Q,thetaError x (5*(d*k))) := by
+  let s := markedSieve first x y k
+  have h := rosser_sieve_bounds_of_divisor_remainders s (smallPrimes y)
+    (fun _ hp => (Nat.mem_primesLE.mp (mem_filter.mp hp).1).2) rfl (y+1)
+    (fun p hp => Nat.lt_succ_of_le (Nat.mem_primesLE.mp (mem_filter.mp hp).1).1)
+    D dp Q room (fun d => thetaError x (5*(d*k))) (fun d hd _ => by
+      have dv : d∣modulus y := Nat.dvd_of_mem_divisors hd
+      have cop := modulus_coprime y
+      exact marked_remainder first x y k d (kc.of_dvd_left dv) ((cop.1.of_dvd_right dv).mul_right kos)
+        ((cop.2.of_dvd_right dv).mul_right kf) (Nat.mul_pos (Nat.pos_of_mem_divisors hd) kp))
+  dsimp only [s] at h
+  rw [marked_mass] at h
+  simpa only [markedSieve,companionSieve,Nat.cast_add,Nat.cast_one] using h
+
+#print axioms marked_mass
+#print axioms marked_remainder
+#print axioms marked_rosser
+end
+end CunninghamChain.ThreeFactor

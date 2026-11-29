@@ -1,0 +1,49 @@
+import CunninghamThreeFactorMultiplicity
+import ChenTheorem.Lemma9.LinearSieve.DensityInterval
+
+/-! Reciprocal totient mass of a band between two fixed powers. -/
+namespace CunninghamChain.ThreeFactor
+open Filter Real Finset Chen.LinearSieve
+open scoped Classical
+noncomputable section
+
+theorem band_mass_upper {a b : ℕ} (ha : 2≤a) (hab : a≤b) {ε : ℝ} (positive : 0<ε) :
+    ∀ᶠ h : ℕ in atTop,
+      (∑ q∈band h a b,(q.totient:ℝ)⁻¹) ≤ log ((b:ℝ)/a)+ε := by
+  have eps : 0<exp ε-1 := sub_pos.mpr (one_lt_exp_iff.mpr positive)
+  obtain ⟨W,_,upper⟩ := eventually_sieveIntervalProduct_le _ eps
+  filter_upwards [eventually_ge_atTop (max W 3)] with h hh
+  have hW : W≤h := (le_max_left ..).trans hh
+  have hi : 3≤h := (le_max_right ..).trans hh
+  have hp : 0<h := by omega
+  have aPos : 0<a := by omega
+  have bPos : 0<b := by omega
+  let K := band h a b
+  have spec (q : ℕ) (hq : q∈K) : q.Prime ∧ h^a<q ∧ q≤h^b := by
+    obtain ⟨pr,lo,up⟩ := (mem_band hp).mp hq
+    exact ⟨pr,lt_of_le_of_ne lo (fun eq => Nat.Prime.not_prime_pow ha (eq ▸ pr)),up.le⟩
+  have lower : h≤h^a := Nat.le_self_pow aPos.ne' h
+  have odd (q : ℕ) (hq : q∈K) : 2<q := by have := (spec q hq).2.1; omega
+  have pos (q : ℕ) (hq : q∈K) : 0<1-primeDensity q :=
+    sub_pos.mpr (primeDensity_bounds (spec q hq).1 (odd q hq)).2
+  have eq : K.filter (fun q => h^a<q ∧ q≤h^b)=K :=
+    filter_eq_self.mpr (fun q hq => (spec q hq).2)
+  have bound := upper (h^a) (h^b) (hW.trans lower) (Nat.pow_le_pow_right hp hab)
+    K (fun q hq => (spec q hq).1) odd
+  rw [sieveIntervalProduct,eq] at bound
+  have mul := log_le_log (prod_pos (fun q hq => inv_pos.mpr (pos q hq))) bound
+  rw [log_prod (fun q hq => (inv_pos.mpr (pos q hq)).ne')] at mul
+  have hl : log (h:ℝ)≠0 := (log_pos (by exact_mod_cast (show 1<h by omega))).ne'
+  have cancel : log ((h^b:ℕ):ℝ)/log ((h^a:ℕ):ℝ)=(b:ℝ)/a := by
+    simp only [Nat.cast_pow,log_pow]
+    field_simp
+  rw [cancel,show 1+(exp ε-1)=exp ε by ring,log_mul (exp_pos _).ne'
+    (div_ne_zero (by exact_mod_cast bPos.ne') (by exact_mod_cast aPos.ne')),log_exp,add_comm] at mul
+  refine le_trans (sum_le_sum (fun q hq => ?_)) mul
+  rw [log_inv,←primeDensity_apply]
+  have := log_le_sub_one_of_pos (pos q hq)
+  linarith
+
+#print axioms band_mass_upper
+end
+end CunninghamChain.ThreeFactor

@@ -1,0 +1,38 @@
+import CunninghamThreeFactorSieveCover
+import CunninghamThreeBandCalibration
+
+/-! Lower and upper Rosser counts at the four fixed levels. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Chen.LinearSieve Finset
+open scoped Classical
+noncomputable section
+
+theorem main_lower (first : Bool) {h : ℕ} (hh : 2≤h) :
+    (scale h:ℝ)/4*coefficient false h 23 - distributionError (scale h) (h^23) ≤
+      siftedMass first (scale h) (cut h) 1 := by
+  have high : 1<h^23 := (Nat.le_self_pow (by decide) h).trans_lt' (by omega)
+  have hb := (marked_rosser first (scale h) (cut h) 1 (h^23) (h^23:ℕ)
+    (by exact_mod_cast high) le_rfl (by decide) (by simp) (by simp) (by simp)).1
+  simp only [Nat.totient_one,Nat.cast_one,inv_one,mul_one] at hb
+  have loss := error_sum_subset (cut h) (h^23) (thetaError (scale h)) (thetaError_nonneg _)
+  exact (sub_le_sub_left loss _).trans hb
+
+theorem middle_upper (first : Bool) {h a b j : ℕ} (hh : 6≤h) (ha : 6≤a) (bj : b+j=23) (jp : 0<j) :
+    bandCharge first h a b ≤ (scale h:ℝ)/4*coefficient true h j*
+      (∑ q∈band h a b,(q.totient:ℝ)⁻¹)+distributionError (scale h) (h^23) := by
+  have hp : 0<h := by omega
+  have level : 1<h^j := (Nat.le_self_pow jp.ne' h).trans_lt' (by omega)
+  apply band_upper first (scale h) (cut h) (h^j) (h^23) (h^j:ℕ) (by exact_mod_cast level) le_rfl
+  intro k hk
+  obtain ⟨pr,lo,hi⟩ := (mem_band hp).mp hk
+  have start : h^6≤h^a := Nat.pow_le_pow_right hp ha
+  have grow := Nat.le_self_pow (by decide : 6≠0) h
+  refine ⟨pr,by omega,by unfold cut;omega,?_⟩
+  calc
+    h^j*k ≤ h^j*h^b := Nat.mul_le_mul_left _ hi.le
+    _ = h^23 := by rw [←pow_add,add_comm,bj]
+
+#print axioms main_lower
+#print axioms middle_upper
+end
+end CunninghamChain.ThreeFactor

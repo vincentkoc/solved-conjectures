@@ -1,0 +1,67 @@
+import CunninghamThreeFactorSquareMass
+import CunninghamMarkedBandBounds
+import CunninghamSuccessorMass
+
+/-! Square-divisibility and distribution errors at x=h^48. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Finset Filter Real
+open scoped Classical
+noncomputable section
+
+theorem square_scale {h a b : ℕ} (hh : 2≤h) (ab : b+4≤2*a)
+    (aBound : 2*a≤48) (bBound : b≤44) :
+    h^b*((2*scale h+1)/(h^a)^2+1)≤4*h^44 := by
+  have hp : 0<h := by omega
+  have xPos : 0<h^48 := pow_pos hp _
+  have eq : h^48=h^(48-2*a)*h^(2*a) := by rw [←pow_add];congr 1;omega
+  have div : (2*scale h+1)/(h^a)^2≤3*h^(48-2*a) := by
+    rw [←pow_mul, Nat.mul_comm a 2]
+    apply (Nat.div_le_div_right (show 2*scale h+1≤3*h^48 by unfold scale;omega)).trans
+    rw [eq,←mul_assoc,Nat.mul_div_cancel _ (pow_pos hp _)]
+  have power : h^b*h^(48-2*a)≤h^44 := by
+    rw [←pow_add]
+    exact Nat.pow_le_pow_right hp (by omega)
+  have tail := Nat.pow_le_pow_right hp bBound
+  calc
+    _ ≤ h^b*(3*h^(48-2*a)+1) := Nat.mul_le_mul_left _ (by omega)
+    _ ≤ _ := by nlinarith only [power,tail]
+
+theorem square_band_scale (first : Bool) {h a b : ℕ} (hh : 2≤h) (ab : b+4≤2*a)
+    (aBound : 2*a≤48) (bBound : b≤44) :
+    (∑ q∈band h a b,∑ p∈squareSeeds first (scale h) q,log p) ≤
+      4*(h:ℝ)^44*log (scale h) := by
+  refine (square_band_mass first (scale h) h a b (by omega)).trans ?_
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast square_scale hh ab aBound bBound)
+    (log_natCast_nonneg _)
+
+theorem distribution_room (A : ℝ) : ∀ᶠ h : ℕ in atTop,
+    ((5*h^23:ℕ):ℝ) ≤ sqrt (scale h)/log (scale h)^A := by
+  have c : 0<(5* (48:ℝ)^A)⁻¹ := by positivity
+  have grow := (isLittleO_log_rpow_rpow_atTop (s:=1) A (by norm_num)).bound c
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually grow,eventually_ge_atTop (2:ℕ)] with h hs hh
+  have hp : 0<(h:ℝ) := by exact_mod_cast (show 0<h by omega)
+  have lp : 0<log h := log_pos (by exact_mod_cast (show 1<h by omega))
+  have logx : log (scale h)=48*log h := by simp [scale,log_pow]
+  have sq : sqrt (scale h)=(h:ℝ)^24 := by
+    change sqrt ((h^48:ℕ):ℝ)=_
+    push_cast
+    rw [show (48:ℕ)=24*2 by decide,pow_mul,sqrt_sq (pow_nonneg hp.le _)]
+  have hb : (log h)^A ≤ (5*(48:ℝ)^A)⁻¹ * h := by
+    simpa only [Real.rpow_one,Real.norm_eq_abs,abs_of_nonneg (Real.rpow_nonneg lp.le A),
+      abs_of_pos hp] using hs
+  rw [sq,logx,mul_rpow (by norm_num) lp.le]
+  have bound : 5*((48:ℝ)^A * (log h)^A) ≤ h := by
+    have den : 0<5*(48:ℝ)^A := by positivity
+    rw [←one_div,div_mul_eq_mul_div,one_mul,le_div_iff₀ den] at hb
+    linarith only [hb]
+  apply (le_div_iff₀ (by positivity)).mpr
+  push_cast
+  calc
+    _ = (h:ℝ)^23 * (5*((48:ℝ)^A * (log h)^A)) := by ring
+    _ ≤ (h:ℝ)^23*h := mul_le_mul_of_nonneg_left bound (pow_nonneg hp.le _)
+    _ = _ := by ring
+
+#print axioms square_band_scale
+#print axioms distribution_room
+end
+end CunninghamChain.ThreeFactor
