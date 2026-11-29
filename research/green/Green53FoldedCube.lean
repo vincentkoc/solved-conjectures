@@ -7,7 +7,8 @@ namespace Green53FoldedCube
 
 /-- The Walsh character associated to a set of coordinates. -/
 def character {J : Type*} (S : Finset J) (x : J → F) : ℝ := ∏ j∈S,spin (x j)
-private theorem char_add {J : Type*} (S : Finset J) (x y : J → F) :
+/-- Walsh characters convert addition into multiplication. -/
+theorem char_add {J : Type*} (S : Finset J) (x y : J → F) :
     character S (x+y)=character S x*character S y := by
   have add (u v : F) : spin (u+v)=spin u*spin v := by
     rw [spin_add]; by_cases h : v=0 <;> simp [spin,h]
@@ -89,7 +90,8 @@ private theorem char_sq {J : Type*} (S : Finset J) (x : J → F) : character S x
   have point (a : F) : spin a*spin a=1 := by by_cases h : a=0 <;> norm_num [spin,h]
   simp [character,←prod_mul_distrib,point]
 
-private theorem orthogonal {J : Type*} [Fintype J] [DecidableEq J] (S T : Finset J) :
+/-- Distinct Walsh characters are orthogonal for counting measure on the binary cube. -/
+theorem orthogonal {J : Type*} [Fintype J] [DecidableEq J] (S T : Finset J) :
     (∑ x : J → F,character S x*character T x)=if S=T then (Fintype.card (J → F):ℝ) else 0 := by
   classical
   by_cases eq : S=T
@@ -241,3 +243,5 @@ end Green53FoldedCube
 #print axioms Green53FoldedCube.folded_inertia
 #print axioms Green53FoldedCube.folded_independent_bound
 #print axioms Green53FoldedCube.strict_layers_card
+#print axioms Green53FoldedCube.char_add
+#print axioms Green53FoldedCube.orthogonal
