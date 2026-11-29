@@ -1,0 +1,51 @@
+import Green51EffectivePartitionConcentration
+import Green51BalancedPartitionFrequencies
+
+/-! # Uniform concentration for all balanced labelled colourings -/
+
+open scoped Pointwise
+
+open Finset Real Green50Downsets Green51PartitionFailure Green51ColouredSubbases
+open scoped Classical Pointwise
+namespace Green51PartitionConcentration
+
+noncomputable def balanced_event {n L : ℕ} (A : Finset (Cube n)) (P : (Fin L → Finset (Cube n)) → Prop) : ℝ :=
+  (((balanced_words A L).filter (fun f => P (word_parts A f))).card:ℝ)/(balanced_words A L).card
+
+theorem balanced_event_eq {n L : ℕ} (A : Finset (Cube n)) (f : A → Fin L)
+    (ok : f∈balanced_words A L) (P : (Fin L → Finset (Cube n)) → Prop) :
+    balanced_event A P=perm_fraction A (fun g => P (fun i => relabel_cell A g (word_cell f i))) := by
+  classical
+  let R := fun w : A → Fin L => P (word_parts A w)
+  have good := (mem_filter.mp ok).2
+  have q : quota_words f=balanced_words A L := by
+    ext w
+    simp only [quota_words,balanced_words,mem_filter,mem_univ,true_and]
+    constructor <;> intro h i
+    · exact (h i).symm.trans (good i)
+    · exact (good i).trans (h i).symm
+  have cells (g : Equiv.Perm A) : (fun i => relabel_cell A g (word_cell f i))=word_parts A (f ∘ g) := by
+    funext i
+    simp only [relabel_cell,word_parts,shuffle_word_cell]
+  calc balanced_event A P=( ((quota_words f).filter R).card:ℝ)/(quota_words f).card := by
+         rw [q]
+         unfold balanced_event
+         congr 2
+       _ = perm_fraction A (fun g => R (f ∘ g)) := (uniform_word_fraction A f R).symm
+       _ = _ := by
+         congr 1
+         funext g
+         rw [cells]
+
+theorem effective_balanced_words {n L : ℕ} (hn : 1 ≤ n) (A : Finset (Cube n)) (hl : 2 ≤ L)
+    (room : 2*L ≤ A.card) (budget : 2*L^2*(n+1)^5 ≤ 2^n) :
+    balanced_event A (fun C : Fin L → Finset (Cube n) => has_error A C (sampling_error n L)) ≤ exp (-(n:ℝ)) := by
+  obtain ⟨f,hf⟩ := balanced_word_exists A (by omega : 0 < L)
+  rw [balanced_event_eq A f hf]
+  exact effective_shuffle hn A (word_cell f) hl room (mem_filter.mp hf).2 budget
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.balanced_event
+#print axioms Green51PartitionConcentration.balanced_event_eq
+#print axioms Green51PartitionConcentration.effective_balanced_words

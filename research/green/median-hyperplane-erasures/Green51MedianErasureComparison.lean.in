@@ -1,0 +1,57 @@
+import Green51MedianPartitionBudget
+import Green51MedianPopulationScales
+
+/-! # Comparison of the median erasure budget with uncoloured popularity -/
+
+open scoped Pointwise
+
+open Green51UnevenAddresses
+open scoped Classical
+namespace Green51PartitionConcentration
+
+noncomputable def median_budget (n L : ℕ) : ℕ := Nat.findGreatest (median_permits n L) (2^n)
+
+theorem attained_median {n L : ℕ} (hn : 40 ≤ n) (hl : 2 ≤ L)
+    (budget : 2*L^2*(n+1)^5 ≤ 2^n) : median_permits n L (median_budget n L) := by
+  classical
+  have slack := (scale_allowance hn hl budget).trans (allowance_below_population hn)
+  have ok : median_permits n L 0 := by
+    apply sufficient_median (by omega) hl budget
+    simp only [Nat.cast_zero,mul_zero,zero_mul,zero_add]
+    unfold sampling_error
+    linarith only [slack,sq_nonneg (L:ℝ)]
+  exact Nat.findGreatest_spec (Nat.zero_le _) ok
+
+theorem median_comparison {n L : ℕ} (hn : 40 ≤ n) (hl : 2 ≤ L)
+    (budget : 2*L^2*(n+1)^5 ≤ 2^n) :
+    |2*(median_budget n L:ℝ)*(L:ℝ)^2-value n 1| ≤ 17*(2:ℝ)^n/((n:ℝ)+1)^2 := by
+  classical
+  let J := median_budget n L
+  let e := sampling_error n L
+  have allow : e+2*(L:ℝ)^2+1 ≤ 17*(2:ℝ)^n/((n:ℝ)+1)^2 := scale_allowance hn hl budget
+  have er : 0 ≤ e := by dsimp [e,sampling_error];positivity
+  have ll : 1 ≤ (L:ℝ)^2 := by
+    have ll' : (1:ℝ) ≤ (L:ℝ) := by exact_mod_cast (show 1≤L by omega)
+    nlinarith only [ll',sq_nonneg ((L:ℝ)-1)]
+  have feasible : median_permits n L J := attained_median hn hl budget
+  have upper : (2*(J:ℝ)+1)*(L:ℝ)^2-e < (value n 1:ℝ)+1 := by
+    by_contra! high
+    have bad := necessary_median (by omega) hl budget feasible (m:=value n 1+1) (by simpa using high)
+    omega
+  have lower : (value n 1:ℝ) ≤ 2*((J:ℝ)+1)*(L:ℝ)^2+e := by
+    by_cases cap : J+1 ≤ 2^n
+    · have no : ¬median_permits n L (J+1) :=
+        Nat.findGreatest_is_greatest (Nat.lt_succ_self J) cap
+      by_contra! h
+      exact no (sufficient_median (by omega) hl budget (by simpa [e] using h.le))
+    · have ge : (2:ℝ)^n ≤ J := by exact_mod_cast (show 2^n ≤ J by omega)
+      have high := (population_range (by omega : 32≤n)).2.trans ge
+      nlinarith only [high,er,mul_le_mul_of_nonneg_left ll (show 0≤2*((J:ℝ)+1) by positivity)]
+  change |2*(J:ℝ)*(L:ℝ)^2-value n 1| ≤ _
+  exact abs_le.mpr ⟨by linarith only [allow,lower],by nlinarith only [upper,allow,ll]⟩
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.median_budget
+#print axioms Green51PartitionConcentration.attained_median
+#print axioms Green51PartitionConcentration.median_comparison
