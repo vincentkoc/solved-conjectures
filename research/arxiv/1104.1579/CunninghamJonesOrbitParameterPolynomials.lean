@@ -57,7 +57,8 @@ private theorem minus_endpoint (r : ℕ) :
     rw [show 2*(r+1)+4=(2*r+4)+2 by omega,orbitPolynomial]
     simp only [eval_add,eval_mul,eval_X]; linarith
 
-private theorem interior_root {b : ℤ} (sgn : b=1 ∨ b= -1) (r : ℕ) :
+/-- Each odd orbit polynomial of index at least three has a real root of magnitude below one. -/
+theorem orbit_interior_root {b : ℤ} (sgn : b=1 ∨ b= -1) (r : ℕ) :
     ∃ x : ℝ, |x|<1 ∧ ((orbitPolynomial b (2*r+3)).map (Int.castRingHom ℝ)).IsRoot x := by
   let P := orbitPolynomial b (2*r+3)
   let Q := P.map (Int.castRingHom ℝ)
@@ -92,12 +93,13 @@ theorem finite_orbit_power_parameters {b : ℤ} (sgn : b=1 ∨ b= -1) (r d : ℕ
   by_contra h
   have div := dvd_of_infinite_eval_dvd_eval (polynomial_shape b (2*r+3)).1
     (P:=X^d-1) (by simpa using h)
-  obtain ⟨x,hx,root⟩ := interior_root sgn r
+  obtain ⟨x,hx,root⟩ := orbit_interior_root sgn r
   have bad := eval_eq_zero_of_dvd_of_eval_eq_zero (Polynomial.map_dvd (Int.castRingHom ℝ) div) root
   have eq : x^d=1 := by simpa [sub_eq_zero] using bad
   have strict : |x|^d < 1 := pow_lt_one₀ (abs_nonneg _) hx hd.ne'
   rw [←abs_pow,eq,abs_one] at strict
   exact (lt_irrefl _ strict)
 
+#print axioms orbit_interior_root
 #print axioms finite_orbit_power_parameters
 end CunninghamChain.JonesShiftedFour

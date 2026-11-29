@@ -5,7 +5,8 @@ import CunninghamJonesFourthOrderFamily
 namespace CunninghamChain.JonesShiftedFour
 open Polynomial ArithmeticFunction
 
-private theorem evaluation_pair {k s : ℕ} {b : ℤ} (edge : (s:ℤ)=k+b) (n : ℕ) :
+/-- Polynomial specialization recovers both consecutive integer orbit coordinates. -/
+theorem evaluation_pair {k s : ℕ} {b : ℤ} (edge : (s:ℤ)=k+b) (n : ℕ) :
     (orbitPolynomial b n).eval (k:ℤ)=((orbit k s n).1:ℤ) ∧
     (orbitPolynomial b (n+1)).eval (k:ℤ)=((orbit k s n).2:ℤ) := by
   induction n with
@@ -159,7 +160,8 @@ private theorem all_bounded_orbits {B m : ℕ} (hm : boundedFourth B m) :
   unfold cubic
   rw [←pr,←W,show u-1=k by omega,Nat.mul_comm u k]
 
-private theorem bounded_orbit {B m : ℕ} (hm : boundedFourth B m)
+/-- Outside the cubic family, a reducible witness yields a bounded depth and parameter divisibilities. -/
+theorem bounded_orbit {B m : ℕ} (hm : boundedFourth B m)
     (out : ∀ u, 1<u → cubic u ≠ m) :
     ∃ k s n d : ℕ, 1<k ∧ 1<s ∧ (s=k+1 ∨ s+1=k) ∧ 2≤n ∧ n<d ∧ d≤B ∧
       product k s n=m ∧ ((orbit k s n).2:ℤ)∣(k:ℤ)^d-1 ∧ ((orbit k s n).1:ℤ)∣(k:ℤ)^d+1 := by
@@ -185,6 +187,8 @@ theorem finite_noncubic_bounded (B : ℕ) :
   · left; exact membership (by exact_mod_cast h : (s:ℤ)=(k:ℤ)+1) (u:=(orbit k s n).1) (v:=(orbit k s n).2) rfl dv du
   · right; exact membership (by omega : (s:ℤ)=(k:ℤ)+(-1)) (u:=(orbit k s n).1) (v:=(orbit k s n).2) rfl dv du
 
+#print axioms evaluation_pair
+#print axioms bounded_orbit
 #print axioms finite_noncubic_bounded
 
 private theorem no_depth_two {k s : ℕ} (hk : 1<k) (hs : 1<s) (edge : s=k+1 ∨ s+1=k) :
