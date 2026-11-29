@@ -1,0 +1,33 @@
+import HosoyaFifthTowerJointDensity
+import HosoyaFifthTowerOrdinary
+
+/-! Ordinary relative densities for the three earlier divisor tests together
+with every positive fifth-power level. -/
+namespace Arxiv.«2211.10788».FifthTowerJoint
+open Filter Topology PrimaryObstructions Erdos478.GapDensity
+open scoped Classical
+
+/-- The first fifth-power loss after passing all earlier tests. -/
+theorem ordinary_fresh (e : ℕ) :
+    Tendsto (share (fresh e)) atTop (𝓝 ((11/450)*(1/125)^e)) :=
+  fresh_of_pit degree_one_prime_ideal_theorem e
+
+theorem ordinary_trunc (r : ℕ) :
+    Tendsto (share (combined r)) atTop (𝓝 (13/36+(55/2232)*(1-(1/125)^r))) :=
+  combined_of_pit degree_one_prime_ideal_theorem r
+
+/-- The union of the original three tests and the full fifth-power tower
+excludes exactly 287/744 of rational primes in relative natural density. -/
+theorem ordinary_all : Tendsto (share allTests) atTop (𝓝 (287/744)) :=
+  all_of_single_density degree_one_prime_ideal_theorem FifthTower.ordinary_fifth_tower
+
+theorem ordinary_missing {c : ℝ} (lt : c<287/744) :
+    ∀ᶠ X in atTop, c<share CubicDensity.missesBoth X := by
+  filter_upwards [ordinary_all.eventually_const_lt lt] with X h
+  exact h.trans_le (share_mono (fun _ p result => excludes p result) X)
+
+#print axioms ordinary_fresh
+#print axioms ordinary_trunc
+#print axioms ordinary_all
+#print axioms ordinary_missing
+end Arxiv.«2211.10788».FifthTowerJoint
