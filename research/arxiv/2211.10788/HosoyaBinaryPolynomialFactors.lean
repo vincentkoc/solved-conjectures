@@ -7,7 +7,7 @@ open Finsupp Polynomial
 noncomputable section
 variable {K : Type*} [Field K] [CharZero K]
 
-private def polyMoment (w : K →₀ K[X]) (n : ℕ) : K :=
+def polyMoment (w : K →₀ K[X]) (n : ℕ) : K :=
   w.sum fun x f => x^n*f.eval (n:K)
 
 omit [CharZero K] in
@@ -20,7 +20,7 @@ private theorem poly_single (a : K) (p : K[X]) (n : ℕ) :
     polyMoment (single a p) n=a^n*p.eval (n:K) :=
   sum_single_index (by simp)
 
-private theorem coefficients_match {a b : K →₀ K[X]} (h : ∀ n : ℕ, polyMoment a n=polyMoment b n)
+theorem coefficients_match {a b : K →₀ K[X]} (h : ∀ n : ℕ, polyMoment a n=polyMoment b n)
     {u : K} (nu : u≠0) : a u=b u := by
   classical
   let s := insert u (a.support ∪ b.support)

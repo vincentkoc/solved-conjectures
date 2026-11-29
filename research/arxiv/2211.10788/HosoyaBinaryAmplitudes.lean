@@ -47,7 +47,7 @@ theorem binet_progression (r d n : ℕ) :
   simp only [plusAmp,minusAmp,pow_add,pow_mul]
   ring
 
-private theorem neg_amplitude_ratio (r : ℕ) :
+theorem neg_amplitude_ratio (r : ℕ) :
     -(plusAmp r/minusAmp r) = B/A^r := by
   have ae : A*phi=conjugate := by unfold A conjugate; linear_combination phi_eq
   have a0 : A≠0 := fun e => conj_ne (by simp [←ae,e])
