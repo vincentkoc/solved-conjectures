@@ -1,0 +1,49 @@
+import HosoyaOddEulerValues
+import HosoyaOddInfiniteProduct
+import HosoyaTowerOrdinaryDensity
+
+/-! Ordinary odd-primary Euler products and the one-sided bound for missing Hosoya divisors. -/
+namespace Arxiv.«2211.10788».OddHosoyaAction
+open Filter Topology PrimaryObstructions Erdos478.GapDensity
+open scoped Classical
+noncomputable section
+
+theorem ordinary_first_loss {l : ℕ} [Fact l.Prime] (odd : Odd l) (e : ℕ) :
+    Tendsto (share (firstLoss l e)) atTop (𝓝 ((1/(l:ℝ)^2)*(1/(l:ℝ)^3)^e)) :=
+  share_of_mean degree_one_prime_ideal_theorem _ _ (first_loss_mean odd e _)
+
+/-- The union of finite-depth exclusions at a finite set of odd auxiliary primes. -/
+theorem ordinary_truncated_euler (s : Finset Nat.Primes) (odd : ∀ l∈s, Odd l.val) (r : ℕ) :
+    Tendsto (share (boundedFailure s r)) atTop (𝓝 (1-∏ l∈s, (1-truncMass l.val r))) := by
+  rw [←finite_euler_value degree_one_prime_ideal_theorem s odd r]
+  exact ordinary_finite_density s r
+
+/-- Taking every positive power at each prime of the finite auxiliary set gives a finite Euler product. -/
+theorem ordinary_tower_euler (s : Finset Nat.Primes) (odd : ∀ l∈s, Odd l.val) :
+    Tendsto (share (towerFailure s)) atTop (𝓝 (1-∏ l∈s, (1-fullMass l.val))) := by
+  rw [←tower_euler_value degree_one_prime_ideal_theorem s odd]
+  exact ordinary_tower_density s
+
+/-- A single odd prime l, tested at all powers, excludes l/(l³−1) of rational primes. -/
+theorem ordinary_single_tower (l : Nat.Primes) (odd : Odd l.val) :
+    Tendsto (share (towerFailure {l})) atTop (𝓝 (l.val/((l.val:ℝ)^3-1))) := by
+  have h := ordinary_tower_euler {l} (by simpa using odd)
+  simpa [fullMass] using h
+
+/-- Every constant strictly below the odd Euler exclusion bound is eventually
+exceeded by the prime share of divisors absent from both diagonals. -/
+theorem missing_lower_odd_product {c : ℝ}
+    (hc : c<1-∏' l : OddPrime, (1-fullMass l.val.val)) :
+    ∀ᶠ X : ℕ in atTop, c < share (fun p =>
+      (∀ n, ¬p∣lucasFibonacciSum n) ∧ ∀ n, ¬p∣lowerNeighborAtAddTwo n) X := by
+  obtain ⟨s,odd,hs⟩ := finite_set_above hc
+  rw [←tower_euler_value degree_one_prime_ideal_theorem s odd] at hs
+  exact ordinary_missing_lower s hs
+
+#print axioms ordinary_first_loss
+#print axioms ordinary_truncated_euler
+#print axioms ordinary_tower_euler
+#print axioms ordinary_single_tower
+#print axioms missing_lower_odd_product
+end
+end Arxiv.«2211.10788».OddHosoyaAction
