@@ -1,0 +1,35 @@
+# Green 33 · how many interval scales can account for a basis?
+
+Partition a set $A\subseteq\mathbb Z/N$ of size $k$ into parts $A_i$. Choose $t$ lengths $L_s\ge2$. Each length must satisfy either $2L_s\mid N$ or $20000L_s\le N$. For any chosen length $L$, a pair of parts qualifies if some translate $I$ of $[0,L)$ satisfies
+$$
+ 300|A_i||A_j|\le301L,\qquad 300|(A_i+A_j)\cap I|\ge299L .
+$$
+Let $H$ count the distinct residues in the union of **all** sums $A_i+A_j$ from qualifying pairs. A pair may use any translate at any listed length. Its outputs outside that translate count too. Cells may overlap. The partition is held fixed across the lengths. The finite bound is
+$$
+ 2^{t+1}H+k^2\le2^t k^2 .
+$$
+Thus, at $k/\sqrt N\to\sqrt2$, a fixed menu of $t$ lengths can account for at most $1-2^{-t}+o(1)$ of the group. Applied to an ordinary basis, this forces at least $2^{-t}-o(1)$ of the residues to use other pairs in **every** representation. The bound applies to prime orders when the listed lengths satisfy the short-cell condition. [Finite and normalized bounds](Green33IntervalScaleBudget.lean)
+
+There is a quantitative consequence when the number of unaccounted residues is small. If $k^2\le2N+B$ and $N-H\le h$, then $k^2\le 2^t(B+2h)$. In particular $B\le Ck$, $h\le Dk$ and $k>0$ imply $k\le (C+2D)2^t$. A growing construction in these linear budgets therefore needs at least $\log_2 k-O_{C,D}(1)$ lengths when $C+2D>0$. A construction can also use pairs which qualify on no interval. Green's original question allows all ordinary representations. [Budget theorem](Green33IntervalScaleBudget.lean) · [Green's problem 33](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.33)
+
+## One cut for every translate at a given length
+
+For $2L\mid N$ use the character with phase increment $\pi/L$. The uniform measure on each cell has first Fourier coefficient of modulus at least $2/\pi$ and second coefficient zero. Over an arbitrary modulus round $N/(2L)$ down to the nearest available frequency from below. When $N\ge20000L$, the resulting first coefficient has modulus at least $5/8$ and the second at most $1/500$. The same character works for all origins, including intervals crossing zero. [Exact spectrum](Green33IntervalCellCut.lean) · [Frequency rounding](Green33IntervalRoundedCells.lean)
+
+Under the two counting hypotheses, a test of modulus at most one differs by less than $1/74$ between the normalized rectangle of inputs and the uniform cell. The factors' mean phases multiply. The product of the first coefficient magnitudes exceeds $9/16$, while the product at the second harmonic is below $1/64$. For a unit phase variable with moments $m_1,m_2$, the centered second moment gives $2|m_1|^2\le1+|m_2|$. If both arms have $|m_1|>3/4$, both then have $|m_2|>1/8$. If both have $|m_1|\le3/4$, their first product is too small. Every qualifying pair therefore crosses the same cut. The notebook previously used these two harmonics to distinguish integer probability factors in Green 28. Here the finite input-pair and target counts supply the discrepancy estimate. [Finite tests](Green33IntervalPhaseTests.lean) · [Rectangle cut](Green33IntervalCellCut.lean) · [Green 28 Fourier argument](GREEN-28-FOURIER-SEPARATION.md)
+
+Each arm receives one bit per length. Pairs with the same signature across all lengths cannot qualify. Each of the $H$ residues uses at least two different ordered inputs whose signatures differ, obtained by swapping its summands. If $n_b$ is the number of elements of $A$ with signature $b$, the number of available ordered inputs is $k^2-\sum_b n_b^2$. Cauchy–Schwarz gives $2^t\sum_b n_b^2\ge k^2$. This counts the entire union even when several pairs qualify on the same translate. [Signature count](Green33IntervalSignatureCount.lean)
+
+## Sharpness at a single length
+
+Take the radix set $A=[0,p)\cup\{p,2p,\ldots,p^2\}$, with the first interval as one part and the positive multiples as singletons. For $N\ge p(p+1)$ the two pieces are disjoint, $k=2p$, and each of the $p$ positive length-$p$ blocks is a complete rectangle. They contribute $p^2=k^2/4$ distinct residues. For $p\ge2$ and $N\ge20000p$ the global bound proves equality after **all** qualifying pairs are included. These are ordinary radix digits. Nathanson discusses exact unique representations by digit systems in the nonnegative integers, and cyclic tiling theory studies exact factorizations of finite cyclic groups. [Radix proof](Green33IntervalRadixBasis.lean) · [Nathanson](https://arxiv.org/abs/1301.6208) · [Malikiosis on cyclic tilings](https://doi.org/10.1017/fms.2022.14)
+
+At $N=p(p+1)$ this set is an exact ordinary basis. The omitted zero block lies in $A+A$ since $0\in A$. Its normalized size tends to $2$ and the certified fraction is $p/(p+1)\to1$, attaining the lower coefficient $2$ for almost complete coverage at one length. At $N=2p^2$ the same set has normalized size exactly $\sqrt2$ and certifies exactly half the group for large $p$. This second example establishes sharpness for arbitrary sets at the critical size. The existence of Green bases at the critical size remains open. [Finite saturation and basis](Green33IntervalRadixBasis.lean) · [One-scale limiting obstruction](Green33IntervalScaleBudget.lean)
+
+## Pinned statement and checks
+
+The theorem `green_iff_multiscale_ceiling` is an equivalence with the original frequent quantifier over positive cyclic orders, ordinary sumset equality and absolute size tolerance. At each witness, for **every** partition and admissible finite menu simultaneously, the certified density is at most $1-2^{-t}+\varepsilon$. The module imports the pinned Green declaration and checks its type directly against `OrdinaryLimit`. The equivalence is proved without using the conjecture as a proof. [Checked comparison](Green33IntervalScaleBudget.lean) · [Pinned source](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/33.lean)
+
+Lean 4.33.1 compiled and independently kernel-replayed eight notebook modules. All 47 public declarations in the six new modules reported only the standard axioms. [Replay instructions](../README.md#replay)
+
+Exhaustive enumeration at $N=8$ checked all 21,147 partitions of all subsets at lengths two and four. Exactly 5,300 partitions had a qualifying sum, and the largest two-length union had seven residues. Fourteen further cases checked the radix cardinalities, positive blocks and the stated cover or half-density identities. The live duplicate check covered the DeepMind problem and statement PR, Left to Solve, Open Math Agents and the notebook. Codex assisted with the formalization. [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/1589) · [Statement PR](https://github.com/google-deepmind/formal-conjectures/pull/3613) · [Left to Solve](https://lefttosolve.com/api/problems/Green33.green_33) · [Open Math Agents](https://github.com/lefttosolve2/open-math-agents/issues?q=%22Green33%22+%22interval%22+%22partition%22)
