@@ -1,0 +1,46 @@
+import HosoyaThousandPrecedingShifts
+import Solution
+
+/-! Unconditional density and support for independently translated gcds. -/
+namespace Arxiv.«2211.10788».SignedPrimeGcd
+open Finset Filter Topology CunninghamChain
+
+private theorem distribution_input : PrimeSeedSieve.BombieriVinogradov :=
+  PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov
+
+theorem ordinary_signed_limit (F : Finset Test) (ok : good F) :
+    Tendsto (frequency F) atTop (𝓝 (mass F)) := mass_limit distribution_input F ok
+
+theorem ordinary_signed_support (F : Finset Test) (ok : good F) :
+    (0 < mass F ↔ (localUnits F (testModulus F)).Nonempty) ∧
+    ((witnesses F).Infinite ↔ (localUnits F (testModulus F)).Nonempty) :=
+  factorial_joint_test distribution_input F ok
+
+theorem ordinary_signed_return_test (F : Finset Test) (ok : good F) {A : ℕ}
+    (ap : 0<A) (ret : A∣Nat.fib A) (covered : ∀ q : ℕ,q.Prime → q≤(signedShifts F).card → q∣A)
+    (pad : ∀ t∈F,t.k^2∣A) :
+    (0 < mass F ↔ (localUnits F A).Nonempty) ∧ ((witnesses F).Infinite ↔ (localUnits F A).Nonempty) :=
+  joint_support_iff distribution_input F ok ap ret covered pad
+
+theorem ordinary_affine_prime_necessity {b d : ℕ} (C : Finset ℤ) (dp : 0<d)
+    (inf : {p : ℕ | p.Prime ∧ (lucasFibonacciSum (b+d*p)).Prime}.Infinite) :
+    0 < mass (affineTests b d C) := prime_values_require_joint_mass distribution_input C dp inf
+
+theorem ordinary_preceding_window (b h : ℕ) {d : ℕ} (dp : 0<d) :
+    let N := 2*(h+2)
+    let F := affineTests b d (preceding N)
+    let pass := ∃ a<N.factorial,a.Coprime N.factorial ∧ N.factorial.Coprime (lucasFibonacciSum (b+d*a))
+    (0 < mass F ↔ pass) ∧ ((witnesses F).Infinite ↔ pass) :=
+  preceding_window_density distribution_input b h dp
+
+theorem ordinary_thousand_preceding :
+    0 < mass (affineTests 0 1 (preceding 1000)) ∧
+    (witnesses (affineTests 0 1 (preceding 1000))).Infinite := thousand_preceding_prime_inputs distribution_input
+
+#print axioms ordinary_signed_limit
+#print axioms ordinary_signed_support
+#print axioms ordinary_signed_return_test
+#print axioms ordinary_affine_prime_necessity
+#print axioms ordinary_preceding_window
+#print axioms ordinary_thousand_preceding
+end Arxiv.«2211.10788».SignedPrimeGcd
