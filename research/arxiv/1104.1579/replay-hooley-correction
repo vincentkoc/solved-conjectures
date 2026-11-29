@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Replay the Cunningham correction under the canonical Hooley hypothesis."""
+
+import argparse
+from graphlib import TopologicalSorter
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import tomllib
+from urllib.request import urlopen
+
+
+PORT = "bb3b4fff6bb0210a0f94fc535bf9adbf46ecc55a"
+MATHLIB = "0df444a360eaa60ab8c11dca51a86af692955474"
+FC = "f606af160664c5a10952e9a957b100a1cd45bbeb"
+SOURCE_DIGEST = "0c3136a1e286e4a5f2669c7fc342e8ef7dc5946e3b22def480b6310383f805ba"
+URL = f"https://codeload.github.com/KitaKen1/simultaneous-primitive-roots/tar.gz/{PORT}"
+IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([^\s/]+)", re.M)
+ENDPOINT = "CunninghamCanonicalHooleyCorrection"
+EXTERNAL_ROOTS = ("SimultaneousPrimitiveRoots.Artin.FormalConjectures",
+                  "PrimeNumberTheoremAnd.Erdos970.MertensClassical")
+TEMPLATES = ("CunninghamSeriesMertensCorrection", "CunninghamHooleyExceptionTransfer",
+             "CunninghamHooleyArtinDensity", ENDPOINT)
+
+
+KERNEL = """import LeanChecker
+#eval show IO Unit from do
+  let some target ← IO.getEnv "CUNNINGHAM_REPLAY_MODULE" | throw (IO.userError "missing module")
+  let some paths ← IO.getEnv "LEAN_PATH" | throw (IO.userError "missing Lake environment")
+  Lean.initSearchPath (← Lean.findSysroot) (System.SearchPath.parse paths)
+  replayFromImports ((target.splitOn ".").foldl Lean.Name.str .anonymous)
+"""
+
+
+def module_path(name):
+    return Path(*name.split(".")).with_suffix(".lean")
+
+
+def extract_closure(archive, root):
+    prefix = f"simultaneous-primitive-roots-{PORT}/lean/"
+    entries = {}
+    for member in archive:
+        if member.isfile() and member.name.startswith(prefix) and member.name.endswith(".lean"):
+            rel = member.name[len(prefix):].removeprefix("vendor/").removeprefix("ported/")
+            name = rel[:-5].replace("/", ".")
+            if name in entries:
+                raise ValueError(f"ambiguous module {name}")
+            entries[name] = member
+    settings = archive.extractfile(prefix + "lakefile.toml").read()
+    if hashlib.sha256(settings).hexdigest() != "3be95fbd8e47609460c0238e4cf03a5bc87c5a04a7e4f8f55c614b3ada5f3976":
+        raise ValueError("the external Lean package settings differ from the audited pin")
+    config = tomllib.loads(settings.decode())
+    options = {lib["name"]: lib.get("leanOptions", {}) for lib in config["lean_lib"]}
+    graph, hashes = {}, {}
+
+    def visit(name):
+        if name in graph:
+            return
+        data = archive.extractfile(entries[name]).read()
+        hashes[name] = hashlib.sha256(data).hexdigest()
+        source = root / module_path(name)
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(data)
+        graph[name] = [dep for dep in IMPORT.findall(data.decode()) if dep in entries]
+        for dep in graph[name]:
+            visit(dep)
+
+    for name in EXTERNAL_ROOTS:
+        visit(name)
+    manifest = "".join(f"{name} {hashes[name]}\n" for name in sorted(hashes))
+    if len(graph) != 522 or hashlib.sha256(manifest.encode()).hexdigest() != SOURCE_DIGEST:
+        raise ValueError("the external source closure differs from the audited pin")
+    return TopologicalSorter(graph).static_order(), config["leanOptions"], options
+
+
+def verify_fc_sources(fc, notebook, env):
+    sources = list(notebook.rglob("*.lean"))
+    paths = [str(notebook), *sorted({str(p.parent) for p in sources}), env["LEAN_SRC_PATH"]]
+    resolver = env | {"LEAN_SRC_PATH": os.pathsep.join(paths)}
+    upstream, seen = set(), set()
+    while sources:
+        source = sources.pop()
+        if source in seen:
+            continue
+        seen.add(source)
+        for line in subprocess.check_output(["lean", "--src-deps", source], text=True, env=resolver).splitlines():
+            dependency = Path(line).resolve()
+            if dependency.is_relative_to(fc) and not dependency.is_relative_to(fc / ".lake"):
+                upstream.add(dependency)
+                sources.append(dependency)
+    tree = subprocess.check_output(["git", "ls-tree", "-r", FC], text=True).splitlines()
+    expected = {line.split("\t", 1)[1]: line.split()[2] for line in tree}
+    for path in upstream:
+        data = path.read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if actual != expected.get(str(path.relative_to(fc))):
+            raise ValueError(f"Formal Conjectures source differs from its pin: {path.relative_to(fc)}")
+    required = {"FormalConjectures/Arxiv/1104.1579/CunninghamChain.lean",
+                "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean", "FormalConjecturesUtil.lean"}
+    if not required <= {str(p.relative_to(fc)) for p in upstream}:
+        raise ValueError("canonical sources missing from replay closure")
+    print(f"Verified {len(upstream)} recursive Formal Conjectures sources.", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="use the pinned port source archive offline")
+    args = parser.parse_args()
+    fc = Path.cwd()
+    manifest = json.loads((fc / "lake-manifest.json").read_text())
+    version = subprocess.check_output(["lean", "--version"], text=True)
+    if "version 4.33.1," not in version or not any(
+        p["name"] == "mathlib" and p.get("rev") == MATHLIB for p in manifest["packages"]
+    ):
+        parser.error("run from the pinned Formal Conjectures checkout in its Lake environment")
+    topic = Path(__file__).resolve().parent
+
+    with tempfile.TemporaryDirectory(prefix="cunningham-hooley-") as directory:
+        work = Path(directory)
+        port = work / "port"
+        port.mkdir()
+        if args.archive:
+            compressed = args.archive.read_bytes()
+        else:
+            with urlopen(URL, timeout=120) as response:
+                compressed = response.read()
+        # Random source lookups in the closure should not repeatedly decompress the archive.
+        with tarfile.open(fileobj=io.BytesIO(gzip.decompress(compressed)), mode="r:") as archive:
+            order, defaults, options = extract_closure(archive, port)
+        env = os.environ.copy()
+        for var in ("LEAN_PATH", "LEAN_SRC_PATH"):
+            env[var] = os.pathsep.join([str(port), env[var]])
+        for name in order:
+            flags = defaults | options.get(name.split(".")[0], {})
+            rel = module_path(name)
+            print(f"Checking {name}", flush=True)
+            subprocess.run(["lean", *[f"-D{k}={str(v).lower()}" for k, v in flags.items()],
+                            "-o", rel.with_suffix(".olean"), rel], cwd=port, env=env, check=True)
+            print(f"Replaying {name}", flush=True)
+            subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, check=True,
+                           env=env | {"CUNNINGHAM_REPLAY_MODULE": name})
+
+        notebook = work / "notebook"
+        research = notebook / "research/arxiv/1104.1579"
+        research.mkdir(parents=True)
+        names = ("CunninghamBatemanHorn", "CunninghamSelbergSieve", "CunninghamSingularSeriesGrowth",
+                 "CunninghamPrimeDirichletMass", "CunninghamHooleyResidualFactors",
+                 "CunninghamHooleyDyadicBands", "CunninghamPrimeProgressionBand",
+                 "CunninghamSmallPowerBand", "CunninghamHooleyCorrectionMass",
+                 "CunninghamHooleyPowerTest", "CunninghamArtinDyadicWeights",
+                 "CunninghamSeriesExceptionalBand", "CunninghamSeriesExceptionalMass",
+                 "CunninghamSeriesFiniteExpansion", "CunninghamSeriesIndexTailBound",
+                 "CunninghamSeriesIndexTightness", "CunninghamSeriesLogRemainders",
+                 "CunninghamSeriesNearPrimes", "CunninghamSeriesOrderExpansion",
+                 "CunninghamSeriesOrderTerms", "CunninghamSeriesPrimeBlocks")
+        for name in names:
+            shutil.copyfile(topic / (name + ".lean"), research / (name + ".lean"))
+        for name in TEMPLATES:
+            shutil.copyfile(topic / (name + ".lean.in"), research / (name + ".lean"))
+        runner = notebook / "scripts/replay-research"
+        runner.parent.mkdir()
+        shutil.copyfile(topic.parents[2] / "scripts/replay-research", runner)
+        verify_fc_sources(fc, notebook, env)
+        subprocess.run([sys.executable, "-u", runner, ENDPOINT], env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()
