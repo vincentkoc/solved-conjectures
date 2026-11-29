@@ -1,6 +1,6 @@
 import Green33ReducedResidueCount
 import CunninghamPrimePeriodSupply
-/-! Select a finite sieve in any fixed prime progression 1 modulo M. -/
+/-! Select a finite sieve in any fixed reduced prime progression. -/
 namespace Green33OrderSieve
 open Finset
 private theorem prime_totient_budget (S:Finset ℕ) (ok:∀ p∈S,p.Prime) :
@@ -27,12 +27,12 @@ private theorem prime_totient_budget (S:Finset ℕ) (ok:∀ p∈S,p.Prime) :
     have y:=mul_le_mul_of_nonneg_right scale tn
     nlinarith only [x,y,cap]
 
-/-- Prime divisors in one arbitrary reduced progression yield a period with arbitrarily small totient ratio. -/
-theorem sparse_period_modulus (M:ℕ) [NeZero M] {δ:ℝ} (pos:0<δ) :
-    ∃ S:Finset ℕ,(∀ p∈S,p.Prime ∧ p≡1 [MOD M]) ∧ ((period S).totient:ℝ)≤δ*period S := by
+/-- Any reduced residue class of primes has a finite product with arbitrarily small totient ratio. -/
+theorem sparse_period_class {M:ℕ} [NeZero M] (a:ℕ) (unit:IsUnit (a:ZMod M)) {δ:ℝ} (pos:0<δ) :
+    ∃ S:Finset ℕ,(∀ p∈S,p.Prime ∧ p≡a [MOD M]) ∧ ((period S).totient:ℝ)≤δ*period S := by
   classical
-  let f (p:ℕ):ℝ:=if p.Prime ∧ (p:ZMod M)=1 then (p:ℝ)⁻¹ else 0
-  have ns:¬Summable f := CunninghamChain.PrimePeriodSupply.progression_reciprocals (1:ZMod M) isUnit_one
+  let f (p:ℕ):ℝ:=if p.Prime ∧ (p:ZMod M)=a then (p:ℝ)⁻¹ else 0
+  have ns:¬Summable f := CunninghamChain.PrimePeriodSupply.progression_reciprocals (a:ZMod M) unit
   have large:∃ T:Finset ℕ,δ⁻¹<∑ p∈T,f p := by
     by_contra! cap
     apply ns
@@ -40,10 +40,10 @@ theorem sparse_period_modulus (M:ℕ) [NeZero M] {δ:ℝ} (pos:0<δ) :
     intro p
     dsimp only [f];split <;> positivity
   obtain ⟨T,high⟩:=large
-  let S:Finset ℕ:=T.filter (fun (p:ℕ)=>p.Prime ∧ (p:ZMod M)=1)
-  have ok (p:ℕ) (hp:p∈S):p.Prime ∧ p≡1 [MOD M] := by
+  let S:Finset ℕ:=T.filter (fun (p:ℕ)=>p.Prime ∧ (p:ZMod M)=a)
+  have ok (p:ℕ) (hp:p∈S):p.Prime ∧ p≡a [MOD M] := by
     obtain ⟨_,pr,modulus⟩:=mem_filter.mp hp
-    exact ⟨pr,(ZMod.natCast_eq_natCast_iff p 1 M).mp (by simpa using modulus)⟩
+    exact ⟨pr,(ZMod.natCast_eq_natCast_iff p a M).mp (by simpa using modulus)⟩
   have sum_eq:(∑ p∈S,(p:ℝ)⁻¹)=∑ p∈T,f p := by simp [S,f,sum_filter]
   have budget:=prime_totient_budget S (fun p hp=>(ok p hp).1)
   rw [sum_eq] at budget
@@ -53,5 +53,11 @@ theorem sparse_period_modulus (M:ℕ) [NeZero M] {δ:ℝ} (pos:0<δ) :
   rw [←div_eq_mul_inv,div_le_iff₀ pos,mul_comm] at bound
   exact ⟨S,ok,bound⟩
 
+/-- Prime divisors in the progression one modulo M yield a period with arbitrarily small totient ratio. -/
+theorem sparse_period_modulus (M:ℕ) [NeZero M] {δ:ℝ} (pos:0<δ) :
+    ∃ S:Finset ℕ,(∀ p∈S,p.Prime ∧ p≡1 [MOD M]) ∧ ((period S).totient:ℝ)≤δ*period S :=
+  sparse_period_class 1 (by simpa using (isUnit_one : IsUnit (1:ZMod M))) pos
+
+#print axioms sparse_period_class
 #print axioms sparse_period_modulus
 end Green33OrderSieve
