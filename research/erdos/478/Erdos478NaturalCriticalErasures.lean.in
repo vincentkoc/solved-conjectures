@@ -1,0 +1,37 @@
+import Erdos478LogLogErasureWidth
+import Erdos478NaturalDensity
+
+/-! Unconditional ordinary-prime statements for critical and subcritical erasures. -/
+namespace Erdos478.CriticalErasures
+open Finset Filter Topology PrimeSpacing GapDensity
+open scoped Classical
+noncomputable section
+
+theorem positive_critical_diameter (b D : ℕ) {ε : ℝ} (ep : 0<ε) :
+    ∃ δ : ℝ, 0<δ ∧ δ≤1 ∧ ∀ᶠ X : ℕ in atTop,
+      primeFraction X (fun p => ¬survives b D p (width δ p))<ε :=
+  critical_width_quantile degree_one_prime_ideal_theorem b D ep
+
+theorem moving_erasure_density_one (H : ℕ → ℕ) (thin : Subcritical H) (b D : ℕ) :
+    Tendsto (fun X : ℕ =>
+      (((Nat.primesLE X).filter fun p =>
+        ∀ J ∈ ({Ico 1 (p/2),Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ), W.card≤b →
+            (∀ w∈W, ∀ x∈w, ∀ y∈w, x≤y+H p) →
+              let S := J \ W.biUnion id
+              (S.image (fun i => i.factorial % p)).card + D ≤ S.card).card:ℝ) / X.primeCounting)
+      atTop (𝓝 1) := by
+  apply (subcritical_density degree_one_prime_ideal_theorem H thin b D).congr
+  intro X
+  unfold primeFraction
+  congr 3
+
+theorem log_log_erasure_density_one (b D : ℕ) :
+    Tendsto (fun X => primeFraction X (fun p => survives b D p (logLogDiameter p))) atTop (𝓝 1) :=
+  subcritical_density degree_one_prime_ideal_theorem _ log_log_subcritical b D
+
+#print axioms positive_critical_diameter
+#print axioms moving_erasure_density_one
+#print axioms log_log_erasure_density_one
+end
+end Erdos478.CriticalErasures
