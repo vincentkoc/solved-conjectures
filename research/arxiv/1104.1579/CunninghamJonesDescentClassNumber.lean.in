@@ -1,0 +1,72 @@
+import CunninghamJonesDescentCubic
+
+/-! The Minkowski bound and the class number of the Jones descent field. -/
+namespace CunninghamChain.JonesCubicField
+open Polynomial NumberField Ideal
+noncomputable section
+
+theorem model_discriminant : model.discr = -459 := by
+  have hd : model.degree=3 := by rw [degree_eq_natDegree model_monic.ne_zero,model_degree]; rfl
+  rw [Polynomial.discr_of_degree_eq_three hd]
+  norm_num [model,coeff_sub,coeff_C_mul,coeff_X_pow,coeff_C,coeff_X]
+
+theorem field_discriminant_factor :
+    ∃ b : ℤ, -459=NumberField.discr FieldModel*b^2 := by
+  have deg : model.derivative.natDegree=model.natDegree-1 := by
+    rw [model_degree]; unfold model; simp only [derivative_sub,derivative_pow,derivative_X,derivative_C,
+      derivative_mul,zero_mul,mul_one,zero_add,sub_zero]
+    compute_degree!
+  have e := AdjoinRoot.discr_powerBasis_eq_discr model_monic deg
+  rw [model_discriminant] at e
+  exact NumberField.exists_eq_discr_mul_sq (AdjoinRoot.powerBasis model_monic.ne_zero) integral_h
+    (by exact_mod_cast e)
+
+private theorem minkowski_lt_seven :
+    (4/Real.pi)^InfinitePlace.nrComplexPlaces FieldModel *
+       ((Module.finrank ℚ FieldModel).factorial/(Module.finrank ℚ FieldModel : ℝ)^(Module.finrank ℚ FieldModel) *
+        Real.sqrt |(NumberField.discr FieldModel : ℝ)|) < 7 := by
+  obtain ⟨b,hb⟩ := field_discriminant_factor
+  have dvd : NumberField.discr FieldModel ∣ (-459 : ℤ) := ⟨_,hb⟩
+  have size : |NumberField.discr FieldModel| ≤ 459 := Int.le_of_dvd (by norm_num) ((abs_dvd _ _).mpr (dvd_neg.mp dvd))
+  have realSize : |(NumberField.discr FieldModel : ℝ)| ≤ 459 := by exact_mod_cast size
+  have root : Real.sqrt |(NumberField.discr FieldModel : ℝ)| < 22 := by
+    apply (Real.sqrt_lt' (by norm_num : (0:ℝ)<22)).mpr
+    linarith
+  have dim := InfinitePlace.card_add_two_mul_card_eq_rank FieldModel
+  rw [dimension] at dim
+  have places : InfinitePlace.nrComplexPlaces FieldModel≤1 := by omega
+  have scale : (4/Real.pi)^InfinitePlace.nrComplexPlaces FieldModel ≤ (4/3:ℝ) := by
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp places with h|h
+    · rw [h,pow_zero]; norm_num
+    · rw [h,pow_one]
+      exact (div_le_div_iff₀ Real.pi_pos (by norm_num)).mpr (by linarith [Real.pi_gt_three])
+  rw [dimension]
+  norm_num only [Nat.factorial, Nat.cast_ofNat, Nat.cast_one, Nat.cast_mul, mul_one] at *
+  calc
+    _ ≤ (4/3:ℝ)*(6/(3:ℝ)^3*Real.sqrt |(NumberField.discr FieldModel : ℝ)|) := by
+      convert! mul_le_mul_of_nonneg_right scale (show 0≤6/(3:ℝ)^3*Real.sqrt |(NumberField.discr FieldModel : ℝ)| by positivity) using 1; norm_num
+    _ < 7 := by linarith
+
+theorem principal_integers : IsPrincipalIdealRing (𝓞 FieldModel) := by
+  apply RingOfIntegers.isPrincipalIdealRing_of_isPrincipal_of_norm_le_of_isPrime
+  intro I hI bound
+  have n : (I:Ideal (𝓞 FieldModel)).absNorm < 7 := by exact_mod_cast bound.trans_lt minkowski_lt_seven
+  apply small_prime_principal V G W A Xcoord _ _ _ V_times_G (by rfl) W_cube Xcoord_cubic hI
+  · exact Nat.pos_of_ne_zero (absNorm_ne_zero_iff_mem_nonZeroDivisors.mpr I.property)
+  · omega
+  · rw [absNorm_span_singleton,norm_V]; decide
+  · rw [absNorm_span_singleton,norm_G]; decide
+  · rw [absNorm_span_singleton,norm_W]; decide
+
+theorem class_number_one : NumberField.classNumber FieldModel=1 :=
+  NumberField.classNumber_eq_one_iff.mpr principal_integers
+
+theorem unit_rank_one : Module.finrank ℤ (Additive (𝓞 FieldModel)ˣ)=1 := by
+  obtain ⟨b,hb⟩ := field_discriminant_factor
+  apply RingOfIntegers.finrank_additive_units_of_discr_neg dimension
+  nlinarith [sq_nonneg b]
+
+#print axioms class_number_one
+#print axioms unit_rank_one
+end
+end CunninghamChain.JonesCubicField

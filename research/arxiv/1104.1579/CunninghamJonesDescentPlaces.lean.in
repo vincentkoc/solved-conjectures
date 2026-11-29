@@ -1,0 +1,71 @@
+import CunninghamJonesDescentFactors
+
+/-! The sole bad rational prime in the two-descent and its unique place upstairs. -/
+namespace CunninghamChain.JonesCubicDescent
+open WeierstrassCurve.Affine JonesCubicCurve NumberField Ideal IsDedekindDomain WithZero
+noncomputable section
+def atThree := {v : HeightOneSpectrum (𝓞 ℚ) | (3 : 𝓞 ℚ) ∈ v.asIdeal}
+
+private theorem integral_bound (v : HeightOneSpectrum (𝓞 ℚ)) (z : ℤ) :
+    v.valuation ℚ (z:ℚ) ≤ 1 := by
+  simpa only [map_intCast] using v.valuation_le_one (K:=ℚ) (z:𝓞 ℚ)
+
+private theorem low_discr (v : HeightOneSpectrum (𝓞 ℚ)) (h : v∉atThree) :
+    exp (-1:ℤ) ≤ v.valuation ℚ curve.f.discr := by
+  have sf : Squarefree (17:𝓞 ℚ) := by
+    have z : Squarefree (17:ℤ) := Int.squarefree_natAbs.mp (by exact (by decide : Nat.Prime 17).squarefree)
+    simpa using z.map (Rat.ringOfIntegersEquiv.symm : ℤ ≃+* 𝓞 ℚ).toMulEquiv
+  have prime : exp (-1:ℤ) ≤ v.valuation ℚ (17:ℚ) := by
+    simpa only [map_ofNat] using v.exp_neg_one_le_valuation_algebraMap (K:=ℚ) (v.notMem_pow_two_of_squarefree sf)
+  have unit : v.valuation ℚ (3:ℚ)=1 := by
+    simpa only [map_ofNat] using (v.valuation_eq_one_iff_notMem (K:=ℚ) (r:=3)).mpr h
+  rw [curve_discriminant,show (-4131:ℚ)= -(3^5*17) by norm_num,Valuation.map_neg,map_mul,map_pow,unit,one_pow,one_mul]
+  exact prime
+
+theorem bad_places : curve.discBadPrimes (𝓞 ℚ)=atThree := by
+  ext v
+  constructor
+  · rintro (((bad|bad)|bad)|bad)
+    · by_contra no
+      exact bad (low_discr v no)
+    · exact (not_lt_of_ge (show v.valuation ℚ curve.a₂ ≤ 1 from by simp [curve]) bad).elim
+    · exact (not_lt_of_ge (show v.valuation ℚ curve.a₄ ≤ 1 from by simpa [curve] using integral_bound v 6) bad).elim
+    · exact (not_lt_of_ge (show v.valuation ℚ curve.a₆ ≤ 1 from by simpa [curve] using integral_bound v (-11)) bad).elim
+  · intro three
+    refine Or.inl (Or.inl (Or.inl ?_))
+    change ¬exp (-1:ℤ) ≤ v.valuation ℚ curve.f.discr
+    have mem : (-4131:𝓞 ℚ)∈v.asIdeal^2 := by
+      rw [show (-4131:𝓞 ℚ)=(3:𝓞 ℚ)^2*(-459) by norm_num]
+      exact (v.asIdeal^2).mul_mem_right _ (Ideal.pow_mem_pow three 2)
+    have q := (HeightOneSpectrum.intValuation_le_pow_iff_mem v (-4131:𝓞 ℚ) 2).mpr mem
+    have e : v.valuation ℚ (-4131:ℚ) ≤ exp (-2:ℤ) := by
+      rw [← show algebraMap (𝓞 ℚ) ℚ (-4131)=(-4131:ℚ) by rw [map_neg,map_ofNat],HeightOneSpectrum.valuation_of_algebraMap]
+      exact q
+    rw [curve_discriminant]
+    exact not_le.mpr (e.trans_lt (exp_lt_exp.mpr (by decide)))
+
+abbrev above (p : curve.f.Factors) := HeightOneSpectrum.primesAbove (𝓞 ℚ) (integers p) atThree
+
+theorem above_iff (p : curve.f.Factors) (v : HeightOneSpectrum (integers p)) :
+    v∈above p ↔ (3:integers p)∈v.asIdeal := by
+  rw [above,HeightOneSpectrum.mem_primesAbove_iff]
+  change (algebraMap (𝓞 ℚ) (integers p) 3)∈v.asIdeal ↔ _
+  rw [map_ofNat]
+
+theorem single_above (p : curve.f.Factors) : (above p).Subsingleton := by
+  obtain ⟨u,a,pr,cube⟩ := three_generator p
+  have mx := ((span_singleton_prime pr.ne_zero).mpr pr).isMaximal (by simpa using pr.ne_zero)
+  have eq (v : HeightOneSpectrum (integers p)) (h : v∈above p) :
+      span {u}=v.asIdeal := by
+    apply mx.eq_of_le v.isPrime.ne_top
+    apply (span_singleton_le_iff_mem _).mpr
+    apply v.isPrime.mem_of_pow_mem 3
+    rw [cube]
+    exact v.asIdeal.mul_mem_right _ ((above_iff p v).mp h)
+  intro v hv t ht
+  exact HeightOneSpectrum.ext ((eq v hv).symm.trans (eq t ht))
+
+#print axioms bad_places
+#print axioms single_above
+end
+end CunninghamChain.JonesCubicDescent
