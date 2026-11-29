@@ -10,13 +10,13 @@ open scoped Pointwise Classical
 variable {G K:Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
   [AddCommGroup K] [Fintype K] [DecidableEq K]
 
-/-- The phase in every fiber is integral. Using the same signs for the
-leading and constant terms gives inverse-scale error at every chosen fiber. -/
-theorem real_readout (A:Finset G) (c:G) (stable:reflectedPart A c=A)
+/-- One sign pattern approximates every fiber. All integer readouts are
+congruent to the negative of the basis cardinality modulo the quotient order. -/
+theorem real_readout_congruent (A:Finset G) (c:G) (stable:reflectedPart A c=A)
     (π:G→+K) (onto:Function.Surjective π) (half:∀ z:K,∃ u,u+u=z) (non:1 < Fintype.card K)
     (v W:ℝ) (wn:0 ≤ W) (big:W+2 ≤ v)
     (mass:(A.card:ℝ)^2-2*Fintype.card G+4*(univ\(A+A)).card+4+|(A.card:ℝ)-(v:ℝ)^2| ≤ W) :
-    ∃ S:Finset (Freq K),∀ a:K,∃ z:ℤ,‖(z:ℂ)-v*mask (pattern S) a-mask (offset half S) a‖ ≤
+    ∃ S:Finset (Freq K),∀ a:K,∃ z:ℤ,(Fintype.card K:ℤ)∣z+A.card ∧ ‖(z:ℂ)-v*mask (pattern S) a-mask (offset half S) a‖ ≤
       (Fintype.card (Freq K)*((W+2)/2))/v := by
   classical
   obtain ⟨w,center⟩:=half (π c)
@@ -40,12 +40,25 @@ theorem real_readout (A:Finset G) (c:G) (stable:reflectedPart A c=A)
     simp_rw [coeff_real A c stable π w center]
     push_cast
     exact centered_inversion A π w a
-  refine ⟨z,?_⟩
+  refine ⟨z,⟨(pop A π w a:ℤ),by dsimp [z];ring⟩,?_⟩
   have point (j:Freq K):|x j-pattern S j*v-offset half S j| ≤ (W+2)/2/v := by
     simpa only [offset,pat,f,neg_div,sub_neg_eq_add] using rate j
   have err:=mask_error x (pattern S) (offset half S) v _ point a
   rw [data] at err
   convert err using 1 <;> push_cast <;> ring
+
+/-- The phase in every fiber is integral. Using the same signs for the
+leading and constant terms gives inverse-scale error at every chosen fiber. -/
+theorem real_readout (A:Finset G) (c:G) (stable:reflectedPart A c=A)
+    (π:G→+K) (onto:Function.Surjective π) (half:∀ z:K,∃ u,u+u=z) (non:1 < Fintype.card K)
+    (v W:ℝ) (wn:0 ≤ W) (big:W+2 ≤ v)
+    (mass:(A.card:ℝ)^2-2*Fintype.card G+4*(univ\(A+A)).card+4+|(A.card:ℝ)-(v:ℝ)^2| ≤ W) :
+    ∃ S:Finset (Freq K),∀ a:K,∃ z:ℤ,‖(z:ℂ)-v*mask (pattern S) a-mask (offset half S) a‖ ≤
+      (Fintype.card (Freq K)*((W+2)/2))/v := by
+  obtain ⟨S,all⟩:=real_readout_congruent A c stable π onto half non v W wn big mass
+  refine ⟨S,fun a=>?_⟩
+  obtain ⟨z,_,h⟩:=all a
+  exact ⟨z,h⟩
 
 /-- For a witness size within D of a v², a fixed odd prime divisor gives a
 Fourier approximation with error Oₚ((H+D+1)/v), uniform in all witnesses.
@@ -109,6 +122,7 @@ theorem class_readout (H a:ℕ) (ap:0 < a) {p:ℕ} (prime:p.Prime) (odd:Odd p) :
   refine ⟨C*(H+1),fun v high ex=>?_⟩
   simpa using readout H 0 v (a*v^2) (by simpa using high) (by omega) (by omega) ex
 
+#print axioms real_readout_congruent
 #print axioms real_readout
 #print axioms class_tube_readout
 #print axioms class_readout
