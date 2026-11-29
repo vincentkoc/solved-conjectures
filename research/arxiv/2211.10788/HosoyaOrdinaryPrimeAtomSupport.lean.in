@@ -1,0 +1,34 @@
+import HosoyaPrimeAtomSupport
+import HosoyaPrimeAtomPrimeValues
+import Solution
+
+/-! Positive atoms of the ordinary prime-input law are decidable by a
+finite reduced residue test. The case of gcd one has a modulo-twelve formula. -/
+namespace Arxiv.«2211.10788».PrimeGcdAtoms
+open ShiftedGcdLaw CunninghamChain
+noncomputable section
+
+private theorem distribution_input : PrimeSeedSieve.BombieriVinogradov :=
+  PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov
+
+theorem ordinary_uniform_atom_gap {A d : ℕ} (ap : 0<A) (ret : A∣Nat.fib A) (ev : 2∣A) (dp : 0<d) :
+    ∃ η : ℝ,0<η ∧ ∀ {c r k : ℕ},0<k → k^2∣A → (admissible A c r d k).Nonempty → η≤law c r d k :=
+  uniform_atom_gap distribution_input ap ret ev dp
+
+theorem ordinary_atom_support (c r d k : ℕ) (dp : 0<d) (kp : 0<k) :
+    (0<law c r d k ↔ (admissible (testModulus k) c r d k).Nonempty) ∧
+    ((witnesses c r d k).Infinite ↔ (admissible (testModulus k) c r d k).Nonempty) := by
+  obtain ⟨ap,ret,ev,pad⟩ := testModulus_spec kp
+  exact atom_support_iff distribution_input ap ret ev dp kp pad
+
+theorem ordinary_unit_support (c r d : ℕ) (dp : 0<d) :
+    (0<law c r d 1 ↔ ¬blocked c r d) ∧ ((witnesses c r d 1).Infinite ↔ ¬blocked c r d) := by
+  obtain ⟨pos,inf⟩ := atom_support_iff distribution_input (by decide : 0<12) (by decide) (by decide)
+    (c:=c) (r:=r) dp (by decide : 0<1) (by decide)
+  exact ⟨pos.trans (unit_test ..),inf.trans (unit_test ..)⟩
+
+#print axioms ordinary_uniform_atom_gap
+#print axioms ordinary_atom_support
+#print axioms ordinary_unit_support
+end
+end Arxiv.«2211.10788».PrimeGcdAtoms
