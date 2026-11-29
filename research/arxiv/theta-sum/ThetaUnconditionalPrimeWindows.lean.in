@@ -1,0 +1,54 @@
+import ThetaPrimeWindowPopulation
+import ThetaRealPrimeClassBV
+import Solution
+
+/-! Unconditional prime distribution for the original theta sum via the pinned BV proof. -/
+namespace Arxiv.«2501.03234».ThetaUnconditionalPrimeWindows
+open Filter Finset Real ThetaPrimeClassBV ThetaPrimeWindowPopulation
+open scoped Topology
+noncomputable section
+
+theorem ordinary : ThetaPrimeClassBV.Ordinary :=
+  _root_.BombieriVinogradov.bombieriVinogradov
+
+theorem same_statement : ThetaPrimeClassBV.Ordinary = _root_.BombieriVinogradov := rfl
+
+theorem all_real (k : ℕ) :
+    ∀ θ < (1/2:ℝ),∀ A ≥ (1:ℝ),∃ C > (0:ℝ),∀ x ≥ (3:ℝ),
+      ∑ q∈Icc 1 ⌊x^θ⌋₊, ⨆ a : (ZMod q)ˣ,
+        |(slopeCount k x q a:ℝ)-_root_.pi x/q.totient|≤C*x/(log x)^A :=
+  ThetaRealPrimeClassBV.slope ordinary k
+
+theorem slope_count_eq (k : ℕ) (x : ℝ) (q : ℕ) (a : ZMod q) :
+    slopeCount k x q a={p : ℕ | p.Prime ∧ (p:ZMod q)=a ∧ p≤x ∧
+      (k:ℤ)*p<Arxiv.«2501.03234».S p}.ncard := rfl
+
+theorem least (k : ℕ) {u t A : ℝ} (ht : 2<t) (hu : u<t) (hA : 0<A) :
+    ∃ K : ℝ,0<K ∧ ∀ᶠ Q : ℕ in atTop,∃ D ⊆ Icc 1 Q,(D.card:ℝ)≤K*Q/(log Q)^A ∧
+      ∀ q∈Icc 1 Q,q∉D → ∀ a : (ZMod q)ˣ,∃ p : ℕ,p.Prime ∧ (p:ZMod q)=a ∧
+        (k:ℤ)*p<S p ∧ (q:ℝ)^u<p ∧ (p:ℝ)≤(q:ℝ)^t :=
+  ThetaTypicalLeastPrime.original ordinary k ht hu hA
+
+theorem centered : ∃ B : ℝ,0<B ∧ ∀ t> (2:ℝ),∀ u<t,∀ A>(0:ℝ),
+    ∃ K : ℝ,0<K ∧ ∀ᶠ Q : ℕ in atTop,∃ D ⊆ Icc 1 Q,(D.card:ℝ)≤K*Q/(log Q)^A ∧
+      ∀ q∈Icc 1 Q,q∉D → ∀ a : (ZMod q)ˣ,∃ p : ℕ,p.Prime ∧ (p:ZMod q)=a ∧
+        |(S p:ℝ)/p-log p/2|<B*(1+log (log p))^2 ∧ (q:ℝ)^u<p ∧ (p:ℝ)≤(q:ℝ)^t :=
+  ThetaTypicalLeastPrime.centered ordinary
+
+theorem population (k : ℕ) {θ v A : ℝ} (hθ : θ<1/2) (hv : v<1) (hA : 0<A) :
+    ∃ K : ℝ,0<K ∧ ∀ᶠ X : ℕ in atTop,
+      let Q := ⌊(X:ℝ)^θ⌋₊
+      ∃ D⊆Icc 1 Q,(D.card:ℝ)≤K*Q/(log X)^A ∧
+        ∀ q∈Icc 1 Q,q∉D → ∀ a : (ZMod q)ˣ,
+          (X.primeCounting:ℝ)/(4*q.totient)≤(window (fun p => S p≤(k:ℤ)*p) X q a ((X:ℝ)^v)).card :=
+  level ordinary (ThetaWorstPrimeClasses.slope k) hθ hv hA
+
+#print axioms ordinary
+#print axioms same_statement
+#print axioms slope_count_eq
+#print axioms all_real
+#print axioms least
+#print axioms centered
+#print axioms population
+end
+end Arxiv.«2501.03234».ThetaUnconditionalPrimeWindows
