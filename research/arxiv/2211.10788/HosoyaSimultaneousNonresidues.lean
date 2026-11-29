@@ -5,7 +5,7 @@ import Mathlib
 namespace Arxiv.«2211.10788».PrimeObstruction
 open Finset
 
-private lemma nonsquare_residue (q : ℕ) (hp : q.Prime) (ho : q≠2) :
+lemma nonsquare_residue (q : ℕ) (hp : q.Prime) (ho : q≠2) :
     ∃ c : ℕ, c.Coprime q ∧ ¬IsSquare (c : ZMod q) := by
   let : Fact q.Prime := ⟨hp⟩
   obtain ⟨x,hx⟩ := FiniteField.exists_nonsquare (F := ZMod q) (by rwa [ZMod.ringChar_zmod_n])

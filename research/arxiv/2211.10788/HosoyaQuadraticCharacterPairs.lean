@@ -8,7 +8,7 @@ open Finset
 /-- The Jacobi symbol attached to an integer on representatives of reduced classes. -/
 def unitSymbol {M : ℕ} (a : ℤ) (u : (ZMod M)ˣ) : ℤ := jacobiSym a (u : ZMod M).val
 
-private theorem symbol_period {M : ℕ} {a : ℤ} (hd : 4*a.natAbs ∣ M) {m n : ℕ}
+theorem symbol_period {M : ℕ} {a : ℤ} (hd : 4*a.natAbs ∣ M) {m n : ℕ}
     (hm : Odd m) (hn : Odd n) (h : m ≡ n [MOD M]) : jacobiSym a m = jacobiSym a n := by
   rw [jacobiSym.mod_right a hm, jacobiSym.mod_right a hn]
   rw [show m % (4*a.natAbs) = n % (4*a.natAbs) from h.of_dvd hd]
@@ -24,7 +24,7 @@ theorem symbol_at_unit {M : ℕ} [NeZero M] {a : ℤ} (hd : 4*a.natAbs ∣ M)
   apply (ZMod.natCast_eq_natCast_iff ..).mp
   simp [ZMod.coe_unitOfCoprime]
 
-private lemma symbol_mul {M : ℕ} [NeZero M] {a : ℤ} (hd : 4*a.natAbs ∣ M)
+lemma symbol_mul {M : ℕ} [NeZero M] {a : ℤ} (hd : 4*a.natAbs ∣ M)
     (u v : (ZMod M)ˣ) : unitSymbol a (u*v) = unitSymbol a u * unitSymbol a v := by
   have h₂ : 2 ∣ M := dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 4) _) hd
   have hu := odd_unit h₂ u

@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Replay the Hosoya prime-character windows on the pinned Formal Conjectures toolchain."""
+
+import argparse
+from graphlib import TopologicalSorter
+import hashlib
+import os
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import tempfile
+from urllib.request import urlopen
+
+
+PINS = {
+    "Architect": ("hanwenzhu/LeanArchitect", "0f5bc0209ae02a7fb0cfe7d113d4094542cee221"),
+    "PrimeNumberTheoremAnd": ("AlexKontorovich/PrimeNumberTheoremAnd", "55270df807213fc3584523d09e0311d7dc073ff5"),
+}
+EXTERNAL = (
+    "Architect", "Architect.Attribute", "Architect.Basic", "Architect.CollectUsed",
+    "Architect.Command", "Architect.Content", "Architect.Load", "Architect.Output", "Architect.Tactic",
+    "PrimeNumberTheoremAnd.Fourier", "PrimeNumberTheoremAnd.Mathlib.Algebra.Notation.Support",
+    "PrimeNumberTheoremAnd.Mathlib.Analysis.Asymptotics.Asymptotics", "PrimeNumberTheoremAnd.SmoothExistence",
+    "PrimeNumberTheoremAnd.Sobolev", "PrimeNumberTheoremAnd.Wiener",
+)
+DIGEST = "f6e71b154bb61d1c7145f0d69df8771d1bd89697f905cac5638dcc97499b7b97"
+
+
+def external_sources(out, source_root, env):
+    paths = {name: Path(*name.split(".")).with_suffix(".lean") for name in EXTERNAL}
+    graph = TopologicalSorter()
+    digest = hashlib.sha256()
+    for name, rel in sorted(paths.items(), key=lambda item: item[1].parts):
+        repo, pin = PINS[name.split(".")[0]]
+        if source_root:
+            data = (source_root / rel).read_bytes()
+        else:
+            with urlopen(f"https://raw.githubusercontent.com/{repo}/{pin}/{rel}", timeout=45) as response:
+                data = response.read()
+        digest.update(rel.as_posix().encode() + b"\0" + hashlib.sha256(data).digest())
+        dest = out / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        imports = re.findall(rb"^(?:public )?(?:meta )?import (?:all )?([\w.]+)", data, re.M)
+        graph.add(name, *(dep.decode() for dep in imports if dep.decode() in paths))
+    if digest.hexdigest() != DIGEST:
+        raise ValueError("the 15 external source files differ from their audited pins")
+    for name in graph.static_order():
+        rel = paths[name]
+        subprocess.run(["lean", "-o", rel.with_suffix(".olean"), rel], cwd=out, env=env, check=True)
+        subprocess.run(["leanchecker", "-v", name], cwd=out, env=env, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sources", type=Path, help="read the 15 pinned sources from one local module root")
+    args = parser.parse_args()
+    fc = Path.cwd().resolve()
+    if not (fc / "FormalConjectures").is_dir() or not os.environ.get("LEAN_PATH"):
+        parser.error("run from the pinned Formal Conjectures checkout with lake env python3")
+
+    topic = Path(__file__).resolve().parent
+    notebook = topic.parents[2]
+    standard = runpy.run_path(str(notebook / "scripts/replay-research"))
+    sources = set((notebook / "research").rglob("*.lean"))
+    with tempfile.TemporaryDirectory(prefix="hosoya-window-characters-") as directory:
+        out = Path(directory).resolve()
+        bridge = out / "ThetaPNTCorollaries.lean"
+        note = topic.parent / "theta-sum/NATURAL-PRIME-MEAN.md"
+        blocks = re.findall(rb"^\x60\x60\x60lean\n(.*?)^\x60\x60\x60$", note.read_bytes(), re.M | re.S)
+        if len(blocks) != 1 or hashlib.sha256(blocks[0]).hexdigest() != "6800c1f2febe1aa3750a6b90097a84b398e38e2bcdef8f90b17bc522aea014c5":
+            raise ValueError("the checked theta progression adapter has changed")
+        bridge.write_bytes(blocks[0])
+        endpoint = out / "HosoyaOrdinaryWindowCharacters.lean"
+        endpoint.write_bytes((topic / (endpoint.name + ".in")).read_bytes())
+        sources.update([bridge, endpoint])
+        roots = sorted({str(source.parent) for source in sources})
+        env = os.environ.copy()
+        env["LEAN_SRC_PATH"] = os.pathsep.join([str(out), str(notebook), *roots, env["LEAN_SRC_PATH"]])
+        env["LEAN_PATH"] = os.pathsep.join([str(out), env["LEAN_PATH"]])
+        external_sources(out, args.sources, env)
+        order, dependencies, aliases = standard["dependency_order"]([endpoint], sources, fc, env)
+        if dependencies:
+            subprocess.run(["lake", "build", *dependencies], check=True)
+        for source in order:
+            print(f"Checking {source.stem}", flush=True)
+            standard["compile_proof"](source, out, env)
+            if source in aliases:
+                standard["compile_alias"](source, out, env)
+        standard["replay_kernel"](order, env)
+        print(f"Replayed 15 external modules and {len(order)} notebook modules.")
+
+
+if __name__ == "__main__":
+    main()
