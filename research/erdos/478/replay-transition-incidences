@@ -111,6 +111,8 @@ def collect(archives, src, roots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--with-entropy", action="store_true", help="also verify the factorial entropy estimates")
+    parser.add_argument("--with-phase-entropy", action="store_true",
+                        help="also verify conditional factorial entropy and the cyclic progression bounds")
     for label in PINS:
         parser.add_argument(f"--{label}-archive", type=Path, help=f"use an existing {label} source archive")
     args = parser.parse_args()
@@ -135,6 +137,8 @@ def main():
                     shutil.copyfileobj(response, dest)
             archives[label] = stack.enter_context(tarfile.open(path, "r:gz"))
         roots = (*ROOTS, "Erdos478FactorialEffectiveSupport") if args.with_entropy else ROOTS
+        if args.with_phase_entropy:
+            roots = (*roots, "Erdos478CanonicalProgressionImages")
         paths, graph = collect(archives, src, roots)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), os.environ["LEAN_PATH"]]))
 
