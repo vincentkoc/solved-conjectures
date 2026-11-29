@@ -1,0 +1,100 @@
+import CunninghamFiniteArtinClasses
+
+/-! Identify the dyadic finite-sieve constants for base two by uniqueness of
+relative prime density, including the endpoint convention in each count. -/
+namespace CunninghamChain.SeriesDeficit
+open SimultaneousPrimitiveRoots SimultaneousPrimitiveRoots.Artin Filter Finset Real
+open scoped Classical Topology
+noncomputable section
+
+theorem density_of_increments (A : Set ℕ) (sub : A ⊆ {p | p.Prime})
+    {d : ℝ} (nd : 0 ≤ d) (h : Tendsto (fun x : ℝ =>
+      ((upCount (· ∈ A) (2*x):ℝ) - upCount (· ∈ A) x) / (x/log x)) atTop (𝓝 d)) :
+    A.HasDensity d {p | p.Prime} := by
+  have cumulative : Tendsto (fun x : ℝ => (upCount (· ∈ A) x:ℝ)/upCount Nat.Prime x)
+      atTop (𝓝 d) := by
+    apply tendsto_div_of_dyadic (upCount_mono _) (upCount_mono _)
+      (fun _ => Nat.cast_nonneg _) (fun _ => Nat.cast_nonneg _) nd
+    · have ratio := h.div tendsto_dyadicPrimes one_ne_zero
+      rw [div_one] at ratio
+      apply ratio.congr'
+      filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
+      exact div_div_div_cancel_right₀ (div_ne_zero (by linarith : x ≠ 0) (log_pos hx).ne') _ _
+    · have pos := tendsto_dyadicPrimes.eventually (lt_mem_nhds (show (0:ℝ)<1 by norm_num))
+      filter_upwards [pos,eventually_gt_atTop (1:ℝ)] with x r hx
+      exact (div_pos_iff_of_pos_right (div_pos (by linarith) (log_pos hx))).mp r
+    · have ht : Tendsto (fun x : ℝ => (⌊x⌋₊.primeCounting:ℝ)) atTop atTop :=
+        tendsto_natCast_atTop_atTop.comp (Nat.tendsto_primeCounting.comp tendsto_nat_floor_atTop)
+      exact ht.congr fun x => by rw [←Nat.primesLE_card_eq_primeCounting];rfl
+  have idx : Tendsto (fun b : ℕ => (b:ℝ)-1) atTop atTop :=
+    (tendsto_atTop_add_const_right _ (-1) tendsto_natCast_atTop_atTop).congr fun b => by ring
+  apply (cumulative.comp idx).congr'
+  filter_upwards [eventually_ge_atTop 1] with b hb
+  unfold Set.partialDensity
+  rw [Set.inter_eq_self_of_subset_left sub]
+  have eq : (A ∩ Set.Iio b).ncard = upCount (· ∈ A) ((b:ℝ)-1) :=
+    SimultaneousPrimitiveRoots.FC.ncard_eq_upCount (· ∈ A) hb
+  rw [eq,
+    SimultaneousPrimitiveRoots.FC.ncard_eq_upCount Nat.Prime hb]
+  rfl
+
+def primeFactorsThrough (Y : ℕ) : Finset Nat.Primes :=
+  show Finset {q : ℕ // q.Prime} from Finset.subtype Nat.Prime (primesUpTo Y)
+
+@[simp] theorem mem_primeFactorsThrough (q : Nat.Primes) (Y : ℕ) :
+    q ∈ primeFactorsThrough Y ↔ q.val ≤ Y := by
+  change (⟨q.val,q.property⟩ : {n : ℕ // n.Prime}) ∈ Finset.subtype Nat.Prime (primesUpTo Y) ↔ _
+  rw [Finset.mem_subtype,mem_primesUpTo]
+  exact and_iff_right q.property
+
+theorem primeFactorsThrough_cofinal : Tendsto primeFactorsThrough atTop atTop := by
+  refine tendsto_atTop.mpr fun P => ?_
+  filter_upwards [eventually_ge_atTop (P.sup Subtype.val)] with Y top
+  intro q hq
+  exact (mem_primeFactorsThrough q Y).mpr ((Finset.le_sup (f:=Subtype.val) hq).trans top)
+
+private theorem count_eq_increment (Y : ℕ) {x : ℝ} (hx : 2 ≤ x) :
+    ((residueFreePrimes 2 (primesUpTo Y) x).card:ℝ) =
+      (upCount (· ∈ finiteArtinSet (primeFactorsThrough Y)) (2*x):ℝ) -
+        upCount (· ∈ finiteArtinSet (primeFactorsThrough Y)) x := by
+  rw [upCount_dyadic _ (by linarith)]
+  apply congrArg ((↑) : ℕ → ℝ)
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro p
+  constructor
+  · intro h
+    obtain ⟨r,pr,lo,_,tests⟩ := Finset.mem_filter.mp h
+    apply Finset.mem_filter.mpr
+    have hp : 2 < p := by exact_mod_cast hx.trans_lt lo
+    have nz : (2:ZMod p) ≠ 0 := fun z =>
+      Nat.not_dvd_of_pos_of_lt (by decide) hp ((ZMod.natCast_eq_zero_iff 2 p).mp z)
+    exact ⟨r,⟨pr,nz,fun q hq dv eq => tests q.val
+      (mem_primesUpTo.mpr ⟨q.property,(mem_primeFactorsThrough q Y).mp hq⟩) ⟨dv,eq⟩⟩,lo⟩
+  · intro h
+    obtain ⟨r,⟨pr,_,tests⟩,lo⟩ := Finset.mem_filter.mp h
+    apply Finset.mem_filter.mpr
+    have cap : (p:ℝ) ≤ 2*x := (Nat.cast_le.mpr (Nat.lt_succ_iff.mp (mem_range.mp r))).trans
+      (Nat.floor_le (by linarith))
+    refine ⟨r,pr,lo,cap,fun q hq obs => ?_⟩
+    obtain ⟨qp,top⟩ := mem_primesUpTo.mp hq
+    exact tests ⟨q,qp⟩ ((mem_primeFactorsThrough _ Y).mpr top) obs.1 obs.2
+
+theorem finite_dyadic_euler (Y : ℕ) :
+    Tendsto (fun x : ℝ => ((residueFreePrimes 2 (primesUpTo Y) x).card:ℝ) / (x/log x))
+      atTop (𝓝 (partialArtinProduct (primeFactorsThrough Y))) := by
+  obtain ⟨d,hd⟩ := exists_tendsto_residueFreePrimes (a:=2) (S:=primesUpTo Y) (by decide)
+    fun q hq => (mem_primesUpTo.mp hq).1
+  have nd : 0 ≤ d := ge_of_tendsto hd (by
+    filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
+    exact div_nonneg (Nat.cast_nonneg _) (div_pos (by linarith) (log_pos hx)).le)
+  have hcum := density_of_increments (finiteArtinSet (primeFactorsThrough Y)) (fun _ hp => hp.1) nd
+    (hd.congr' (by
+      filter_upwards [eventually_ge_atTop (2:ℝ)] with x hx
+      rw [count_eq_increment Y hx]))
+  rwa [tendsto_nhds_unique hcum (finite_artin_density _)] at hd
+
+#print axioms finite_dyadic_euler
+#print axioms primeFactorsThrough_cofinal
+end
+end CunninghamChain.SeriesDeficit
