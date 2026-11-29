@@ -1,0 +1,71 @@
+import Green51BalancedSubsetEvents
+
+/-! # Conditioning on a fixed count gives an almost uniform subset of the grid -/
+
+open scoped Pointwise
+
+open Green50Downsets Green51PartitionFailure Green51PartitionConcentration Finset Real
+open scoped Topology Pointwise Classical
+namespace Green51BalancedOmissions
+
+theorem balanced_level_atoms {n L : ℕ} (hl : 1 ≤ L) (b : ℕ) :
+    balanced_event univ (fun C : Fin L → Finset (Cube n) => (omitted_cells C).card=b)=
+      ∑ S∈(pair_space (Cube n) L).powersetCard b,balanced_atom S := by
+  rw [←balanced_event_atoms hl]
+  congr 1
+  funext C
+  exact propext ((mem_powersetCard.mpr ⟨filter_subset ..,·⟩) |> fun h => ⟨h,fun t => (mem_powersetCard.mp t).2⟩)
+
+theorem conditional_grid_bound {n L : ℕ} (hl : 1 ≤ L) (b : ℕ) (p : ℝ)
+    (E : Finset (Finset (Fin L × Cube n))) (inside : E⊆(pair_space (Cube n) L).powersetCard b)
+    (pos : 0 < balanced_event univ (fun C : Fin L → Finset (Cube n) => (omitted_cells C).card=b)) :
+    let U := pair_space (Cube n) L
+    let den := balanced_event univ (fun C : Fin L → Finset (Cube n) => (omitted_cells C).card=b)
+    |balanced_event univ (fun C => omitted_cells C∈E)/den-(E.card:ℝ)/(U.card.choose b)| ≤
+      2*balanced_grid_variation n L p/den := by
+  classical
+  intro U den
+  change 0 < den at pos
+  let A := U.powersetCard b
+  let f := fun S : Finset (Fin L × Cube n) => balanced_atom S
+  let T := balanced_grid_variation n L p
+  let v := mark_mass U.card b p
+  have sub : A⊆U.powerset := fun S hS => mem_powerset.mpr (mem_powersetCard.mp hS).1
+  have each (B : Finset (Finset (Fin L × Cube n))) (hB : B⊆A) :
+      |(∑ S∈B,f S)-(B.card:ℝ)*v| ≤ T := by
+    have h := balanced_event_bound hl B (hB.trans sub) p
+    rw [balanced_event_atoms hl] at h
+    have eq' : (∑ S∈B,mark_mass U.card S.card p)=(B.card:ℝ)*v := by
+      calc _ = ∑ _S∈B,v := sum_congr rfl fun S hS => by rw [(mem_powersetCard.mp (hB hS)).2]
+           _ = _ := by simp
+    rwa [←eq']
+  have denA : den=∑ S∈A,f S := balanced_level_atoms hl b
+  have apos : A.Nonempty := by
+    by_contra! h
+    rw [denA,h] at pos
+    simp at pos
+  have ap : 0<(A.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr apos)
+  let r : ℝ := E.card/A.card
+  have rnon : 0 ≤ r := by dsimp [r];positivity
+  have rle : r ≤ 1 := (div_le_one ap).mpr (by exact_mod_cast card_le_card inside)
+  have er := each E inside
+  have ar := each A Subset.rfl
+  rw [←denA] at ar
+  have cancel : r*((A.card:ℝ)*v)=(E.card:ℝ)*v := by dsimp [r];field_simp
+  have diff : |(∑ S∈E,f S)-r*den| ≤ 2*T := by
+    calc _ = |((∑ S∈E,f S)-(E.card:ℝ)*v)-r*(den-(A.card:ℝ)*v)| := by congr 1;rw [mul_sub,cancel];ring
+         _ ≤ |(∑ S∈E,f S)-(E.card:ℝ)*v|+|r*(den-(A.card:ℝ)*v)| := abs_sub _ _
+         _ ≤ T+1*T := by
+           rw [abs_mul,abs_of_nonneg rnon]
+           exact add_le_add er (mul_le_mul rle ar (abs_nonneg _) (by norm_num))
+         _ = _ := by ring
+  have ca : A.card=U.card.choose b := Finset.card_powersetCard _ _
+  rw [balanced_event_atoms hl,←ca]
+  change |(∑ S∈E,f S)/den-r| ≤ 2*T/den
+  rw [show (∑ S∈E,f S)/den-r=((∑ S∈E,f S)-r*den)/den by field_simp,abs_div,abs_of_pos pos]
+  exact div_le_div_of_nonneg_right diff pos.le
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.balanced_level_atoms
+#print axioms Green51BalancedOmissions.conditional_grid_bound
