@@ -1,0 +1,55 @@
+import Green51BalancedPartitionFailureLower
+import Green51BalancedPartitionFailureUpper
+import Green51RandomPartitionRates
+
+/-! # The probability that every candidate sumset flat fails -/
+
+open scoped Pointwise
+
+open Filter Real Green50Downsets Green51PopularBlockers Green51ColouredSubbases
+open scoped Topology
+namespace Green51PartitionFailure
+
+theorem random_balanced_law (L b t : ℕ → ℕ) (A : (n : ℕ) → Finset (Cube n))
+    (C : (n : ℕ) → Fin (L n) → Finset (A n)) (α β : ℝ) (bp : 0 < β) (ap : 0 ≤ α)
+    (gap : 2*β+α < log 2) (lp : ∀ᶠ n in atTop,0 < L n) (rank : ∀ᶠ n in atTop,1 ≤ b n)
+    (sub : Tendsto (fun n : ℕ => (b n:ℝ)/n) atTop (𝓝 0))
+    (col : Tendsto (fun n : ℕ => log (L n:ℝ)/n) atTop (𝓝 β))
+    (eras : Tendsto (fun n : ℕ => log ((t n:ℝ)+1)/n) atTop (𝓝 α))
+    (dense : ∀ᶠ n in atTop,2^n ≤ 2*(A n).card)
+    (sizes : ∀ᶠ n in atTop,∀ i,(C n i).card=balanced_quota (A n).card (L n) i) :
+    Tendsto (fun n : ℕ => log (-log (failure_fraction (A n) (C n) (b n) (t n)))/n) atTop
+      (𝓝 (log 2-2*β)) := by
+  have ⟨lo,hi⟩ := volume_rates L b β lp col sub
+  apply log_squeeze (u:=fun n => low_volume n (L n)) (v:=fun n => high_volume n (L n) (b n)) _ lo hi
+  have room := capacity_conditions L b β bp (by linarith) lp col sub
+  have fit := affordable_erasure L t (by linarith : α < log 2-2*β) lp eras lo
+  filter_upwards [room,fit,dense,rank,sizes,balanced_upper] with n equip cheap mass rk sz upper
+  obtain ⟨bn,cap,budget⟩ := equip
+  have cpos := cost_positive n (b n)
+  have hL : 2 ≤ L n := by omega
+  have ha : 0 < (A n).card := by omega
+  have lr : 0 < (L n:ℝ) := by exact_mod_cast (show 0<L n by omega)
+  have vp : 0 < colour_volume n (L n) := by unfold colour_volume;positivity
+  have lower := balanced_lower (t:=t n) bn (A n) ha (C n) sz cap
+  have high := upper (A n) mass (L n) (b n) (t n) hL rk (by omega) (C n) sz
+  refine ⟨by unfold low_volume;positivity,?_,?_⟩
+  · apply le_trans _ lower
+    apply exp_le_exp.mpr
+    have cp : (1:ℝ)≤cost n (b n) := by exact_mod_cast cpos
+    change -(4*(cost n (b n):ℝ)*colour_volume n (L n)) ≤
+      -(2*(cost n (b n)+1:ℝ))*colour_volume n (L n)
+    nlinarith only [mul_nonneg (sub_nonneg.mpr cp) vp.le]
+  · apply high.trans
+    apply exp_le_exp.mpr
+    have eq' : (2:ℝ)^n/(128*((n:ℝ)+1)*(L n:ℝ)^2) = 2*low_volume n (L n) := by
+      unfold low_volume colour_volume
+      have np : (n:ℝ)+1≠0 := by positivity
+      field_simp
+      <;> ring
+    rw [eq']
+    linarith only [cheap]
+
+end Green51PartitionFailure
+
+#print axioms Green51PartitionFailure.random_balanced_law
