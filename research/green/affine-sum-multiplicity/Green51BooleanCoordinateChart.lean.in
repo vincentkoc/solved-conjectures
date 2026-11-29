@@ -1,0 +1,74 @@
+import Green51AffineRareFrame
+import TCSlib.BooleanAnalysis.Basic
+
+/-! # Reading exact set cardinalities as Boolean influences in an arbitrary basis -/
+
+open scoped Pointwise
+
+open Finset BooleanAnalysis Green50Downsets Green51AffinePopularity
+open scoped Classical
+namespace Green51AffineInfluence
+
+def bit : Bool ≃ ZMod 2 where
+  toFun b := if b then 1 else 0
+  invFun x := decide (x=1)
+  left_inv := by decide
+  right_inv := by decide
+
+noncomputable def chart {n : ℕ} (B : Module.Basis (Fin n) (ZMod 2) (Cube n)) : BoolCube n ≃ Cube n :=
+  (Equiv.piCongrRight (fun _ => bit)).trans B.equivFun.symm.toEquiv
+
+theorem flip_chart {n : ℕ} (B : Module.Basis (Fin n) (ZMod 2) (Cube n)) (i : Fin n) (x : BoolCube n) :
+    chart B (flipBit x i)=B i+chart B x := by
+  apply B.equivFun.injective
+  simp only [chart,Equiv.trans_apply,LinearEquiv.coe_toEquiv,LinearEquiv.apply_symm_apply,map_add]
+  funext j
+  change bit (flipBit x i j)=B.equivFun (B i) j+bit (x j)
+  rw [Module.Basis.equivFun_self]
+  by_cases h : j=i
+  · subst j;simp [flipBit];cases x i <;> decide
+  · simp [h,Ne.symm h,flipBit,Function.update_of_ne]
+
+noncomputable def sign {n : ℕ} (A : Finset (Cube n)) (B : Module.Basis (Fin n) (ZMod 2) (Cube n)) : BooleanFunc n :=
+  fun x => if chart B x∈A then 1 else -1
+
+theorem is_sign {n : ℕ} (A : Finset (Cube n)) (B : Module.Basis (Fin n) (ZMod 2) (Cube n)) :
+    isPmOne (sign A B) := by intro x; unfold sign;split <;>simp
+
+theorem sum_flag {n : ℕ} (C : Finset (Cube n)) :
+    ∑ x : Cube n,(if x∈C then (1:ℝ) else 0) = C.card := by simp
+
+theorem sign_mean {n : ℕ} (A : Finset (Cube n)) (B : Module.Basis (Fin n) (ZMod 2) (Cube n))
+    (half : 2*A.card=2^n) : BooleanAnalysis.expect (sign A B)=0 := by
+  unfold BooleanAnalysis.expect sign
+  rw [(chart B).sum_comp (fun z => if z∈A then (1:ℝ) else -1)]
+  have decomp (x : Cube n) : (if x∈A then (1:ℝ) else -1)=2*(if x∈A then 1 else 0)-1 := by split <;>norm_num
+  simp_rw [decomp]
+  rw [sum_sub_distrib,←mul_sum,sum_flag]
+  have h : 2*(A.card:ℝ)=(2:ℝ)^n := by exact_mod_cast half
+  simp [Cube,h]
+
+theorem sign_influence {n : ℕ} (A : Finset (Cube n)) (B : Module.Basis (Fin n) (ZMod 2) (Cube n)) (i : Fin n) :
+    influence i (sign A B)=(boundary A (B i)).card/(2:ℝ)^n := by
+  have point (x : BoolCube n) :
+      ((sign A B x-sign A B (flipBit x i))^2/4)=
+        (if chart B x∈boundary A (B i) then 1 else 0) := by
+    simp only [mem_boundary]
+    unfold sign
+    rw [flip_chart]
+    by_cases a : chart B x∈A <;> by_cases b : B i+chart B x∈A <;> simp [a,b] <;>norm_num
+  unfold influence BooleanAnalysis.expect
+  simp only [point]
+  rw [(chart B).sum_comp (fun y => if y∈boundary A (B i) then (1:ℝ) else 0),sum_flag]
+  simp [uniformWeight,div_eq_inv_mul]
+
+end Green51AffineInfluence
+
+#print axioms Green51AffineInfluence.bit
+#print axioms Green51AffineInfluence.chart
+#print axioms Green51AffineInfluence.flip_chart
+#print axioms Green51AffineInfluence.sign
+#print axioms Green51AffineInfluence.is_sign
+#print axioms Green51AffineInfluence.sum_flag
+#print axioms Green51AffineInfluence.sign_mean
+#print axioms Green51AffineInfluence.sign_influence
