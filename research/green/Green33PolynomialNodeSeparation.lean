@@ -7,22 +7,11 @@ namespace Green33PolynomialBudgets
 open Finset Polynomial Green33SquareRootSieve
 open scoped Classical
 
-/-- The separation depends on the offsets of the nodes, and is uniform in
-their common translation. Both Fourier parameters may be complex. -/
-theorem separated_nodes (P:ℤ[X]) (degree:0<P.natDegree) (S:Finset ℕ) (size:S.card=P.natDegree+1)
-    (T U:ℂ) (slope:IsIntegral ℤ T) (offset:IsIntegral ℤ (U-1/2)) :
+/-- Irrational slopes give separation for every complex offset. -/
+theorem irrational_nodes (P:ℤ[X]) (degree:0<P.natDegree) (S:Finset ℕ) (size:S.card=P.natDegree+1)
+    (T U:ℂ) (rat:¬∃ q:ℚ,T=q) :
     ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,¬∀ i∈S,∃ z:ℤ,‖(z:ℂ)-(P.eval ((v:ℤ)+i):ℤ)*T-U‖<δ := by
   have many:1<S.card:=by omega
-  by_cases rat:∃ q:ℚ,T=q
-  · obtain ⟨t,eq⟩:=slope.exists_int_iff_exists_rat.mp rat
-    obtain ⟨δ,dp,far⟩:=integer_lattice_separation (half_not_int offset)
-    refine ⟨δ,dp,fun v all=>?_⟩
-    obtain ⟨i,hi⟩:=card_pos.mp (show 0<S.card by omega)
-    obtain ⟨z,hz⟩:=all i hi
-    have bound:=far (z-P.eval ((v:ℤ)+i)*t)
-    rw [eq] at hz
-    push_cast at bound
-    exact (not_lt_of_ge bound) hz
   obtain ⟨c,D,non,zero,weights⟩:=translated_weights S many
   let d:=D*P.leadingCoeff
   have dn:d≠0:=mul_ne_zero non (leadingCoeff_ne_zero.mpr (by intro h;simp [h] at degree))
@@ -65,5 +54,24 @@ theorem separated_nodes (P:ℤ[X]) (degree:0<P.natDegree) (S:Finset ℕ) (size:S
   have self:(C+1)*δ=ε:=by dsimp [δ];field_simp
   linarith
 
+/-- The separation depends on the offsets of the nodes, and is uniform in
+their common translation. Both Fourier parameters may be complex. -/
+theorem separated_nodes (P:ℤ[X]) (degree:0<P.natDegree) (S:Finset ℕ) (size:S.card=P.natDegree+1)
+    (T U:ℂ) (slope:IsIntegral ℤ T) (offset:IsIntegral ℤ (U-1/2)) :
+    ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,¬∀ i∈S,∃ z:ℤ,‖(z:ℂ)-(P.eval ((v:ℤ)+i):ℤ)*T-U‖<δ := by
+  have many:1<S.card:=by omega
+  by_cases rat:∃ q:ℚ,T=q
+  · obtain ⟨t,eq⟩:=slope.exists_int_iff_exists_rat.mp rat
+    obtain ⟨δ,dp,far⟩:=integer_lattice_separation (half_not_int offset)
+    refine ⟨δ,dp,fun v all=>?_⟩
+    obtain ⟨i,hi⟩:=card_pos.mp (show 0<S.card by omega)
+    obtain ⟨z,hz⟩:=all i hi
+    have bound:=far (z-P.eval ((v:ℤ)+i)*t)
+    rw [eq] at hz
+    push_cast at bound
+    exact (not_lt_of_ge bound) hz
+  exact irrational_nodes P degree S size T U rat
+
+#print axioms irrational_nodes
 #print axioms separated_nodes
 end Green33PolynomialBudgets

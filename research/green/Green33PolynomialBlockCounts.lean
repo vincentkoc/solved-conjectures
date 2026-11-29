@@ -8,15 +8,14 @@ open scoped Classical
 def closeValue (P:ℤ[X]) (T U:ℂ) (δ:ℝ) (n:ℕ):Prop:=
   ∃ z:ℤ,‖(z:ℂ)-(P.eval (n:ℤ):ℤ)*T-U‖<δ
 
-/-- At most deg(P) near-integral samples in any prescribed block width.
-The accuracy depends on the width and Fourier parameters alone. -/
-theorem block_separation (P:ℤ[X]) (degree:0<P.natDegree) (T U:ℂ)
-    (ti:IsIntegral ℤ T) (ui:IsIntegral ℤ (U-1/2)) (L:ℕ) :
+private theorem blocks_of_nodes (P:ℤ[X]) (T U:ℂ) (L:ℕ)
+    (separate:∀ S:Finset ℕ,S.card=P.natDegree+1 →
+      ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,¬∀ i∈S,∃ z:ℤ,‖(z:ℂ)-(P.eval ((v:ℤ)+i):ℤ)*T-U‖<δ) :
     ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,((range L).filter (fun i=>closeValue P T U δ (v+i))).card≤P.natDegree := by
   classical
   let family:=(range L).powersetCard (P.natDegree+1)
   have sep (S:Finset ℕ) (hs:S∈family):=
-    separated_nodes P degree S (mem_powersetCard.mp hs).2 T U ti ui
+    separate S (mem_powersetCard.mp hs).2
   let rad (S:Finset ℕ):ℝ:=if hs:S∈family then (sep S hs).choose else 1
   have pos (S:Finset ℕ):0<rad S:=by
     dsimp [rad];split_ifs with hs
@@ -34,6 +33,18 @@ theorem block_separation (P:ℤ[X]) (degree:0<P.natDegree) (T U:ℂ)
   intro i hi
   obtain ⟨z,near⟩:=(mem_filter.mp (small hi)).2
   exact ⟨z,by simpa only [Nat.cast_add] using near.trans_le below⟩
+
+/-- Irrational slope alone suffices for every offset. -/
+theorem irrational_blocks (P:ℤ[X]) (degree:0<P.natDegree) (T U:ℂ) (rat:¬∃ q:ℚ,T=q) (L:ℕ) :
+    ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,((range L).filter (fun i=>closeValue P T U δ (v+i))).card≤P.natDegree :=
+  blocks_of_nodes P T U L (fun S size=>irrational_nodes P degree S size T U rat)
+
+/-- At most deg(P) near-integral samples in any prescribed block width.
+The accuracy depends on the width and Fourier parameters alone. -/
+theorem block_separation (P:ℤ[X]) (degree:0<P.natDegree) (T U:ℂ)
+    (ti:IsIntegral ℤ T) (ui:IsIntegral ℤ (U-1/2)) (L:ℕ) :
+    ∃ δ:ℝ,0<δ ∧ ∀ v:ℕ,((range L).filter (fun i=>closeValue P T U δ (v+i))).card≤P.natDegree := by
+  exact blocks_of_nodes P T U L (fun S size=>separated_nodes P degree S size T U ti ui)
 
 /-- A bound in fixed-width blocks counts every translated interval,
 with one incomplete block at the end. -/
@@ -53,6 +64,7 @@ theorem count_from_blocks (E:ℕ→Prop) (L r:ℕ) (lp:0<L)
     _ ≤ ∑ _m∈range (V/L+1),r := sum_le_sum (fun m _=>(card_image_le.trans (block (b+m*L))))
     _ = _ := by simp))
 
+#print axioms irrational_blocks
 #print axioms block_separation
 #print axioms count_from_blocks
 end Green33PolynomialBudgets
