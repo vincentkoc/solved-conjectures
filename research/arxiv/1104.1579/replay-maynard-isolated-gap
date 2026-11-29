@@ -106,11 +106,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clusters", action="store_true", help="replay the arbitrary cluster-size theorem")
     parser.add_argument("--counts", action="store_true", help="replay the quantitative fixed-pattern theorem")
+    parser.add_argument("--growing", action="store_true", help="replay growing isolation depths")
     args = parser.parse_args()
-    clusters = args.clusters or args.counts
+    clusters = args.clusters or args.counts or args.growing
     inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
-    if args.counts:
+    if args.counts or args.growing:
         inputs += COUNT_INPUTS
+    if args.growing:
+        inputs += ("CunninghamGrowingIsolatedStarts", "CunninghamGrowingSeedClusters")
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")
