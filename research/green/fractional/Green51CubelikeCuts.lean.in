@@ -1,0 +1,76 @@
+import Green51CutFeasibility
+import Green51EveryDeficit
+
+open Finset Green51 Green51SeparatorNames Green51Hyperplane Green53ParityThreshold Real
+open scoped Pointwise
+
+namespace Green51Cubelike
+
+/-- An independent set for the Cayley edges labelled by `D` is exactly a set
+whose double omits those directions. -/
+theorem independent_iff {n : ℕ} (A : Finset (𝔽₂ n)) (D : Set (𝔽₂ n)) :
+    (∀ a ∈ A, ∀ d ∈ D, a+d ∉ A) ↔ ∀ d ∈ D, d ∉ A+A := by
+  constructor
+  · rintro h d hd hab
+    obtain ⟨a,ha,b,hb,rfl⟩ := Finset.mem_add.mp hab
+    exact h a ha (a+b) hd (by rwa [g51_f2_add_cancel_left])
+  · rintro h a ha d hd hb
+    exact h d hd (by simpa only [g51_f2_add_cancel_left] using Finset.add_mem_add ha hb)
+
+/-- A cubelike graph with a large independent set admits one fractional cut
+cover with the quadratic per-edge error at every vertex. -/
+theorem of_independent {n : ℕ} (A : Finset (𝔽₂ n)) (D : Set (𝔽₂ n)) {ε : ℝ}
+    (hε : ε ≤ 1/4) (dense : (1/2:ℝ)-ε ≤ (A.dens:ℝ))
+    (indep : ∀ a ∈ A, ∀ d ∈ D, a+d ∉ A) :
+    ∃ x ∈ stdSimplex ℝ (𝔽₂ n), ∀ d ∈ D,
+      ∑ r ∈ univ.filter (fun r => g51_dot r d = 0), x r ≤ 18 * Real.log 3 * ε^2 := by
+  obtain ⟨x,hx,cut⟩ := Green51Fractional.simultaneous_cut A hε dense
+  exact ⟨x,hx,fun d hd => cut d ((independent_iff A D).mp indep d hd)⟩
+
+/-- An equally weighted finite word of cuts defines a distribution on parity
+functionals by counting repetitions. -/
+theorem word_law {n : ℕ} {I : Type*} [Fintype I] [Nonempty I] (word : I → 𝔽₂ n) :
+    ∃ x ∈ stdSimplex ℝ (𝔽₂ n), ∀ d : 𝔽₂ n,
+      ∑ r ∈ univ.filter (fun r => g51_dot r d = 0), x r =
+      ((univ.filter fun i => g51_dot (word i) d = 0).card : ℝ) / Fintype.card I := by
+  classical
+  let x (r : 𝔽₂ n) : ℝ := (∑ i, if word i = r then (1:ℝ) else 0) / Fintype.card I
+  have mass : ∑ r, x r = 1 := by
+    simp only [x,← Finset.sum_div]
+    rw [Finset.sum_comm]
+    simp [Fintype.card_ne_zero]
+  refine ⟨x,⟨fun r => by dsimp only [x]; positivity, mass⟩,?_⟩
+  intro d
+  simp only [x,← Finset.sum_div]
+  congr 1
+  rw [Finset.sum_comm,Finset.card_filter,Nat.cast_sum]
+  apply sum_congr rfl
+  intro i _
+  by_cases h : g51_dot (word i) d = 0 <;> simp [h]
+
+/-- The folded example has exact optimal error even when every vertex cut
+is allowed. -/
+theorem folded_exact (k : ℕ) (δ : ℝ) :
+    (∃ (I : Type) (_ : Fintype I) (w : I → ℝ), w ∈ stdSimplex ℝ I ∧
+      ∃ c : I → 𝔽₂ (2*k) → Bool, ∀ (d : 𝔽₂ (2*k)), d ∈ ((ball k 0+ball k 0)ᶜ : Finset _) →
+        ∀ v, (∑ i, if c i v = c i (v+d) then w i else 0) ≤ δ) ↔
+    1/(2*(k:ℝ)+1) ≤ δ := by
+  let D : Set (𝔽₂ (2*k)) := ↑((ball k 0+ball k 0)ᶜ : Finset _)
+  refine (Green51CutGame.parity_iff_cuts D δ).symm.trans ?_
+  constructor
+  · rintro ⟨x,hx,h⟩
+    obtain ⟨d,hd,lo⟩ := Green51FoldedCut.folded_floor x hx
+    exact lo.trans (h d hd)
+  · intro h
+    obtain ⟨word,hit⟩ := Green51FoldedCut.folded_word k
+    obtain ⟨x,hx,law⟩ := word_law word
+    refine ⟨x,hx,fun d hd => ?_⟩
+    rw [law,hit d (Finset.mem_compl.mp hd)]
+    simpa using h
+
+end Green51Cubelike
+
+#print axioms Green51Cubelike.independent_iff
+#print axioms Green51Cubelike.of_independent
+#print axioms Green51Cubelike.word_law
+#print axioms Green51Cubelike.folded_exact

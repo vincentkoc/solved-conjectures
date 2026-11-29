@@ -1,0 +1,88 @@
+import Green51SeparatorWeightedCut
+
+open Green51SeparatorNames Green51 Finset
+
+namespace Green51CutGame
+
+/-- The translate-averaged autocorrelation of a real cube function is diagonal
+in the parity characters, with nonnegative squared coefficients. -/
+theorem correlation {n : ℕ} (h : 𝔽₂ n → ℝ) (d : 𝔽₂ n) :
+    ∑ v, h v * h (v+d) =
+      ((2 : ℝ)^n)⁻¹ * ∑ r, (∑ v, h v * g51_char r v)^2 * g51_char r d := by
+  let b (r : 𝔽₂ n) := ∑ v, h v * g51_char r v
+  calc
+    ∑ v, h v * h (v+d) =
+        ((2:ℝ)^n)⁻¹ * ∑ v, ∑ r, h v * g51_char r v * (b r * g51_char r d) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [g51_fourier_f2 h (v+d), mul_left_comm]
+      congr 1
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro r _
+      rw [g51_char_add_right]
+      dsimp only [b]
+      ring
+    _ = _ := by
+      rw [Finset.sum_comm]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro r _
+      rw [← Finset.sum_mul]
+      change b r * (b r * _) = b r ^ 2 * _
+      ring
+
+/-- Translating an arbitrary vertex bipartition and choosing a random parity
+give the same probability of failing to separate each individual direction. -/
+theorem translate_cut {n : ℕ} (cut : 𝔽₂ n → Bool) :
+    ∃ x ∈ stdSimplex ℝ (𝔽₂ n), ∀ d : 𝔽₂ n,
+      ∑ r ∈ univ.filter (fun r => g51_dot r d = 0), x r =
+        ((univ.filter fun v => cut v = cut (v+d)).card : ℝ)/(2:ℝ)^n := by
+  classical
+  let h (v : 𝔽₂ n) : ℝ := if cut v then -1 else 1
+  let Q := (2:ℝ)^n
+  have pos : 0 < Q := by dsimp [Q]; positivity
+  let x (r : 𝔽₂ n) := (∑ v, h v * g51_char r v)^2 / Q^2
+  have un (v : 𝔽₂ n) : h v * h v = 1 := by cases e : cut v <;> simp [h,e]
+  have cz (r : 𝔽₂ n) : g51_char r 0 = 1 := by simp [g51_char,g51_dot_zero_right]
+  have mass : ∑ r, x r = 1 := by
+    have cor := correlation h 0
+    simp only [add_zero,un,cz,mul_one,Finset.sum_const,card_univ,
+      nsmul_eq_mul, g51_card_f2,Nat.cast_pow,Nat.cast_ofNat] at cor
+    simp only [x,←Finset.sum_div]
+    apply (div_eq_one_iff_eq (ne_of_gt (sq_pos_of_pos pos))).mpr
+    change Q = Q⁻¹ * _ at cor
+    field_simp [pos.ne'] at cor
+    nlinarith only [cor]
+  refine ⟨x,⟨fun r => by dsimp [x]; positivity,mass⟩,fun d => ?_⟩
+  have c := correlation h d
+  let same (v : 𝔽₂ n) : ℝ := if cut v = cut (v+d) then 1 else 0
+  have lhs (v) : h v * h (v+d) = 2 * same v - 1 := by
+    cases e : cut v <;> cases f : cut (v+d) <;> norm_num [h,same,e,f]
+  have rhs (r) : x r * g51_char r d = 2 * (if g51_dot r d = 0 then x r else 0) - x r := by
+    by_cases eq : g51_dot r d = 0 <;> simp [g51_char,eq] <;> ring
+  have scaled : ∑ v, h v * h (v+d) = Q * ∑ r, x r * g51_char r d := by
+    rw [c,Finset.mul_sum,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r _
+    change Q⁻¹ * (_^2 * _) = Q * (_^2 / Q^2 * _)
+    field_simp
+  simp_rw [lhs,rhs] at scaled
+  simp only [Finset.sum_sub_distrib,← Finset.mul_sum,Finset.sum_const,card_univ,nsmul_eq_mul,
+    mul_one,g51_card_f2,Nat.cast_pow,Nat.cast_ofNat,mass] at scaled
+  have count : (∑ v, same v) = ((univ.filter fun v => cut v = cut (v+d)).card : ℝ) := by
+    rw [Finset.card_filter, Nat.cast_sum]
+    apply Finset.sum_congr rfl
+    intro v _
+    by_cases hv : cut v = cut (v+d) <;> simp [same,hv]
+  rw [count] at scaled
+  rw [Finset.sum_filter]
+  apply (eq_div_iff pos.ne').mpr
+  change 2 * _ - Q = Q * (2 * _ - 1) at scaled
+  linarith
+
+end Green51CutGame
+
+#print axioms Green51CutGame.correlation
+#print axioms Green51CutGame.translate_cut
