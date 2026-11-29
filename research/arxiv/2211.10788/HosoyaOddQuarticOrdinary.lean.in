@@ -1,0 +1,57 @@
+import HosoyaOddQuarticTowers
+import HosoyaOddQuarticProduct
+import HosoyaTowerOrdinaryDensity
+
+/-! Unconditional natural prime counts including the quartic Dickson obstruction. -/
+namespace Arxiv.«2211.10788».OddHosoyaAction.QuarticCRT
+open Filter Topology PrimaryObstructions QuadraticCRT Erdos478.GapDensity
+open scoped Classical
+noncomputable section
+
+theorem ordinary_quartic_bounded (s : Finset Nat.Primes) (odd : ∀ l∈s, Odd l.val)
+    (h5 : five∈s) (h11 : eleven∈s) (r : ℕ) :
+    Tendsto (share (combined (boundedFailure s (r+1)))) atTop
+      (𝓝 (1-survival s (fun l => truncMass l (r+1))+residual s (fun l => truncMass l (r+1)))) :=
+  bounded_combined degree_one_prime_ideal_theorem s odd h5 h11 r
+
+theorem ordinary_quartic_towers (s : Finset Nat.Primes) (odd : ∀ l∈s, Odd l.val)
+    (h5 : five∈s) (h11 : eleven∈s) :
+    Tendsto (share (combined (towerFailure s))) atTop
+      (𝓝 (1-(452299/627844:ℝ)*∏ l∈s,(1-fullMass l.val))) := by
+  rw [←combined_value s h5 h11]
+  exact tower_combined degree_one_prime_ideal_theorem s odd h5 h11 (ordinary_tower_density s)
+
+private theorem missing_of_cover {c : ℝ} (s : Finset Nat.Primes) (h5 : five∈s) (h11 : eleven∈s)
+    (odd : ∀ l∈s, Odd l.val) (hc : c<1-survival s fullMass+residual s fullMass) :
+    ∀ᶠ X : ℕ in atTop, c < share (fun p =>
+      (∀ n, ¬p∣lucasFibonacciSum n) ∧ ∀ n, ¬p∣lowerNeighborAtAddTwo n) X := by
+  rw [combined_value s h5 h11] at hc
+  filter_upwards [(ordinary_quartic_towers s odd h5 h11).eventually_const_lt hc] with X hX
+  refine hX.trans_le (share_mono (fun p hp test => ?_) X)
+  rcases test with q|f|⟨l,_,e,_,bad⟩
+  · have miss := JointExclusion.union_excludes hp (Or.inr q)
+    exact ⟨fun n => (miss n).1,fun n => (miss n).2⟩
+  · have miss := QuarticTests.combined_excludes hp (Or.inr (Or.inr f))
+    exact ⟨fun n => (miss n).1,fun n => (miss n).2⟩
+  · exact fails_excludes hp bad
+
+/-- Lower relative density for primes dividing neither Hosoya diagonal. -/
+theorem missing_quartic_lower {c : ℝ}
+    (hc : c<1-(452299/448460:ℝ)*(∏' l : Nat.Primes, (1-fullMass l.val))) :
+    ∀ᶠ X : ℕ in atTop, c < share (fun p =>
+      (∀ n, ¬p∣lucasFibonacciSum n) ∧ ∀ n, ¬p∣lowerNeighborAtAddTwo n) X := by
+  obtain ⟨s,h5,h11,odd,h⟩ := finite_cover_quartic hc
+  exact missing_of_cover s h5 h11 odd h
+
+/-- Six auxiliary primes already give more than 41 percent. -/
+theorem missing_exceeds_forty_one_percent : ∀ᶠ X : ℕ in atTop, (41/100:ℝ) < share (fun p =>
+    (∀ n, ¬p∣lucasFibonacciSum n) ∧ ∀ n, ¬p∣lowerNeighborAtAddTwo n) X := by
+  obtain ⟨s,h5,h11,odd,h⟩ := finite_witness_quartic
+  exact missing_of_cover s h5 h11 odd h
+
+#print axioms ordinary_quartic_bounded
+#print axioms ordinary_quartic_towers
+#print axioms missing_quartic_lower
+#print axioms missing_exceeds_forty_one_percent
+end
+end Arxiv.«2211.10788».OddHosoyaAction.QuarticCRT
