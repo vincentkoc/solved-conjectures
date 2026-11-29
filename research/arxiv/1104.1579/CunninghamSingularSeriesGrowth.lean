@@ -175,7 +175,7 @@ private lemma mertens_upper : ∀ᶠ z : ℕ in atTop,
       exact mul_le_mul (Real.exp_le_exp.mpr hs) he hpos (exp_pos _).le
     _ = _ := by ring
 
-private lemma roots_bounds {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) :
+lemma roots_bounds {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) :
     OmegaP (chainForms 1 k) p < p ∧ OmegaP (chainForms 1 k) p ≤ k := by
   by_cases h : p = 2
   · subst p
@@ -190,9 +190,9 @@ private lemma roots_bounds {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) :
     (orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hz))
   omega
 
-private noncomputable def primeLog (p : ℕ) : ℝ := -log (1-1/(p:ℝ))
+noncomputable def primeLog (p : ℕ) : ℝ := -log (1-1/(p:ℝ))
 
-private noncomputable def localLog (k p : ℕ) : ℝ :=
+noncomputable def localLog (k p : ℕ) : ℝ :=
   k*primeLog p + log (1 - (OmegaP (chainForms 1 k) p : ℝ)/p)
 
 private lemma base_pos {p : ℕ} (hp : p.Prime) : 0 < 1-1/(p:ℝ) :=
@@ -203,7 +203,7 @@ private lemma root_factor_pos {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) :
   exact sub_pos.mpr ((div_lt_one (by exact_mod_cast hp.pos)).mpr
     (by exact_mod_cast (roots_bounds hk hp).1))
 
-private lemma log_partial (k N : ℕ) (hk : 2 ≤ k) :
+lemma log_partial (k N : ℕ) (hk : 2 ≤ k) :
     log (BatemanHornPartialProduct (chainForms 1 k) N) =
       ∑ p ∈ N.primesBelow, localLog k p := by
   have hcard : (chainForms 1 k).card = k := by
@@ -243,7 +243,7 @@ private lemma local_small_upper {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) :
   apply Real.log_nonpos (root_factor_pos hk hp).le
   exact sub_le_self _ (by positivity)
 
-private lemma primeLog_upper {p : ℕ} (hp : p.Prime) : primeLog p ≤ 2*(p:ℝ)⁻¹ := by
+lemma primeLog_upper {p : ℕ} (hp : p.Prime) : primeLog p ≤ 2*(p:ℝ)⁻¹ := by
   have h := Real.one_sub_inv_le_log_of_pos (base_pos hp)
   have hp2 : (2:ℝ) ≤ p := by exact_mod_cast hp.two_le
   unfold primeLog
@@ -372,7 +372,7 @@ private lemma local_large_lower {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime) (hbig 
   unfold localLog
   linarith
 
-private lemma tail_square_sum {m N : ℕ} (hm : 0 < m) (hN : m < N) (Q : Finset ℕ)
+lemma tail_square_sum {m N : ℕ} (hm : 0 < m) (hN : m < N) (Q : Finset ℕ)
     (hQ : ∀ p ∈ Q, m < p ∧ p < N) :
     ∑ p ∈ Q, ((p:ℝ)^2)⁻¹ ≤ (m:ℝ)⁻¹ := by
   let g (p : ℕ) : ℝ := -((p:ℝ)-1)⁻¹
