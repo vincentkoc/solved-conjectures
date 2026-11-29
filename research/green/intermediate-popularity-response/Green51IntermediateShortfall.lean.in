@@ -1,0 +1,68 @@
+import Green51ScaledDensityResponse
+import Green51DensityResponseLower
+import Green51ResponseArithmetic
+
+/-! # Quantitative shortfall bounds below the square-root loss -/
+
+open scoped Pointwise
+
+open Finset Filter Real Green50Downsets Green51MixedHamming Green53ParityThreshold
+open scoped Classical Topology
+namespace Green51DensityResponse
+
+noncomputable def centralScale (n : ℕ) := sqrt (n:ℝ)*Green51HammingCapacity.central (data n)
+noncomputable def lowerSlope (n : ℕ) := 5*sqrt (2*(n:ℝ)+3)/sqrt (n:ℝ)
+
+theorem finite_shortfall {n : ℕ} (big : 64 ≤ n) (overhead : (address_width n:ℝ)/n ≤ 1/2)
+    {x : ℝ} (pos : 0 < x) (below : x ≤ centralScale n) (room : 1/(n:ℝ) ≤ x/centralScale n) :
+    let ε := x/sqrt (n:ℝ)
+    1/centralScale n-((1+3*(address_width n:ℝ))/(n:ℝ))/x ≤ (1-normalized n ε)/x ∧
+      (1-normalized n ε)/x ≤ lowerSlope n+(1/(n:ℝ))/x := by
+  let ε := x/sqrt (n:ℝ)
+  let c := Green51HammingCapacity.central (data n)
+  let R := normalized n ε
+  have npos : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have sp := sqrt_pos.mpr npos
+  have cp : 0 < c := Green51MiddleMass.central_pos _
+  have Cpos : 0 < centralScale n := mul_pos sp cp
+  have ep : 0 ≤ ε := (div_pos pos sp).le
+  have id : ε/c=x/centralScale n := by dsimp [ε,centralScale,c];ring
+  have calcRoom := (rounding (by omega : 0 < n)).trans room
+  rw [←id,div_le_div_iff₀ (by positivity) cp] at calcRoom
+  have upper := response_upper big calcRoom
+  have low := lower (n:=n) ep
+  have scale : (1/centralScale n)*x=x/centralScale n := by ring
+  have small : 0 ≤ 1-ε/c := by rw [id];exact sub_nonneg.mpr ((div_le_one Cpos).mpr below)
+  change _ ≤ max 0 (1-ε/c)+_ at upper
+  rw [max_eq_right small,id] at upper
+  have dim : (n:ℝ)=(data n:ℝ)+address_width n := by exact_mod_cast split big
+  have lhs : (1-(address_width n:ℝ)/n)*R=2*data n*(value n ε:ℝ)/(2:ℝ)^n := by
+    dsimp [R,normalized]
+    field_simp; nlinarith only [congrArg (fun v : ℝ => v*(value n ε:ℝ)) dim]
+  have rhs : (1+1/(n:ℝ))*R=(2*((n:ℝ)+1)*(value n ε:ℝ))/(2:ℝ)^n := by
+    dsimp [R,normalized];field_simp <;> ring
+  have mult : lowerSlope n*x=5*sqrt (2*(n:ℝ)+3)*ε := by dsimp [lowerSlope,ε];ring
+  have UR : (1-(address_width n:ℝ)/n)*R ≤ 1-(1/centralScale n)*x+1/n := by
+    rw [lhs,scale]
+    exact upper.trans (add_le_add le_rfl (rounding (by omega)))
+  have LR : 1-lowerSlope n*x ≤ (1+1/(n:ℝ))*R := by
+    rw [rhs,mult,le_div_iff₀ (by positivity)]
+    exact low
+  have Rpos : 0 ≤ R := by dsimp [R,normalized];positivity
+  have frac : 1/(n:ℝ) ≤ 1/2 := by rw [div_le_div_iff₀ npos (by norm_num)];simp only [one_mul];exact_mod_cast (show 2 ≤ n by omega)
+  have bounds := shortfall_bracket Rpos (by positivity) overhead (by positivity) frac pos.le
+    (by positivity : 0 ≤ 1/centralScale n) (by dsimp [lowerSlope];positivity) UR LR
+  change _ ≤ (1-R)/x ∧ (1-R)/x ≤ _
+  have alg : (1+3*(address_width n:ℝ))/(n:ℝ)=1/n+3*((address_width n:ℝ)/n) := by ring
+  rw [alg,le_div_iff₀ pos,div_le_iff₀ pos]
+  constructor
+  · calc _ = (1/centralScale n)*x-(1/n+3*((address_width n:ℝ)/n)) := by field_simp
+         _ ≤ _ := bounds.1
+  · calc _ ≤ _ := bounds.2
+         _ = _ := by field_simp
+
+end Green51DensityResponse
+
+#print axioms Green51DensityResponse.centralScale
+#print axioms Green51DensityResponse.lowerSlope
+#print axioms Green51DensityResponse.finite_shortfall
