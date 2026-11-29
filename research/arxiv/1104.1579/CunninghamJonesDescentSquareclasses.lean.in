@@ -1,0 +1,59 @@
+import CunninghamJonesDescentPlaces
+import EllipticCurves.SelmerGroup
+
+/-! An eight-element bound on the ambient group of cubic square classes. -/
+namespace CunninghamChain.JonesCubicDescent
+open NumberField Polynomial IsDedekindDomain JonesCubicCurve
+open scoped Classical
+noncomputable section
+
+theorem bad_finite : atThree.Finite := by rw [←bad_places]; exact curve.finite_discBadPrimes _
+
+instance factor_fg (p : curve.f.Factors) : Group.FG (integers p)ˣ :=
+  NumberField.fg_units_integralClosure ℚ (AdjoinRoot (p : ℚ[X]))
+instance factor_cl (p : curve.f.Factors) : Subsingleton (ClassGroup (integers p)) := by
+  let := factor_principal p
+  exact Fintype.card_le_one_iff_subsingleton.mp card_classGroup_eq_one.le
+instance factor_cl_finite (p : curve.f.Factors) : Finite (ClassGroup (integers p)) := Finite.of_subsingleton
+
+private theorem sunit_two_torsion {L : Type*} [Field L] [CharZero L] (G : Subgroup Lˣ) :
+    Nat.card (powMonoidHom 2 : G →* G).ker ≤ 2 := by
+  let f (v : (powMonoidHom 2 : G →* G).ker) : (powMonoidHom 2 : Lˣ →* Lˣ).ker :=
+    ⟨v.val.val,congrArg Subtype.val v.property⟩
+  have inj : Function.Injective f := by
+    intro a b h
+    apply Subtype.ext; apply Subtype.ext
+    exact congrArg (fun z : (powMonoidHom 2 : Lˣ →* Lˣ).ker => z.val) h
+  have two := Units.card_ker_powMonoidHom_two L (by rw [ringChar.eq_zero]; decide)
+  have := (Nat.card_ne_zero.mp (two.trans_ne (by decide))).2
+  exact (Nat.card_le_card_of_injective f inj).trans_eq two
+
+theorem factor_squareclasses (p : curve.f.Factors) :
+    Nat.card (curve.selmerGroupFactor (𝓞 ℚ) atThree p) ≤ 8 := by
+  let L := AdjoinRoot (p:ℚ[X])
+  let S := above p
+  have fin : S.Finite := (single_above p).finite
+  have card : S.ncard≤1 := (Set.ncard_le_one fin).mpr (fun _ hx _ hy => single_above p hx hy)
+  have := fg_sUnit L S fin
+  have bound := card_selmerGroup_le L S 2 fin
+  rw [CommGroup.card_modPow _ two_ne_zero,finrank_sUnit L S fin,factor_unit_rank] at bound
+  have pow : 2^(1+S.ncard)≤4 := by
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp card with h|h <;> rw [h] <;> decide
+  exact bound.trans (calc
+    _ ≤ 4*2 := Nat.mul_le_mul pow (sunit_two_torsion (S.unit L))
+    _ = 8 := rfl)
+
+abbrev ambient := curve.selmerGroupA (𝓞 ℚ) atThree
+theorem ambient_finite : Finite ambient := curve.finite_selmerGroupA _ _ bad_finite
+theorem ambient_card : Nat.card ambient ≤ 8 := by
+  let := Factors.unique curve_irreducible curve.monic_f
+  calc
+    _ ≤ ∏ p : curve.f.Factors, Nat.card (curve.selmerGroupFactor (𝓞 ℚ) atThree p) :=
+      curve.card_selmerGroupA_le_prod _ _ bad_finite
+    _ ≤ ∏ _ : curve.f.Factors, (8:ℕ) := Finset.prod_le_prod' fun p _ => factor_squareclasses p
+    _ = 8 := by simp
+
+#print axioms factor_squareclasses
+#print axioms ambient_card
+end
+end CunninghamChain.JonesCubicDescent
