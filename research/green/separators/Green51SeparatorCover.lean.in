@@ -1,0 +1,168 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Portions adapted from Maxence Faldor's Lean formalization of the proof of Jensen
+Kohlmeyer and Liam Kruer. The modifications in this file are described below.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Green51SeparatorWeightedCut
+
+/-! # The finite binomial obstruction and its linear kernel -/
+
+open Green51SeparatorNames Green51 Real
+open scoped Pointwise
+namespace Green51Separator
+
+theorem set_cut {n : ℕ} (A D : Finset (𝔽₂ n)) {ε : ℝ} (small : ε ≤ 1/4)
+    (dense : (1/2:ℝ)-ε ≤ (A.dens:ℝ)) (miss : ∀ v∈D, v ∉ A+A) :
+    ∃ r : 𝔽₂ n, ((D.filter fun v => g51_dot r v = 0).card:ℝ) ≤
+      (18*Real.log 3*ε^2)*D.card := by
+  classical
+  by_cases non : D.Nonempty
+  · let m := D.card
+    let eqD : D ≃ Fin m := D.equivFin
+    let d : Fin m → 𝔽₂ n := fun j => (eqD.symm j).1
+    have hd_mem (j : Fin m) : d j ∈ D := (eqD.symm j).2
+    obtain ⟨r,bound⟩ := list_cut A d non.card_pos small dense (fun j => miss _ (hd_mem j))
+    let Z (r : 𝔽₂ n) := Finset.univ.filter fun j : Fin m => g51_dot r (d j)=0
+    have hcard_eq : (D.filter (fun v => g51_dot r v = 0)).card = (Z r).card := by
+      apply Finset.card_bij (fun v hv => eqD ⟨v, (Finset.mem_filter.mp hv).1⟩)
+      · intro v hv
+        simp only [Z, Finset.mem_filter, Finset.mem_univ, true_and]
+        have hvD := (Finset.mem_filter.mp hv).1
+        have hv0 := (Finset.mem_filter.mp hv).2
+        simpa [d] using hv0
+      · intro v₁ hv₁ v₂ hv₂ heq
+        have h1 := eqD.injective heq
+        exact congrArg Subtype.val h1
+      · intro j hj
+        simp only [Z, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+        refine ⟨d j, Finset.mem_filter.mpr ⟨hd_mem j, hj⟩, ?_⟩
+        simp [d]
+    exact ⟨r, by rw [hcard_eq]; exact bound⟩
+  · rw [Finset.not_nonempty_iff_eq_empty] at non
+    subst D
+    exact ⟨0,by simp⟩
+
+theorem iterate {n : ℕ} (A M : Finset (𝔽₂ n)) {ε : ℝ} (small : ε ≤ 1/4)
+    (dense : (1/2:ℝ)-ε ≤ (A.dens:ℝ)) (miss : ∀ v∈M, v ∉ A+A) (k : ℕ) :
+    ∃ r : Fin k → 𝔽₂ n,
+      ((M.filter fun b => ∀ i, g51_dot (r i) b=0).card:ℝ) ≤ (18*Real.log 3*ε^2)^k*M.card := by
+  classical
+  let δ := 18*Real.log 3*ε^2
+  have hδ : 0 ≤ δ := by dsimp [δ]; positivity
+  induction k with
+  | zero => exact ⟨Fin.elim0,by simp⟩
+  | succ t ih =>
+    obtain ⟨r,hr⟩ := ih
+    let D := M.filter fun b => ∀ i, g51_dot (r i) b=0
+    obtain ⟨v,hv⟩ := set_cut A D small dense (fun b h => miss b (Finset.mem_filter.mp h).1)
+    let next : Fin (t+1) → 𝔽₂ n := Fin.snoc r v
+    refine ⟨next,?_⟩
+    have eq : (M.filter fun b => ∀ i : Fin (t+1), g51_dot (next i) b=0) =
+        D.filter fun b => g51_dot v b=0 := by
+      ext b
+      simp only [D,Finset.mem_filter,and_assoc]
+      constructor
+      · rintro ⟨hb,h⟩
+        exact ⟨hb,fun i => by simpa [next] using h i.castSucc,by simpa [next] using h (Fin.last t)⟩
+      · rintro ⟨hb,h,hl⟩
+        exact ⟨hb,Fin.lastCases (by simpa [next] using hl) (fun i => by simpa [next] using h i)⟩
+    rw [eq]
+    calc _ ≤ δ*(D.card:ℝ) := hv
+         _ ≤ δ*(δ^t*M.card) := mul_le_mul_of_nonneg_left hr hδ
+         _ = δ^(t+1)*M.card := by ring
+
+/-- The exact polynomial dimension bound for a minimal obstruction works at
+every finite dimension, before using an exponential estimate on the binomials. -/
+theorem cover_of_binomial {n k : ℕ} (A B : Finset (𝔽₂ n)) {ε : ℝ} (small : ε ≤ 1/4)
+    (dense : (1/2:ℝ)-ε ≤ (A.dens:ℝ)) (miss : ∀ v∈B, v ∉ A+A)
+    (budget : (18*Real.log 3*ε^2)^k * ∑ j ∈ Finset.range (k+1), (n.choose j:ℝ) < 1) :
+    g51_CoveredBy k B := by
+  classical
+  by_contra no
+  have ex : ∃ s : ℕ, ∃ M ⊆ B, M.card = s ∧ ¬ g51_CoveredBy k M := ⟨_,B,Finset.Subset.refl _,rfl,no⟩
+  obtain ⟨M, sub, size, fail⟩ := Nat.find_spec ex
+  have minimal (v) (hv : v∈M) : g51_CoveredBy k (M.erase v) := by
+    by_contra smaller
+    have lt : (M.erase v).card < Nat.find ex := size ▸ Finset.card_erase_lt_of_mem hv
+    exact Nat.find_min ex lt ⟨_,(Finset.erase_subset v M).trans sub,rfl,smaller⟩
+  have cap : (M.card:ℝ) ≤ ∑ j ∈ Finset.range (k+1), (n.choose j:ℝ) := by
+    exact_mod_cast g51_minimal_obstruction_card_le M fail minimal
+  obtain ⟨r,hr⟩ := iterate A M small dense (fun v hv => miss v (sub hv)) k
+  let D := M.filter fun b => ∀ i, g51_dot (r i) b=0
+  have non : D.Nonempty := by
+    by_contra empty
+    rw [Finset.not_nonempty_iff_eq_empty] at empty
+    apply fail
+    refine ⟨r,fun b hb => ?_⟩
+    have h : b ∉ D := empty ▸ Finset.notMem_empty b
+    simpa only [D, Finset.mem_filter,hb,true_and,not_forall] using h
+  have low : (1:ℝ) ≤ D.card := by exact_mod_cast non.card_pos
+  exact budget.not_ge (low.trans (hr.trans (mul_le_mul_of_nonneg_left cap (by positivity))))
+
+end Green51Separator
+#print axioms Green51Separator.set_cut
+#print axioms Green51Separator.iterate
+#print axioms Green51Separator.cover_of_binomial
+
+open Green51SeparatorNames Green51 Real Filter
+open scoped Pointwise Topology
+namespace Green51Separator
+
+theorem subspace_of_budget {n k : ℕ} (A : Finset (𝔽₂ n)) {ε : ℝ} (small : ε ≤ 1/4)
+    (dense : (1/2:ℝ)-ε ≤ (A.dens:ℝ))
+    (budget : (18*Real.log 3*ε^2)^k * ∑ j ∈ Finset.range (k+1), (n.choose j:ℝ) < 1) :
+    ∃ H : Submodule (ZMod 2) (𝔽₂ n), (H : Set (𝔽₂ n)) ⊆ ↑(A+A) ∧ n ≤ Module.finrank (ZMod 2) H+k := by
+  let B := Finset.univ.filter fun x => x ∉ A+A
+  have hd_cov := cover_of_binomial A B small dense (fun _ h => (Finset.mem_filter.mp h).2) budget
+  obtain ⟨r, hr⟩ := hd_cov
+  let T : 𝔽₂ n →ₗ[ZMod 2] (Fin k → ZMod 2) :=
+    { toFun := fun x i => g51_dot (r i) x
+      map_add' := fun x y => by funext i; exact g51_dot_add_right (r i) x y
+      map_smul' := fun c x => by
+        funext i
+        simp only [g51_dot, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        ring }
+  let H : Submodule (ZMod 2) (𝔽₂ n) := LinearMap.ker T
+  have hH_sub : (H : Set (𝔽₂ n)) ⊆ ↑(A + A) := by
+    intro x hx
+    change x ∈ A + A
+    by_contra hnot
+    have hxB : x ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_univ x, hnot⟩
+    obtain ⟨i, hi⟩ := hr x hxB
+    have hTx : T x = 0 := LinearMap.mem_ker.mp hx
+    exact hi (congrFun hTx i)
+  have hH_rank : n ≤ Module.finrank (ZMod 2) H + k := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker T
+    have hdom : Module.finrank (ZMod 2) (𝔽₂ n) = n := Module.finrank_fin_fun (ZMod 2)
+    have hcod : Module.finrank (ZMod 2) (LinearMap.range T) ≤ k := by
+      calc Module.finrank (ZMod 2) (LinearMap.range T)
+          ≤ Module.finrank (ZMod 2) (Fin k → ZMod 2) := Submodule.finrank_le _
+        _ = k := Module.finrank_fin_fun (ZMod 2)
+    change n ≤ Module.finrank (ZMod 2) (LinearMap.ker T) + k
+    omega
+  exact ⟨H,hH_sub,hH_rank⟩
+
+theorem guaranteed_of_budget {n k : ℕ} {α ε : ℝ} (small : ε ≤ 1/4)
+    (lo : 1/2-ε ≤ α) (hi : α ≤ 1)
+    (budget : (18*Real.log 3*ε^2)^k * ∑ j ∈ Finset.range (k+1), (n.choose j:ℝ) < 1) :
+    n ≤ Green51.guaranteedMaxCosetDim n α+k := by
+  have bound (A : Finset (𝔽₂ n)) (large : α ≤ (A.dens:ℝ)) :
+      n-k ≤ maxCosetDim (ZMod 2) (𝔽₂ n) ↑(A+A) := by
+    obtain ⟨H,sub,rank⟩ := subspace_of_budget A small (lo.trans large) budget
+    have mono := maxCosetDim_mono (ZMod 2) (𝔽₂ n)
+      (show (H.toAffineSubspace : Set (𝔽₂ n)) ⊆ ↑(A+A) from sub)
+    rw [maxCosetDim_affineSubspace,Submodule.toAffineSubspace_direction] at mono
+    omega
+  suffices n-k ≤ Green51.guaranteedMaxCosetDim n α by omega
+  unfold Green51.guaranteedMaxCosetDim
+  apply le_csInf
+  · exact ⟨_,Finset.univ,by simpa using hi,rfl⟩
+  · rintro _ ⟨A,hA,rfl⟩
+    exact bound A hA
+
+end Green51Separator
+#print axioms Green51Separator.subspace_of_budget
+#print axioms Green51Separator.guaranteed_of_budget
