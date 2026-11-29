@@ -87,7 +87,7 @@ private theorem local_primitive {q : ℕ} (hq : q ∈ S 2) :
     (ZMod.pow_card_sub_one_eq_one (inv_ne_zero ha))
   exact ⟨i,hi,by rw [hh,inv_mul_cancel₀ ha]⟩
 
-private theorem local_nonprimitive (h q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (hn : q ∉ S 2) :
+theorem local_nonprimitive (h q : ℕ) (hq : q.Prime) (hq2 : 2 < q) (hn : q ∉ S 2) :
     ∃ a : ZMod q, ∀ i : ℕ, (2:ZMod q)^i*a ≠ 1 ∧ (2:ZMod q)^i*(a+h-2) ≠ -1 := by
   classical
   let : Fact q.Prime := ⟨hq⟩
