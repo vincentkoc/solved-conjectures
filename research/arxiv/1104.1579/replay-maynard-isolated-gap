@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the prime-gap sieve and replay the Cunningham application in the FC Lake environment."""
 
+import argparse
 from graphlib import TopologicalSorter
 from pathlib import Path
 import hashlib
@@ -12,6 +13,7 @@ import tempfile
 
 
 PG_DIGEST = "c13c90e07c9e1901260149ba2cb741184d1bf3df96341463c1070cddaf009f6e"
+CLUSTER_DIGEST = "4b529303e9caa4e904ffd6d5929145f508a6bffcbe8101b6c3146b213a96b87c"
 PORT_DIGESTS = {
     "PrimeGapsTheory.NumberTheory.PrimeCountingZMod": "b7743656ac3063f92668f7bcbee5f1945d81e5a8e38caa89755aa340e1ee7427",
     "PrimeGapsTheory.NumberTheory.BombieriVinogradov": "14f107ffea1c36bcf20fa45302830d21abd9741be2a1a5e18b0a56524b50beef",
@@ -21,6 +23,27 @@ INPUTS = (
     "CunninghamMaynardScaledTuple",
     "CunninghamMaynardMaskedPairs",
     "CunninghamMaynardIsolatedGap",
+)
+CLUSTER_INPUTS = (
+    "CunninghamClusterTensor",
+    "CunninghamClusterMarginals",
+    "CunninghamClusterVariationalTest",
+    "CunninghamClusterRationalWeight",
+    "CunninghamClusterUnboundedM",
+    "CunninghamClusterManyPrimes",
+    "CunninghamUnboundedIsolatedClusters",
+)
+COUNT_INPUTS = (
+    "CunninghamClusterDivisorMoments",
+    "CunninghamClusterWeightMoments",
+    "CunninghamClusterCountingMargin",
+    "CunninghamClusterSmoothMoment",
+    "CunninghamClusterAsymptoticMargin",
+    "CunninghamClusterPrimeRichCount",
+    "CunninghamClusterMaskedCount",
+    "CunninghamClusterIsolatedCount",
+    "CunninghamClusterFixedCount",
+    "CunninghamQuantitativeIsolatedClusters",
 )
 ENDGAME = "PrimeGapsTheory.Endgame.Main"
 IMPORT = re.compile(r"^(?:(?:public|private|meta) )*import\s+([A-Za-z0-9_.]+)", re.M)
@@ -37,11 +60,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def closure(pg):
+def closure(pg, clusters=False):
     files = {str(p.relative_to(pg).with_suffix("")).replace(os.sep, "."): p
              for sub in ("PrimeGapsTheory", "PrimeGapsCert") for p in (pg / sub).rglob("*.lean")}
     graph = TopologicalSorter()
     pending = [ENDGAME]
+    if clusters:
+        pending.append("PrimeGapsTheory.Variational.M016Asymp.MuClosedForm")
     seen = set()
     while pending:
         name = pending.pop()
@@ -54,7 +79,7 @@ def closure(pg):
     order = list(graph.static_order())
     paths = [files[name] for name in order] + [pg / "PrimeGapsCert/Gap600/k105d20n15.json"]
     manifest = "".join(f"{p.relative_to(pg)} {digest(p)}\n" for p in sorted(paths))
-    if hashlib.sha256(manifest.encode()).hexdigest() != PG_DIGEST:
+    if hashlib.sha256(manifest.encode()).hexdigest() != (CLUSTER_DIGEST if clusters else PG_DIGEST):
         raise ValueError("PrimeGapsLib source or certificate data differ from the pinned closure")
     return [(name, files[name]) for name in order]
 
@@ -78,6 +103,14 @@ def share_definition(name, text):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--clusters", action="store_true", help="replay the arbitrary cluster-size theorem")
+    parser.add_argument("--counts", action="store_true", help="replay the quantitative fixed-pattern theorem")
+    args = parser.parse_args()
+    clusters = args.clusters or args.counts
+    inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
+    if args.counts:
+        inputs += COUNT_INPUTS
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")
@@ -89,7 +122,7 @@ def main():
         dest = Path(temp).resolve()
         obj, port, snapshot = (dest / name for name in ("objects", "compat", "notebook"))
         obj.mkdir()
-        order = closure(pg)
+        order = closure(pg, clusters)
         env["LEAN_PATH"] = os.pathsep.join([str(obj), env["BV_PATH"], env["LEAN_PATH"]])
         env["LEAN_SRC_PATH"] = os.pathsep.join([str(port), str(pg), env["BV_SRC"], env["LEAN_SRC_PATH"]])
         for name, original in order:
@@ -117,12 +150,12 @@ def main():
         proofs.mkdir(parents=True)
         for source in topic.glob("*.lean"):
             shutil.copyfile(source, proofs / source.name)
-        for name in INPUTS:
+        for name in inputs:
             shutil.copyfile(topic / (name + ".lean.in"), proofs / (name + ".lean"))
         runner = snapshot / "scripts/replay-research"
         runner.parent.mkdir()
         shutil.copyfile(repo / "scripts/replay-research", runner)
-        subprocess.run(["python3", runner, INPUTS[-1]], cwd=fc, env=env, check=True)
+        subprocess.run(["python3", runner, inputs[-1]], cwd=fc, env=env, check=True)
 
 
 if __name__ == "__main__":

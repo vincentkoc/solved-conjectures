@@ -1,0 +1,69 @@
+import CunninghamClusterVariationalTest
+import PrimeGapsTheory.Variational.M016Asymp.MuClosedForm
+
+/-! A truncated rational weight for the Maynard quotient. -/
+namespace CunninghamChain.ClusterMass
+open MeasureTheory PrimeGaps.M016Asymp.A0_GPositive PrimeGaps.M016Asymp.A1_MuClosedForm
+noncomputable section
+
+private abbrev interval := Set.Icc (0 : ℝ) (1/2)
+private def weight (P : ℝ) := interval.indicator (g P)
+
+private lemma weight_sq (P : ℝ) :
+    (fun u => weight P u ^ 2) = interval.indicator (fun u => g P u ^ 2) := by
+  funext u
+  by_cases hu : u ∈ interval <;> simp [weight,hu]
+
+private lemma weight_moment (P : ℝ) :
+    (fun u => u * weight P u ^ 2) = interval.indicator (fun u => u * g P u ^ 2) := by
+  funext u
+  by_cases hu : u ∈ interval <;> simp [weight,hu]
+
+private lemma integrate_interval (h : ℝ → ℝ) :
+    (∫ u in interval, h u) = ∫ u in (0 : ℝ)..(1/2), h u := by
+  rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1/2)]
+  exact integral_Icc_eq_integral_Ioc
+
+theorem rational_weight_test {P R : ℝ} (pp : 0 < P) (rp : 0 ≤ R) (n : ℕ)
+    (small : 4*n*((1/P^2)*(Real.log (1+P*(1/2))-1+1/(1+P*(1/2)))) ≤
+      (1/P)*(1-1/(1+P*(1/2))))
+    (gain : R*(2*((1/P)*(1-1/(1+P*(1/2))))) <
+      (n+1)*(Real.log (1+P*(1/2))/P)^2) : R < PrimeGaps.M (n+1) := by
+  have half : 0 < (1/2 : ℝ) := by norm_num
+  have cont := g_continuousOn P (1/2) pp
+  have mg : Measurable (weight P) := by
+    apply Measurable.indicator _ measurableSet_Icc
+    unfold g
+    fun_prop
+  have gn (u : ℝ) : 0 ≤ weight P u := by
+    by_cases hu : u ∈ interval
+    · simpa [weight,hu] using (g_pos P (1/2) pp u hu).le
+    · simp [weight,hu]
+  have gb (u : ℝ) : weight P u ≤ 1 := by
+    by_cases hu : u ∈ interval
+    · simpa [weight,hu] using g_le_one P (1/2) pp u hu
+    · simp [weight,hu]
+  apply test_gt (a:=Real.log (1+P*(1/2))/P) (b:=(1/P)*(1-1/(1+P*(1/2))))
+      (c:=(1/P^2)*(Real.log (1+P*(1/2))-1+1/(1+P*(1/2)))) n mg gn gb (fun u hu => Set.indicator_of_notMem (fun h => hu.not_ge h.1) _)
+      ((integrable_indicator_iff measurableSet_Icc).mpr (cont.integrableOn_compact isCompact_Icc))
+      (by rw [weight_sq,integrable_indicator_iff measurableSet_Icc]
+          exact (cont.pow 2).integrableOn_compact isCompact_Icc)
+      (by rw [weight_moment,integrable_indicator_iff measurableSet_Icc]
+          exact (continuousOn_id.mul (cont.pow 2)).integrableOn_compact isCompact_Icc)
+  · unfold slice
+    calc
+      _ = ∫ u in interval, g P u := setIntegral_congr_fun measurableSet_Icc
+        (fun u hu => Set.indicator_of_mem hu _)
+      _ = _ := (integrate_interval _).trans (integral_g_aux P (1/2) pp half)
+  · rw [weight_sq,integral_indicator measurableSet_Icc,integrate_interval]
+    exact integral_g_sq_aux P (1/2) pp half
+  · rw [weight_moment,integral_indicator measurableSet_Icc,integrate_interval]
+    exact integral_u_g_sq_aux P (1/2) pp half
+  · exact mul_pos (by positivity) (one_sub_inv_pos P (1/2) pp half)
+  · exact rp
+  · exact small
+  · exact gain
+
+#print axioms rational_weight_test
+end
+end CunninghamChain.ClusterMass

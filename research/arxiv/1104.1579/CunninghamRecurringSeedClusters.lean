@@ -8,6 +8,33 @@ namespace CunninghamChain.SeedClusters
 
 open Finset PrimeReturns
 
+/-- Fix one subset of a finite tuple across every depth and seed threshold. -/
+theorem recurring_tuple_of_depths (A : Finset ℕ) (D m : ℕ)
+    (atDepth : ∀ H : ℕ, ∃ x≥H, m≤(A.filter fun u => (x+u).Prime).card ∧
+      (∀ i≤D, i∉A → ¬(x+i).Prime) ∧
+      ∀ u∈A, ∀ b : Bool, ∀ j<H, ¬(seedTerm b (x+u) (j+1)).Prime) :
+    ∃ U ⊆ A, m≤U.card ∧ ∀ H X : ℕ, ∃ x≥X,
+        (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, ∀ b : Bool, ∀ j<H, ¬(seedTerm b (x+u) (j+1)).Prime := by
+  classical
+  choose x large count outside isolated using atDepth
+  let U (z : ℕ) : ↥A.powerset :=
+    ⟨A.filter (fun u => (x z+u).Prime),mem_powerset.mpr (filter_subset ..)⟩
+  obtain ⟨V,inf⟩ := Finite.exists_infinite_fiber U
+  have unbounded : (U ⁻¹' {V}).Infinite := Set.infinite_coe_iff.mp inf
+  have eq {z : ℕ} (hz : z∈U ⁻¹' {V}) : (A.filter fun u => (x z+u).Prime)=V.val :=
+    congrArg Subtype.val (show U z=V from hz)
+  obtain ⟨z,hz⟩ := unbounded.nonempty
+  refine ⟨V.val,mem_powerset.mp V.property,eq hz ▸ count z,?_⟩
+  intro H X
+  obtain ⟨z,hz,high⟩ := Set.infinite_iff_exists_gt.mp unbounded (H+X)
+  refine ⟨x z,by have := large z;omega,?_,?_⟩
+  · intro i hi
+    rw [←eq hz,mem_filter]
+    exact ⟨fun prime => ⟨by by_contra miss; exact outside z i hi miss prime,prime⟩,And.right⟩
+  · intro u hu b j hj
+    exact isolated z u (mem_powerset.mp V.property hu) b j (by omega)
+
 /-- A single subset of the translates works at every isolation depth. The
 seed-primality equivalence includes every unlisted integer in the interval. -/
 theorem recurring_isolated_tuple (clusters : MaynardAffineClusters) (m : ℕ) :
@@ -31,37 +58,19 @@ theorem recurring_isolated_tuple (clusters : MaynardAffineClusters) (m : ℕ) :
       (fun _ _ => wp) distinct (by simpa only [←Nat.add_assoc] using allowed) H
     refine ⟨W*n+B,hn.trans ((Nat.le_mul_of_pos_left n wp).trans (Nat.le_add_right ..)),?_,skipSite n,stop n⟩
     simpa only [←Nat.add_assoc] using count
-  choose x large count outside isolated using atDepth
-  let U (z : ℕ) : ↥A.powerset :=
-    ⟨A.filter (fun u => (x z+u).Prime),mem_powerset.mpr (filter_subset ..)⟩
-  obtain ⟨V,inf⟩ := Finite.exists_infinite_fiber U
-  have unbounded : (U ⁻¹' {V}).Infinite := Set.infinite_coe_iff.mp inf
-  have eq {z : ℕ} (hz : z∈U ⁻¹' {V}) : (A.filter fun u => (x z+u).Prime)=V.val :=
-    congrArg Subtype.val (show U z=V from hz)
-  obtain ⟨z,hz⟩ := unbounded.nonempty
-  refine ⟨V.val,mem_powerset.mp V.property,eq hz ▸ count z,?_⟩
-  intro H X
-  obtain ⟨z,hz,high⟩ := Set.infinite_iff_exists_gt.mp unbounded (H+X)
-  refine ⟨x z,by have := large z;omega,?_,?_⟩
-  · intro i hi
-    rw [←eq hz,mem_filter]
-    exact ⟨fun prime => ⟨by by_contra miss; exact outside z i hi miss prime,prime⟩,And.right⟩
-  · intro u hu b j hj
-    exact isolated z u (mem_powerset.mp V.property hu) b j (by omega)
+  exact recurring_tuple_of_depths A D m atDepth
 
 /-- Both exact singleton predicates and the first H positive composite steps on both orbits. -/
 def isolatedSingleton (p H : ℕ) : Prop :=
   IsFirstKindChainOfLength p 1 ∧ IsSecondKindChainOfLength p 1 ∧
   ∀ j<H, ¬(firstKindTerm p (j+1)).Prime ∧ ¬(secondKindTerm p (j+1)).Prime
 
-/-- Every prescribed divisibility modulus is compatible with a fixed bounded
-tuple of consecutive primes whose joint isolation depth is arbitrarily large. -/
-theorem consecutive_cluster (clusters : MaynardAffineClusters) (m M : ℕ) (modpos : 0<M) :
-    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, u≤D ∧ M∣u) ∧
-      ∀ H X : ℕ, ∃ x≥X, (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
-        ∀ u∈U, isolatedSingleton (x+u) H := by
+/-- An admissible tuple of any fixed size with all offsets divisible by a prescribed modulus. -/
+theorem admissible_multiple_tuple (K M : ℕ) (modpos : 0<M) :
+    ∃ (A : Finset ℕ) (D : ℕ), A.card=K ∧
+      (∀ u∈A, 0<u ∧ u≤D ∧ M∣u) ∧
+      ∀ p : ℕ, p.Prime → ∃ x, ∀ u∈A, ¬p∣x+u := by
   classical
-  obtain ⟨K,supply⟩ := recurring_isolated_tuple clusters m
   let L := M*K.factorial
   have lp : 0<L := Nat.mul_pos modpos K.factorial_pos
   let f (i : ℕ) := L*(i+1)
@@ -97,8 +106,24 @@ theorem consecutive_cluster (clusters : MaynardAffineClusters) (m M : ℕ) (modp
       have e := (ZMod.natCast_eq_zero_iff ..).mpr dv
       rw [Nat.cast_add,hx] at e
       exact ⟨u,hu,(eq_neg_of_add_eq_zero_left e).symm⟩
-  obtain ⟨U,sub,size,recur⟩ := supply A (L*K) card.ge (fun u hu => ⟨(spec hu).1,(spec hu).2.1⟩) adm
-  refine ⟨L*K,U,size,fun u hu => ⟨(spec (sub hu)).2.1,(spec (sub hu)).2.2⟩,?_⟩
+  exact ⟨A,L*K,card,fun _ hu => spec hu,adm⟩
+
+/-- A recurrent tuple supply gives modulus-constrained consecutive isolated primes. -/
+theorem consecutive_cluster_of_supply (m M : ℕ) (modpos : 0<M)
+    (recurrent : ∃ K : ℕ, ∀ (A : Finset ℕ) (D : ℕ), K≤A.card →
+      (∀ u∈A, 0<u ∧ u≤D) → (∀ p : ℕ, p.Prime → ∃ x, ∀ u∈A, ¬p ∣ x+u) →
+      ∃ U ⊆ A, m≤U.card ∧ ∀ H X : ℕ, ∃ x≥X,
+        (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, ∀ b : Bool, ∀ j<H, ¬(seedTerm b (x+u) (j+1)).Prime) :
+    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, u≤D ∧ M∣u) ∧
+      ∀ H X : ℕ, ∃ x≥X, (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, isolatedSingleton (x+u) H := by
+  classical
+  obtain ⟨K,supply⟩ := recurrent
+  obtain ⟨A,D,card,bounds,adm⟩ := admissible_multiple_tuple K M modpos
+  have spec {u : ℕ} (hu : u∈A) := bounds u hu
+  obtain ⟨U,sub,size,recur⟩ := supply A D card.ge (fun u hu => ⟨(spec hu).1,(spec hu).2.1⟩) adm
+  refine ⟨D,U,size,fun u hu => ⟨(spec (sub hu)).2.1,(spec (sub hu)).2.2⟩,?_⟩
   intro H X
   obtain ⟨x,hx,sites,clear⟩ := recur (H+1) X
   refine ⟨x,hx,sites,?_⟩
@@ -109,6 +134,14 @@ theorem consecutive_cluster (clusters : MaynardAffineClusters) (m M : ℕ) (modp
   exact ⟨⟨by decide,fun i hi => by interval_cases i;exact prime,first 0 (by omega)⟩,
     ⟨by decide,fun i hi => by interval_cases i;exact prime,second 0 (by omega)⟩,
     fun j hj => ⟨first j (by omega),second j (by omega)⟩⟩
+
+/-- Every prescribed divisibility modulus is compatible with a fixed bounded
+tuple of consecutive primes whose joint isolation depth is arbitrarily large. -/
+theorem consecutive_cluster (clusters : MaynardAffineClusters) (m M : ℕ) (modpos : 0<M) :
+    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, u≤D ∧ M∣u) ∧
+      ∀ H X : ℕ, ∃ x≥X, (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, isolatedSingleton (x+u) H :=
+  consecutive_cluster_of_supply m M modpos (recurring_isolated_tuple clusters m)
 
 /-- One positive gap, divisible by a prescribed modulus, recurs between
 consecutive primes whose four orbits all start with H composites, for every H. -/
