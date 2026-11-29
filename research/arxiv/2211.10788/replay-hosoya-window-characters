@@ -55,6 +55,7 @@ def external_sources(out, source_root, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, help="read the 15 pinned sources from one local module root")
+    parser.add_argument("--affine", action="store_true", help="replay characters on distinct affine index maps")
     args = parser.parse_args()
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir() or not os.environ.get("LEAN_PATH"):
@@ -72,7 +73,8 @@ def main():
         if len(blocks) != 1 or hashlib.sha256(blocks[0]).hexdigest() != "6800c1f2febe1aa3750a6b90097a84b398e38e2bcdef8f90b17bc522aea014c5":
             raise ValueError("the checked theta progression adapter has changed")
         bridge.write_bytes(blocks[0])
-        endpoint = out / "HosoyaOrdinaryWindowCharacters.lean"
+        name = "HosoyaOrdinaryAffineCharacters" if args.affine else "HosoyaOrdinaryWindowCharacters"
+        endpoint = out / (name + ".lean")
         endpoint.write_bytes((topic / (endpoint.name + ".in")).read_bytes())
         sources.update([bridge, endpoint])
         roots = sorted({str(source.parent) for source in sources})

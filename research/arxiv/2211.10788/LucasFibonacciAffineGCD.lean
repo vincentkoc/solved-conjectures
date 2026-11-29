@@ -5,18 +5,19 @@ import research.arxiv.«2211.10788».LucasFibonacciSmoothBlocks
 
 namespace Arxiv.«2211.10788»
 open QuadraticAlgebra
-private abbrev FibAlg (R : Type*) [CommRing R] := QuadraticAlgebra R 1 1
+namespace HosoyaAffineAlgebra
+abbrev FibAlg (R : Type*) [CommRing R] := QuadraticAlgebra R 1 1
 
-private theorem fib_root_sq {R : Type*} [CommRing R] :
+theorem fib_root_sq {R : Type*} [CommRing R] :
     (ω : FibAlg R)^2 = ω + 1 := by
   rw [pow_two,omega_mul_omega_eq_add]
   simp [add_comm]
 
-private theorem fib_root_unit {R : Type*} [CommRing R] : IsUnit (ω : FibAlg R) := by
+theorem fib_root_unit {R : Type*} [CommRing R] : IsUnit (ω : FibAlg R) := by
   apply IsUnit.of_mul_eq_one (ω-1)
   linear_combination fib_root_sq (R := R)
 
-private theorem upper_power (R : Type*) [CommRing R] (n : ℕ) :
+theorem upper_power (R : Type*) [CommRing R] (n : ℕ) :
     (ω : FibAlg R)^n = (Nat.fib n : FibAlg R)*(ω-4) + (lucasFibonacciSum n : FibAlg R) := by
   induction n using Nat.twoStepInduction with
   | zero => simp [lucas_fibonacci_sum_zero]
@@ -27,23 +28,26 @@ private theorem upper_power (R : Type*) [CommRing R] (n : ℕ) :
     push_cast
     ring
 
-private def scalarEval {R : Type*} [CommRing R] (c : R) (x : FibAlg R) := x.re+c*x.im
+def scalarEval {R : Type*} [CommRing R] (c : R) (x : FibAlg R) := x.re+c*x.im
 
-private def rootEval {R : Type*} [CommRing R] (c : R) (hc : c^2 = c+1) : FibAlg R →+* R where
+def rootEval {R : Type*} [CommRing R] (c : R) (hc : c^2 = c+1) : FibAlg R →+* R where
   toFun := scalarEval c
   map_zero' := by simp [scalarEval]
   map_one' := by simp [scalarEval]
   map_add' x y := by simp [scalarEval]; ring
   map_mul' x y := by simp [scalarEval]; linear_combination -(x.im*y.im)*hc
 
-private def modFibAlg (q : ℕ) : FibAlg ℤ →+* FibAlg (ZMod q) where
+def modFibAlg (q : ℕ) : FibAlg ℤ →+* FibAlg (ZMod q) where
   toFun x := ⟨x.re,x.im⟩
   map_zero' := by ext <;> simp
   map_one' := by ext <;> simp
   map_add' x y := by ext <;> simp
   map_mul' x y := by ext <;> simp
 
-private theorem modFibAlg_omega (q : ℕ) : modFibAlg q ω = ω := by ext <;> simp [modFibAlg]
+theorem modFibAlg_omega (q : ℕ) : modFibAlg q ω = ω := by ext <;> simp [modFibAlg]
+end HosoyaAffineAlgebra
+open HosoyaAffineAlgebra
+
 /-- For slopes d < f, the imaginary coefficient of this quadratic integer
 bounds the common divisors independently of the progression parameter. -/
 private def obstruction (r d s f : ℕ) : FibAlg ℤ :=
