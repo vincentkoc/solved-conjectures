@@ -63,9 +63,9 @@ structure Data (K : Type*) [Field K] where
   lift : Bool → K
   fifth : ∀ b, lift b ^ 5 = torusValue (radicalFive z) b
 
-theorem data_exists : Nonempty (Data QuinticField) := by
-  let K := QuinticField
-  have sp : (cyclotomic 5 K).Splits := family_splits 0
+theorem data_of_family_splits {K : Type*} [Field K] [CharZero K]
+    (spFamily : ∀ i, (family K i).Splits) : Nonempty (Data K) := by
+  have sp : (cyclotomic 5 K).Splits := spFamily 0
   obtain ⟨z,hz⟩ := sp.exists_eval_eq_zero (degree_ne_of_natDegree_ne (by
     rw [natDegree_cyclotomic]; decide))
   have hp : IsPrimitiveRoot z 5 := isRoot_cyclotomic_iff.mp hz
@@ -81,8 +81,8 @@ theorem data_exists : Nonempty (Data QuinticField) := by
       ring
     have split : (toric (K:=K) b).Splits := by
       cases b
-      · exact family_splits 1
-      · exact family_splits 2
+      · exact spFamily 1
+      · exact spFamily 2
     have nz : toric (K:=K) b ≠ 0 := by
       cases b
       · exact (family_monic K 1).ne_zero
@@ -93,6 +93,9 @@ theorem data_exists : Nonempty (Data QuinticField) := by
   choose a ha using lift
   exact ⟨⟨z,hp,a,ha⟩⟩
 
+theorem data_exists : Nonempty (Data QuinticField) := data_of_family_splits family_splits
+
+#print axioms data_of_family_splits
 #print axioms family_splits
 #print axioms radicalFive_sq
 #print axioms torus_pair

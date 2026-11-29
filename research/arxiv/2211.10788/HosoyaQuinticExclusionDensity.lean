@@ -29,7 +29,7 @@ private def groupWeight (g : Aut QuinticField) : ℝ :=
 
 def translationWeight (q : Data.Pair) : ℝ := if q.toAdd.1=0 ∧ q.toAdd.2≠0 then 1 else 0
 
-private theorem pair_mean : uniform Data.Pair translationWeight=4/25 := by
+theorem pair_mean : uniform Data.Pair translationWeight=4/25 := by
   change (∑ q : ZMod 5 × ZMod 5, if q.1=0 ∧ q.2≠0 then (1:ℝ) else 0) /
     Fintype.card (ZMod 5 × ZMod 5)=_
   rw [Fintype.sum_prod_type,Fintype.card_prod]
@@ -91,6 +91,7 @@ theorem quintic_of_pit (pit : GapDensity.DegreeOnePrimeIdealTheorem) :
   simp
 
 #print axioms cyclotomic_index
+#print axioms pair_mean
 #print axioms fixed_mean
 #print axioms quintic_mean
 #print axioms quintic_of_pit

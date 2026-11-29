@@ -11,17 +11,22 @@ theorem model_splits (b : Bool) : (model QuinticField 5 b).Splits := by
   · exact family_splits 3
   · exact family_splits 4
 
+theorem modular_witness_of_splits {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
+    (splits : ∀ b, (model K 5 b).Splits) (p : ℕ) [Fact p.Prime] (reg : ∀ b, (model (ZMod p) 5 b).Separable) :
+    ∃ g : Aut K, ∀ b, fixed K (model ℤ 5 b) g=primeRoots (model ℤ 5 b) p := by
+  obtain ⟨g,hg⟩ := LocalWitness.simultaneous_witness K p
+  refine ⟨g,fun b => hg _ (model_degree ℤ (by decide : 0<5) b).monic ?_ ?_ ?_⟩
+  · have sep := (model_separable (by decide : 0<5) b).map (f:=algebraMap ℚ K)
+    rwa [model_map] at sep ⊢
+  · rw [model_map]; exact splits b
+  · rw [model_map]; exact reg b
+
 theorem modular_witness (p : ℕ) [Fact p.Prime] (reg : ∀ b, (model (ZMod p) 5 b).Separable) :
     ∃ g : Aut QuinticField, ∀ b, fixed QuinticField (model ℤ 5 b) g=primeRoots (model ℤ 5 b) p := by
   let : NumberField QuinticField := ⟨⟩
   let : IsGalois ℚ QuinticField :=
     { to_isSeparable := inferInstance, to_normal := SplittingField.instNormal _ }
-  obtain ⟨g,hg⟩ := LocalWitness.simultaneous_witness QuinticField p
-  refine ⟨g,fun b => hg _ (model_degree ℤ (by decide : 0<5) b).monic ?_ ?_ ?_⟩
-  · have sep := (model_separable (by decide : 0<5) b).map (f:=algebraMap ℚ QuinticField)
-    rwa [model_map] at sep ⊢
-  · rw [model_map]; exact model_splits b
-  · rw [model_map]; exact reg b
+  exact modular_witness_of_splits model_splits p reg
 
 namespace Data
 variable {K : Type*} [Field K] [Algebra ℚ K] (r : Data K)
@@ -51,17 +56,18 @@ def translations : r.cyclo →* Pair where
     change (_,_)=(r.shift g false+r.shift h false,r.shift g true+r.shift h true)
     rw [r.shift_mul,r.shift_mul]
 
-private theorem coordinates (s : Bool) (r : Data QuinticField) :
+private theorem coordinates {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
+    (splits : ∀ b, (model K 5 b).Splits) (s : Bool) (r : Data K) :
     ∃ h : r.cyclo, r.shift h s≠0 ∧ r.shift h (!s)=0 := by
   let : Fact (Nat.Prime 61) := ⟨by decide⟩
   let : Fact (Nat.Prime 211) := ⟨by norm_num⟩
-  have counts : ∃ g : Aut QuinticField, fixed QuinticField (model ℤ 5 s) g=0 ∧
-      fixed QuinticField (model ℤ 5 (!s)) g=5 := by
+  have counts : ∃ g : Aut K, fixed K (model ℤ 5 s) g=0 ∧
+      fixed K (model ℤ 5 (!s)) g=5 := by
     cases s
-    · obtain ⟨g,h⟩ := modular_witness 61 regular_at_61
+    · obtain ⟨g,h⟩ := modular_witness_of_splits splits 61 regular_at_61
       exact ⟨g,(h false).trans (quintic_witness_counts false).1,
         (h true).trans (quintic_witness_counts true).1⟩
-    · obtain ⟨g,h⟩ := modular_witness 211 regular_at_211
+    · obtain ⟨g,h⟩ := modular_witness_of_splits splits 211 regular_at_211
       exact ⟨g,(h true).trans (quintic_witness_counts true).2,
         (h false).trans (quintic_witness_counts false).2⟩
   obtain ⟨g,zero,five⟩ := counts
@@ -72,9 +78,10 @@ private theorem coordinates (s : Bool) (r : Data QuinticField) :
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 
-theorem translations_surjective (r : Data QuinticField) : Function.Surjective r.translations := by
-  obtain ⟨g,hg,gt⟩ := coordinates false r
-  obtain ⟨h,ht,hs⟩ := coordinates true r
+theorem translations_surjective_of_splits {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
+    (splits : ∀ b, (model K 5 b).Splits) (r : Data K) : Function.Surjective r.translations := by
+  obtain ⟨g,hg,gt⟩ := coordinates splits false r
+  obtain ⟨h,ht,hs⟩ := coordinates splits true r
   change r.shift g true=0 at gt
   change r.shift h false=0 at hs
   intro q
@@ -92,6 +99,14 @@ theorem translations_surjective (r : Data QuinticField) : Function.Surjective r.
     rw [gt,nsmul_zero,zero_add,nsmul_eq_mul,ZMod.natCast_zmod_val]
     exact div_mul_cancel₀ _ ht
 
+theorem translations_surjective (r : Data QuinticField) : Function.Surjective r.translations := by
+  let : NumberField QuinticField := ⟨⟩
+  let : IsGalois ℚ QuinticField :=
+    { to_isSeparable := inferInstance, to_normal := SplittingField.instNormal _ }
+  exact translations_surjective_of_splits model_splits r
+
+#print axioms modular_witness_of_splits
+#print axioms translations_surjective_of_splits
 #print axioms modular_witness
 #print axioms translations_surjective
 end Data

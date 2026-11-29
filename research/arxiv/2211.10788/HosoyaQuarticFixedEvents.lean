@@ -33,7 +33,7 @@ private theorem sign_of_square (g : Aut K) {x c : K} (sq : x^2=c) (fixed : g c=c
   apply sq_eq_sq_iff_eq_or_eq_neg.mp
   rw [←map_pow,sq,fixed]
 
-private theorem quad_test (g : Aut K) (t : Test) (d x : K)
+theorem quad_test (g : Aut K) (t : Test) (d x : K)
     (formEq : form K t=quadratic d) (sq : x^2=d) :
     0 < fixed K (form ℤ t) g ↔ g x=x := by
   rw [fixed_pos_iff]
