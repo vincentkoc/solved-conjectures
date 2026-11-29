@@ -1,0 +1,66 @@
+import CunninghamBranchingPresieve
+import CunninghamUnequalSlopeCounts
+import CunninghamGrowingIsolatedStarts
+
+/-! A lower count with a growing composite mask on the mixed-sign Cunningham tree. -/
+namespace CunninghamChain.Branching
+open Finset Filter PrimeGaps AffineSieve ClusterCounts
+open scoped PrimeGaps.sieveModulus Classical
+noncomputable section
+
+def heightAt (N : ℕ) := depth (W N).primeFactors.card
+
+theorem height_grows : Tendsto heightAt atTop atTop := by
+  apply tendsto_atTop.2
+  intro b
+  filter_upwards [GrowingDepth.prime_supply_grows.eventually_ge_atTop (2^(4*b))] with N h
+  have pos : 0<(W N).primeFactors.card := lt_of_lt_of_le (by positivity) h
+  have le := (Nat.le_log_iff_pow_le (by decide : 1<2) pos.ne').mpr h
+  change b≤Nat.log 2 (W N).primeFactors.card / 4
+  omega
+
+def observed (J : Finset Node) (n : ℕ) := J.filter fun u => (value n u).Prime
+
+def richTree (J : Finset Node) (H m n : ℕ) : Prop :=
+  m<(observed J n).card ∧ ∀ u∈tree H,u∉J → ¬(value n u).Prime
+
+theorem many_tree_parameters (m : ℕ) :
+    ∃ k : ℕ,2≤k ∧ ∀ (J : Finset Node) (D : ℕ),J.card=k → J⊆tree D → Admissible J →
+    ∃ γ : ℝ,0<γ ∧ ∀ᶠ N : ℕ in atTop, γ*N ≤ logFactor (logExponent k) N*
+      ((window N (richTree J (heightAt N) m)).card:ℝ) := by
+  obtain ⟨k,hk,many⟩ := quantitative_affine_classes m
+  refine ⟨k,hk,?_⟩
+  rintro J D rfl fixed admissible
+  let e := fun j : Fin J.card => (index j).val
+  let a := fun j => slope (e j)
+  let c := fun j => shift (e j)
+  obtain ⟨γ,gp,supply⟩ := many a c (fun _ => by unfold a slope;positivity)
+    (fun i j ne => distinct_rows (fun eq => ne (index_inj J eq)))
+    (fun p pr => by obtain ⟨n,hn⟩ := admissible p pr;exact ⟨n,fun j => hn _ (index j).property⟩)
+  refine ⟨γ,gp,?_⟩
+  filter_upwards [supply,height_grows.eventually_ge_atTop (max D (J.card+2)),
+    lem_W_size,eventually_loglog_sq_le_log.natCast_atTop] with N supply high ws sm
+  have wn : W N≤N := by exact_mod_cast ws.trans (sm.trans (Real.log_le_self (by positivity)))
+  have sub : J⊆tree (heightAt N) := by
+    intro u hu
+    obtain ⟨dep,val⟩ := mem_tree.mp (fixed hu)
+    exact mem_tree.mpr ⟨by omega,val⟩
+  obtain ⟨v,unit,mask⟩ := tree_residue J (W N) W_pos admissible sub (by change J.card+2≤heightAt N;omega)
+  refine (supply v unit).trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (card_le_card ?_))
+    (logFactor_nonneg _ _))
+  intro n hn
+  obtain ⟨cls,count⟩ := mem_filter.mp hn
+  obtain ⟨atN,same⟩ := mem_filter.mp cls
+  have lb := (mem_Ioc.mp atN).1
+  refine mem_window.mpr ⟨mem_Ioc.mp atN,?_,mask n (by omega) same⟩
+  let I := univ.filter fun i : Fin J.card => (a i*n+c i).Prime
+  have good : I.image e ⊆ observed J n := by
+    intro u hu
+    obtain ⟨j,hj,rfl⟩ := mem_image.mp hu
+    exact mem_filter.mpr ⟨(index j).property,(mem_filter.mp hj).2⟩
+  exact count.trans_le ((card_image_of_injective I (index_inj J)).ge.trans (card_le_card good))
+
+#print axioms height_grows
+#print axioms many_tree_parameters
+end
+end CunninghamChain.Branching
