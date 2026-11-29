@@ -1,0 +1,64 @@
+import Green51NoisyCircuitCost
+import Green51StarDeficitRank
+
+/-! # Two linear coordinates avoiding every rarely represented direction -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PopularLayers Green51GirthFrame Green53ParityThreshold Module Real
+open scoped Classical
+namespace Green51TwoPopular
+
+theorem kernel_rank {n : ℕ} (f : Cube n →ₗ[F] F × F) : n ≤ finrank F f.ker+2 := by
+  have sum := f.finrank_range_add_finrank_ker
+  have cap := Submodule.finrank_le f.range
+  rw [finrank_fin_fun] at sum
+  rw [finrank_prod,finrank_self] at cap
+  omega
+
+theorem two_coordinates {n : ℕ} {A : Finset (Cube n)} {D : Finset (Cube n)} {ε η R : ℝ}
+    (loss : 0 ≤ ε+η) (pop : 0 ≤ η) (dense : 1/2-ε ≤ (A.dens:ℝ))
+    (rare : ∀ v∈D,((representatives A v).card:ℝ)/(2:ℝ)^n ≤ η)
+    (cost : sqrt (2*R+1)*(2*(ε+η))+2*R*η < 1)
+    (colour : ∀ C, ShortestOddCircuit D C → R < (C.card:ℝ) →
+      ∃ f : Cube n →ₗ[F] F × F, ∀ v∈D,f v≠0) :
+    ∃ f : Cube n →ₗ[F] F × F, ∀ v∈D,f v≠0 := by
+  rcases choose_circuit D with ⟨f,ok⟩|⟨C,c⟩
+  · refine ⟨f.prod 0,fun v hv Eq => ?_⟩
+    have first := congrArg Prod.fst Eq
+    change f v=0 at first
+    exact one_ne_zero ((ok v hv).symm.trans first)
+  · apply colour C c
+    by_contra! short
+    have law := Green51NoisyHyperplanes.circuit_cost A c dense (fun v hv => rare _ (c.1 hv))
+    have sq := sqrt_le_sqrt (by linarith only [short] : 2*(C.card:ℝ)+1 ≤ 2*R+1)
+    have bound := add_le_add (mul_le_mul_of_nonneg_right sq (show 0 ≤ 2*(ε+η) by positivity))
+      (mul_le_mul_of_nonneg_right (show 2*(C.card:ℝ) ≤ 2*R by linarith only [short]) pop)
+    linarith only [bound,law,cost]
+
+noncomputable def lengthBound (n : ℕ) : ℝ := (542*(n:ℝ)+1301)/818
+
+theorem matching_kernel {n : ℕ} {ε η : ℝ} (ep : 0 ≤ ε) (np : 0 ≤ η)
+    (cost : sqrt (2*lengthBound n+1)*(2*(ε+η))+2*lengthBound n*η < 1)
+    (A : Finset (Cube n)) (dense : 1/2-ε ≤ (A.dens:ℝ)) :
+    ∃ H : Submodule F (Cube n), n ≤ finrank F H+2 ∧
+      ∀ z∈H, η < ((representatives A z).card:ℝ)/(2:ℝ)^n := by
+  let D := univ.filter (fun v : Cube n => ((representatives A v).card:ℝ)/(2:ℝ)^n ≤ η)
+  have rare (v : Cube n) (hv : v∈D) := (mem_filter.mp hv).2
+  obtain ⟨f,avoid⟩ := two_coordinates (add_nonneg ep np) np dense rare cost (by
+    intro C c gap
+    obtain ⟨k,odd⟩ := c.2.1
+    apply Green51MatchingDeficits.rank_four D C.card (by omega) _ c.2.2.2
+    rw [finrank_fin_fun]
+    unfold lengthBound at gap
+    exact_mod_cast (show 542*(n:ℝ)+1301 < 818*(C.card:ℝ) by linarith only [gap]))
+  refine ⟨f.ker,kernel_rank f,fun z hz => ?_⟩
+  by_contra! small
+  exact avoid z (mem_filter.mpr ⟨mem_univ _,small⟩) (LinearMap.mem_ker.mp hz)
+
+end Green51TwoPopular
+
+#print axioms Green51TwoPopular.kernel_rank
+#print axioms Green51TwoPopular.two_coordinates
+#print axioms Green51TwoPopular.lengthBound
+#print axioms Green51TwoPopular.matching_kernel
