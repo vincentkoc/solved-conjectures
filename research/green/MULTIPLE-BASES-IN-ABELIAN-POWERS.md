@@ -1,0 +1,32 @@
+# Multiple bases in powers of finite abelian groups
+
+Let \(g\ge1\) be fixed. For a finite abelian group \(X\), write \(\nu_g(X)\) for the minimum size of a set giving every element at least \(g\) ordered sum representations. Write \(\eta_g(X)\) for the analogous difference minimum. Each count uses pairs in \(S\times S\), including diagonal pairs. The full group qualifies once \(g\le |X|\). The Lean minimum takes the value zero in the empty feasible case, which occurs in at most finitely many dimensions below. [Minimum](Green33PowerBasisMinimum.lean) · [Comparison with notebook counts and the Green 33 cover](Green33PowerCanonicalPredicates.lean)
+
+For every finite abelian \(H\) and every nontrivial finite abelian \(G\), let \(X_n=H\times G^{2n}\). Both sequences
+\[
+\frac{\nu_g(X_n)}{\sqrt{g|X_n|}},\qquad
+\frac{\eta_g(X_n)}{\sqrt{g|X_n|}}
+\]
+have finite limits. For \(G^{2n+r}\) this holds with any fixed \(r\), including both parities. If the base group is a direct square \(G\times G\), both normalized minima converge through **every dimension**. Counting all ordered pairs gives a lower bound of one on the parity limits. The general result leaves open their exact values and whether the two parity limits agree for every group. [Limit theorems](Green33SignedPowerLimits.lean) · [Counting bound](Green33PowerCountingBounds.lean)
+
+Schmutz and Tait proved convergence for difference minima on both parities over odd prime fields. Li and Yip extended this conclusion to weakly admissible 2-primary components and gave a coefficient-one difference estimate at multiplicity one under their hypotheses. Their §5, question (2), asks about convergence through all dimensions for sums. The direct-square result answers that question for this class of groups. For question (3) the parity-existence conclusion of their Theorem 1.7 holds here for every finite abelian group. The coefficient-one conclusion still needs separate hypotheses. Green 33 itself asks for near-optimal bases on cyclic groups of unbounded order. These direct powers have bounded exponent. [Schmutz–Tait, Theorem 2](https://math.colgate.edu/~integers/z77/z77.pdf) · [Li–Yip, Theorems 1.7–1.8, Remark 1.9 and §5](https://arxiv.org/pdf/2509.24034) · [Pinned Green 33](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/33.lean)
+
+## Lifting a seed
+
+Write \(q=|G|\). A seed \(S\) of size \(k\) lifts to the original group times \(G^{2m}\) for **every sufficiently large** \(m\). A distinct seed label carries one graph of an additive endomorphism of \(G^m\). The difference of any two selected endomorphisms is bijective, so each ordered pair of distinct seed labels lifts to a representation of every point above its signed sum. Projection distinguishes the lifted ordered pairs. [Graph lift](Green33MultiplicityGraphLift.lean)
+
+To find the endomorphisms, choose \(L=2k!\). On a block of length \(b=L\) or \(L+1\), use shifts of the recurrence \(u_{n+b}=u_{n+1}+u_n\). A collision between shifts a distance \(d\) apart gives a periodic trajectory with period \(d\mid L\). The recurrence then forces either the trajectory or its one-step shift to vanish. The shift is injective. All sufficiently large dimensions split into blocks of these two consecutive lengths. This argument uses only the abelian group operations and finiteness. [Companion shifts](Green33CompanionTrajectories.lean) · [All sufficiently large powers](Green33PowerSlopes.lean)
+
+Only the diagonal outputs can require a repair. Let \(E\) contain the doubles of seed elements for sums, or just zero for differences. For each fixed integer \(j\ge0\), a common horizontal set and \(g\) vertical lines at each exceptional label give a basis of size at most
+\[
+kq^m+q^{m+j}+g|E|q^{m-j}.
+\]
+Indeed, split the lower coordinates into blocks of sizes \(q^{m+j}\) and \(q^{m-j}\). Choose \(g\) distinct first coordinates for the vertical lines. Each line supplies an ordered representation with its own second summand, including above zero. At seed stage \(n\), division by \(q^{n+m}\) charges \(q^j/q^n\) and at most \((k/q^n)g/q^j\). Fixing \(j\) first and taking arbitrarily large seeds near the lower limit makes the first cost vanish. Increasing \(j\) makes the second arbitrarily small. [Rectangle and finite cost](Green33PowerPatch.lean) · [Seed transfer](Green33PowerSeedTransfer.lean) · [Convergence](Green33PowerTransferLimits.lean)
+
+## Binary even dimensions
+
+For \(\mathbb F_2^{2n}\), the minimum size of an ordinary two-basis divided by \(2^n\) converges to some \(c\) with \(\sqrt2\le c\le 51/32\). Every representation of a nonzero sum supplies two ordered pairs. At zero, two distinct seed points supply two diagonal pairs. Thus the minima at multiplicities one and two agree, and ordered counting gives the lower bound. The upper bound uses the published Davydov–Marcugini–Pambianco–Wu radius-two codes. [Binary limit](Green33BinaryBasisConstant.lean) · [Published code parameters, Theorem 5.8](https://arxiv.org/html/2609.16078v2) · [Checked binary construction](BINARY-SQUARE-DIRECTIONS.md)
+
+Kohlmeyer and Kruer’s Theorem 1.1 constructs radius-two codes of density tending to one along a sparse sequence of **odd** redundancies, \(2n_r-1\). This establishes the length-liminf equality \(f(2)=1\) in Green 40. Their parity is distinct from the even-dimensional numerical interval above. [Kohlmeyer–Kruer, Theorem 1.1 and equations (4)–(5)](https://liamkruer.com/assets/work/conjectures/problems/green-40/paper/proof.pdf) · [DeepMind proof registration](https://github.com/google-deepmind/formal-conjectures/pull/8409)
+
+Independent enumeration tested both signs on ten finite lifts, including cyclic coefficient groups of orders four and six. Independent replay covered 33 notebook modules. Thirteen received fresh kernel replay, including all eleven new modules and two earlier counting modules. Twenty reused recursively verified receipts. All 136 named axiom reports contained only standard axioms. A separate host check matched the pinned Green 33 declaration, its covering predicate, the ordered sum and difference counts, and the parity and square-group normalizations. The focused replay targets are **Green33BinaryBasisConstant** and **Green33PowerCanonicalPredicates**. Codex assisted with formalization and verification. [Notebook replay](../README.md#replay)
