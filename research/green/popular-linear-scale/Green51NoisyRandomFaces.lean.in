@@ -1,0 +1,51 @@
+import Green51NoisyCubeVariance
+
+/-! # Average edge penalties on Bernoulli faces -/
+
+open scoped Pointwise
+
+open Green51SeparatorNames
+namespace Green51RobustSeparator
+
+theorem face_average {m : ℕ} (I : Finset (Fin m)) (u : g51_Cube m → ℝ)
+    (val : ∀ y, u y = -1 ∨ u y = 0 ∨ u y = 1) :
+    g51_mean (fun a => g51_var (fun w => u (g51_patch I a w))) ≤
+      (Real.sqrt (2*(I.card:ℝ)+1)-1)*g51_zeroDens u + 3*edgeMass I u := by
+  have bound (a : g51_Cube m) := face_variance I (fun w => u (g51_patch I a w))
+    (fun _ => val _) (by
+      intro w w' hw
+      congr 1
+      funext j
+      by_cases hj : j ∈ I <;> simp [g51_patch,hj,hw])
+  have relaxed (a : g51_Cube m) : g51_var (fun w => u (g51_patch I a w)) ≤
+      (Real.sqrt (2*(I.card:ℝ)+1)-1)*g51_zeroDens (fun w => u (g51_patch I a w)) +
+        3*edgeMass I (fun w => u (g51_patch I a w)) := by
+    linarith only [bound a,nonneg_mass I (fun w => u (g51_patch I a w))]
+  apply (g51_mean_mono relaxed).trans_eq
+  rw [g51_mean_add, g51_mean_const_mul, g51_mean_const_mul]
+  have z : g51_mean (fun a => g51_zeroDens (fun w => u (g51_patch I a w))) = g51_zeroDens u :=
+    g51_mean_patch I (fun y => if u y = 0 then (1:ℝ) else 0)
+  rw [z]
+  unfold edgeMass
+  rw [mean_sum]
+  congr 2
+  exact Finset.sum_congr rfl fun j hj => face_edge I hj u
+
+theorem coordinate_probability {m : ℕ} (p : ℝ) (j : Fin m) :
+    ∑ I : Finset (Fin m), (if j ∈ I then g51_bern p I else 0) = p := by
+  simpa using g51_sum_bern_not_disjoint p {j}
+
+theorem bernoulli_edges {m : ℕ} (p : ℝ) (u : g51_Cube m → ℝ) :
+    ∑ I : Finset (Fin m), g51_bern p I * edgeMass I u = p * edgeMass Finset.univ u := by
+  have one (I : Finset (Fin m)) :
+      g51_bern p I * edgeMass I u = ∑ j : Fin m, (if j ∈ I then g51_bern p I else 0) * edge u j := by
+    simp [edgeMass, Finset.mul_sum, ite_mul]
+  simp_rw [one]
+  rw [Finset.sum_comm,edgeMass,Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by rw [←Finset.sum_mul,coordinate_probability]
+
+end Green51RobustSeparator
+
+#print axioms Green51RobustSeparator.face_average
+#print axioms Green51RobustSeparator.coordinate_probability
+#print axioms Green51RobustSeparator.bernoulli_edges
