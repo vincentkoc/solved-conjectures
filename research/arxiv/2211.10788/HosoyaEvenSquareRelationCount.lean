@@ -10,7 +10,7 @@ def squareCount (E : Type*) [Field E] : ℕ :=
   1+(if ∃ y : E,y^2= -1 then 1 else 0)+(if ∃ y : E,y^2=11 then 1 else 0)+
     (if ∃ y : E,y^2= -11 then 1 else 0)
 
-private theorem four_tests (E : Type*) [Field E] :
+theorem square_parity_count (E : Type*) [Field E] :
     (univ.filter (fun p : Fin 2 × Fin 2 => ∃ y : E,y^2=(-1)^p.1.val*(11:E)^p.2.val)).card =
       squareCount E := by
   let good := fun p : Fin 2 × Fin 2 => ∃ y : E,y^2=(-1)^p.1.val*(11:E)^p.2.val
@@ -53,8 +53,9 @@ theorem num_even_relations {E : Type*} [Field E] [CharZero E] [Algebra ℚ E]
       exact ⟨(⟨u,small p.1 u hu⟩,⟨v,small p.2 v hv⟩),sq,Prod.ext (Fin.ext hu.symm) (Fin.ext hv.symm)⟩
   change full.card=_
   rw [←h,card_image_of_injective _ (inj.prodMap inj)]
-  exact four_tests E
+  exact square_parity_count E
 
+#print axioms square_parity_count
 #print axioms num_even_relations
 end
 end Arxiv.«2211.10788».HosoyaRadicalDegrees
