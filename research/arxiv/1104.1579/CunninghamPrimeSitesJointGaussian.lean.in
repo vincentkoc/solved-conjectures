@@ -1,0 +1,32 @@
+import CunninghamPrimeJointGaussian
+import Solution
+import ErdosKac.Proof
+
+/-! Unconditional joint central limit theorem for distinct Cunningham
+orbit sites evaluated at uniformly sampled ordinary primes. -/
+namespace CunninghamChain.OrbitMoments
+open Finset Filter Topology MeasureTheory ProbabilityTheory
+open scoped Classical
+noncomputable section
+
+theorem imaginary_taylor : ImaginaryTaylor := by
+  intro u n
+  have eq (j : ℕ) : coeff j*(u:ℂ)^j=(Complex.I*(u:ℂ))^j/(j.factorial:ℂ) := by
+    rw [coeff,mul_pow]
+    ring
+  simp_rw [eq]
+  exact ErdosKac.ek_exp_taylor u n
+
+theorem prime_sites_joint_gaussian {ι : Type*} [Fintype ι] (b exclusive : ι→Bool)
+    (i : ι→ℕ) (H : ℕ) (hi : ∀ j,i j∈Icc 1 H) (apart : Function.Injective (fun j => (b j,i j))) :
+    Tendsto (empiricalLaw b exclusive i H) atTop (𝓝 (standardLaw ι)) :=
+  joint_gaussian_of_bv imaginary_taylor
+    (PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov)
+    b exclusive i H hi apart
+
+#print axioms ErdosKac.ek_exp_taylor
+#print axioms BombieriVinogradov.bombieriVinogradov
+#print axioms imaginary_taylor
+#print axioms prime_sites_joint_gaussian
+end
+end CunninghamChain.OrbitMoments
