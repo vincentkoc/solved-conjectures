@@ -1,0 +1,45 @@
+import Erdos478CentralGrowingWidths
+import ThetaNaturalPrimeMeans
+import PrimeNumberTheoremAnd.Wiener
+
+/-! # Ordinary prime density of exactly one lost factorial value in the three windows -/
+namespace Erdos478.CentralWindows
+open Filter Topology
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+
+/-- The pinned fixed-progression PNT in the endpoint convention of the notebook. -/
+private theorem progression_mangoldt : ProgressionMangoldt := by
+  intro q a hq ha hlt
+  apply (WeakPNT_AP hq ha hlt).congr'
+  apply Filter.Eventually.of_forall
+  intro N
+  simp only [selectedPsi,cumsum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro n _
+  by_cases h : n%q=a <;> simp [h]
+
+theorem class_one_mod_four :
+    Tendsto (fun X : ℕ => ((selected (fun p => p%4=1) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/2:ℝ)) := by
+  have t := class_prime_density progression_mangoldt (q:=4) (a:=1) (by decide) (by decide) (by decide)
+  rw [show Nat.totient 4=2 by decide] at t
+  exact t
+
+theorem one_loss_density {H B : ℕ → ℕ} (grow : Tendsto B atTop atTop)
+    (eligible : ∀ᶠ p : ℕ in atTop,p.Prime → 2≤H p ∧ 2*H p < middle p ∧ admissible 1 B p (H p)) :
+    Tendsto (fun X : ℕ => ((selected (fun p => deficit p (H p)=1) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/2:ℝ)) :=
+  one_loss_transfer grow eligible class_one_mod_four
+
+theorem growing_one_loss_density {r : ℕ} (hr : 0<r) :
+    Tendsto (fun X : ℕ => ((selected (fun p => deficit p (width r p)=1) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/2:ℝ)) :=
+  growing_one_loss_transfer hr class_one_mod_four
+
+#print axioms WeakPNT_AP
+#print axioms progression_mangoldt
+#print axioms class_one_mod_four
+#print axioms one_loss_density
+#print axioms growing_one_loss_density
+end Erdos478.CentralWindows
