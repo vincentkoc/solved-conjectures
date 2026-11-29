@@ -71,10 +71,10 @@ def replay_notebook(notebook, out, env, entries):
     """Prepare just the bare notebook sources imported by the final theorem."""
     script = notebook / "scripts/replay-research"
     if (notebook / ".git").exists():
-        tracked = subprocess.check_output(["git", "-C", notebook, "ls-files", "-z", "--", "research/green"])
+        tracked = subprocess.check_output(["git", "-C", notebook, "ls-files", "-z", "--", "research"])
         paths = tracked.decode().split("\0")
     else:
-        paths = (str(path.relative_to(notebook)) for path in (notebook / "research/green").rglob("*.lean*") if path.is_file())
+        paths = (str(path.relative_to(notebook)) for path in (notebook / "research").rglob("*.lean*") if path.is_file())
     modules = {}
     for relative in filter(None, paths):
         if relative.endswith((".lean", ".lean.in")):

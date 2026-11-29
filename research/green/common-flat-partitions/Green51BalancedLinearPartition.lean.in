@@ -1,0 +1,29 @@
+import Green51CommonSubspacePartition
+import Green51PrescribedSubbasisSizes
+import Green51BalancedPartSizes
+
+/-! # Balanced erasure-resistant partitions of near-half-density sets -/
+
+open scoped Pointwise
+
+open Finset Filter Real Green50Downsets Green51SparseReliability Module
+open scoped Classical Pointwise
+namespace Green51ColouredSubbases
+
+theorem linear_balanced (c : ℝ) (hc : 0≤c) :
+    ∃ b : ℕ,∀ᶠ n : ℕ in atTop,∀ A : Finset (Cube n),1/2-c/sqrt (n:ℝ) ≤ (A.dens:ℝ) →
+    ∀ L t : ℕ,0<L → 2*L ≤ 2^n → 32*n*L^2*(t+n+1) ≤ 2^n →
+    ∃ H : Submodule (ZMod 2) (Cube n),n ≤ finrank (ZMod 2) H+b ∧
+    ∃ K : Fin L → Finset (Cube n),univ.biUnion K=A ∧
+      Pairwise (fun i j => Disjoint (K i) (K j)) ∧
+      ∀ i,(K i).card=balanced_quota A.card L i ∧ survives (K i) (H:Set (Cube n)).toFinset t := by
+  obtain ⟨b,hb⟩ := linear_partition c hc
+  refine ⟨b,?_⟩
+  filter_upwards [hb] with n choose A dense L t hl room budget
+  have cost : 8*n*(2*L)^2*(t+n+1) ≤ 2^n := by convert budget using 1 <;> ring
+  obtain ⟨H,dim,C,full,dis,stable⟩ := choose A dense (2*L) t (by omega) room cost
+  exact ⟨H,dim,prescribe_cells hl full dis stable _ (quota_total _ _ hl) (quota_floor _ _)⟩
+
+end Green51ColouredSubbases
+
+#print axioms Green51ColouredSubbases.linear_balanced
