@@ -35,12 +35,12 @@ private theorem ordered_factor {m j u v : ℕ} (hm : 3 ≤ m) (hj : 0 < j)
   · simpa only [Nat.cast_pow,Nat.cast_one] using sq
   · simpa only [Nat.cast_pow,Nat.cast_one] using gcd_power (dvd_refl _) (Nat.succ_pos j) plus
 
-/-- The smaller factor constant meets both power conditions after cutting each
-degree exponent by the Carmichael function of the corresponding modulus. -/
-theorem factor_orders {m j : ℕ} (hm : 3 ≤ m) (hj : 0 < j)
+/-- One ordered pair of factor constants has the two complementary power congruences
+and the shifted power congruence at the smaller constant. -/
+theorem paired_factor_orders {m j : ℕ} (hm : 3 ≤ m) (hj : 0 < j)
     (red : ¬Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ))) :
     ∃ u v : ℕ, 1 < u ∧ u ≤ v ∧ u*v=m ∧ u.Coprime v ∧
-      u^(2*j.gcd (carmichael m)) ≡ 1 [MOD v] ∧
+      u^(2*j.gcd (carmichael m)) ≡ 1 [MOD v] ∧ v^(2*j.gcd (carmichael m)) ≡ 1 [MOD u] ∧
       u^((j+1).gcd (carmichael (m-1))) ≡ 1 [MOD (m-1)] := by
   by_contra none
   apply red
@@ -66,11 +66,23 @@ theorem factor_orders {m j : ℕ} (hm : 3 ≤ m) (hj : 0 < j)
     have h := congrArg (fun D : ℤ[X] => D.coeff 0) hab
     simp [mul_coeff_zero,jonesSumPolynomial,finsetSum_coeff,coeff_X_pow,au,bv] at h
     exact_mod_cast h
+  have swap := (Nat.mul_comm v u).trans prod
+  obtain ⟨cop,left,shift⟩ := ordered_factor hm hj ha hab (by omega) au bv (by omega) prod
+  obtain ⟨cop',right,shift'⟩ := ordered_factor hm hj hb ((mul_comm B A).trans hab)
+    (by omega) bv au (by omega) swap
   rcases le_total u v with huv|hvu
-  · exact none ⟨u,v,by omega,huv,prod,ordered_factor hm hj ha hab (by omega) au bv (by omega) prod⟩
-  · have swap := (Nat.mul_comm v u).trans prod
-    exact none ⟨v,u,by omega,hvu,swap,ordered_factor hm hj hb ((mul_comm B A).trans hab)
-      (by omega) bv au (by omega) swap⟩
+  · exact none ⟨u,v,by omega,huv,prod,cop,left,right,shift⟩
+  · exact none ⟨v,u,by omega,hvu,swap,cop',right,left,shift'⟩
+
+/-- The smaller factor constant meets both power conditions after cutting each
+degree exponent by the Carmichael function of the corresponding modulus. -/
+theorem factor_orders {m j : ℕ} (hm : 3 ≤ m) (hj : 0 < j)
+    (red : ¬Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ))) :
+    ∃ u v : ℕ, 1 < u ∧ u ≤ v ∧ u*v=m ∧ u.Coprime v ∧
+      u^(2*j.gcd (carmichael m)) ≡ 1 [MOD v] ∧
+      u^((j+1).gcd (carmichael (m-1))) ≡ 1 [MOD (m-1)] := by
+  obtain ⟨u,v,hu,le,prod,cop,left,_,shift⟩ := paired_factor_orders hm hj red
+  exact ⟨u,v,hu,le,prod,cop,left,shift⟩
 
 #print axioms factor_orders
 
