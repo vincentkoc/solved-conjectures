@@ -1,0 +1,70 @@
+import Green51CriticalCircuitArithmetic
+import Green51SummedCircuitBias
+
+/-! # A finite density loss needed to obstruct every popular hyperplane -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PopularLayers Green51PopularHyperplanes Green51GirthFrame Green53ParityThreshold Module Real
+open scoped Classical
+namespace Green51SharpLoss
+
+theorem circuit_deficit {n : ℕ} (big : 9≤n) (A : Finset (Cube n)) {C D : Finset (Cube n)} (c : ShortestOddCircuit D C)
+    {ε : ℝ} (eps : 0≤ε) (thin : 8*(n:ℝ)*ε≤1) (density : 1/2-ε≤(A.dens:ℝ))
+    (rare : ∀ v∈C, 2*n*(representatives A v).card≤2^n) :
+    (Nat.log 2 n:ℝ)≤5*n*sqrt (2*(n:ℝ)+3)*ε+3 := by
+  obtain ⟨j,odd⟩ := c.2.1
+  have non : C.Nonempty := card_pos.mp (by omega)
+  obtain ⟨v,hv,maximal⟩ := C.exists_max_image (fun b => (errors A b 1).card) non
+  let L := (errors A v 1).card
+  obtain ⟨t,dims,cap,law⟩ := circuit_coordinates A c maximal
+  have gpos : (0:ℝ)<C.card := by exact_mod_cast card_pos.mpr non
+  have vol : (0:ℝ)<(2:ℝ)^n := by positivity
+  have np : (0:ℝ)<n := by exact_mod_cast (by omega : 0<n)
+  have rank : (C.card:ℝ)≤n+1 := by exact_mod_cast (by omega : C.card≤n+1)
+  have val : (A.dens:ℝ)=A.card/(2:ℝ)^n := by
+    rw [nnratCast_dens];simp [Green50Downsets.Cube,Green53ParityThreshold.F]
+  rw [val,le_div_iff₀ vol] at density
+  have dense : (2:ℝ)^n-2*A.card≤2*ε*(2:ℝ)^n := by linarith only [density]
+  have small : 2*(n:ℝ)*total_pairs A C≤C.card*(2:ℝ)^n := by
+    have h := sum_le_sum (s:=C) rare
+    simp only [←mul_sum,sum_const,nsmul_eq_mul] at h
+    exact_mod_cast h
+  have gr := rank_shortage np gpos vol rank eps dense small law
+  have sc : (L:ℝ)+2*A.card=(2:ℝ)^n+2*(representatives A v).card := by exact_mod_cast same_count A v
+  have rc : 2*(n:ℝ)*(representatives A v).card≤(2:ℝ)^n := by exact_mod_cast rare v hv
+  have err : (n:ℝ)*L≤(1+2*n*ε)*(2:ℝ)^n := by
+    nlinarith only [mul_le_mul_of_nonneg_left dense np.le,congrArg (fun z : ℝ => n*z) sc,rc]
+  have cp : 5*(2:ℝ)^n≤(3*(C.card:ℝ)+2*(2:ℝ)^t)*L := by exact_mod_cast cap
+  have big' : (9:ℝ)≤n := by exact_mod_cast big
+  have room := address_room big' rank gpos.le (show 0≤(2:ℝ)^t by positivity) vol thin err cp
+  have pow : n≤2^(t+2) := by
+    rw [pow_add];norm_num
+    exact_mod_cast (show (n:ℝ)≤(2:ℝ)^t*4 by linarith only [room])
+  have logcap := Nat.log_mono_right (b:=2) pow
+  rw [Nat.log_pow (by decide)] at logcap
+  have a : (Nat.log 2 n:ℝ)≤t+2 := by exact_mod_cast logcap
+  have b : (t:ℝ)+C.card=n+1 := by exact_mod_cast dims
+  linarith only [gr,a,b]
+
+theorem strict_guarantee {n : ℕ} (big : 9≤n) {ε : ℝ} (eps : 0≤ε) (thin : 8*(n:ℝ)*ε≤1)
+    (margin : 5*n*sqrt (2*(n:ℝ)+3)*ε+3<Nat.log 2 n) (A : Finset (Cube n)) (density : 1/2-ε≤(A.dens:ℝ)) :
+    ∃ H : Submodule F (Cube n), n≤finrank F H+1 ∧ ∀ z∈H, 2^n<2*n*(representatives A z).card := by
+  let D := univ.filter (fun v : Cube n => 2*n*(representatives A v).card≤2^n)
+  rcases choose_circuit D with ⟨f,ok⟩|⟨C,c⟩
+  · refine ⟨f.ker,?_,?_⟩
+    · have eq := f.finrank_range_add_finrank_ker
+      have cap := Submodule.finrank_le f.range
+      rw [finrank_self] at cap
+      rw [finrank_fin_fun] at eq
+      omega
+    · intro z hz
+      by_contra! small
+      exact zero_ne_one ((LinearMap.mem_ker.mp hz).symm.trans (ok z (mem_filter.mpr ⟨mem_univ _,small⟩)))
+  · have low (v) (hv : v∈C) := (mem_filter.mp (c.1 hv)).2
+    exact (not_le_of_gt margin (circuit_deficit big A c eps thin density low)).elim
+
+end Green51SharpLoss
+
+#print axioms Green51SharpLoss.circuit_deficit
+#print axioms Green51SharpLoss.strict_guarantee
