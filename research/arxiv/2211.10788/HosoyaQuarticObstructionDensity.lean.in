@@ -1,0 +1,37 @@
+import HosoyaQuarticRootObstruction
+import Erdos478NaturalDensity
+
+/-! Ordinary prime-count density of the obstructions to a low-degree fibre. -/
+namespace Arxiv.«2211.10788».RootObstruction
+open Polynomial Erdos478.FrobeniusCounts Erdos478.GapDensity Finset Filter
+open scoped Classical Topology
+noncomputable section
+
+/-- For any rootless nonconstant monic polynomial through degree four,
+the ordinary relative density of primes with no residue root exists and
+is at least one quarter. -/
+theorem quartic_obstruction_density {P : ℤ[X]} (mon : P.Monic) (hp : 0<P.natDegree)
+    (deg : P.natDegree≤4) (missing : ∀ x : ℤ, P.eval x≠0) :
+    ∃ δ : ℝ, 1/4≤δ ∧ Tendsto (fun X : ℕ =>
+      (((Nat.primesLE X).filter (fun p => ∀ x : ZMod p, P.eval₂ (Int.castRingHom _) x≠0)).card : ℝ) /
+        (Nat.primesLE X).card) atTop (𝓝 δ) := by
+  classical
+  obtain ⟨δ,bound,lim⟩ := rootless_quartic_absence_limit
+    (countingAverage degree_one_prime_ideal_theorem) mon hp deg missing
+  refine ⟨δ,by linarith,lim.congr fun X => ?_⟩
+  change (Nat.primeCounting X : ℝ)⁻¹*(∑ p ∈ Nat.primesLE X, absence P p) = _
+  rw [← Nat.primesLE_card_eq_primeCounting,div_eq_inv_mul]
+  congr 1
+  rw [card_filter]
+  push_cast
+  apply sum_congr rfl
+  intro p incl
+  have pp := (Nat.mem_primesLE.mp incl).2
+  by_cases z : primeRoots P p=0
+  · simp [absence,z,(primeRoots_zero pp P).mp z]
+  · have nr := mt (primeRoots_zero pp P).mpr z
+    simp [absence,z,nr]
+
+#print axioms quartic_obstruction_density
+end
+end Arxiv.«2211.10788».RootObstruction
