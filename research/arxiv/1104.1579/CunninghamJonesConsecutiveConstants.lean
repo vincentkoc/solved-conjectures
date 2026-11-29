@@ -37,11 +37,13 @@ private theorem small_constant {m j u v : ℕ} (hj : 0<j) (hu : 1<u) (hv : u≤v
     have le := Nat.le_of_dvd (by omega : 0<u+1) dvd
     omega
 
-/-- For a positive degree coprime to φ(m), reducibility forces the coefficient
-to be a product of consecutive integers, both at least two. -/
-theorem consecutive_of_reducible {m j : ℕ} (hm : 3 ≤ m) (hj : 0<j) (hc : j.Coprime m.totient)
+/-- The two consecutive factor constants satisfy the degree-plus-one congruences
+from the same factorization. -/
+theorem consecutive_split_of_reducible {m j : ℕ} (hm : 3 ≤ m) (hj : 0<j) (hc : j.Coprime m.totient)
     (red : ¬Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ))) :
-    ∃ u : ℕ, 1<u ∧ m=u*(u+1) := by
+    ∃ u : ℕ, 1<u ∧ m=u*(u+1) ∧ (u : ZMod (m-1))^(j+1)=1 ∧
+      ((u+1:ℕ) : ZMod (m-1))^(j+1)=1 ∧ ∃ A B : ℤ[X], A.Monic ∧
+      A*B=jonesSumPolynomial m j ∧ A.coeff 0=(u:ℤ) ∧ B.coeff 0=((u+1:ℕ):ℤ) := by
   by_contra absent
   apply red
   obtain ⟨deg,monic⟩ := jonesSumPolynomial_shape m j
@@ -66,15 +68,36 @@ theorem consecutive_of_reducible {m j : ℕ} (hm : 3 ≤ m) (hj : 0<j) (hc : j.C
     have eq := congrArg (fun F : ℤ[X] => F.coeff 0) hab
     simp [mul_coeff_zero,jonesSumPolynomial,finsetSum_coeff,coeff_X_pow,au,bv] at eq
     exact_mod_cast eq
+  have pa := (jones_factor_constant_congruence hm hj ha (Nat.pos_of_ne_zero degrees.1) (hab ▸ dvd_mul_right ..)).2
+  have pb := (jones_factor_constant_congruence hm hj hb (Nat.pos_of_ne_zero degrees.2) (hab ▸ dvd_mul_left ..)).2
+  rw [au,Int.cast_natCast] at pa
+  rw [bv,Int.cast_natCast] at pb
   apply absent
   rcases le_total u v with le|le
   · have cop := hc.coprime_dvd_right (Nat.totient_dvd_of_dvd (prod ▸ dvd_mul_left v u))
     have e := small_constant hj (by omega : 1<u) le cop ha hab au bv
-    exact ⟨u,by omega,e ▸ prod.symm⟩
+    exact ⟨u,by omega,e ▸ prod.symm,pa,e ▸ pb,A,B,ha,hab,au,e ▸ bv⟩
   · have cop := hc.coprime_dvd_right (Nat.totient_dvd_of_dvd (prod ▸ dvd_mul_right u v))
     have e := small_constant hj (by omega : 1<v) le cop hb ((mul_comm B A).trans hab) bv au
-    exact ⟨v,by omega,by rw [e,mul_comm,prod]⟩
+    exact ⟨v,by omega,by rw [e,mul_comm,prod],pb,e ▸ pa,B,A,hb,(mul_comm B A).trans hab,bv,e ▸ au⟩
 
+theorem consecutive_powers_of_reducible {m j : ℕ} (hm : 3 ≤ m) (hj : 0<j) (hc : j.Coprime m.totient)
+    (red : ¬Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ))) :
+    ∃ u : ℕ, 1<u ∧ m=u*(u+1) ∧ (u : ZMod (m-1))^(j+1)=1 ∧
+      ((u+1:ℕ) : ZMod (m-1))^(j+1)=1 := by
+  obtain ⟨u,hu,prod,pa,pb,_⟩ := consecutive_split_of_reducible hm hj hc red
+  exact ⟨u,hu,prod,pa,pb⟩
+
+/-- For a positive degree coprime to φ(m), reducibility forces the coefficient
+to be a product of consecutive integers, both at least two. -/
+theorem consecutive_of_reducible {m j : ℕ} (hm : 3 ≤ m) (hj : 0<j) (hc : j.Coprime m.totient)
+    (red : ¬Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ))) :
+    ∃ u : ℕ, 1<u ∧ m=u*(u+1) := by
+  obtain ⟨u,hu,eq,_,_⟩ := consecutive_powers_of_reducible hm hj hc red
+  exact ⟨u,hu,eq⟩
+
+#print axioms consecutive_split_of_reducible
+#print axioms consecutive_powers_of_reducible
 #print axioms consecutive_of_reducible
 end
 end CunninghamChain.JonesRoughDegrees
