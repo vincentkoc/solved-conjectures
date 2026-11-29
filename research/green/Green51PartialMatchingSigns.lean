@@ -67,6 +67,14 @@ private theorem cost_floor (H : Finset Edge) (ne : H.Nonempty) : 9 ≤ ∑ b, co
         (H.card : ℤ) = 4 ∨ (H.card : ℤ) = 5 := by omega
     rcases choices with c|c|c|c|c <;> rw [c] at second sq u v <;> linarith
 
+/-- The seven choices have total sign determined by their original matching's marked edges. -/
+theorem signed_row (H : Finset Edge) (b : Factor) :
+    (∑ s, paritySign H (b,s)) =
+      if hits H b=0 then 7 else if hits H b=1 then -5 else if hits H b=2 then 3 else -1 := by
+  rw [(local_row H b).1]
+  unfold cost
+  split_ifs <;> norm_num
+
 /-- Both ends of the range are attained among the 32,767 nonempty edge masks. -/
 theorem sign_range (H : Finset Edge) (ne : H.Nonempty) :
     -75 ≤ ∑ x : Choice, paritySign H x ∧ (∑ x : Choice, paritySign H x) ≤ 69 := by
@@ -86,3 +94,4 @@ end Green51PartialMatchings
 #print axioms Green51PartialMatchings.size_sum
 #print axioms Green51PartialMatchings.paritySign
 #print axioms Green51PartialMatchings.sign_range
+#print axioms Green51PartialMatchings.signed_row
