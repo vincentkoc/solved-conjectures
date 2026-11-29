@@ -1,0 +1,46 @@
+import Green51BalancedMajorityEvents
+import Green51BalancedLinearMargins
+
+/-! # Median erasure thresholds for half-dense sets -/
+
+open scoped Pointwise
+
+open Finset Real Green50Downsets Green51UnevenAddresses Green51PartitionFailure
+open scoped Classical Pointwise
+namespace Green51PartitionConcentration
+
+def median_permits (n L t : ℕ) : Prop := ∀ A : Finset (Cube n),2^n ≤ 2*A.card →
+  1/2 ≤ balanced_event A (fun C : Fin L → Finset (Cube n) => linear_safe C t)
+
+theorem enough_space {n L : ℕ} {A : Finset (Cube n)} (hl : 2 ≤ L)
+    (budget : 2*L^2*(n+1)^5 ≤ 2^n) (dense : 2^n ≤ 2*A.card) : 2*L ≤ A.card := by
+  have h := Nat.le_mul_of_pos_right (2*L^2) (by positivity : 0<(n+1)^5)
+  have large : 2*L ≤ L^2 := by nlinarith only [Nat.mul_le_mul_left L hl]
+  omega
+
+theorem sufficient_median {n L t : ℕ} (hn : 2 ≤ n) (hl : 2 ≤ L)
+    (budget : 2*L^2*(n+1)^5 ≤ 2^n)
+    (below : 2*(t:ℝ)*(L:ℝ)^2+sampling_error n L ≤ value n 1) : median_permits n L t := by
+  intro A mass
+  have lp : 0 < L := by omega
+  have risk := (effective_balanced_words (by omega) A hl (enough_space hl budget mass) budget).trans_lt
+    (exponential_minority (by omega))
+  exact (typical_margin_implication A lp _ risk _
+    (fun C close => linear_safe_of_close hn lp t A mass C close below)).le
+
+theorem necessary_median {n L t m : ℕ} (hn : 2 ≤ n) (hl : 2 ≤ L)
+    (budget : 2*L^2*(n+1)^5 ≤ 2^n) (ok : median_permits n L t)
+    (level : (m:ℝ) ≤ (2*(t:ℝ)+1)*(L:ℝ)^2-sampling_error n L) : m ≤ value n 1 := by
+  apply greatest
+  intro A mass
+  have risk := (effective_balanced_words (by omega) A hl (enough_space hl budget mass) budget).trans_lt
+    (exponential_minority (by omega))
+  obtain ⟨C,close,safe⟩ := typical_margin_witness A _ _ risk (ok A mass)
+  exact linear_safe_transfers hn (by omega) A C safe close level
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.median_permits
+#print axioms Green51PartitionConcentration.enough_space
+#print axioms Green51PartitionConcentration.sufficient_median
+#print axioms Green51PartitionConcentration.necessary_median

@@ -1,0 +1,53 @@
+import Green51MedianHyperplaneGrowth
+import Green51TypicalHyperplaneCorrection
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+
+/-! # Typical dimensions for the median hyperplane erasure threshold -/
+
+open scoped Pointwise
+
+open Filter Finset Green51CircuitQuantization Green51CorrectionDistribution
+open scoped Classical Topology
+namespace Green51PartitionConcentration
+
+theorem median_mean_correction {L : ℕ → ℕ}
+    (room : ∀ᶠ n in atTop,2 ≤ L n ∧ 2*(L n)^2*(n+1)^5 ≤ 2^n) :
+    Tendsto (fun X : ℕ => (∑ n∈range X,|budget_secondary n (L n)-2|)/(X:ℝ)) atTop (𝓝 0) := by
+  let f (n : ℕ) := budget_secondary n (L n)
+  have err := (normalized_budget_correction room).abs
+  have ac : Tendsto (fun X : ℕ => (∑ n∈range X,|f n-secondary n|)/(X:ℝ)) atTop (𝓝 0) := by
+    simpa only [abs_zero,div_eq_inv_mul] using err.cesaro
+  have plus := ac.add mean_absolute_limit
+  rw [zero_add] at plus
+  apply squeeze_zero' (.of_forall (fun X => div_nonneg (sum_nonneg (fun n _ => abs_nonneg _)) (Nat.cast_nonneg X))) _ plus
+  apply Eventually.of_forall
+  intro X
+  rw [←add_div,←sum_add_distrib]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  apply sum_le_sum
+  intro n _
+  exact abs_sub_le (f n) (secondary n) 2
+
+theorem median_typical_correction {L : ℕ → ℕ}
+    (room : ∀ᶠ n in atTop,2 ≤ L n ∧ 2*(L n)^2*(n+1)^5 ≤ 2^n) (ε : ℝ) (ep : 0<ε) :
+    Tendsto (fun X : ℕ => (((range X).filter (fun n => ε ≤ |budget_secondary n (L n)-2|)).card:ℝ)/X)
+      atTop (𝓝 0) := by
+  have top := (median_mean_correction room).div_const ε
+  rw [zero_div] at top
+  apply squeeze_zero' (.of_forall (fun _ => by positivity)) _ top
+  apply Eventually.of_forall
+  intro X
+  let E := (range X).filter (fun n => ε ≤ |budget_secondary n (L n)-2|)
+  have ex (n : ℕ) (hn : n∈E) : ε ≤ |budget_secondary n (L n)-2| := (mem_filter.mp hn).2
+  have one := sum_le_sum ex
+  have two := sum_le_sum_of_subset_of_nonneg (s:=E) (t:=range X)
+    (filter_subset _ _) (fun i _ _ => abs_nonneg (budget_secondary i (L i)-2))
+  rw [sum_const,nsmul_eq_mul] at one
+  apply (le_div_iff₀ ep).mpr
+  rw [div_mul_eq_mul_div]
+  exact div_le_div_of_nonneg_right (one.trans two) (Nat.cast_nonneg _)
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.median_mean_correction
+#print axioms Green51PartitionConcentration.median_typical_correction
