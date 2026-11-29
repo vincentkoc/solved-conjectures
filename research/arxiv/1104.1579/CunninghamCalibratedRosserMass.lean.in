@@ -1,0 +1,38 @@
+import CunninghamNormalizedRosserMass
+import ChenTheorem.Lemma9.LinearSieve.CalibratedRosserBounds
+
+/-! Positivity of the calibrated lower sieve at level parameter eleven fifths. -/
+namespace CunninghamChain.LinearPrefix
+open Filter Finset Real Chen.LinearSieve
+open scoped Classical
+noncomputable section
+
+theorem positive_calibration : ∃ k : ℝ, 0<k ∧
+    ∀ᶠ h : ℕ in atTop, density h*k ≤ lowerWeight h := by
+  let s : ℝ := 11/5
+  let k : ℝ := 2*exp eulerMascheroniConstant*log (s-1)/s
+  have sp : 2<s := by norm_num [s]
+  have kp : 0<k := by
+    dsimp [k]; exact div_pos (mul_pos (by positivity) (log_pos (by linarith))) (by linarith)
+  have eps : 0<k/2 := by linarith
+  refine ⟨k/2,eps,?_⟩
+  have lb := eventually_rosser_lower_polynomial_calibrated s s (k/2) sp le_rfl (by norm_num [s]) eps
+  filter_upwards [level_tendsto.eventually lb,eventually_ge_atTop (2:ℕ),cutoff_tendsto.eventually (eventually_ge_atTop 2)] with h bound hh hcut
+  have rat : sieveParameter (sieveLevel h) ((cutoff h:ℝ)+1)=s := sieve_ratio hh
+  have res := bound (cutoff h) hcut rat.ge rat.le (smallPrimes (cutoff h))
+    (fun _ hp => (Nat.mem_primesLE.mp (mem_filter.mp hp).1).2)
+    (fun _ hp => (mem_filter.mp hp).2.1)
+  rw [rat] at res
+  change density h*(k-k/2) ≤ lowerWeight h at res
+  rwa [show k-k/2=k/2 by ring] at res
+
+theorem rosser_weight_lower : ∃ B : ℝ, 0<B ∧
+    ∀ᶠ h : ℕ in atTop, B ≤ lowerWeight h*log h := by
+  obtain ⟨c,hc,prod⟩ := positive_product
+  obtain ⟨k,hk,cal⟩ := positive_calibration
+  exact ⟨c*k/10,by positivity,positive_weight hc hk prod cal⟩
+
+#print axioms positive_calibration
+#print axioms rosser_weight_lower
+end
+end CunninghamChain.LinearPrefix

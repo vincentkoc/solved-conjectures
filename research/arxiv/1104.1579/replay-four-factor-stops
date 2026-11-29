@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Rebuild the calibrated Rosser sieve and check the Cunningham P4 counts."""
+
+from graphlib import TopologicalSorter
+from pathlib import Path
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+
+SIEVE = "ChenTheorem.Lemma9.LinearSieve."
+ROOTS = [SIEVE + name for name in (
+    "PrimeSequence", "ShiftedSieveNormalization", "CalibratedRosserBounds", "RosserSieve",
+)]
+ROOTS.append("ChenTheorem.Lemma9.BombieriVinogradov.FinalEstimate")
+SOURCE_DIGEST = "3b1f75afad2c58d9057e74ddaa61dc39cd7d5a442eef400fdd34b4214ffe1bfe"
+IMPORT = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(ChenTheorem(?:\.\w+)+)", re.M)
+PORTS = {
+    "ChenTheorem.Analysis.PNT.Fourier": (
+        "section lemmas\n", "section lemmas\n\nattribute [local simp] Circle.norm_coe\n",
+        "02a2a8cc3803a556efef862e9a59f6d268b9d41a30c7c7604f592dd5d44404ae",
+    ),
+    "ChenTheorem.Analysis.PNT.IEANTN.Mertens": (
+        "    simp\n    rfl\n  · exact fun _ _ ↦ (by positivity)",
+        "    simp\n  · exact fun _ _ ↦ (by positivity)",
+        "2f502470e104d1a314130bc11fb1a48f332e0a1d903031022b7a8a93ed37e269",
+    ),
+    "ChenTheorem.Analysis.PNT.MediumPNT": (
+        "        simp\n        rfl\n      rw [change_int_power, integral]",
+        "        simp\n      rw [change_int_power, integral]",
+        "6d6a0274dbf1ea7f4dc0787d7c2fbf87450ece339d13f69ed6a73279c684c213",
+    ),
+    SIEVE + "BuchstabLaplace": (
+        "(s := 1) (p := 1) (by norm_num) le_rfl ht",
+        "(s := 1) (p := 1) (by norm_num) (by norm_num) ht",
+        "eebbd9a374e88955419d9f81706cf16d808d3675f8a5e6ea0f698d77e984bfb4",
+    ),
+    SIEVE + "SieveProductAsymptotics": (
+        "    rw [Finset.mem_image]", "    erw [Finset.mem_image]",
+        "8c643d39c6779d0297f5b0700b1bbf79b43825dec89f1c8e3382f8f796ec6710",
+    ),
+}
+TEMPLATES = (
+    "CunninghamLogSuccessorProgressions", "CunninghamSuccessorRosserCount", "CunninghamSuccessorMass",
+    "CunninghamFourFactorSeeds", "CunninghamFourFactorNaturalCount",
+    "CunninghamRosserProductMass", "CunninghamNormalizedRosserMass",
+    "CunninghamCalibratedRosserMass", "CunninghamPrimeFourFactorStops",
+)
+KERNEL = """import LeanChecker
+#eval show IO Unit from do
+  let some name ← IO.getEnv "ROSSER_MODULE" | throw (IO.userError "missing module")
+  let some path ← IO.getEnv "LEAN_PATH" | throw (IO.userError "missing search path")
+  Lean.initSearchPath (← Lean.findSysroot) (System.SearchPath.parse path)
+  replayFromImports ((name.splitOn ".").foldl Lean.Name.str .anonymous)
+"""
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def module_path(name):
+    return Path(*name.split(".")).with_suffix(".lean")
+
+
+def checked_order(root):
+    graph = TopologicalSorter()
+    seen = set()
+    pending = ROOTS.copy()
+    while pending:
+        name = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        dependencies = IMPORT.findall((root / module_path(name)).read_text())
+        graph.add(name, *dependencies)
+        pending.extend(dependencies)
+    files = [module_path(name) for name in seen] + [Path("lean-toolchain"), Path("lake-manifest.json")]
+    manifest = "".join(f"{p.as_posix()} {digest(root / p)}\n" for p in sorted(files))
+    if hashlib.sha256(manifest.encode()).hexdigest() != SOURCE_DIGEST:
+        raise ValueError("Chen sieve sources, toolchain or manifest differ from the pinned input")
+    return list(graph.static_order())
+
+
+def prepare_source(name, root, port):
+    if name not in PORTS:
+        return root
+    old, new, expected = PORTS[name]
+    relative = module_path(name)
+    text = (root / relative).read_text()
+    if text.count(old) != 1:
+        raise ValueError(f"unexpected source around compatibility edit in {name}")
+    target = port / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text.replace(old, new))
+    if digest(target) != expected:
+        raise ValueError(f"compatibility source mismatch for {name}")
+    return port
+
+
+def main():
+    fc = Path.cwd().resolve()
+    if not (fc / "FormalConjectures").is_dir() or "LEAN_PATH" not in os.environ:
+        raise SystemExit("Run in the pinned Formal Conjectures Lake environment")
+    chen = Path(os.environ["CHEN_FORMAL"]).resolve()
+    order = checked_order(chen)
+    topic = Path(__file__).resolve().parent
+    repo = topic.parents[2]
+    with tempfile.TemporaryDirectory(prefix="cunningham-rosser-") as directory:
+        root = Path(directory).resolve()
+        obj, port, notebook = (root / s for s in ("objects", "compat", "notebook"))
+        env = os.environ.copy()
+        env["LEAN_PATH"] = os.pathsep.join([str(obj), env["LEAN_PATH"]])
+        env["LEAN_SRC_PATH"] = os.pathsep.join([str(port), str(chen), env["LEAN_SRC_PATH"]])
+        for name in order:
+            relative = module_path(name)
+            source_root = prepare_source(name, chen, port)
+            output = (obj / relative).with_suffix(".olean")
+            output.parent.mkdir(parents=True, exist_ok=True)
+            print(f"Building {name}", flush=True)
+            subprocess.run(["lean", "-o", output, relative], cwd=source_root, env=env, check=True)
+        for name in order:
+            print(f"Replaying {name}", flush=True)
+            subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, cwd=fc,
+                           env=env | {"ROSSER_MODULE": name}, check=True)
+        proofs = notebook / topic.relative_to(repo)
+        proofs.mkdir(parents=True)
+        for source in topic.glob("*.lean"):
+            shutil.copyfile(source, proofs / source.name)
+        for name in TEMPLATES:
+            shutil.copyfile(topic / (name + ".lean.in"), proofs / (name + ".lean"))
+        runner = notebook / "scripts/replay-research"
+        runner.parent.mkdir()
+        shutil.copyfile(repo / "scripts/replay-research", runner)
+        subprocess.run(["python3", runner, TEMPLATES[-1]], cwd=fc, env=env, check=True)
+        print(f"Replayed {len(order)} external sieve and distribution modules.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
