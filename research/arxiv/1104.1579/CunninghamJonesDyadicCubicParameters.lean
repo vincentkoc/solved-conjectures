@@ -5,7 +5,7 @@ namespace CunninghamChain.JonesShiftedFour
 
 def cubicParameter (t : ℕ) : Prop := 3 ≤ t ∧ Odd t ∧ ∃ u : ℕ, 1<u ∧ cubic u=jonesConstant t
 
-private theorem equation {t : ℕ} (ht : cubicParameter t) :
+theorem cubic_parameter_equation {t : ℕ} (ht : cubicParameter t) :
     ∃ x : ℕ, 5 ≤ x ∧ x^3+6*x=9*2^(t+1)+11 := by
   obtain ⟨_,odd,u,hu,h⟩ := ht
   have d : 3∣2^t+1 := by simpa using odd.nat_add_dvd_pow_add_pow 2 1
@@ -39,8 +39,8 @@ private theorem scale {s x y : ℕ} (hs : 1<s) (hx : 5 ≤ x)
 /-- In each residue class modulo three the next cubic parameter lies beyond twice the first. -/
 theorem cubic_parameter_gap {t t' : ℕ} (h : cubicParameter t) (h' : cubicParameter t')
     (lt : t<t') (res : t%3=t'%3) : 2*t+1<t' := by
-  obtain ⟨x,hx,ex⟩ := equation h
-  obtain ⟨y,_,ey⟩ := equation h'
+  obtain ⟨x,hx,ex⟩ := cubic_parameter_equation h
+  obtain ⟨y,_,ey⟩ := cubic_parameter_equation h'
   let s := 2^((t'-t)/3)
   have hs : 1<s := Nat.one_lt_pow (by omega) (by decide)
   have pow : s^3*2^(t+1) = 2^(t'+1) := by
@@ -96,6 +96,7 @@ theorem cubic_parameter_count (N : ℕ) :
   have bound := Finset.card_le_card_of_injOn f maps inj
   simpa only [card_product,card_range] using bound
 
+#print axioms cubic_parameter_equation
 #print axioms cubic_parameter_count
 
 #print axioms cubic_parameter_gap
