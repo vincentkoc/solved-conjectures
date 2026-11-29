@@ -1,0 +1,56 @@
+
+/-! Public names for the cube identities, finite Fourier transform and polynomial
+obstruction used in the comparison. Append this section to the immutable OMA
+source specified in WEIGHTED-CUBE-SEPARATORS.md. -/
+namespace Green51SeparatorNames
+export Green51 (
+  g51_CoveredBy g51_Cube g51_abs_mean_le g51_bern g51_bern_nonneg g51_card_cube g51_card_f2
+  g51_char g51_char_add_right g51_char_sum g51_dot g51_dot_add_right g51_dot_zero_right
+  g51_f2_add_cancel_left g51_f2_add_self g51_fourier_f2 g51_mean g51_mean_add g51_mean_const
+  g51_mean_const_mul g51_mean_mono g51_mean_patch g51_mean_split g51_mean_sub
+  g51_mean_var_patch g51_mean_walsh_mul g51_minimal_obstruction_card_le g51_parseval g51_patch
+  g51_sum_bern g51_sum_bern_card g51_sum_bern_not_disjoint g51_sum_choose_le g51_var g51_walsh
+  g51_walshCoeff g51_walsh_eq_prod_univ g51_walsh_update_neg g51_zeroDens g51_zeroDens_nonneg)
+end Green51SeparatorNames
+
+#print axioms OMA.solution
+#print axioms Green51SeparatorNames.g51_CoveredBy
+#print axioms Green51SeparatorNames.g51_Cube
+#print axioms Green51SeparatorNames.g51_abs_mean_le
+#print axioms Green51SeparatorNames.g51_bern
+#print axioms Green51SeparatorNames.g51_bern_nonneg
+#print axioms Green51SeparatorNames.g51_card_cube
+#print axioms Green51SeparatorNames.g51_card_f2
+#print axioms Green51SeparatorNames.g51_char
+#print axioms Green51SeparatorNames.g51_char_add_right
+#print axioms Green51SeparatorNames.g51_char_sum
+#print axioms Green51SeparatorNames.g51_dot
+#print axioms Green51SeparatorNames.g51_dot_add_right
+#print axioms Green51SeparatorNames.g51_dot_zero_right
+#print axioms Green51SeparatorNames.g51_f2_add_cancel_left
+#print axioms Green51SeparatorNames.g51_f2_add_self
+#print axioms Green51SeparatorNames.g51_fourier_f2
+#print axioms Green51SeparatorNames.g51_mean
+#print axioms Green51SeparatorNames.g51_mean_add
+#print axioms Green51SeparatorNames.g51_mean_const
+#print axioms Green51SeparatorNames.g51_mean_const_mul
+#print axioms Green51SeparatorNames.g51_mean_mono
+#print axioms Green51SeparatorNames.g51_mean_patch
+#print axioms Green51SeparatorNames.g51_mean_split
+#print axioms Green51SeparatorNames.g51_mean_sub
+#print axioms Green51SeparatorNames.g51_mean_var_patch
+#print axioms Green51SeparatorNames.g51_mean_walsh_mul
+#print axioms Green51SeparatorNames.g51_minimal_obstruction_card_le
+#print axioms Green51SeparatorNames.g51_parseval
+#print axioms Green51SeparatorNames.g51_patch
+#print axioms Green51SeparatorNames.g51_sum_bern
+#print axioms Green51SeparatorNames.g51_sum_bern_card
+#print axioms Green51SeparatorNames.g51_sum_bern_not_disjoint
+#print axioms Green51SeparatorNames.g51_sum_choose_le
+#print axioms Green51SeparatorNames.g51_var
+#print axioms Green51SeparatorNames.g51_walsh
+#print axioms Green51SeparatorNames.g51_walshCoeff
+#print axioms Green51SeparatorNames.g51_walsh_eq_prod_univ
+#print axioms Green51SeparatorNames.g51_walsh_update_neg
+#print axioms Green51SeparatorNames.g51_zeroDens
+#print axioms Green51SeparatorNames.g51_zeroDens_nonneg

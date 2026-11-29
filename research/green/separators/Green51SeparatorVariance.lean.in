@@ -1,0 +1,141 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Portions adapted from Maxence Faldor's Lean formalization of the proof of Jensen
+Kohlmeyer and Liam Kruer. The modifications in this file are described below.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Green51SeparatorEstimates
+import Green51SeparatorNames
+
+/-! # Ternary cube variance with coefficient √(2m+1) − 1 -/
+
+open Green51SeparatorNames
+namespace Green51Separator
+theorem face_variance {m : ℕ} (I : Finset (Fin m)) :
+    ∀ (u : g51_Cube m → ℝ),
+      (∀ y, u y = -1 ∨ u y = 0 ∨ u y = 1) →
+      (∀ y y', (∀ j ∈ I, y j = y' j) → u y = u y') →
+      (∀ y (j : Fin m) (b : Bool), |u y - u (Function.update y j b)| ≤ 1) →
+      g51_var u ≤ (Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * g51_zeroDens u := by
+  induction I using Finset.induction_on with
+  | empty =>
+    intro u _ hdep _
+    have hconst : ∀ y : g51_Cube m, u y = u (fun _ => false) := fun y =>
+      hdep y (fun _ => false) (fun j hj => (Finset.notMem_empty j hj).elim)
+    unfold g51_var
+    have h1 : g51_mean u = u (fun _ => false) := by
+      rw [show u = fun _ => u (fun _ => false) from funext hconst, g51_mean_const]
+    have h2 : g51_mean (fun y => (u y) ^ 2) = (u (fun _ => false)) ^ 2 := by
+      rw [show (fun y => (u y) ^ 2) = fun _ => (u (fun _ => false)) ^ 2 from
+        funext (fun y => by rw [hconst y]), g51_mean_const]
+    rw [h1, h2]
+    simp
+  | @insert j I hj ih =>
+    intro u hval hdep hsep
+    have hcard : ((insert j I).card : ℝ) = (I.card : ℝ) + 1 := by
+      rw [Finset.card_insert_of_notMem hj, Nat.cast_add, Nat.cast_one]
+    let u0 : g51_Cube m → ℝ := fun y => u (Function.update y j false)
+    let u1 : g51_Cube m → ℝ := fun y => u (Function.update y j true)
+    have hval0 : ∀ y, u0 y = -1 ∨ u0 y = 0 ∨ u0 y = 1 := fun y => hval _
+    have hval1 : ∀ y, u1 y = -1 ∨ u1 y = 0 ∨ u1 y = 1 := fun y => hval _
+    have hdep0 : ∀ y y', (∀ i ∈ I, y i = y' i) → u0 y = u0 y' := by
+      intro y y' hy
+      apply hdep
+      intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | hi'
+      · simp
+      · have hne : i ≠ j := fun h => hj (h ▸ hi')
+        simp [Function.update, hne, hy i hi']
+    have hdep1 : ∀ y y', (∀ i ∈ I, y i = y' i) → u1 y = u1 y' := by
+      intro y y' hy
+      apply hdep
+      intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | hi'
+      · simp
+      · have hne : i ≠ j := fun h => hj (h ▸ hi')
+        simp [Function.update, hne, hy i hi']
+    have hsep0 : ∀ y (i : Fin m) (b : Bool), |u0 y - u0 (Function.update y i b)| ≤ 1 := by
+      intro y i b
+      dsimp only [u0]
+      by_cases hi : i = j
+      · subst hi
+        simp [Function.update_idem]
+      · rw [Function.update_comm hi]
+        exact hsep _ i b
+    have hsep1 : ∀ y (i : Fin m) (b : Bool), |u1 y - u1 (Function.update y i b)| ≤ 1 := by
+      intro y i b
+      dsimp only [u1]
+      by_cases hi : i = j
+      · subst hi
+        simp [Function.update_idem]
+      · rw [Function.update_comm hi]
+        exact hsep _ i b
+    have ih0 := ih u0 hval0 hdep0 hsep0
+    have ih1 := ih u1 hval1 hdep1 hsep1
+    have hmean : g51_mean u = (g51_mean u0 + g51_mean u1) / 2 := g51_mean_split j u
+    have hsq : g51_mean (fun y => (u y) ^ 2) =
+        (g51_mean (fun y => (u0 y) ^ 2) + g51_mean (fun y => (u1 y) ^ 2)) / 2 :=
+      g51_mean_split j (fun y => (u y) ^ 2)
+    have hzd : g51_zeroDens u = (g51_zeroDens u0 + g51_zeroDens u1) / 2 :=
+      g51_mean_split j (fun y => if u y = 0 then (1 : ℝ) else 0)
+    have hvar_eq : g51_var u = (g51_var u0 + g51_var u1) / 2 +
+        (g51_mean u0 - g51_mean u1) ^ 2 / 4 := by
+      unfold g51_var
+      rw [hmean, hsq]
+      ring
+    have hdiff_pt : ∀ y : g51_Cube m,
+        |u0 y - u1 y| ≤ (if u0 y = 0 then (1 : ℝ) else 0) + (if u1 y = 0 then (1 : ℝ) else 0) := by
+      intro y
+      have hstep : |u0 y - u1 y| ≤ 1 := by
+        have := hsep (Function.update y j false) j true
+        simpa [u0, u1, Function.update_idem] using this
+      rcases hval0 y with h0 | h0 | h0 <;> rcases hval1 y with h1 | h1 | h1
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1] at hstep; norm_num at hstep
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1] at hstep; norm_num at hstep
+      · rw [h0, h1]; norm_num
+      · rw [h0, h1]; norm_num
+    have hdiff_mean : |g51_mean u0 - g51_mean u1| ≤ 2 * g51_zeroDens u := by
+      calc |g51_mean u0 - g51_mean u1|
+          = |g51_mean (fun y => u0 y - u1 y)| := by rw [g51_mean_sub]
+        _ ≤ g51_mean (fun y => |u0 y - u1 y|) := g51_abs_mean_le _
+        _ ≤ g51_mean (fun y => (if u0 y = 0 then (1 : ℝ) else 0) +
+              (if u1 y = 0 then (1 : ℝ) else 0)) := g51_mean_mono hdiff_pt
+        _ = g51_zeroDens u0 + g51_zeroDens u1 := g51_mean_add _ _
+        _ = 2 * g51_zeroDens u := by linarith [hzd]
+    have hdiff_sq : (g51_mean u0 - g51_mean u1) ^ 2 / 4 ≤ (g51_zeroDens u) ^ 2 := by
+      have h1 : (g51_mean u0 - g51_mean u1) ^ 2 ≤ (2 * g51_zeroDens u) ^ 2 := by
+        rw [← sq_abs (g51_mean u0 - g51_mean u1)]
+        exact pow_le_pow_left₀ (abs_nonneg _) hdiff_mean 2
+      linarith
+    have hcomb : g51_var u ≤ (Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * g51_zeroDens u + (g51_zeroDens u) ^ 2 := by
+      calc g51_var u
+          = (g51_var u0 + g51_var u1) / 2 + (g51_mean u0 - g51_mean u1) ^ 2 / 4 := hvar_eq
+        _ ≤ ((Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * g51_zeroDens u0 +
+              (Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * g51_zeroDens u1) / 2 + (g51_zeroDens u) ^ 2 := by
+            linarith [ih0, ih1, hdiff_sq]
+        _ = (Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * ((g51_zeroDens u0 + g51_zeroDens u1) / 2) +
+              (g51_zeroDens u) ^ 2 := by ring
+        _ = (Real.sqrt (2 * (I.card : ℝ) + 1) - 1) * g51_zeroDens u + (g51_zeroDens u) ^ 2 := by rw [← hzd]
+    have nonzero_mass : g51_mean (fun y => (u y)^2) = 1 - g51_zeroDens u := by
+      have hu : ∀ y : g51_Cube m, (u y)^2 = 1 - (if u y = 0 then (1:ℝ) else 0) := by
+        intro y
+        rcases hval y with h | h | h <;> rw [h] <;> norm_num
+      simp_rw [hu]
+      rw [g51_mean_sub, g51_mean_const]
+      rfl
+    apply Green51Separator.variance_step (a := Real.sqrt (2*(I.card:ℝ)+1))
+    · exact Real.sqrt_pos.mpr (by positivity)
+    · rw [Real.sq_sqrt (by positivity),Real.sq_sqrt (by positivity),hcard]
+      ring
+    · exact g51_zeroDens_nonneg u
+    · unfold g51_var
+      linarith [sq_nonneg (g51_mean u)]
+    · exact hcomb
+
+end Green51Separator
+#print axioms Green51Separator.face_variance

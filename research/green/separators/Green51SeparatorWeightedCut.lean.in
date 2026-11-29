@@ -1,0 +1,275 @@
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Portions adapted from Maxence Faldor's Lean formalization of the proof of Jensen
+Kohlmeyer and Liam Kruer. The modifications in this file are described below.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Green51SeparatorSpectrum
+
+/-! # Lifting a list of omitted directions with arbitrary multiplicities -/
+
+open Green51SeparatorNames Green51 Filter Real
+open scoped Pointwise
+namespace Green51Separator
+
+/-- Lifting a missing list to a Boolean cube turns any separator degree estimate
+into a cut on that list. The ambient directions may repeat.
+This is the lift of Kohlmeyer and Kruer, adapted from Maxence Faldor's proof. -/
+theorem lift_cut {n m : ℕ} (A : Finset (𝔽₂ n)) (d : Fin m → 𝔽₂ n) (hm_pos : 0 < m)
+    {ε bound : ℝ} (hA : (1/2:ℝ)-ε ≤ (A.dens:ℝ)) (hd_miss : ∀ j, d j ∉ A+A)
+    (spectrum : ∀ u : g51_Cube m → ℝ, (∀ y, u y = -1 ∨ u y = 0 ∨ u y = 1) →
+      (∀ y (j : Fin m) (b : Bool), |u y - u (Function.update y j b)| ≤ 1) →
+      g51_zeroDens u ≤ 2*ε → ∃ S : Finset (Fin m), g51_walshCoeff u S ≠ 0 ∧ (S.card:ℝ) ≤ bound) :
+    ∃ r : 𝔽₂ n, ((Finset.univ.filter fun j : Fin m => g51_dot r (d j)=0).card:ℝ) ≤ bound := by
+  let d0 : 𝔽₂ n := d ⟨0, hm_pos⟩
+  have hd0_miss : d0 ∉ A + A := hd_miss ⟨0, hm_pos⟩
+  let Φ : g51_Cube m → 𝔽₂ n := fun y => ∑ j : Fin m, if y j then d j else 0
+  let h : 𝔽₂ n → ℝ := fun g => (if g ∈ A then (1 : ℝ) else 0) - (if g + d0 ∈ A then 1 else 0)
+  let u : 𝔽₂ n → g51_Cube m → ℝ := fun x y => g51_walsh Finset.univ y * h (x + Φ y)
+  have hnot_both : ∀ g : 𝔽₂ n, ¬ (g ∈ A ∧ g + d0 ∈ A) := by
+    intro g ⟨h1, h2⟩
+    apply hd0_miss
+    have hsum : g + (g + d0) = d0 := g51_f2_add_cancel_left g d0
+    rw [← hsum]
+    exact Finset.add_mem_add h1 h2
+  have hwalsh_univ_pm : ∀ y : g51_Cube m, g51_walsh Finset.univ y = 1 ∨ g51_walsh Finset.univ y = -1 := by
+    intro y
+    unfold g51_walsh
+    induction (Finset.univ : Finset (Fin m)) using Finset.induction_on with
+    | empty => left; simp
+    | @insert j s hj ih =>
+      rw [Finset.prod_insert hj]
+      rcases ih with h' | h' <;> cases y j <;> simp [h']
+  have hval : ∀ x y, u x y = -1 ∨ u x y = 0 ∨ u x y = 1 := by
+    intro x y
+    dsimp only [u, h]
+    rcases hwalsh_univ_pm y with hw | hw <;>
+      by_cases h1 : x + Φ y ∈ A <;> by_cases h2 : x + Φ y + d0 ∈ A
+    · exact (hnot_both _ ⟨h1, h2⟩).elim
+    · simp [hw, h1, h2]
+    · simp [hw, h1, h2]
+    · simp [hw, h1, h2]
+    · exact (hnot_both _ ⟨h1, h2⟩).elim
+    · simp [hw, h1, h2]
+    · simp [hw, h1, h2]
+    · simp [hw, h1, h2]
+  have hsep : ∀ x y (j : Fin m) (b : Bool), |u x y - u x (Function.update y j b)| ≤ 1 := by
+    intro x y j b
+    by_cases hby : b = y j
+    · subst hby
+      simp [Function.update_eq_self]
+    · have hupd : Function.update y j b = Function.update y j (!y j) := by
+        congr 1
+        cases b <;> cases hy : y j <;> simp_all
+      rw [hupd]
+      have hΦ : Φ (Function.update y j (!y j)) = Φ y + d j := by
+        dsimp only [Φ]
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j),
+            ← Finset.add_sum_erase _ _ (Finset.mem_univ j)]
+        have hrest :
+            ∑ i ∈ Finset.univ.erase j, (if Function.update y j (!y j) i then d i else 0) =
+              ∑ i ∈ Finset.univ.erase j, (if y i then d i else 0) := by
+          apply Finset.sum_congr rfl
+          intro i hi
+          have hne : i ≠ j := Finset.ne_of_mem_erase hi
+          simp [Function.update, hne]
+        rw [hrest]
+        cases hy : y j
+        · simp [add_comm]
+        · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Function.update_self, zero_add]
+          rw [add_assoc, add_comm (∑ i ∈ Finset.univ.erase j, if y i then d i else 0) (d j),
+              ← add_assoc, g51_f2_add_self, zero_add]
+      have hwneg : g51_walsh Finset.univ (Function.update y j (!y j)) = - g51_walsh Finset.univ y :=
+        g51_walsh_update_neg Finset.univ (Finset.mem_univ j) y
+      set g := x + Φ y
+      have hdiff_eq : u x y - u x (Function.update y j (!y j)) =
+          g51_walsh Finset.univ y * (h g + h (g + d j)) := by
+        dsimp only [u]
+        rw [hwneg, hΦ, ← add_assoc]
+        ring
+      rw [hdiff_eq, abs_mul]
+      have hwabs : |g51_walsh Finset.univ y| = 1 := by
+        rcases hwalsh_univ_pm y with hw | hw <;> rw [hw] <;> norm_num
+      rw [hwabs, one_mul]
+      have hnot_dj : ∀ v : 𝔽₂ n, ¬ (v ∈ A ∧ v + d j ∈ A) := by
+        intro v ⟨hv1, hv2⟩
+        apply hd_miss j
+        rw [← g51_f2_add_cancel_left v (d j)]
+        exact Finset.add_mem_add hv1 hv2
+      dsimp only [h]
+      by_cases ha1 : g ∈ A <;> by_cases ha2 : g + d0 ∈ A <;>
+        by_cases hb1 : g + d j ∈ A <;> by_cases hb2 : g + d j + d0 ∈ A
+      · exact (hnot_both g ⟨ha1, ha2⟩).elim
+      · exact (hnot_both g ⟨ha1, ha2⟩).elim
+      · exact (hnot_both g ⟨ha1, ha2⟩).elim
+      · exact (hnot_both g ⟨ha1, ha2⟩).elim
+      · exact (hnot_both (g + d j) ⟨hb1, hb2⟩).elim
+      · exact (hnot_dj g ⟨ha1, hb1⟩).elim
+      · simp [ha1, ha2, hb1, hb2]
+      · simp [ha1, ha2, hb1, hb2]
+      · exact (hnot_both (g + d j) ⟨hb1, hb2⟩).elim
+      · simp [ha1, ha2, hb1, hb2]
+      · have : g + d0 + d j = g + d j + d0 := by abel
+        exact (hnot_dj (g + d0) ⟨ha2, this.symm ▸ hb2⟩).elim
+      · simp [ha1, ha2, hb1, hb2]
+      · exact (hnot_both (g + d j) ⟨hb1, hb2⟩).elim
+      · simp [ha1, ha2, hb1, hb2]
+      · simp [ha1, ha2, hb1, hb2]
+      · simp [ha1, ha2, hb1, hb2]
+  have havg_zd : ∑ x : 𝔽₂ n, g51_zeroDens (u x) = (2 : ℝ) ^ n * (1 - 2 * (A.dens : ℝ)) := by
+    unfold g51_zeroDens g51_mean
+    rw [← Finset.mul_sum, Finset.sum_comm]
+    have hinner : ∀ y : g51_Cube m,
+        ∑ x : 𝔽₂ n, (if u x y = 0 then (1 : ℝ) else 0) = (2 : ℝ) ^ n - 2 * (A.card : ℝ) := by
+      intro y
+      have hzero_iff : ∀ x : 𝔽₂ n, u x y = 0 ↔ x + Φ y ∉ A ∧ x + Φ y + d0 ∉ A := by
+        intro x
+        dsimp only [u, h]
+        have hwne : g51_walsh Finset.univ y ≠ 0 := by
+          rcases hwalsh_univ_pm y with hw | hw <;> rw [hw] <;> norm_num
+        rw [mul_eq_zero]
+        simp only [hwne, false_or]
+        by_cases h1 : x + Φ y ∈ A <;> by_cases h2 : x + Φ y + d0 ∈ A
+        · exact (hnot_both _ ⟨h1, h2⟩).elim
+        · simp [h1, h2]
+        · simp [h1, h2]
+        · simp [h1, h2]
+      let e : 𝔽₂ n ≃ 𝔽₂ n :=
+        { toFun := fun x => x + Φ y
+          invFun := fun x => x + Φ y
+          left_inv := fun x => by dsimp only; rw [add_assoc, g51_f2_add_self, add_zero]
+          right_inv := fun x => by dsimp only; rw [add_assoc, g51_f2_add_self, add_zero] }
+      have hshift :
+          ∑ x : 𝔽₂ n, (if u x y = 0 then (1 : ℝ) else 0) =
+            ∑ g : 𝔽₂ n, (if g ∉ A ∧ g + d0 ∉ A then (1 : ℝ) else 0) := by
+        calc ∑ x : 𝔽₂ n, (if u x y = 0 then (1 : ℝ) else 0)
+            = ∑ x : 𝔽₂ n, (if e x ∉ A ∧ e x + d0 ∉ A then (1 : ℝ) else 0) := by
+              apply Finset.sum_congr rfl
+              intro x _
+              simp [hzero_iff, e]
+          _ = ∑ g : 𝔽₂ n, (if g ∉ A ∧ g + d0 ∉ A then (1 : ℝ) else 0) :=
+              Fintype.sum_equiv e _ _ (fun _ => rfl)
+      rw [hshift]
+      have hpt : ∀ g : 𝔽₂ n,
+          (if g ∉ A ∧ g + d0 ∉ A then (1 : ℝ) else 0) =
+            1 - (if g ∈ A then (1 : ℝ) else 0) - (if g + d0 ∈ A then (1 : ℝ) else 0) := by
+        intro g
+        by_cases h1 : g ∈ A <;> by_cases h2 : g + d0 ∈ A
+        · exact (hnot_both g ⟨h1, h2⟩).elim
+        · simp [h1, h2]
+        · simp [h1, h2]
+        · simp [h1, h2]
+      simp_rw [hpt, Finset.sum_sub_distrib]
+      have h1 : ∑ _g : 𝔽₂ n, (1 : ℝ) = (2 : ℝ) ^ n := by simp
+      have h2 : ∑ g : 𝔽₂ n, (if g ∈ A then (1 : ℝ) else 0) = (A.card : ℝ) := by simp
+      have h3 : ∑ g : 𝔽₂ n, (if g + d0 ∈ A then (1 : ℝ) else 0) = (A.card : ℝ) := by
+        let e0 : 𝔽₂ n ≃ 𝔽₂ n :=
+          { toFun := fun g => g + d0
+            invFun := fun g => g + d0
+            left_inv := fun g => by dsimp only; rw [add_assoc, g51_f2_add_self, add_zero]
+            right_inv := fun g => by dsimp only; rw [add_assoc, g51_f2_add_self, add_zero] }
+        rw [Fintype.sum_equiv e0 (fun g => if g + d0 ∈ A then (1 : ℝ) else 0)
+              (fun g => if g ∈ A then (1 : ℝ) else 0) (fun _ => rfl)]
+        simp
+      rw [h1, h2, h3]
+      ring
+    simp_rw [hinner]
+    simp only [Finset.sum_const, Finset.card_univ, g51_card_cube, nsmul_eq_mul, Nat.cast_pow,
+      Nat.cast_ofNat]
+    have hpowm : (2 : ℝ) ^ m ≠ 0 := by positivity
+    have hpown : (2 : ℝ) ^ n ≠ 0 := by positivity
+    have hdens : (A.dens : ℝ) = (A.card : ℝ) / (2 : ℝ) ^ n := by
+      rw [Finset.nnratCast_dens, g51_card_f2]
+      norm_cast
+    rw [hdens]
+    field_simp [hpowm, hpown]
+  have hex_x : ∃ x : 𝔽₂ n, g51_zeroDens (u x) ≤ 2 * ε := by
+    by_contra hno
+    push Not at hno
+    have hgt : ∑ x : 𝔽₂ n, (2 * ε) < ∑ x : 𝔽₂ n, g51_zeroDens (u x) := by
+      apply Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
+      intro x _
+      exact hno x
+    simp only [Finset.sum_const, Finset.card_univ, g51_card_f2, nsmul_eq_mul, Nat.cast_pow,
+      Nat.cast_ofNat] at hgt
+    rw [havg_zd] at hgt
+    have hpown : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
+    nlinarith
+  obtain ⟨x, hx⟩ := hex_x
+  obtain ⟨S, hS_ne, hS_bound⟩ := spectrum (u x) (hval x) (hsep x) hx
+  let Z : 𝔽₂ n → Finset (Fin m) := fun r => Finset.univ.filter (fun j : Fin m => g51_dot r (d j) = 0)
+  let coeff : 𝔽₂ n → ℝ := fun r =>
+    ((2 : ℝ) ^ n)⁻¹ * (∑ v : 𝔽₂ n, h v * g51_char r v) * g51_char r x
+  have hu_expand : ∀ y : g51_Cube m,
+      u x y = ∑ r : 𝔽₂ n, coeff r * g51_walsh (Z r) y := by
+    intro y
+    dsimp only [u, coeff]
+    rw [g51_fourier_f2 h (x + Φ y), Finset.mul_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r _
+    rw [g51_char_add_right]
+    have hprod : g51_walsh Finset.univ y * g51_char r (Φ y) = g51_walsh (Z r) y := by
+      dsimp only [Φ]
+      rw [g51_char_sum, g51_walsh_eq_prod_univ, g51_walsh_eq_prod_univ, ← Finset.prod_mul_distrib]
+      apply Finset.prod_congr rfl
+      intro j _
+      by_cases hdot : g51_dot r (d j) = 0 <;> cases y j <;>
+        simp [Z, g51_char, g51_dot_zero_right, hdot]
+    calc g51_walsh Finset.univ y * (((2 : ℝ) ^ n)⁻¹ *
+            ((∑ v : 𝔽₂ n, h v * g51_char r v) * (g51_char r x * g51_char r (Φ y))))
+        = (((2 : ℝ) ^ n)⁻¹ * (∑ v : 𝔽₂ n, h v * g51_char r v) * g51_char r x) *
+            (g51_walsh Finset.univ y * g51_char r (Φ y)) := by ring
+      _ = _ := by rw [hprod]
+  have hwc : g51_walshCoeff (u x) S = ∑ r : 𝔽₂ n, if Z r = S then coeff r else 0 := by
+    unfold g51_walshCoeff
+    simp_rw [hu_expand, Finset.sum_mul]
+    unfold g51_mean
+    rw [Finset.sum_comm, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r _
+    have hpull :
+        ∑ y : g51_Cube m, coeff r * g51_walsh (Z r) y * g51_walsh S y =
+          coeff r * ∑ y : g51_Cube m, g51_walsh (Z r) y * g51_walsh S y := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro y _
+      ring
+    rw [hpull]
+    have horth := g51_mean_walsh_mul (Z r) S
+    unfold g51_mean at horth
+    calc ((2 : ℝ) ^ m)⁻¹ * (coeff r * ∑ y : g51_Cube m, g51_walsh (Z r) y * g51_walsh S y)
+        = coeff r * (((2 : ℝ) ^ m)⁻¹ * ∑ y : g51_Cube m, g51_walsh (Z r) y * g51_walsh S y) := by ring
+      _ = coeff r * (if Z r = S then 1 else 0) := by rw [horth]
+      _ = if Z r = S then coeff r else 0 := by split_ifs <;> ring
+  have hex_r : ∃ r : 𝔽₂ n, Z r = S := by
+    by_contra hno
+    push Not at hno
+    apply hS_ne
+    rw [hwc]
+    apply Finset.sum_eq_zero
+    intro r _
+    simp [hno r]
+  obtain ⟨r, hr⟩ := hex_r
+  refine ⟨r, ?_⟩
+  change ((Z r).card:ℝ) ≤ _
+  rw [hr]
+  exact hS_bound
+
+/-- Repetitions in the list of omitted directions count with their multiplicities. -/
+theorem list_cut {n m : ℕ} (A : Finset (𝔽₂ n)) (d : Fin m → 𝔽₂ n)
+    (hm_pos : 0 < m) {ε : ℝ} (hε : ε ≤ 1/4)
+    (hA : (1/2:ℝ)-ε ≤ (A.dens:ℝ)) (hd_miss : ∀ j, d j ∉ A+A) :
+    ∃ r : 𝔽₂ n, ((Finset.univ.filter fun j : Fin m => g51_dot r (d j)=0).card:ℝ) ≤
+      18*Real.log 3*ε^2*m := by
+  apply lift_cut A d hm_pos hA hd_miss
+  intro u hv sep hz
+  obtain ⟨S,nonzero,hS⟩ := low_degree u hv sep (by linarith)
+  refine ⟨S,nonzero,hS.trans ?_⟩
+  have sq := pow_le_pow_left₀ (g51_zeroDens_nonneg _) hz 2
+  calc (9/2)*Real.log 3*m*(g51_zeroDens u)^2
+         ≤ (9/2)*Real.log 3*m*(2*ε)^2 := mul_le_mul_of_nonneg_left sq (by positivity)
+       _ = 18*Real.log 3*ε^2*m := by ring
+
+end Green51Separator
+#print axioms Green51Separator.lift_cut
+#print axioms Green51Separator.list_cut
