@@ -1,0 +1,49 @@
+import CunninghamClusterProductMass
+import PrimeGapsTheory.Variational.MkVerified
+
+/-! The Maynard functionals for product weights restricted to the ordinary simplex. -/
+namespace CunninghamChain.ClusterMass
+open PrimeGaps EuclideanSpace MeasureTheory Finset
+open scoped PrimeGaps
+noncomputable section
+
+def tensor (g : ℝ→ℝ) {k : ℕ} (x : EuclideanSpace ℝ (Fin k)) := mass g x.ofLp
+
+private theorem insert_tensor (g : ℝ→ℝ) {n : ℕ} (m : Fin (n+1)) (s : ℝ)
+    (t : EuclideanSpace ℝ (Fin n)) : tensor g (insertLp m s t)=g s*tensor g t := by
+  unfold tensor mass
+  rw [Fin.prod_univ_succAbove _ m]
+  change g (insertLp m s t m) * (∏ j, g (insertLp m s t (m.succAbove j))) = _
+  simp
+
+theorem square_tensor (g : ℝ→ℝ) {n : ℕ} (x : Fin n→ℝ) :
+    (mass g x)^2=mass (fun u => (g u)^2) x := by
+  exact (Finset.prod_pow _ _ _).symm
+
+theorem tensor_norm {k : ℕ} (g : ℝ→ℝ) (hg : MemLp (tensor g) 2 (volume.restrict (𝓡 k))) :
+    ‖hg.toLp (tensor g)‖^2 = ∫ x in simplexPi k 1, mass (fun u => (g u)^2) x := by
+  rw [I_toLp_eq,←(PiLp.volume_preserving_toLp (Fin k)).setIntegral_preimage_emb
+      (MeasurableEquiv.toLp 2 (Fin k→ℝ)).measurableEmbedding]
+  change (∫ x in simplexPi k 1, (mass g x)^2) = _
+  simp only [square_tensor]
+
+theorem tensor_marginal {n : ℕ} (g : ℝ→ℝ) (m : Fin (n+1))
+    (hg : MemLp (tensor g) 2 (volume.restrict (𝓡 (n+1)))) :
+    PrimeGaps.J m (hg.toLp (tensor g)) = ∫ x in simplexPi n 1,
+      ((∫ s in Set.Icc (0:ℝ) (1-∑ i, x i), g s)*mass g x)^2 := by
+  let f (t : EuclideanSpace ℝ (Fin n)) :=
+    (∫ s in Set.Icc (0:ℝ) (1-∑ i, t i), tensor g (insertLp m s t))^2
+  rw [J_toLp_eq_iterated]
+  change (∫ t in 𝓡 n, f t) = _
+  rw [←(PiLp.volume_preserving_toLp (Fin n)).setIntegral_preimage_emb
+      (MeasurableEquiv.toLp 2 (Fin n→ℝ)).measurableEmbedding f (𝓡 n)]
+  change (∫ x in simplexPi n 1, f (WithLp.toLp 2 x)) = _
+  apply setIntegral_congr_fun (measurableSet_simplexPi n 1)
+  intro x _
+  simp only [f,insert_tensor,integral_mul_const]
+  rfl
+
+#print axioms tensor_norm
+#print axioms tensor_marginal
+end
+end CunninghamChain.ClusterMass
