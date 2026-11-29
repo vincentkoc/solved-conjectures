@@ -1,0 +1,35 @@
+# The nearest-return spectrum of factorial residues
+
+Let \(A_p=\{j!\bmod p:1\le j<p\}\). For each repeated index \(j\), let \(d_p(j)\) be the distance to the nearest earlier occurrence of the same residue. Write \(a_k(p)\) for the number of indices with \(d_p(j)=k\) and \(D_w(p)=\sum_k w(k)a_k(p)\). Each repeated index is counted exactly once, so \(D_1(p)=p-1-|A_p|\). The normalization and interval agree with Erdős 478, whose proposed limit for \(|A_p|/p\) is still open. [Return layers](Erdos478NearestReturnLayers.lean) · [Unit-weight identity](Erdos478WeightedCanonicalDeficit.lean) · [Pinned problem](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/ErdosProblems/478.lean)
+
+## Prime lengths after deletions
+
+Fix any real \(x\) and nonnegative integer \(r\). The following set has ordinary prime density one. It consists of the primes \(p\) for which **every** set \(R\) of at most \(r\) gap lengths satisfies
+\[
+\sum_{\substack{k<p,\ k\ {\rm prime}\\ k\notin R}}\frac{a_k(p)}{k}\ \ge x.
+\]
+The deletions may depend on \(p\). For example, one may remove the \(r\) largest contributions after seeing the whole residue sequence. Each remaining length contributes at most one. In particular, one can force any fixed number of distinct realized prime lengths above any fixed cutoff on a density-one set of primes. No growth rate in \(p\) is asserted. [Unconditional theorem](Erdos478NaturalReturnSpectrum.lean.in) · [Deletion cost](Erdos478ReciprocalReturnMass.lean) · [Density estimate](Erdos478ReciprocalMassDensity.lean)
+
+For fixed \(k\ge2\) and \(p>(k+2)^{k^2}\), every gap-\(k\) collision is a nearest return. An intervening equal value would give two repeated pairs in a span where the earlier spacing theorem allows at most one. The gap polynomial then gives the ordinary prime mean \(1\) for \(a_k\), after a finite endpoint correction. For a finite set of prime lengths \(\ell\) the centered sum has a second-moment majorant with limiting mean \(2\sum_\ell 1/\ell\). The divergence of the prime harmonic sum makes the exceptional proportion tend to zero. The bound \(a_\ell(p)\le\ell\) limits the cost of deletion to \(r\). Klurman and Munsch used polynomial roots and the prime ideal theorem to estimate the average number of missed residues. The earlier notebook results supply the spacing, finite-pattern and second-moment inputs. [Coefficient identification](Erdos478LeastGapCoefficients.lean) · [Coefficient means](Erdos478ReturnCoefficientMeans.lean) · [Spacing](LocalFactorialSpacing.md) · [Finite-pattern law](FactorialPatternLaw.md) · [Variance majorant](Erdos478GapVariance.lean) · [Klurman and Munsch](https://arxiv.org/abs/1505.01198)
+
+## Mean and extremal values
+
+For real weights with \(\sum_{k\ge2} k|w(k)|<\infty\), the ordinary mean of \(D_w(p)\) over primes \(p\le X\) tends to \(\sum_{k\ge2} w(k)\). Thus \(F_p(z)=\sum_k a_k(p)z^k\) has limiting prime mean \(z^2/(1-z)\) for every real \(|z|<1\). Evaluation at \(1\) recovers the full canonical repeat count by the finite identity above. [Absolute convergence](Erdos478SummableReturnSpectrum.lean) · [Generating polynomial](Erdos478ReturnGeneratingFunction.lean) · [Ordinary prime mean](Erdos478NaturalWeightedReturns.lean.in)
+
+For \(w\ge0\), \(m\ge1\) and every cutoff \(B\), the least upper bound of \(D_w(p)\) over primes \(p>B\), \(p\equiv1\bmod m\), equals \(\sum_{k\ge2} k w(k)\) whenever this series converges. If it diverges, the values are unbounded. Every threshold strictly below the bound is exceeded on a subset of positive ordinary prime density in the specified progression. The finite set of gaps used to reach a threshold can be saturated for all nonnegative weights simultaneously. [Upper bound](Erdos478ReturnSpectrumEnvelope.lean) · [Finite prefixes](Erdos478ReturnCapacityPrefixes.lean) · [Positive density](Erdos478NaturalWeightedReturns.lean.in) · [Least upper bound](Erdos478NaturalReturnSpectrum.lean.in)
+
+For \(w(k)=k^{-s}\), boundedness holds exactly for \(s>2\). For \(0\le z<1\) the least upper bound of \(F_p(z)\) is \(z^2(2-z)/(1-z)^2\). At \(z=1/2\) the limiting prime mean is \(1/2\), while the least upper bound on every progression tail is \(3/2\). [Critical exponent and geometric series](Erdos478ReturnWeightThresholds.lean) · [Progression specializations](Erdos478NaturalReturnSpectrum.lean.in)
+
+## Source and verification
+
+The ordinary-prime statements use the checked degree-one prime ideal theorem from the pinned compatible TauCeti port. The November 29 duplicate check found the DeepMind statement, its issue and the OMA conditional reduction. The Left to Solve solved catalogue contained no entry for the parent theorem. Searches for the weighted nearest-return result found no matching formal submission. [Prime ideal theorem adapter](Erdos478NaturalDensity.lean.in) · [Pinned external theorem](https://github.com/KitaKen1/simultaneous-primitive-roots/blob/bb3b4fff6bb0210a0f94fc535bf9adbf46ecc55a/lean/vendor/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/PrimeIdealTheorem.lean) · [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/750) · [Statement PR](https://github.com/google-deepmind/formal-conjectures/pull/5229) · [Left to Solve](https://lefttosolve.com/p/Erdos478.erdos_478) · [OMA reduction](https://github.com/lefttosolve2/open-math-agents/pull/90980)
+
+Independent enumeration of all 367 primes through 2500 matched the online nearest-return counts against consecutive indices in each residue fibre. At \(p=11\) there are two equal pairs at distance five but only one nearest return of that length. The earlier square-root window theorem counts all equal pairs in an anchored interval. [Window comparison](SquareRootRationalWindows.md)
+
+Lean 4.33.1 rebuilt all 282 modules from source, including 197 pinned external modules. All 13 new objects matched the strict development build byte for byte and passed a separate exact-name kernel replay. Eleven earlier modules were also replayed on this build. For the other 258, the source, object and every transitive notebook or port import matched a previous kernel-checked build on the same pin. One external object differed from its earlier build, so it and every dependent module without a matching import closure received a current replay. Axiom reports for all 63 new public declarations and four earlier declarations contained only `propext`, `Classical.choice` and `Quot.sound`. Thirteen typed checks covered the host statement, image identity, adaptive deletions, signed generating means, sharp supremum and both sides of the power threshold. The separately rebuilt canonical statement retains its upstream `sorryAx`. [Earlier 357-module replay](PolynomialFactorialForecasts.md) · [Earlier 131-module replay](SquareRootRationalWindows.md)
+
+From the pinned Formal Conjectures Lake environment, with the notebook's research directory in `notebook`, run
+
+```bash
+lake env python3 "$notebook/erdos/478/replay-natural-density" --target return-spectrum
+```
