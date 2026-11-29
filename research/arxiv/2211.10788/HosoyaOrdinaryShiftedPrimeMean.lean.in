@@ -1,0 +1,28 @@
+import HosoyaShiftedPrimeMean
+import Solution
+
+/-! Ordinary-prime limits for shifted Hosoya gcds, using the checked
+prime-counting Bombieri–Vinogradov theorem. -/
+namespace Arxiv.«2211.10788».ShiftedPrimeTails
+open Filter Topology CunninghamChain
+noncomputable section
+
+theorem uniform_shifted_prime_tail (c d : ℕ) (dp : 0<d) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ K : ℕ in atTop, ∀ᶠ x : ℕ in atTop, ∀ r≤x.sqrt,
+      (tailCount x c r d (K^2):ℝ)/x.primeCounting < ε :=
+  uniform_tail_of_bv (PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov) c d dp ep
+
+theorem uniform_shifted_prime_mean (c d : ℕ) (dp : 0<d) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ x : ℕ in atTop, ∀ r≤x.sqrt, |sampleMean x c r d-meanDensity c r d|<ε :=
+  uniform_mean_of_bv (PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov) c d dp ep
+
+theorem shifted_prime_mean (c r d : ℕ) (dp : 0<d) :
+    Tendsto (fun x => sampleMean x c r d) atTop (𝓝 (∑' q,localDensity c r d q)) :=
+  fixed_mean_of_bv (PrimeSeedSieve.of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov) c r d dp
+
+#print axioms _root_.BombieriVinogradov.bombieriVinogradov
+#print axioms uniform_shifted_prime_tail
+#print axioms uniform_shifted_prime_mean
+#print axioms shifted_prime_mean
+end
+end Arxiv.«2211.10788».ShiftedPrimeTails
