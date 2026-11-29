@@ -1,0 +1,50 @@
+import CunninghamJonesRoughDegreeBounds
+import Erdos889PellValuation
+
+/-! Størmer finiteness and the unconditional uniform rough-degree theorem. -/
+namespace CunninghamChain.JonesRoughDegrees
+open SmoothNeighbors Polynomial
+
+private theorem pell_bound : PellValuationBound :=
+  fun g prime hp hh gx gy hit =>
+    Erdos889.PellValuation.pell_factorization_y_le g prime hp hh gx gy hit
+
+/-- Størmer's theorem in bounded form for every prime cutoff. -/
+theorem smooth_neighbors_bounded (B : ℕ) :
+    ∃ K : ℕ, ∀ u : ℕ, (∀ p : ℕ, p.Prime → p∣u*(u+1) → p≤B) → u≤K :=
+  bounded_neighbors_of_valuation pell_bound B
+
+/-- Only finitely many smooth coefficients and positive degrees coprime to their
+totients give reducible Jones polynomials. -/
+theorem finite_coprime_exceptions (B : ℕ) :
+    {v : ℕ × ℕ | v.1 ∈ jonesSmoothCoefficients B ∧ 0<v.2 ∧ v.2.Coprime v.1.totient ∧
+      ¬Irreducible ((jonesSumPolynomial v.1 v.2).map (Int.castRingHom ℚ))}.Finite := by
+  obtain ⟨M,J,bound⟩ := bounded_exceptions_of_valuation pell_bound B
+  apply ((Set.finite_Iic M).prod (Set.finite_Iio J)).subset
+  rintro ⟨m,j⟩ ⟨sm,hj,r,red⟩
+  exact bound m sm j hj r red
+
+/-- Every sufficiently large rough degree works for every smooth coefficient,
+with a common threshold depending only on the prime cutoff. -/
+theorem all_large_rough_degrees (B : ℕ) :
+    ∃ J : ℕ, ∀ j ≥ J, rough B j → ∀ m ∈ jonesSmoothCoefficients B,
+      Irreducible ((jonesSumPolynomial m j).map (Int.castRingHom ℚ)) := by
+  obtain ⟨_,J,bound⟩ := bounded_exceptions_of_valuation pell_bound B
+  refine ⟨J+1,?_⟩
+  intro j le roughj m sm
+  by_contra red
+  have := (bound m sm j (by omega) (rough_coprime_totient sm roughj) red).2
+  omega
+
+/-- At every sufficiently large prime base, all its powers work simultaneously
+for every coefficient supported on primes up to B. -/
+theorem all_large_prime_bases (B : ℕ) :
+    ∃ Q : ℕ, ∀ q ≥ Q, q.Prime → ∀ m ∈ jonesSmoothCoefficients B, ∀ e : ℕ,
+      Irreducible ((jonesSumPolynomial m (q^e)).map (Int.castRingHom ℚ)) :=
+  prime_powers_of_valuation pell_bound B
+
+#print axioms smooth_neighbors_bounded
+#print axioms finite_coprime_exceptions
+#print axioms all_large_rough_degrees
+#print axioms all_large_prime_bases
+end CunninghamChain.JonesRoughDegrees
