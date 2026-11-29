@@ -31,6 +31,6 @@ runner="$PWD/scripts/replay-research"
 (cd "$FC" && lake env python3 "$runner" HosoyaBinaryProgressionContent)
 ```
 
-Lean 4.33.1 rebuilt and separately kernel-replayed all 20 notebook modules. All 280 transitive Formal Conjectures sources matched the pinned commit byte for byte. The 24 named axiom reports in the 17 new modules contain only `propext`, `Classical.choice` and `Quot.sound`. An independent integer calculation checked the content and both signed cofactor recurrences on 1,280 offset–stride pairs.
+Lean 4.33.1 rebuilt and separately kernel-replayed all 20 notebook modules. All 282 transitive Formal Conjectures sources matched the pinned commit byte for byte. The 24 named axiom reports in the 17 new modules contain only `propext`, `Classical.choice` and `Quot.sound`. An independent integer calculation checked the content and both signed cofactor recurrences on 1,280 offset–stride pairs.
 
 Codex assisted with the formalization.
