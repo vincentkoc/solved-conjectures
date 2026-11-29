@@ -1,0 +1,45 @@
+import HosoyaPolynomialCharacteristicTransfer
+import ErdosKac.Proof
+
+/-! The number of distinct prime divisors of n absent from the indexed
+Hosoya value satisfies the ordinary Erdős–Kac law. -/
+namespace Arxiv.«2211.10788».PolynomialEscape
+open Finset Polynomial Filter Topology Real
+noncomputable section
+
+private theorem factors_identity (n : ℕ) :
+    factorCount (X : ℤ[X]) n = ArithmeticFunction.cardDistinctFactors n := by
+  simp only [factorCount,eval_X,Int.natAbs_natCast,ArithmeticFunction.cardDistinctFactors_apply,
+    ← Nat.toFinset_factors,List.card_toFinset]
+
+/-- In each window the offset is arbitrary. Centering and variance are log log N. -/
+theorem missing_erdos_kac (d : ℕ) (dp : 0<d) (offset : ℕ→ℕ) (a b : ℝ) (ab : a<b) :
+    Tendsto (fun N : ℕ => (((Icc 1 N).filter (fun n : ℕ =>
+      a ≤ ((missingCount (X : ℤ[X]) (offset N) d n : ℝ)-log (log N))/√(log (log N)) ∧
+          ((missingCount (X : ℤ[X]) (offset N) d n : ℝ)-log (log N))/√(log (log N)) ≤ b)).card : ℝ)/N)
+      atTop (𝓝 ((1/√(2*π))*∫ t in a..b, exp (-t^2/2))) := by
+  apply ErdosKac.levy_counting _ _ a b ab
+  intro t
+  let center (N : ℕ) := log (log N)
+  let scale (N : ℕ) := √(center N)
+  let miss (N : ℕ) := characteristicCount (missingCount (X : ℤ[X]) (offset N) d) N t (center N) (scale N)
+  let total (N : ℕ) := characteristicCount (factorCount (X : ℤ[X])) N t (center N) (scale N)
+  have sTop : Tendsto scale atTop atTop :=
+    tendsto_sqrt_atTop.comp (tendsto_log_atTop.comp (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop))
+  obtain ⟨C,_,bound⟩ := characteristic_compare (X : ℤ[X]) X_ne_zero d dp
+  have diff : Tendsto (fun N => miss N-total N) atTop (𝓝 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    apply squeeze_zero' (Eventually.of_forall (fun _ => norm_nonneg _)) _ (tendsto_const_nhds.div_atTop sTop : Tendsto (fun N => (C*|t|)/scale N) atTop (𝓝 0))
+    filter_upwards [eventually_ge_atTop 1,sTop.eventually_gt_atTop 0] with N hN hs
+    exact bound (offset N) N hN t (center N) (scale N) hs
+  have normal : Tendsto total atTop (𝓝 (Complex.exp (-(t:ℂ)^2/2))) := by
+    simpa only [total,characteristicCount,center,scale,phase,factors_identity,Complex.ofReal_mul,mul_assoc] using ErdosKac.erdos_kac_charfun t
+  have law := diff.add normal
+  simp only [sub_add_cancel,zero_add] at law
+  simpa only [miss,characteristicCount,center,scale,phase,Complex.ofReal_mul,mul_assoc] using law
+
+#print axioms ErdosKac.erdos_kac_charfun
+#print axioms ErdosKac.levy_counting
+#print axioms missing_erdos_kac
+end
+end Arxiv.«2211.10788».PolynomialEscape
