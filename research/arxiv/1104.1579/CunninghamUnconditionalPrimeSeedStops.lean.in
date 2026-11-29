@@ -1,0 +1,78 @@
+import CunninghamUnequalTerminalOrders
+import CunninghamPairedPrimitiveThreshold
+import CunninghamPrimeSeedAlmostPrimes
+import Solution
+
+/-! Ordinary Bombieri–Vinogradov discharges the prime-seed sieve hypotheses. -/
+namespace CunninghamChain.PairedRough
+open PrimeSeedSieve PairedGaps ArtinPrimitiveRootsConjecture
+
+/-- The exact type of the pinned DeepMind distribution theorem, obtained from the external proof. -/
+theorem prime_counting_distribution :
+    type_of% @ElliottHalberstamConjecture.elliott_halberstam.variants.bombieri_vinogradov :=
+  of_real_prime_counting _root_.BombieriVinogradov.bombieriVinogradov
+
+/-- Necessary and sufficient finite test for the specified terminal prime sets. -/
+theorem assigned_terminal_primes_iff {h k l : ℕ} (hk : 0<k) (hl : 0<l)
+    {U V : Finset ℕ}
+    (hp : ∀ q∈U∪V, q.Prime) :
+    (∀ B, {n : ℕ | n.Prime ∧ prescribedStops h k l B U V n}.Infinite) ↔
+      assignedLocalTest h k l U V :=
+  assigned_terminal_primes_iff_of_bv prime_counting_distribution hk hl hp
+
+/-- At gap two both positive lengths may be chosen independently. The modulus
+and phase on each side are computed solely from the order of two. -/
+theorem gap_two_prime_assignments_iff {k l : ℕ} (hk : 0<k) (hl : 0<l)
+    {U V : Finset ℕ}
+    (hp : ∀ q∈U∪V, q.Prime) :
+    (∀ B, {n : ℕ | n.Prime ∧ prescribedStops 2 k l B U V n}.Infinite) ↔
+      Disjoint U V ∧ (∀ q∈U, terminalOrderTest q k l) ∧ (∀ q∈V, terminalOrderTest q l k) :=
+  (assigned_terminal_primes_iff hk hl hp).trans (gap_two_assigned_orders_iff hk hl hp)
+
+/-- For the gap two and equal positive lengths, the multiplicative order of
+four decides every assignment without a residual prefix admissibility test. -/
+theorem balanced_prime_assignments_iff {k : ℕ} (hk : 0<k)
+    {U V : Finset ℕ}
+    (hp : ∀ q∈U∪V, q.Prime) :
+    (∀ B, {n : ℕ | n.Prime ∧ prescribedStops 2 k k B U V n}.Infinite) ↔
+      Disjoint U V ∧ ∀ q∈U∪V, q≠2 ∧ k<orderOf (4:ZMod q) :=
+  (assigned_terminal_primes_iff hk hk hp).trans (balanced_assigned_local_iff hk hp)
+
+/-- The finite test is necessary and sufficient even when every sufficiently
+large prime may be prescribed as an exclusive divisor of an assigned end. -/
+theorem prescribed_terminal_primes_iff {h k l : ℕ} (hk : 0<k) (hl : 0<l) :
+    prescribedSupply h k l ↔ localTest h k l :=
+  prescribed_terminal_primes_iff_of_bv prime_counting_distribution hk hl
+
+theorem prime_paired_stops_iff {h k l : ℕ} (hk : 0<k) (hl : 0<l) :
+    supply Nat.Prime h k l (1152*(k+l)+117) ↔ localTest h k l :=
+  paired_prime_rough_stops_iff prime_counting_distribution hk hl
+
+/-- The gap supports prime starts at all pairs of positive lengths, with the
+prescribed terminal divisors, precisely under the primitive-root congruences. -/
+theorem all_prescribed_terminal_primes_iff (h : ℕ) :
+    (∀ k>0, ∀ l>0, prescribedSupply h k l) ↔ Even h ∧ ∀ q ∈ S 2, h ≡ 2 [MOD q] := by
+  rw [← gap_admissible_iff,← all_local_tests_iff]
+  exact forall_congr' fun k => forall_congr' fun hk => forall_congr' fun l =>
+    forall_congr' fun hl => prescribed_terminal_primes_iff hk hl
+
+/-- For a single signed prefix the parameter is prime, the first k sites are
+rough with bounded factor count, and the next site has a fixed prime divisor. -/
+theorem prime_seed_rough_prefix (k : ℕ) (hk : 0<k) (b : Bool) :
+    ∃ q : ℕ, q.Prime ∧ ∀ B : ℕ,
+      {p : ℕ | p.Prime ∧
+        (∀ i < k, let y := (if b then firstKindTerm else secondKindTerm) p i
+          Nat.IsAtMostAlmostPrime (1152*k+117) y ∧ ∀ r : ℕ, r.Prime → r∣y → B<r) ∧
+        q∣(if b then firstKindTerm else secondKindTerm) p k ∧
+        ¬((if b then firstKindTerm else secondKindTerm) p k).Prime}.Infinite :=
+  prime_seeds_rough_prefixes_exact_composite prime_counting_distribution k hk b
+
+#print axioms gap_two_prime_assignments_iff
+#print axioms balanced_prime_assignments_iff
+#print axioms assigned_terminal_primes_iff
+#print axioms prime_counting_distribution
+#print axioms prescribed_terminal_primes_iff
+#print axioms prime_paired_stops_iff
+#print axioms all_prescribed_terminal_primes_iff
+#print axioms prime_seed_rough_prefix
+end CunninghamChain.PairedRough
