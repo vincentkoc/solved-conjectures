@@ -29,6 +29,7 @@ ADAPTERS = {
     "patterns": "Erdos478NaturalPatternLaw",
     "return-weights": "Erdos478NaturalWeightedReturns",
     "return-spectrum": "Erdos478NaturalReturnSpectrum",
+    "robust-half-deficits": "Erdos478NaturalRobustHalfDeficit",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
@@ -61,6 +62,7 @@ def external(name):
 def collect(archive, src, target):
     prefix = f"simultaneous-primitive-roots-{PORT}/lean/"
     paths, graph = {}, {}
+    notebook = {p.stem: p for p in TOPIC.parents[1].rglob("*.lean")}
 
     def visit(name):
         if name in paths:
@@ -78,10 +80,10 @@ def collect(archive, src, target):
             path = src / (name + ".lean")
             shutil.copyfile(TOPIC / (name + ".lean.in"), path)
         else:
-            path = TOPIC / (name + ".lean")
+            path = notebook[name]
         paths[name] = path
         deps = IMPORT.findall(path.read_text(encoding="utf-8"))
-        graph[name] = [n for n in deps if external(n) or n.startswith("Erdos478")]
+        graph[name] = [n for n in deps if external(n) or n in notebook or n.startswith("Erdos478")]
         for dep in graph[name]:
             visit(dep)
 
