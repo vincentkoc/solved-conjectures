@@ -9,12 +9,11 @@ variable {I:Type*} [Fintype I] [DecidableEq I]
 private theorem total_bit (f:I≃I) (b:I→ℤ) :
     (∑ i,b (f i))=∑ i,b i := Equiv.sum_comp f b
 
-/-- The cyclic correlation of signs along a permutation is the index
-cardinality modulo four. Its distance from an even-square trace is at least two
-when the number of indices is two modulo four. -/
-theorem sign_distance (f:I≃I) (e:I→ℤ) (bits:∀ i,e i=1 ∨ e i= -1)
-    {d:ℕ} (size:Fintype.card I=4*d+2) (t v:ℤ) :
-    2≤|4*t-2*v*(∑ i,e i)+∑ i,e i*e (f i)| := by
+/-- In cardinality two modulo four the sum of signs is even and its
+correlation along any permutation is two modulo four. -/
+theorem sign_arithmetic (f:I≃I) (e:I→ℤ) (bits:∀ i,e i=1 ∨ e i= -1)
+    {d:ℕ} (size:Fintype.card I=4*d+2) :
+    ∃ n m:ℤ,(∑ i,e i)=2*n ∧ (∑ i,e i*e (f i))=4*m+2 := by
   classical
   let b (i:I):ℤ:=if e i=1 then 0 else 1
   have rep (i:I): e i=1-2*b i := by
@@ -26,13 +25,19 @@ theorem sign_distance (f:I≃I) (e:I→ℤ) (bits:∀ i,e i=1 ∨ e i= -1)
   have p:(∑ i,e i*e (f i))=(Fintype.card I:ℤ)-4*∑ i,b i+4*∑ i,b i*b (f i) := by
     simp only [prod,sum_add_distrib,sum_sub_distrib,←mul_sum,total_bit]
     simp;ring
-  rw [s,p,size]
-  push_cast
-  let z:=t-v*(2*d+1-∑ i,b i)+d-(∑ i,b i)+∑ i,b i*b (f i)
-  have eq:4*t-2*v*((4*(d:ℤ)+2)-2*∑ i,b i)+
-      ((4*(d:ℤ)+2)-4*∑ i,b i+4*∑ i,b i*b (f i))=4*z+2:=by dsimp [z];ring
-  rw [eq]
-  rcases le_or_gt 0 z with pos|neg
+  refine ⟨2*d+1-∑ i,b i,(d:ℤ)-∑ i,b i+∑ i,b i*b (f i),?_,?_⟩
+  · rw [s,size];push_cast;ring
+  · rw [p,size];push_cast;ring
+
+/-- The cyclic correlation of signs along a permutation is the index
+cardinality modulo four. Its distance from an even-square trace is at least two
+when the number of indices is two modulo four. -/
+theorem sign_distance (f:I≃I) (e:I→ℤ) (bits:∀ i,e i=1 ∨ e i= -1)
+    {d:ℕ} (size:Fintype.card I=4*d+2) (t v:ℤ) :
+    2≤|4*t-2*v*(∑ i,e i)+∑ i,e i*e (f i)| := by
+  obtain ⟨n,m,sum,cor⟩:=sign_arithmetic f e bits size
+  rw [sum,cor,show 4*t-2*v*(2*n)+(4*m+2)=4*(t-v*n+m)+2 by ring]
+  rcases le_or_gt 0 (t-v*n+m) with pos|neg
   · rw [abs_of_nonneg (by omega)];omega
   · rw [abs_of_nonpos (by omega)];omega
 
@@ -67,6 +72,7 @@ theorem integral_scale [Nonempty I] (f:I≃I) (x:I→ℝ) (v:ℕ) (B:ℝ) (nn:0�
     have p:=mul_le_mul_of_nonneg_right two (by linarith : 0≤B+2)
     linarith
 
+#print axioms sign_arithmetic
 #print axioms sign_distance
 #print axioms integral_scale
 end Green33TraceParity
