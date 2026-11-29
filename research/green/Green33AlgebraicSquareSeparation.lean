@@ -8,7 +8,8 @@ namespace Green33SquareRootSieve
 open Finset
 open scoped Topology Classical
 
-private theorem away {z:ℂ} (off:∀ n:ℤ,z≠n) :
+/-- Any point outside the complex integer lattice has positive distance from that lattice. -/
+theorem integer_lattice_separation {z:ℂ} (off:∀ n:ℤ,z≠n) :
     ∃ δ:ℝ,0 < δ ∧ ∀ n:ℤ,δ ≤ ‖(n:ℂ)-z‖ := by
   have nh:z∈(Set.range ((↑):ℤ→ℂ))ᶜ := by rintro ⟨n,hn⟩;exact off n hn.symm
   obtain ⟨δ,dp,ball⟩:=Metric.isOpen_iff.mp Complex.isClosed_range_intCast.isOpen_compl z nh
@@ -33,7 +34,7 @@ theorem fixed_separation {T U:ℂ} (slope:IsIntegral ℤ T) (offset:IsIntegral �
     δ ≤ max ‖(z:ℂ)-v*T-U‖ ‖(y:ℂ)-(v+h:ℕ)*T-U‖ := by
   by_cases rat:∃ q:ℚ,T=q
   · obtain ⟨t,eq⟩:=slope.exists_int_iff_exists_rat.mp rat
-    obtain ⟨δ,pos,bound⟩:=away (half_not_int offset)
+    obtain ⟨δ,pos,bound⟩:=integer_lattice_separation (half_not_int offset)
     refine ⟨δ,pos,fun v z y=>?_⟩
     rw [eq]
     apply le_trans _ (le_max_left ..)
@@ -44,7 +45,7 @@ theorem fixed_separation {T U:ℂ} (slope:IsIntegral ℤ T) (offset:IsIntegral �
     refine ⟨(n:ℚ)/h,?_⟩
     push_cast
     exact (eq_div_iff (by exact_mod_cast hp.ne' : (h:ℂ)≠0)).mpr (by rw [mul_comm T (h:ℂ)];exact eq)
-  obtain ⟨δ,pos,bound⟩:=away off
+  obtain ⟨δ,pos,bound⟩:=integer_lattice_separation off
   refine ⟨δ/2,by positivity,?_⟩
   intro v z y
   let a:ℂ:=z-v*T-U
@@ -55,6 +56,7 @@ theorem fixed_separation {T U:ℂ} (slope:IsIntegral ℤ T) (offset:IsIntegral �
   change δ/2 ≤ max ‖a‖ ‖b‖
   linarith only [dist,tri,le_max_left ‖a‖ ‖b‖,le_max_right ‖a‖ ‖b‖]
 
+#print axioms integer_lattice_separation
 #print axioms half_not_int
 #print axioms fixed_separation
 end Green33SquareRootSieve
