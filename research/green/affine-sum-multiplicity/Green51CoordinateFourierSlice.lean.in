@@ -1,0 +1,68 @@
+import TCSlib.BooleanAnalysis.Hypercontractivity.Cube.Bonami
+
+/-! # Low Fourier levels on one coordinate -/
+
+open scoped Pointwise
+
+open Finset BooleanAnalysis
+namespace Green51AffineInfluence
+
+noncomputable def synth {n : ℕ} (T : Finset (Finset (Fin n))) (c : Finset (Fin n)→ℝ) : BooleanFunc n :=
+  fun x => ∑ S∈T, c S * chiS S x
+
+theorem coefficient {n : ℕ} (T : Finset (Finset (Fin n))) (c : Finset (Fin n)→ℝ) (S : Finset (Fin n)) :
+    BooleanAnalysis.fourierCoeff (synth T c) S=if S∈T then c S else 0 := by
+  have exchange : innerProduct (synth T c) (chiS S) = ∑ U∈T,c U*innerProduct (chiS U) (chiS S) := by
+    unfold innerProduct BooleanAnalysis.expect synth
+    simp_rw [sum_mul,mul_assoc]
+    rw [sum_comm,mul_sum]
+    apply sum_congr rfl
+    intro i _
+    rw [←mul_sum]
+    ring
+  rw [BooleanAnalysis.fourierCoeff,exchange]
+  simp only [fourier_coeff_chi,mul_ite,mul_one,mul_zero]
+  simp
+
+noncomputable def slice {n : ℕ} (i : Fin n) (k : ℕ) : Finset (Finset (Fin n)) :=
+  univ.filter fun S => i∈S ∧ S.card ≤ k
+
+noncomputable def low {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) := synth (slice i k) (BooleanAnalysis.fourierCoeff f)
+
+noncomputable def mass {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) : ℝ :=
+  ∑ S∈slice i k,(BooleanAnalysis.fourierCoeff f S)^2
+
+theorem moments {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) :
+    innerProduct f (low f i k)=mass f i k ∧
+    BooleanAnalysis.expect (fun x => (low f i k x)^2)=mass f i k := by
+  have a := plancherel f (low f i k)
+  have b := parseval (low f i k)
+  simp only [low,coefficient,mul_ite,mul_zero,ite_pow,zero_pow (by decide : 2≠0),
+    ←sq,←Finset.sum_filter] at a b
+  refine ⟨by simpa [low,mass] using a,?_⟩
+  simpa [innerProduct,low,mass,sq] using b
+
+theorem small_degree {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) :
+    has_degree_at_most (low f i k) k := by
+  intro S ne
+  by_contra! large
+  exact ne (by simp [low,coefficient,slice,large.not_ge])
+
+theorem antisymmetric {n : ℕ} (f : BooleanFunc n) (i : Fin n) (k : ℕ) (x : BoolCube n) :
+    low f i k (flipBit x i) = -low f i k x := by
+  unfold low synth
+  rw [←Finset.sum_neg_distrib]
+  apply sum_congr rfl
+  intro S h
+  simp [chiS_flipBit_eq,(mem_filter.mp h).2.1]
+
+end Green51AffineInfluence
+
+#print axioms Green51AffineInfluence.synth
+#print axioms Green51AffineInfluence.coefficient
+#print axioms Green51AffineInfluence.slice
+#print axioms Green51AffineInfluence.low
+#print axioms Green51AffineInfluence.mass
+#print axioms Green51AffineInfluence.moments
+#print axioms Green51AffineInfluence.small_degree
+#print axioms Green51AffineInfluence.antisymmetric
