@@ -1,0 +1,66 @@
+import CunninghamThreeFactorMassComparison
+import ChenTheorem.Lemma9.BombieriVinogradov.FinalEstimate
+
+/-! Absorb the BV and square-divisibility remainders into the positive main term. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Filter Finset Real
+noncomputable section
+
+theorem square_error_saving : ∀ᶠ h : ℕ in atTop,
+    12*(h:ℝ)^44*log (scale h) ≤ (scale h:ℝ)/log (scale h)^2 := by
+  have K : 0<(12*(48:ℝ)^3)⁻¹ := by norm_num
+  have grow := (isLittleO_log_rpow_rpow_atTop (s:=((4:ℕ):ℝ)) ((3:ℕ):ℝ) (by norm_num)).bound K
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually grow,eventually_ge_atTop (2:ℕ)] with h cmp hh
+  have hp : 0<(h:ℝ) := by exact_mod_cast (show 0<h by omega)
+  have lp : 0<log h := log_pos (by exact_mod_cast (show 1<h by omega))
+  have bound : log h^3 ≤ (12*(48:ℝ)^3)⁻¹*(h:ℝ)^4 := by
+    simpa only [rpow_natCast,Real.norm_eq_abs,abs_of_nonneg (pow_nonneg lp.le 3),
+      abs_of_nonneg (pow_nonneg hp.le 4)] using cmp
+  have logx : log (scale h)=48*log h := by simp [scale,log_pow]
+  rw [logx,le_div_iff₀ (by positivity)]
+  have mult := mul_le_mul_of_nonneg_left bound (by positivity : 0 ≤ (12*(48:ℝ)^3)*(h:ℝ)^44)
+  change _ ≤ ((h^48:ℕ):ℝ)
+  push_cast
+  linarith only [mult]
+
+private theorem absorb {x L V δ c C E s n : ℝ} (xp : 0<x) (lp : 0<L) (dp : 0<δ)
+    (main : c ≤ V*L) (cutoff : 8*(3*C+1) ≤ (c*δ)*L)
+    (mass : x/4*(V*δ) ≤ n*L+3*E+s) (error : E ≤ C*x/L^2) (square : s ≤ x/L^2) :
+    (c*δ)/8*x ≤ L^2*n := by
+  have w := mul_le_mul_of_nonneg_right main dp.le
+  have scaled := mul_le_mul_of_nonneg_right w xp.le
+  have m := mul_le_mul_of_nonneg_left mass lp.le
+  have both : 3*E+s ≤ (3*C+1)*x/L^2 := by
+    calc
+      _ ≤ 3*(C*x/L^2) + x/L^2 := by linarith only [error,square]
+      _ = _ := by ring
+  have e := mul_le_mul_of_nonneg_left both lp.le
+  rw [show L*((3*C+1)*x/L^2)=((3*C+1)/L)*x by field_simp] at e
+  have thr : (3*C+1)/L ≤ c*δ/8 := (div_le_iff₀ lp).mpr (by linarith only [cutoff])
+  have small := e.trans (mul_le_mul_of_nonneg_right thr xp.le)
+  linarith only [scaled,m,small]
+
+theorem prime_three_factor_count : ∃ κ : ℝ, 0<κ ∧
+    ∀ᶠ h : ℕ in atTop, ∀ first : Bool,
+      κ*(scale h:ℝ) ≤ log (scale h)^2*(goodSeeds first (scale h) (cut h)).card := by
+  obtain ⟨δ,dp,signal⟩ := weighted_good_mass
+  obtain ⟨c,cp,prod⟩ := product_log_lower
+  have theta := Chen.BombieriVinogradov.thetaStatement_of_statement Chen.BombieriVinogradov.bombieriVinogradov
+  obtain ⟨A,C,_,_,dist⟩ := sum_thetaError theta 2 (by norm_num)
+  have loglim := tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp scale_tendsto)
+  refine ⟨(c*δ)/8,by positivity,?_⟩
+  filter_upwards [signal,prod,square_error_saving,distribution_room A,scale_tendsto.eventually dist,
+    loglim.eventually (eventually_ge_atTop (8*(3*C+1)/(c*δ))),
+    scale_tendsto.eventually (eventually_ge_atTop (2:ℕ))] with h w v sq room bv threshold hh
+  intro first
+  have err := bv (5*h^23) room
+  rw [show (2:ℝ)=((2:ℕ):ℝ) by norm_num,Real.rpow_natCast] at err
+  have lp := log_pos (by exact_mod_cast (show 1<scale h by omega) : (1:ℝ)<scale h)
+  have th := (div_le_iff₀ (mul_pos cp dp)).mp threshold
+  exact absorb (by exact_mod_cast (show 0<scale h by omega)) lp dp v
+    (by simpa only [Function.comp_apply,mul_comm (c*δ)] using th) (w first) err sq
+
+#print axioms square_error_saving
+#print axioms prime_three_factor_count
+end
+end CunninghamChain.ThreeFactor

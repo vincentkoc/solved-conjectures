@@ -1,0 +1,46 @@
+import CunninghamThreeBandCalibration
+import ChenTheorem.Lemma9.LinearSieve.DensityRatio
+
+/-! The common positive baseline for all four Rosser coefficient estimates. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Filter Finset Real Chen Chen.LinearSieve
+open scoped Classical
+noncomputable section
+
+theorem productAt_pos (h : ℕ) : 0<productAt h :=
+  primeDensity_sieveProduct_pos _ (fun _ hp => (Nat.mem_primesLE.mp (mem_filter.mp hp).1).2)
+    (fun _ hp => (mem_filter.mp hp).2.1) _
+
+theorem productAt_eq (h : ℕ) : productAt h=primeSieveProduct 5 (cut h) := by
+  unfold productAt primeSieveProduct
+  rw [sieveProduct_eq_prod (smallPrimes (cut h)) primeDensity (cut h+1) (fun p hp =>
+    Nat.lt_succ_of_le (Nat.mem_primesLE.mp (mem_filter.mp hp).1).1)]
+  congr 1
+  ext p
+  simp only [oddPrimesLE,smallPrimes,mem_filter]
+  constructor
+  · rintro ⟨mem,odd,ne⟩
+    exact ⟨⟨mem,odd⟩,fun dv => ne ((Nat.prime_dvd_prime_iff_eq (Nat.mem_primesLE.mp mem).2 (by decide)).mp dv)⟩
+  · rintro ⟨⟨mem,odd⟩,nd⟩
+    exact ⟨mem,odd,fun eq => nd (eq ▸ dvd_refl _)⟩
+
+theorem product_log_lower : ∃ c : ℝ, 0<c ∧
+    ∀ᶠ h : ℕ in atTop, c ≤ productAt h*log (scale h) := by
+  let c := exp (-eulerMascheroniConstant)
+  have hc : 0<c := exp_pos _
+  have hC : 0<chenConst 5 := twinConst_pos.trans_le (twinConst_le_chenConst 5)
+  have lim := primeSieveProduct_fixed_log_normalized_tendsto 5 (by decide) cut cut_tendsto
+  refine ⟨c*chenConst 5,mul_pos hc hC,?_⟩
+  filter_upwards [(tendsto_order.mp lim).1 c (show c<2*exp (-eulerMascheroniConstant) by change c<2*c; linarith),
+    eventually_ge_atTop (2:ℕ),cut_tendsto.eventually (eventually_ge_atTop 2)] with h bound hh hy
+  have eq : primeSieveProduct 5 (cut h)/chenConst 5*log (cut h)*chenConst 5 =
+      productAt h*log (cut h) := by rw [productAt_eq]; field_simp
+  have size : cut h ≤ scale h := (Nat.sub_le _ _).trans
+    (Nat.pow_le_pow_right (by omega : 0<h) (by decide : 6≤48))
+  have cmp := log_le_log (by exact_mod_cast (show 0<cut h by omega)) (Nat.cast_le.mpr size)
+  exact (eq ▸ mul_le_mul_of_nonneg_right bound.le hC.le).trans (mul_le_mul_of_nonneg_left cmp (productAt_pos h).le)
+
+#print axioms productAt_pos
+#print axioms product_log_lower
+end
+end CunninghamChain.ThreeFactor

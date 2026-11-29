@@ -1,0 +1,48 @@
+import CunninghamThreeBandRosserCounts
+import CunninghamThreeBandMainMargin
+import CunninghamThreeFactorErrorScales
+
+/-! The lower signal remains after subtracting marked bands and square errors. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Filter Finset Real
+noncomputable section
+
+private theorem combine_bounds {x w low u v t E m g a b c s₁ s₂ s₃ s : ℝ}
+    (xp : 0 ≤ x) (ep : 0 ≤ E) (margin : w ≤ low-((5/8)*u+(1/2)*v+(1/4)*t))
+    (ml : x/4*low-E ≤ m) (ua : a ≤ x/4*u+E) (ub : b ≤ x/4*v+E) (uc : c ≤ x/4*t+E)
+    (sa : s₁ ≤ s) (sb : s₂ ≤ s) (sc : s₃ ≤ s)
+    (mass : 8*m ≤ 8*g+5*a+4*b+2*c+8*(s₁+s₂+s₃)) :
+    x/4*w ≤ g+3*E+3*s := by
+  have cmp := mul_le_mul_of_nonneg_left margin xp
+  linarith only [cmp,ml,ua,ub,uc,sa,sb,sc,mass,ep]
+
+theorem weighted_good_mass : ∃ δ : ℝ, 0<δ ∧ ∀ᶠ h : ℕ in atTop, ∀ first : Bool,
+    (scale h:ℝ)/4*(productAt h*δ) ≤ ((goodSeeds first (scale h) (cut h)).card:ℝ)*log (scale h) +
+      3*distributionError (scale h) (h^23)+12*(h:ℝ)^44*log (scale h) := by
+  obtain ⟨δ,dp,margin⟩ := weighted_coefficient_lower
+  refine ⟨δ,dp,?_⟩
+  filter_upwards [margin,eventually_ge_atTop (6:ℕ)] with h signal hh
+  intro first
+  have sq {a b : ℕ} (hab : b+4 ≤ 2*a) (ha : 2*a ≤ 48) (hb : b ≤ 44) :
+      squareCharge first h a b ≤ 4*(h:ℝ)^44*log (scale h) :=
+    square_band_scale first (by omega) hab ha hb
+  have ub {a b j : ℕ} (ha : 6 ≤ a) (bj : b+j=23) (jp : 0<j) :
+      bandCharge first h a b ≤ (scale h:ℝ)/4*(coefficient true h j * bandMass h a b)+
+        distributionError (scale h) (h^23) := by
+    simpa only [bandMass,mul_assoc] using middle_upper first hh ha bj jp
+  have E : 0 ≤ distributionError (scale h) (h^23) :=
+    sum_nonneg (fun _ _ => thetaError_nonneg ..)
+  have w := weighted_cover first (h:=h) (by omega)
+  rw [mul_assoc 8 _ (log _)] at w
+  have bounds := combine_bounds (Nat.cast_nonneg (scale h)) E signal (main_lower first (by omega))
+    (ub (a:=6) (b:=8) (j:=15) (by decide) (by decide) (by decide))
+    (ub (a:=8) (b:=12) (j:=11) (by decide) (by decide) (by decide))
+    (ub (a:=12) (b:=16) (j:=7) (by decide) (by decide) (by decide))
+    (sq (a:=6) (b:=8) (by decide) (by decide) (by decide))
+    (sq (a:=8) (b:=12) (by decide) (by decide) (by decide))
+    (sq (a:=12) (b:=16) (by decide) (by decide) (by decide)) w
+  linarith only [bounds]
+
+#print axioms weighted_good_mass
+end
+end CunninghamChain.ThreeFactor

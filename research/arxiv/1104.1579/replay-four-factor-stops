@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the calibrated Rosser sieve and check the Cunningham P4 counts."""
+"""Rebuild the calibrated Rosser sieve and check the Cunningham P3 or P4 counts."""
 
 from graphlib import TopologicalSorter
 from pathlib import Path
@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -48,6 +49,22 @@ TEMPLATES = (
     "CunninghamFourFactorSeeds", "CunninghamFourFactorNaturalCount",
     "CunninghamRosserProductMass", "CunninghamNormalizedRosserMass",
     "CunninghamCalibratedRosserMass", "CunninghamPrimeFourFactorStops",
+)
+THREE_FACTOR_TEMPLATES = (
+    "CunninghamBandDensityMass",
+    "CunninghamBandSeedWeights",
+    "CunninghamMarkedBandBounds",
+    "CunninghamMarkedSuccessorSieve",
+    "CunninghamPrimeThreeFactorStops",
+    "CunninghamThreeBandCalibration",
+    "CunninghamThreeBandMainMargin",
+    "CunninghamThreeBandProduct",
+    "CunninghamThreeBandRosserCounts",
+    "CunninghamThreeFactorErrorScales",
+    "CunninghamThreeFactorInterpretation",
+    "CunninghamThreeFactorMassComparison",
+    "CunninghamThreeFactorScaleCount",
+    "CunninghamThreeFactorSieveCover",
 )
 KERNEL = """import LeanChecker
 #eval show IO Unit from do
@@ -102,6 +119,13 @@ def prepare_source(name, root, port):
 
 
 def main():
+    target = TEMPLATES[-1]
+    templates = TEMPLATES
+    if sys.argv[1:] == ["CunninghamPrimeThreeFactorStops"]:
+        target = sys.argv[1]
+        templates += THREE_FACTOR_TEMPLATES
+    elif sys.argv[1:]:
+        raise SystemExit("usage: replay-four-factor-stops [CunninghamPrimeThreeFactorStops]")
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir() or "LEAN_PATH" not in os.environ:
         raise SystemExit("Run in the pinned Formal Conjectures Lake environment")
@@ -130,12 +154,12 @@ def main():
         proofs.mkdir(parents=True)
         for source in topic.glob("*.lean"):
             shutil.copyfile(source, proofs / source.name)
-        for name in TEMPLATES:
+        for name in templates:
             shutil.copyfile(topic / (name + ".lean.in"), proofs / (name + ".lean"))
         runner = notebook / "scripts/replay-research"
         runner.parent.mkdir()
         shutil.copyfile(repo / "scripts/replay-research", runner)
-        subprocess.run(["python3", runner, TEMPLATES[-1]], cwd=fc, env=env, check=True)
+        subprocess.run(["python3", runner, target], cwd=fc, env=env, check=True)
         print(f"Replayed {len(order)} external sieve and distribution modules.", flush=True)
 
 

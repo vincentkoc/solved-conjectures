@@ -1,0 +1,71 @@
+import CunninghamThreeFactorMultiplicity
+import CunninghamSuccessorMass
+import ChenTheorem.Lemma9.LinearSieve.CalibratedRosserBounds
+
+/-! Calibrated Rosser coefficients at a sixth-power cutoff. -/
+namespace CunninghamChain.ThreeFactor
+open LinearPrefix Filter Real Finset Chen.LinearSieve
+open scoped Classical
+noncomputable section
+
+def productAt (h : ℕ) := sieveProduct (smallPrimes (cut h)) primeDensity (cut h+1)
+def coefficient (upper : Bool) (h j : ℕ) :=
+  rosserEval (smallPrimes (cut h)) primeDensity (cut h+1) upper (h^j:ℕ)
+def calibration : ℝ := 2*exp eulerMascheroniConstant
+
+theorem cut_tendsto : Tendsto cut atTop atTop := by
+  apply tendsto_atTop.2
+  intro n
+  filter_upwards [eventually_ge_atTop (n+1)] with h hh
+  have grow : h≤h^6 := Nat.le_self_pow (by decide) _
+  unfold cut
+  omega
+
+theorem parameter_eq {h : ℕ} (hp : 2≤h) (j : ℕ) :
+    sieveParameter (h^j:ℕ) ((cut h:ℝ)+1)=(j:ℝ)/6 := by
+  have plus : cut h+1=h^6 := Nat.sub_add_cancel (Nat.one_le_pow _ _ (by omega))
+  have hr : (cut h:ℝ)+1=(h:ℝ)^6 := by exact_mod_cast plus
+  have lp : log (h:ℝ)≠0 := (log_pos (by exact_mod_cast (show 1<h by omega))).ne'
+  simp only [sieveParameter,hr,Nat.cast_pow,log_pow,Nat.cast_ofNat]
+  field_simp
+
+private theorem level_growth {j : ℕ} (jp : 0<j) :
+    Tendsto (fun h : ℕ => ((h^j:ℕ):ℝ)) atTop atTop :=
+  tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono (fun h => Nat.le_self_pow jp.ne' h) tendsto_id)
+
+theorem upper_calibration {j : ℕ} (ja : 6<j) (jb : j≤18) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, coefficient true h j≤productAt h*(calibration/(j/6:ℝ)+ε) := by
+  let s : ℝ := j/6
+  have low : 1<s := by
+    dsimp [s]
+    have h : (6:ℝ)<j := by exact_mod_cast ja
+    linarith
+  have high : s≤3 := by
+    dsimp [s]
+    have h : (j:ℝ)≤18 := by exact_mod_cast jb
+    linarith
+  have ub := eventually_rosser_upper_polynomial_calibrated s s ε low le_rfl high ep
+  filter_upwards [(level_growth (by omega : 0<j)).eventually ub,eventually_ge_atTop (2:ℕ),
+    cut_tendsto.eventually (eventually_ge_atTop 2)] with h bound hh hc
+  have eq := parameter_eq hh j
+  have got := bound (cut h) hc eq.ge eq.le (smallPrimes (cut h))
+    (fun _ mem => (Nat.mem_primesLE.mp (mem_filter.mp mem).1).2)
+    (fun _ mem => (mem_filter.mp mem).2.1)
+  rwa [eq] at got
+
+theorem lower_calibration {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, productAt h*(calibration*log (17/6)/(23/6)-ε)≤coefficient false h 23 := by
+  let s : ℝ := 23/6
+  have lb := eventually_rosser_lower_polynomial_calibrated s s ε (by norm_num [s]) le_rfl (by norm_num [s]) ep
+  filter_upwards [(level_growth (by decide : 0<23)).eventually lb,eventually_ge_atTop (2:ℕ),
+    cut_tendsto.eventually (eventually_ge_atTop 2)] with h bound hh hc
+  have eq : sieveParameter (h^23:ℕ) ((cut h:ℝ)+1)=s := by simpa only [Nat.cast_ofNat] using parameter_eq hh 23
+  have got := bound (cut h) hc eq.ge eq.le (smallPrimes (cut h))
+    (fun _ mem => (Nat.mem_primesLE.mp (mem_filter.mp mem).1).2)
+    (fun _ mem => (mem_filter.mp mem).2.1)
+  rwa [eq,show s-1=17/6 by norm_num [s]] at got
+
+#print axioms upper_calibration
+#print axioms lower_calibration
+end
+end CunninghamChain.ThreeFactor
