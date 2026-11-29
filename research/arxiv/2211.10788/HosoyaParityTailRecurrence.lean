@@ -8,7 +8,7 @@ noncomputable section
 def recurrenceOfMonic (p : ℚ[X]) : LinearRecurrence ℚ :=
   ⟨p.natDegree, fun i => -p.coeff i⟩
 
-private theorem recurrence_char {p : ℚ[X]} (mon : p.Monic) :
+theorem recurrence_char {p : ℚ[X]} (mon : p.Monic) :
     (recurrenceOfMonic p).charPoly=p := by
   have e := p.as_sum_range
   rw [sum_range_succ,show p.coeff p.natDegree=1 from mon] at e

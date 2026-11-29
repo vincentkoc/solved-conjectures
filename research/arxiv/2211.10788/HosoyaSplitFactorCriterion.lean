@@ -6,7 +6,7 @@ namespace Arxiv.«2211.10788».HosoyaRecurrenceProducts
 open Polynomial HosoyaRadicalClasses
 noncomputable section
 
-private theorem constant_transfers {f g : ℕ→ℤ} {r d n : ℕ}
+theorem constant_transfers {f g : ℕ→ℤ} {r d n : ℕ}
     (prod : ∀ i, f i*g i=(lucasFibonacciSum (r+d*i):ℤ))
     (h2 : f (n+2)=f n) (h4 : f (n+4)=f n) (h6 : f (n+6)=f n) :
     residual d (fun i => (f i:ℚ)) n=0 ∧ residual d (fun i => (g i:ℚ)) n=0 := by
