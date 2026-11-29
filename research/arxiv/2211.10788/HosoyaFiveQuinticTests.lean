@@ -4,7 +4,7 @@ import HosoyaQuinticPrimeTests
 namespace Arxiv.«2211.10788».QuinticIndex
 open CongruenceClosure ProgressionClosure AlmostPrimeClosure QuadraticIndex
 
-private theorem five_fibre (z : ℤ) (hit : signed z=5) : z=2 ∨ z= -3 := by
+theorem five_fibre (z : ℤ) (hit : signed z=5) : z=2 ∨ z= -3 := by
   have bd := signed_index_bound z
   rw [hit] at bd
   have up : z≤7 := by omega
