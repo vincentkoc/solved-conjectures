@@ -1,0 +1,50 @@
+import Erdos478MixedAlphabetIncidences
+import Erdos478BalancedTransitionPower
+import Erdos478LewkoGraphBound
+
+/-! # The mixed sixth-power factorial transition inequality -/
+namespace Erdos478.MixedTransitions
+open Finset TransitionIncidences
+noncomputable section
+variable {F : Type*} [Field F] [DecidableEq F]
+
+theorem mixed_graph_bound (p : ℕ) [CharP F p] (hp : p≠0) (B C : Finset F)
+    (small : (B.card*C.card)^2≤p^3) :
+    (mixedIncidences B C:ℝ)≤3*(((B.card:ℝ)*C.card)^2)^((2:ℝ)/3)+(B.card:ℝ)^2+(C.card:ℝ)^2 := by
+  let L := graphLines B
+  have hl : L.card≤B.card^2 := graph_card_le B
+  have hprod : (C ×ˢ C).card*L.card≤(B.card*C.card)^2 := by
+    rw [card_product]
+    calc _ ≤ (C.card*C.card)*B.card^2 := Nat.mul_le_mul_left _ hl
+         _ = _ := by ring
+  have inc := graph_subcritical p hp (C ×ˢ C) L (hprod.trans small)
+  have hr : ((C ×ˢ C).card:ℝ)*L.card≤((B.card:ℝ)*C.card)^2 := by exact_mod_cast hprod
+  have pw := Real.rpow_le_rpow (by positivity) hr (by norm_num : (0:ℝ)≤2/3)
+  have count : (L.card:ℝ)≤(B.card:ℝ)^2 := by exact_mod_cast hl
+  apply inc.trans
+  rw [card_product,Nat.cast_mul] at pw ⊢
+  linarith only [pw,count,sq (C.card:ℝ)]
+
+theorem mixed_power (p : ℕ) [CharP F p] (hp : p≠0) (two : (2:F)≠0)
+    (A B C : Finset F) (ha : ∀ x∈A,x≠0) (hb : ∀ x∈B,x≠0) {t : ℕ}
+    (fieldSize : t≤p) (hits : t ≤ mixedCount A B C)
+    (first : t≤A.card*B.card) (last : t≤B.card*C.card) (outer : t≤2*A.card*C.card) :
+    t^6≤1331*A.card^3*B.card^4*C.card^4 := by
+  by_cases zero : t=0
+  · simp [zero]
+  have posA : 0<A.card := by by_contra! h;rw [Nat.eq_zero_of_le_zero h,zero_mul] at first;omega
+  have posB : 0<B.card := by by_contra! h;rw [Nat.eq_zero_of_le_zero h,zero_mul] at last;omega
+  have posC : 0<C.card := by by_contra! h;rw [Nat.eq_zero_of_le_zero h,mul_zero] at last;omega
+  by_cases wide : C.card^2≤B.card ∨ B.card^2≤C.card
+  · exact (unbalanced_power first last outer wide).trans (by gcongr;norm_num)
+  by_cases small : (B.card*C.card)^2≤p^3
+  · apply balanced_power posB posC (by omega) (by omega) _ (mixed_graph_bound p hp B C small)
+    exact (Nat.pow_le_pow_left hits 2).trans (mixed_incidence_bound A B C ha hb (card_pos.mp posB) two)
+  · exact (supercritical_power posA fieldSize (by omega : p^3≤(B.card*C.card)^2)).trans (by
+      calc A.card^3*B.card^4*C.card^4 = 1*A.card^3*B.card^4*C.card^4 := by ring
+           _ ≤ _ := by gcongr;norm_num)
+
+#print axioms mixed_graph_bound
+#print axioms mixed_power
+end
+end Erdos478.MixedTransitions

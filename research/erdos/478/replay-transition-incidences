@@ -66,7 +66,7 @@ def digest(files):
     return result.hexdigest()
 
 
-def collect(archives, src):
+def collect(archives, src, roots):
     paths, graph, original, ported = {}, {}, {}, {}
 
     def visit(name):
@@ -101,7 +101,7 @@ def collect(archives, src):
         for dep in graph[name]:
             visit(dep)
 
-    for name in ROOTS:
+    for name in roots:
         visit(name)
     if digest(original) != ORIGINAL or digest(ported) != PORTED:
         raise ValueError("incidence source closure differs from the audited revisions")
@@ -110,6 +110,7 @@ def collect(archives, src):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--with-entropy", action="store_true", help="also verify the factorial entropy estimates")
     for label in PINS:
         parser.add_argument(f"--{label}-archive", type=Path, help=f"use an existing {label} source archive")
     args = parser.parse_args()
@@ -133,7 +134,8 @@ def main():
                 with urlopen(url, timeout=120) as response, path.open("wb") as dest:
                     shutil.copyfileobj(response, dest)
             archives[label] = stack.enter_context(tarfile.open(path, "r:gz"))
-        paths, graph = collect(archives, src)
+        roots = (*ROOTS, "Erdos478FactorialEffectiveSupport") if args.with_entropy else ROOTS
+        paths, graph = collect(archives, src, roots)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), os.environ["LEAN_PATH"]]))
 
         def build(name):

@@ -1,0 +1,52 @@
+import Erdos478CanonicalFactorialEntropy
+import Erdos478LogBinAsymptotics
+
+/-! # Six elevenths of the logarithmic entropy scale for actual factorial residues -/
+namespace Erdos478.FactorialEntropy
+open Finset Filter Real
+open scoped Topology
+noncomputable section
+
+def entropyBound (n : ℕ) : ℝ := ((n-3:ℕ):ℝ)/((n-1:ℕ):ℝ)*
+  (6*(log (n-3:ℕ)/log n)-18*(log (Nat.log 2 (n-1)+1:ℕ)/log n)-
+   log 1331/log n-11*(log 2/log n))/11
+
+theorem entropyBound_limit : Tendsto entropyBound atTop (𝓝 (6/11:ℝ)) := by
+  have shifts : Tendsto (fun n : ℕ => ((n-3:ℕ):ℝ)/((n-1:ℕ):ℝ)) atTop (𝓝 1) := by
+    have h := (shift_ratio 3).div (shift_ratio 1) (by norm_num)
+    rw [div_one] at h
+    apply h.congr'
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    have nz : (n:ℝ)≠0 := by exact_mod_cast Nat.ne_of_gt hn
+    simp only [Pi.div_apply]
+    field_simp
+  have decay (a : ℝ) := (tendsto_const_nhds (x:=a)).div_atTop log_nat_top
+  have h := (shifts.mul (((((log_shift_ratio 3).const_mul 6).sub (log_bin_ratio.const_mul 18)).sub
+    (decay (log 1331))).sub ((decay (log 2)).const_mul 11))).div_const 11
+  unfold entropyBound
+  simpa only [mul_one,mul_zero,sub_zero,one_mul] using h
+
+theorem normalize_bound {p : ℕ} {h : ℝ} (large : 5≤p)
+    (bound : ((p-3:ℕ):ℝ)*(6*log (p-3:ℕ)-18*log (Nat.log 2 (p-1)+1:ℕ)-log 1331-11*log 2)≤11*((p-1:ℕ):ℝ)*h) :
+    entropyBound p≤h/log p := by
+  have pn : (0:ℝ)<((p-1:ℕ):ℝ) := by exact_mod_cast (show 0<p-1 by omega)
+  have lp : 0<log p := log_pos (by exact_mod_cast (show 1<p by omega))
+  unfold entropyBound
+  field_simp
+  linarith only [bound]
+
+theorem entropyBound_le {p : ℕ} (hp : p.Prime) (large : 5≤p) :
+    entropyBound p≤canonicalEntropy p/log p := normalize_bound large (factorial_entropy_lower hp large)
+
+/-- Every fixed exponent below six elevenths is eventually exceeded by the normalized Shannon entropy. -/
+theorem normalized_entropy_eventually {β : ℝ} (hβ : β<6/11) :
+    ∀ᶠ p : ℕ in atTop ⊓ principal {p : ℕ | p.Prime}, β<canonicalEntropy p/log p := by
+  apply eventually_inf_principal.mpr
+  filter_upwards [entropyBound_limit.eventually_const_lt hβ,eventually_ge_atTop 5] with p h large prime
+  exact h.trans_le (entropyBound_le prime large)
+
+#print axioms entropyBound_limit
+#print axioms entropyBound_le
+#print axioms normalized_entropy_eventually
+end
+end Erdos478.FactorialEntropy
