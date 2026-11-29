@@ -1,0 +1,34 @@
+import HosoyaQuinticAdditionalDensity
+import Erdos478NaturalDensity
+
+/-! Ordinary relative prime densities for the fifth-degree Hosoya obstruction. -/
+namespace Arxiv.«2211.10788».QuinticTests
+open Finset Filter Topology PrimaryObstructions
+open scoped Classical
+open Erdos478.GapDensity (degree_one_prime_ideal_theorem)
+
+theorem quintic_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter (fails 5)).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/25)) := quintic_of_pit degree_one_prime_ideal_theorem
+
+theorem additional_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter Joint.additional).card:ℝ)/X.primeCounting)
+      atTop (𝓝 Joint.density) := Joint.additional_of_pit degree_one_prime_ideal_theorem
+
+theorem combined_density :
+    Tendsto (fun X : ℕ => ((X.primesLE.filter Joint.combined).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (13/36+Joint.density)) := Joint.combined_of_pit degree_one_prime_ideal_theorem
+
+/-- One fixed constant strictly above the three-test bound eventually bounds
+the fraction of all primes missing as divisors of both diagonals. -/
+theorem improved_missing_bound : ∃ c : ℝ, 13/36 < c ∧
+    ∀ᶠ X : ℕ in atTop, c < ((X.primesLE.filter CubicDensity.missesBoth).card:ℝ)/X.primeCounting := by
+  refine ⟨13/36+Joint.density/2,by linarith [Joint.density_pos],
+    Joint.missing_of_pit degree_one_prime_ideal_theorem ?_⟩
+  linarith [Joint.density_pos]
+
+#print axioms quintic_density
+#print axioms additional_density
+#print axioms combined_density
+#print axioms improved_missing_bound
+end Arxiv.«2211.10788».QuinticTests
