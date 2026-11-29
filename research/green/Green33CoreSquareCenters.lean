@@ -56,19 +56,13 @@ noncomputable def offset (half:∀ z:K,∃ u,u+u=z) (S:Finset (Freq K)) (j:Freq 
 noncomputable def squareCenter (half:∀ z:K,∃ u,u+u=z) (S:Finset (Freq K)) (a:K) (z:ℤ) : ℝ :=
   (‖(z:ℂ)-mask (offset half S) a‖/‖mask (pattern S) a‖)^2
 
-/-- For a fixed odd quotient there are finitely many sign patterns and
-fiber choices. For each integer imbalance they give bounded-width windows
-for the squared scale. -/
-theorem square_windows (C:Finset G) (c:G) (stable:reflectedPart C c=C)
-    (holes:(univ\(C+C)).card≤9) (size:C.card^2≤2*Fintype.card G)
-    (π:G→+K) (onto:Function.Surjective π) (half:∀ z:K,∃ u,u+u=z)
-    (non:1<Fintype.card K) (s:ℝ) (big:42≤s) (root:s^2=C.card)
-    (many:21*(Fintype.card (Freq K):ℝ)≤s) :
+private theorem windows_of_signs (m:ℕ) (s W:ℝ) (half:∀ z:K,∃ u,u+u=z)
+    (root:s^2=m) (big:1≤s) (wn:0≤W) (many:21*W≤s) (jle:(Fintype.card (Freq K):ℝ)≤W)
+    (σ:Freq K→ℝ) (a:K) (z:ℤ) (unit:∀ j,σ j=1 ∨ σ j= -1) (slope:1≤‖mask σ a‖)
+    (rate:‖(z:ℂ)-s*mask σ a-mask (fun j=> -(σ j*σ (twice half j))/2) a‖≤W*(21/s)) :
     ∃ (S:Finset (Freq K)) (a:K) (z:ℤ),
-      |(C.card:ℝ)-squareCenter half S a z|≤63*(Fintype.card (Freq K):ℝ) ∧
-      |(z:ℝ)|≤3*((Fintype.card (Freq K):ℝ)+1)*s := by
+      |(m:ℝ)-squareCenter half S a z|≤63*W ∧ |(z:ℝ)|≤3*(W+1)*s := by
   classical
-  obtain ⟨σ,a,z,unit,slope,rate⟩:=integer_signal C c stable holes size π onto half non s big root
   let S:Finset (Freq K):=univ.filter fun j=>σ j=1
   have eq:pattern S=σ := by
     funext j
@@ -82,15 +76,53 @@ theorem square_windows (C:Finset G) (c:G) (stable:reflectedPart C c=C)
     rcases unit j with h|h <;> rcases unit (twice half j) with f|f <;> rw [h,f] <;> norm_num) a
   rw [mul_one] at oc
   rw [←veq] at rate
-  obtain ⟨window,bound⟩:=near_square (by linarith only [big]) many (Nat.cast_nonneg _)
-    slope sc oc rate
+  obtain ⟨window,bound⟩:=near_square big many wn slope (sc.trans jle) (oc.trans jle) rate
   refine ⟨S,a,z,?_,?_⟩
   · dsimp only [squareCenter]
     rw [eq,←root]
     exact window
   · simpa only [Complex.norm_intCast,Int.norm_cast_real] using bound
 
-#print axioms square_windows
+/-- For a fixed odd quotient there are finitely many sign patterns and
+fiber choices. For each integer imbalance they give bounded-width windows
+for the squared scale. -/
+theorem square_windows (C:Finset G) (c:G) (stable:reflectedPart C c=C)
+    (holes:(univ\(C+C)).card≤9) (size:C.card^2≤2*Fintype.card G)
+    (π:G→+K) (onto:Function.Surjective π) (half:∀ z:K,∃ u,u+u=z)
+    (non:1<Fintype.card K) (s:ℝ) (big:42≤s) (root:s^2=C.card)
+    (many:21*(Fintype.card (Freq K):ℝ)≤s) :
+    ∃ (S:Finset (Freq K)) (a:K) (z:ℤ),
+      |(C.card:ℝ)-squareCenter half S a z|≤63*(Fintype.card (Freq K):ℝ) ∧
+      |(z:ℝ)|≤3*((Fintype.card (Freq K):ℝ)+1)*s := by
+  obtain ⟨σ,a,z,unit,slope,rate⟩:=integer_signal C c stable holes size π onto half non s big root
+  exact windows_of_signs C.card s _ half root (by linarith only [big]) (Nat.cast_nonneg _)
+    many le_rfl σ a z unit slope rate
 
+/-- Square windows for a reflected core with arbitrary bounded signed error. -/
+theorem square_windows_budget (C:Finset G) (c:G) (stable:reflectedPart C c=C)
+    (D:ℕ) (mass:(C.card:ℝ)^2-2*Fintype.card G+4*(univ\(C+C)).card+4≤D)
+    (π:G→+K) (onto:Function.Surjective π) (half:∀ z:K,∃ u,u+u=z)
+    (non:1<Fintype.card K) (s:ℝ) (big:(D:ℝ)+2≤s) (root:s^2=C.card)
+    (many:21*((D:ℝ)+2)*(Fintype.card (Freq K):ℝ)≤s) :
+    ∃ (S:Finset (Freq K)) (a:K) (z:ℤ),
+      |(C.card:ℝ)-squareCenter half S a z|≤63*(((D:ℝ)+2)*(Fintype.card (Freq K):ℝ)) ∧
+      |(z:ℝ)|≤3*(((D:ℝ)+2)*(Fintype.card (Freq K):ℝ)+1)*s := by
+  obtain ⟨σ,a,z,unit,slope,rate⟩:=integer_signal_bounded C c stable D (Nat.cast_nonneg _) mass π onto half non s big root
+  let J:ℝ:=Fintype.card (Freq K)
+  let W:=((D:ℝ)+2)*J
+  have jn:0≤J:=Nat.cast_nonneg _
+  have dw:0≤(D:ℝ):=Nat.cast_nonneg _
+  have jw:J≤W := by dsimp only [W];nlinarith only [mul_nonneg dw jn,jn]
+  have wn:0≤W:=jn.trans jw
+  have sp:0<s := by linarith only [big,dw]
+  have cap:J*(((D:ℝ)+2)/2/s)≤W*(21/s) := by
+    field_simp
+    dsimp only [W]
+    nlinarith only [mul_nonneg dw jn,jn]
+  exact windows_of_signs C.card s W half root (by linarith only [big,dw]) wn
+    (by dsimp only [W,J];linarith only [many]) jw σ a z unit slope (rate.trans cap)
+
+#print axioms square_windows_budget
+#print axioms square_windows
 #print axioms near_square
 end Green33CoreSpectrum
