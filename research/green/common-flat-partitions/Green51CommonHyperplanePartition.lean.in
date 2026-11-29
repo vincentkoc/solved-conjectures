@@ -1,0 +1,37 @@
+import Green51ErasureResistantColouring
+import Green51OptimalAffinePopularity
+
+/-! # Disjoint parts covering a common hyperplane through erasures -/
+
+open scoped Pointwise
+
+open Finset Filter Green50Downsets Green51PopularLayers Green51AffineMultiplicity Green51AffineInfluence Green51SparseReliability Module
+open scoped Classical Pointwise
+namespace Green51ColouredSubbases
+
+theorem half_partition :
+    ∀ᶠ n : ℕ in atTop,∀ A : Finset (Cube n),2^n ≤ 2*A.card → ∀ L t : ℕ,0<L → L ≤ 2^n →
+    64*n*L^2*(t+n+1) ≤ 2^n*Nat.log 16 n →
+    ∃ S : AffineSubspace (ZMod 2) (Cube n),(S:Set (Cube n)).Nonempty ∧
+      n ≤ finrank (ZMod 2) S.direction+1 ∧ ∃ C : Fin L → Finset (Cube n),
+      univ.biUnion C=A ∧ Pairwise (fun i j => Disjoint (C i) (C j)) ∧
+      ∀ i,survives (C i) (S:Set (Cube n)).toFinset t := by
+  filter_upwards [logarithmic_flat,eventually_ge_atTop 16] with n select hn A dense L t hl room capacity
+  have half := half_identity (n:=n) (by omega)
+  obtain ⟨B,sub,cnt⟩ := exists_subset_card_eq (s:=A) (show 2^(n-1) ≤ A.card by omega)
+  obtain ⟨S,live,dim,high⟩ := select B (by omega)
+  refine ⟨S,live,dim,erasure_partition A (S:Set (Cube n)).toFinset t hl room ?_⟩
+  intro z hz
+  have s := high z (Set.mem_toFinset.mp hz)
+  have inc : representatives B z⊆representatives A z := by
+    intro x yes
+    exact mem_filter.mpr ⟨sub (mem_filter.mp yes).1,sub (mem_filter.mp yes).2⟩
+  apply le_trans _ (card_le_card inc)
+  apply Nat.le_of_mul_le_mul_left (c:=8*n)
+  · calc 8*n*(8*L^2*(t+n+1)) = 64*n*L^2*(t+n+1) := by ring
+         _ ≤ _ := capacity.trans s.le
+  · positivity
+
+end Green51ColouredSubbases
+
+#print axioms Green51ColouredSubbases.half_partition

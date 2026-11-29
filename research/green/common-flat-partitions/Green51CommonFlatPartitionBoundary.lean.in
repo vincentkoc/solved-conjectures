@@ -1,0 +1,38 @@
+import Green51CommonHyperplanePartition
+import Green51ColourGrowthBudget
+import Green51ColourPackingObstruction
+
+/-! # The joint exponent boundary for a common hyperplane -/
+
+open scoped Pointwise
+
+open Filter Real Green50Downsets
+open scoped Topology
+namespace Green51ColouredSubbases
+
+theorem below_boundary (A : (n : ℕ) → Finset (Cube n)) (L t : ℕ → ℕ) (a b : ℝ)
+    (dense : ∀ᶠ n in atTop,2^n ≤ 2*(A n).card) (gap : 2*b+a<log 2)
+    (positive : ∀ᶠ n in atTop,0<L n)
+    (hL : Tendsto (fun n : ℕ => log (L n:ℝ)/n) atTop (𝓝 b))
+    (ht : Tendsto (fun n : ℕ => log ((t n:ℝ)+1)/n) atTop (𝓝 a)) :
+    ∀ᶠ n in atTop,packed (A n) 1 (L n) (t n) := by
+  filter_upwards [half_partition,dense,positive,colour_room L t a b gap positive hL ht]
+    with n partition dn pos budget
+  exact partition (A n) dn (L n) (t n) pos budget.1 budget.2
+
+theorem off_boundary (A : (n : ℕ) → Finset (Cube n)) (L t : ℕ → ℕ) (a b : ℝ)
+    (dense : ∀ᶠ n in atTop,2^n ≤ 2*(A n).card) (off : 2*b+a≠log 2)
+    (positive : ∀ᶠ n in atTop,0<L n)
+    (hL : Tendsto (fun n : ℕ => log (L n:ℝ)/n) atTop (𝓝 b))
+    (ht : Tendsto (fun n : ℕ => log ((t n:ℝ)+1)/n) atTop (𝓝 a)) :
+    ∀ᶠ n in atTop,packed (A n) 1 (L n) (t n) ↔ 2*b+a<log 2 := by
+  rcases lt_or_gt_of_ne off with lo|hi
+  · filter_upwards [below_boundary A L t a b dense lo positive hL ht] with n ok
+    exact ⟨fun _ => lo,fun _ => ok⟩
+  · filter_upwards [above_boundary A L t a b hi positive hL ht] with n bad
+    exact iff_of_false bad (not_lt.mpr hi.le)
+
+end Green51ColouredSubbases
+
+#print axioms Green51ColouredSubbases.below_boundary
+#print axioms Green51ColouredSubbases.off_boundary
