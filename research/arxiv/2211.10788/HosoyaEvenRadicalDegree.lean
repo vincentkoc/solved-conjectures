@@ -7,7 +7,7 @@ namespace Arxiv.«2211.10788».HosoyaEvenRadicals
 open Polynomial HosoyaRadicalClasses
 noncomputable section
 
-private theorem two_generators {E : Type*} [Field E] {n : ℕ} (hn : 0<n)
+theorem pair_root_generators {E : Type*} [Field E] {n : ℕ} (hn : 0<n)
     {ζ a b : E} (prim : IsPrimitiveRoot ζ n) (na : a≠0) (nb : b≠0) :
     let L := ((X^n-C a)*(X^n-C b)).SplittingField
     ∃ r s : L,r^n=algebraMap E L a ∧ s^n=algebraMap E L b ∧ Algebra.adjoin E ({r,s}:Set L)=⊤ := by
@@ -53,7 +53,7 @@ theorem square_pair_degree {E : Type*} [Field E] [CharZero E] {m : ℕ}
   let L := ((X^(2*m)-C a)*(X^(2*m)-C b)).SplittingField
   let f := algebraMap E L
   have generators : ∃ r s : L,r^(2*m)=f a ∧ s^(2*m)=f b ∧
-      Algebra.adjoin E ({r,s}:Set L)=⊤ := two_generators (by omega : 0<2*m) prim na nb
+      Algebra.adjoin E ({r,s}:Set L)=⊤ := pair_root_generators (by omega : 0<2*m) prim na nb
   obtain ⟨r,s,hr,hs,gen⟩ := generators
   have choose {t : L} {c a : E} (ht : t^(2*m)=f a) (hc : c^2=a) :
       ∃ d : E,d^2=a ∧ t^m=f d := by
@@ -97,6 +97,7 @@ theorem degree_at_44 {E : Type*} [Field E] [CharZero E] [Algebra ℚ E]
   obtain ⟨⟨u,hu⟩,⟨v,hv⟩⟩ := radical_squares (E:=E) (by omega : 0<2*m) dv prim
   exact even_splitting_degree hm prim hu hv
 
+#print axioms pair_root_generators
 #print axioms even_splitting_degree
 #print axioms degree_at_44
 end
