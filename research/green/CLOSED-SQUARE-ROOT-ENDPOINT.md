@@ -4,7 +4,7 @@ For every $n\ge4$, the largest affine dimension guaranteed in a binary double at
 $$
 F\!\left(n,\frac12-\frac{\sqrt{3/(4\pi)}}{\sqrt n}\right)=n-2.
 $$
-The lower bound is a linear subspace, and the Hamming ball gives the upper bound on the affine guarantee. Together with the [strict coefficient interval](FIXED-SUPERCRITICAL-DENSITY.md), this gives exact dimension $n-2$ for each fixed $1/\sqrt{2\pi}<c\le\sqrt{3/(4\pi)}$ and all sufficiently large $n$ at density $1/2-c/\sqrt n$. The full range of coefficients giving codimension two remains open. [Endpoint theorem](Green51EndpointCoefficient.lean) · [Pinned question](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
+The lower bound is a linear subspace, and the Hamming ball gives the upper bound on the affine guarantee. Together with the [strict coefficient interval](FIXED-SUPERCRITICAL-DENSITY.md), this gives exact dimension $n-2$ for each fixed $1/\sqrt{2\pi}<c\le\sqrt{3/(4\pi)}$ and all sufficiently large $n$ at density $1/2-c/\sqrt n$. A [six-point matching bound](SIX-POINT-CIRCUIT-BOUND.md) extends the eventual conclusion to $2\pi c^2<3/2+1/86430$ throughout the supercritical range. The full range of coefficients giving codimension two remains open. [Endpoint theorem](Green51EndpointCoefficient.lean) · [Pinned question](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
 
 ## A missing pair of coordinates at equality
 
