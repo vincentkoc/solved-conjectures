@@ -138,18 +138,21 @@ def main():
     parser.add_argument("--growing", action="store_true", help="replay growing isolation depths")
     parser.add_argument("--affine", action="store_true", help="replay unequal-slope affine forms and prime returns")
     parser.add_argument("--affine-counts", action="store_true", help="replay lower counts for unequal slopes and exact orbit returns")
+    parser.add_argument("--asymmetric", action="store_true", help="replay covered prime-return patterns on odd centers")
     args = parser.parse_args()
-    affine = args.affine or args.affine_counts
+    affine = args.affine or args.affine_counts or args.asymmetric
     clusters = args.clusters or args.counts or args.growing or affine
     inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
     if args.counts or args.growing or affine:
         inputs += COUNT_INPUTS
-    if args.growing:
+    if args.growing or args.asymmetric:
         inputs += ("CunninghamGrowingIsolatedStarts", "CunninghamGrowingSeedClusters")
     if affine:
         inputs += AFFINE_INPUTS
-    if args.affine_counts:
+    if args.affine_counts or args.asymmetric:
         inputs += AFFINE_COUNT_INPUTS
+    if args.asymmetric:
+        inputs += ("CunninghamCoveredOrbitLowerCount", "CunninghamAsymmetricPrimePatterns")
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")
