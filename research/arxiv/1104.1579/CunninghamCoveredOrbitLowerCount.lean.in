@@ -1,0 +1,73 @@
+import CunninghamCoveredOrbitBudget
+import CunninghamUnequalSlopeCounts
+import CunninghamGrowingIsolatedStarts
+
+/-! Lower counts in protected odd-center progressions with an increasing depth
+of composite terms beyond the selected sites. -/
+namespace CunninghamChain.PrimeReturns.ConjugateCover
+open Finset Filter PrimeGaps AffineSieve ClusterCounts
+open scoped PrimeGaps.sieveModulus Classical
+noncomputable section
+
+def paramDepth (k N : ℕ) : ℕ :=
+  extra k (Nat.primeCounting ⌊Real.log (Real.log (Real.log (N:ℝ)))⌋₊)
+
+theorem paramDepth_grows (k : ℕ) : Tendsto (paramDepth k) atTop atTop := by
+  have eq (N : ℕ) : paramDepth k N=(W N).primeFactors.card/(2*(k+2)) := by
+    rw [GrowingDepth.modulus_card];rfl
+  simp_rw [funext eq]
+  exact (tendsto_atTop_atTop_of_monotone (fun _ _ h => Nat.div_le_div_right h)
+    (fun n => ⟨n*(2*(k+2)),by simp⟩)).comp GrowingDepth.prime_supply_grows
+
+def observed (first : Bool) (J : Finset ℕ) (n : ℕ) :=
+  J.filter fun j => (orbitValue first (center first n) j).Prime
+
+def protectedParameter (first : Bool) (J : Finset ℕ) (D H m n : ℕ) : Prop :=
+  modulus+1<center first n ∧ m<(observed first J n).card ∧
+    ∀ j≤D+H, j∉J → ¬(orbitValue first (center first n) j).Prime
+
+theorem many_protected_parameters (m : ℕ) :
+    ∃ k : ℕ, 2≤k ∧ ∀ (first : Bool) (J : Finset ℕ) (D : ℕ), J.card=k →
+      (∀ j∈J, (0<j ∧ j%36∈freeSites) ∧ j≤D) →
+      ∃ γ : ℝ, 0<γ ∧ ∀ᶠ N : ℕ in atTop, γ*N≤logFactor (logExponent k) N*
+        ((window N (protectedParameter first J D (paramDepth k N) m)).card:ℝ) := by
+  obtain ⟨k,hk,many⟩ := quantitative_affine_classes m
+  refine ⟨k,hk,?_⟩
+  intro first J D num ok
+  let e := J.orderEmbOfFin num
+  let a := fun i : Fin k => slope (e i)
+  let c := fun i : Fin k => intercept first (e i)
+  have inc (i : Fin k) : e i∈J := J.orderEmbOfFin_mem num i
+  obtain ⟨γ,gp,supply⟩ := many a c (fun i => (form_bounds first (e i)).1)
+    (fun i j ne => affine_nondegenerate first (by cases first <;> decide) (by decide : 0<step)
+      (fun eq => ne (e.injective eq)))
+    (fun p pp => by
+      obtain ⟨n,hn⟩ := selected_admissible first J (fun j hj => (ok j hj).1) p pp
+      exact ⟨n,fun i => hn (e i) (inc i)⟩)
+  refine ⟨γ,gp,?_⟩
+  filter_upwards [supply,GrowingDepth.prime_supply_grows.eventually_ge_atTop (reserve k D),
+    lem_W_size,eventually_loglog_sq_le_log.natCast_atTop,eventually_ge_atTop (modulus+2)]
+    with N low room ws tiny high
+  have wn : W N≤N := by exact_mod_cast ws.trans (tiny.trans (Real.log_le_self (by positivity)))
+  obtain ⟨v,unit,mask⟩ := growing_residue first (W N) W_pos J D k num ok room
+  refine (low v unit).trans (mul_le_mul_of_nonneg_left
+    (Nat.cast_le.mpr (card_le_card ?_)) (logFactor_nonneg _ _))
+  intro n hn
+  obtain ⟨hs,richCount⟩ := mem_filter.mp hn
+  obtain ⟨int,same⟩ := mem_filter.mp hs
+  have large := (mem_Ioc.mp int).1
+  have ns : n≤center first n := (Nat.le_mul_of_pos_left n (by decide : 0<step)).trans
+    (Nat.le_add_right ..)
+  have dep : paramDepth k N=extra k (W N).primeFactors.card := by rw [GrowingDepth.modulus_card];rfl
+  refine mem_window.mpr ⟨mem_Ioc.mp int,by omega,?_,dep ▸ mask n (wn.trans_lt large) same⟩
+  let I := univ.filter fun i : Fin k => (a i*n+c i).Prime
+  have sub : I.image e ⊆ observed first J n := by
+    intro j hj
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hj
+    exact mem_filter.mpr ⟨inc i,(affine_value first n (e i)) ▸ (mem_filter.mp hi).2⟩
+  exact richCount.trans_le ((card_image_of_injective I e.injective).ge.trans (card_le_card sub))
+
+#print axioms paramDepth_grows
+#print axioms many_protected_parameters
+end
+end CunninghamChain.PrimeReturns.ConjugateCover
