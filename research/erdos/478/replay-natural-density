@@ -27,6 +27,8 @@ ADAPTERS = {
     "density": "Erdos478NaturalDensity",
     "gap-sieve": "Erdos478NaturalGapSieve",
     "patterns": "Erdos478NaturalPatternLaw",
+    "return-weights": "Erdos478NaturalWeightedReturns",
+    "return-spectrum": "Erdos478NaturalReturnSpectrum",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
