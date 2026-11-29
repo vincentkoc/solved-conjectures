@@ -2,6 +2,7 @@
 """Replay the Cunningham correction under the canonical Hooley hypothesis."""
 
 import argparse
+import base64
 from graphlib import TopologicalSorter
 import gzip
 import hashlib
@@ -82,8 +83,8 @@ def extract_closure(archive, root):
     return TopologicalSorter(graph).static_order(), config["leanOptions"], options
 
 
-def verify_fc_sources(fc, notebook, env):
-    sources = list(notebook.rglob("*.lean"))
+def verify_fc_sources(fc, notebook, env, oma_sources=()):
+    sources = list(notebook.rglob("*.lean")) + list(oma_sources)
     paths = [str(notebook), *sorted({str(p.parent) for p in sources}), env["LEAN_SRC_PATH"]]
     resolver = env | {"LEAN_SRC_PATH": os.pathsep.join(paths)}
     upstream, seen = set(), set()
@@ -111,10 +112,52 @@ def verify_fc_sources(fc, notebook, env):
     print(f"Verified {len(upstream)} recursive Formal Conjectures sources.", flush=True)
 
 
+OMA_INPUTS = (
+    ("OMAReductions.R_ArtinPrimitiveRootsConjecture_conditional_artin_primitive_roots_parts_ii_R1",
+     "75da0c7e41955a159e1415574371566cac920b8c",
+     "75f84ed6002aced893ec59017ce8f0eb4b24a97ae7fb920780014b04bb6267a1"),
+    ("CunninghamArtinFiniteSieveInput", "a7729fd77360ce2bb634f28ba592bb8b550ae6fd",
+     "ed246ac08185869fc164a8551aff5120167046bf0f5c52a1403e25f87ddb9d5f"),
+)
+EXPLICIT_TEMPLATES = ("CunninghamFiniteArtinClasses",
+                      "CunninghamDyadicFiniteArtin",
+                      "CunninghamArtinSieveSqueeze",
+                      "CunninghamExplicitArtinCorrection")
+
+
+def add_finite_sieve(port, env, source_dir):
+    sources = []
+    for name, oid, digest in OMA_INPUTS:
+        rel = module_path(name)
+        if source_dir:
+            data = (source_dir / rel).read_bytes()
+        else:
+            url = f"https://api.github.com/repos/lefttosolve2/open-math-agents/git/blobs/{oid}"
+            with urlopen(url, timeout=120) as response:
+                blob = json.load(response)
+            data = base64.b64decode(blob["content"])
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Open Math Agents source differs from its pin: {name}")
+        path = port / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        print(f"Checking {name}", flush=True)
+        subprocess.run(["lean", "-o", rel.with_suffix(".olean"), rel], cwd=port, env=env, check=True)
+        print(f"Replaying {name}", flush=True)
+        subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, check=True,
+                       env=env | {"CUNNINGHAM_REPLAY_MODULE": name})
+        sources.append(path)
+    return sources
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="use the pinned port source archive offline")
+    parser.add_argument("--explicit-artin", action="store_true", help="evaluate the correction by the Artin Euler product")
+    parser.add_argument("--oma-sources", type=Path, help="local pinned Open Math Agents source tree for the finite sieve")
     args = parser.parse_args()
+    if args.oma_sources and not args.explicit_artin:
+        parser.error("--oma-sources requires --explicit-artin")
     fc = Path.cwd()
     manifest = json.loads((fc / "lake-manifest.json").read_text())
     version = subprocess.check_output(["lean", "--version"], text=True)
@@ -149,6 +192,7 @@ def main():
             subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, check=True,
                            env=env | {"CUNNINGHAM_REPLAY_MODULE": name})
 
+        oma_sources = add_finite_sieve(port, env, args.oma_sources) if args.explicit_artin else []
         notebook = work / "notebook"
         research = notebook / "research/arxiv/1104.1579"
         research.mkdir(parents=True)
@@ -164,13 +208,14 @@ def main():
                  "CunninghamSeriesOrderTerms", "CunninghamSeriesPrimeBlocks")
         for name in names:
             shutil.copyfile(topic / (name + ".lean"), research / (name + ".lean"))
-        for name in TEMPLATES:
+        for name in TEMPLATES + (EXPLICIT_TEMPLATES if args.explicit_artin else ()):
             shutil.copyfile(topic / (name + ".lean.in"), research / (name + ".lean"))
         runner = notebook / "scripts/replay-research"
         runner.parent.mkdir()
         shutil.copyfile(topic.parents[2] / "scripts/replay-research", runner)
-        verify_fc_sources(fc, notebook, env)
-        subprocess.run([sys.executable, "-u", runner, ENDPOINT], env=env, check=True)
+        verify_fc_sources(fc, notebook, env, oma_sources)
+        endpoint = EXPLICIT_TEMPLATES[-1] if args.explicit_artin else ENDPOINT
+        subprocess.run([sys.executable, "-u", runner, endpoint], env=env, check=True)
 
 
 if __name__ == "__main__":

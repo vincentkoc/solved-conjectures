@@ -1,0 +1,63 @@
+import CunninghamArtinSieveSqueeze
+
+/-! Evaluate the common Cunningham singular-series correction in terms of the
+canonical Artin Euler product under splitting estimates at prime exponents. -/
+namespace CunninghamChain.SeriesDeficit
+open SimultaneousPrimitiveRoots SimultaneousPrimitiveRoots.Artin Filter Real
+open scoped Classical Topology
+noncomputable section
+
+theorem explicit_base_two_density {C : ℝ} (hc : 0 ≤ C) (h : GRHSplittingBoundUpTo 2 C) :
+    (ArtinPrimitiveRootsConjecture.S 2).HasDensity ArtinPrimitiveRootsConjecture.ArtinConstant
+      {p | p.Prime} := by
+  have dy := dyadic_primitive_explicit hc h
+  let A := {p | IsPrimitiveRootPrime 2 p}
+  have same : ArtinPrimitiveRootsConjecture.S 2 = A := by
+    ext p
+    constructor
+    · intro hp
+      exact (SimultaneousPrimitiveRoots.FC.mem_S_iff (a:=2) hp.1).mp hp
+    · intro hp
+      exact (SimultaneousPrimitiveRoots.FC.mem_S_iff (a:=2) hp.1).mpr hp
+  rw [same]
+  apply density_of_increments A (fun _ hp => hp.1)
+  · apply ge_of_tendsto dy
+    filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
+    exact div_nonneg (Nat.cast_nonneg _) (div_pos (by linarith) (log_pos hx)).le
+  · apply dy.congr'
+    filter_upwards [eventually_ge_atTop (0:ℝ)] with x hx
+    rw [primeCount_eq_upCount 2 hx]
+    dsimp only [A,Set.mem_ofPred_eq]
+    congr!
+
+theorem explicit_correction_of_splitting {C : ℝ} (hc : 0 ≤ C) (h : GRHSplittingBoundUpTo 2 C) :
+    Tendsto (fun k : ℕ => log (chainConstant k)/k-log (log k)) atTop
+      (𝓝 (eulerMascheroniConstant - ArtinPrimitiveRootsConjecture.ArtinConstant)) := by
+  obtain ⟨d,_,den,lim⟩ := cunningham_correction_of_splitting hc h
+  rwa [tendsto_nhds_unique den (explicit_base_two_density hc h)] at lim
+
+open Polynomial in
+theorem explicit_correction_of_odd_prime_rh (h : ∀ q : ℕ, q.Prime → 2 < q →
+      letI := NumberField.of_module_finite ℚ (X^q-C ((2:ℤ):ℚ)).SplittingField
+      ERH.ExtendedRiemannHypothesis (X^q-C ((2:ℤ):ℚ)).SplittingField) :
+    Tendsto (fun k : ℕ => log (chainConstant k)/k-log (log k)) atTop
+      (𝓝 (eulerMascheroniConstant - ArtinPrimitiveRootsConjecture.ArtinConstant)) := by
+  have bounded : Explicit.KummerZetaGRH 2 := by
+    apply Explicit.kummerZetaGRH_of_dedekindZetaGRH
+    intro q ha hq haq
+    let : Fact (2 ≤ (2:ℕ)) := ⟨ha⟩
+    let : Fact q.Prime := ⟨hq⟩
+    let : Fact (2 < q) := ⟨haq⟩
+    let : IsSplittingField ℚ (PrimeKummerField 2 q) (X^q-C ((2:ℤ):ℚ)) := by
+      simpa using SimultaneousPrimitiveRoots.FC.isSplittingField_radical 2 q
+    let := NumberField.of_module_finite ℚ (X^q-C ((2:ℤ):ℚ)).SplittingField
+    exact SimultaneousPrimitiveRoots.FC.dedekindZetaGRH_of_rh
+      (IsSplittingField.algEquiv (PrimeKummerField 2 q) (X^q-C ((2:ℤ):ℚ))).toRingEquiv (h q hq haq)
+  obtain ⟨D,hD,split⟩ := Explicit.grhSplittingBoundUpTo_of_kummerZetaGRH (by decide) bounded
+  exact explicit_correction_of_splitting hD split
+
+#print axioms explicit_base_two_density
+#print axioms explicit_correction_of_splitting
+#print axioms explicit_correction_of_odd_prime_rh
+end
+end CunninghamChain.SeriesDeficit
