@@ -7,7 +7,7 @@ open Finset Filter Real BrunBlocks PrimeSeedSieve
 open scoped Topology
 noncomputable section
 
-private lemma chebyshev_count : ∀ᶠ x : ℕ in atTop, (x:ℝ) ≤ 4*x.primeCounting*log x := by
+theorem prime_count_log_lower : ∀ᶠ x : ℕ in atTop, (x:ℝ) ≤ 4*x.primeCounting*log x := by
   have tend : Tendsto (fun x : ℕ => (x:ℝ)+1) atTop atTop :=
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   filter_upwards [tend.eventually (isLittleO_log_id_atTop.bound (by norm_num : (0:ℝ) < 1/8)),
@@ -32,7 +32,7 @@ private theorem analytic_count (k : ℕ) {φ C : ℝ} (hp : 0 < φ) (hc : 0 < C)
   have cp : 0 < c := by dsimp [c];positivity
   refine ⟨c,cp,?_⟩
   have lt := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  filter_upwards [prime_euler_product_log_bounds,chebyshev_count,lt.eventually_ge_atTop (C/c),
+  filter_upwards [prime_euler_product_log_bounds,prime_count_log_lower,lt.eventually_ge_atTop (C/c),
     eventually_ge_atTop 2] with x eu ch big two
   intro J S jmax lower
   let t := log (x:ℝ)

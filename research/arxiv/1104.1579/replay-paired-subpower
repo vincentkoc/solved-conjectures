@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Replay the subpower paired-prefix asymptotic in the pinned FC Lake environment."""
+
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+FC = "f606af160664c5a10952e9a957b100a1cd45bbeb"
+MATHLIB = "0df444a360eaa60ab8c11dca51a86af692955474"
+EXTRA = {
+    "EulerMaclaurin": "a7df60d3653cb8660b82aeae4d2aaa7145dc824ee643b4741e315bcc674ec4cc",
+    "MertensClassical": "37b0afe031bec4dea9fe77843b63ba2274c1718510c3e7b52678380bcbb9ae01",
+}
+TEMPLATES = ("CunninghamPrimeCountingNormalization", "CunninghamPairedMertensNormalization",
+             "CunninghamPairedSubpowerCount", "CunninghamPairedRoughPrimeSeeds")
+
+
+def verified(path, digest):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"source hash mismatch for {path.name}")
+    return data
+
+
+def locate(roots, rel):
+    for root in roots:
+        path = root / rel
+        if path.is_file():
+            return path
+    raise FileNotFoundError(rel)
+
+
+def namespace(root, from_dir, extra):
+    # Lean resolves a shared namespace at the first directory with its name.
+    package = root / "PrimeNumberTheoremAnd"
+    package.mkdir(parents=True)
+    if (from_dir / "Erdos970").exists():
+        raise ValueError("the selected BV package already supplies Erdos970")
+    for entry in from_dir.iterdir():
+        (package / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+    (package / "Erdos970").symlink_to(extra, target_is_directory=True)
+
+
+def verify_sources(fc, snapshot, targets, env):
+    snapshot = snapshot.resolve()
+    research = snapshot / "research"
+    roots = sorted({str(p.parent) for p in research.rglob("*.lean")})
+    resolver = env | {"LEAN_SRC_PATH": os.pathsep.join([str(snapshot), *roots, env["LEAN_SRC_PATH"]])}
+    tree = subprocess.check_output(["git", "ls-tree", "-r", FC], cwd=fc, text=True)
+    expected = {line.split("\t", 1)[1]: line.split()[2] for line in tree.splitlines()}
+    pending, seen, upstream = [p.resolve() for p in targets], set(), set()
+    while pending:
+        source = pending.pop()
+        if source in seen:
+            continue
+        seen.add(source)
+        deps = subprocess.check_output(["lean", "--src-deps", source], cwd=fc, env=resolver, text=True)
+        for line in deps.splitlines():
+            path = Path(line).resolve()
+            if path.is_relative_to(snapshot):
+                pending.append(path)
+            elif path.is_relative_to(fc) and not path.is_relative_to(fc / ".lake"):
+                upstream.add(path)
+                pending.append(path)
+    for path in upstream:
+        data = path.read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if actual != expected.get(str(path.relative_to(fc))):
+            raise ValueError(f"FC source differs from the pin: {path.relative_to(fc)}")
+    required = ("FormalConjecturesUtil.lean", "FormalConjectures/Arxiv/1104.1579/CunninghamChain.lean")
+    if not all(fc / rel in upstream for rel in required):
+        raise ValueError("canonical sources missing from the selected proof closure")
+    print(f"Verified {len(upstream)} recursively resolved FC sources.", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("vendor", type=Path, help="lean/vendor in the pinned Tau Ceti port")
+    parser.add_argument("bv_objects", help="LEAN_PATH of the pinned, compiled BV checkout")
+    parser.add_argument("bv_sources", help="LEAN_SRC_PATH of the pinned BV checkout")
+    args = parser.parse_args()
+    fc = Path.cwd()
+    version = subprocess.check_output(["lean", "--version"], text=True)
+    manifest = json.loads((fc / "lake-manifest.json").read_bytes())
+    if ("version 4.33.1," not in version
+            or not any(p["name"] == "mathlib" and p.get("rev") == MATHLIB for p in manifest["packages"])):
+        parser.error("run in the pinned Formal Conjectures checkout with lake env python3")
+    def paths(value):
+        return [Path(p).resolve() for p in value.split(os.pathsep) if p]
+    objs, srcs = paths(args.bv_objects), paths(args.bv_sources)
+    verified(locate(srcs, "Solution.lean"), "95eb4db0a8c54a9bf09363c67bed559cdf2245f71dbb607284643cecc3fef42f")
+    pnt_src = locate(srcs, "PrimeNumberTheoremAnd/MediumPNT.lean")
+    verified(pnt_src, "8869e6205627814e18827d6f9b7ab55465703448a02b7e65bd1eb757ff2f3aa5")
+    pnt_obj = locate(objs, "PrimeNumberTheoremAnd/MediumPNT.olean")
+    locate(objs, "Solution.olean")
+    topic = Path(__file__).resolve().parent
+    with tempfile.TemporaryDirectory(prefix="cunningham-subpower-") as temp:
+        work = Path(temp)
+        core = work / "extra"
+        prefix = Path("PrimeNumberTheoremAnd/Erdos970")
+        extra = core / prefix
+        extra.mkdir(parents=True)
+        env = os.environ.copy()
+        env["LEAN_PATH"] = os.pathsep.join([str(core), env["LEAN_PATH"]])
+        for name, digest in EXTRA.items():
+            rel = prefix / (name + ".lean")
+            (core / rel).write_bytes(verified(args.vendor / rel, digest))
+            subprocess.run(["lean", "-DautoImplicit=false", "-o", rel.with_suffix(".olean"), rel],
+                           cwd=core, env=env, check=True)
+            subprocess.run(["leanchecker", "PrimeNumberTheoremAnd.Erdos970." + name],
+                           cwd=core, env=env, check=True)
+        namespace(work / "obj", pnt_obj.parent, extra)
+        namespace(work / "src", pnt_src.parent, extra)
+        snapshot = work / "notebook"
+        shutil.copytree(topic.parents[1], snapshot / "research",
+                        ignore=shutil.ignore_patterns("*.olean", "*.ir", "__pycache__"))
+        runner = snapshot / "scripts/replay-research"
+        runner.parent.mkdir()
+        shutil.copyfile(topic.parents[2] / "scripts/replay-research", runner)
+        public_topic = snapshot / "research/arxiv/1104.1579"
+        for name in TEMPLATES:
+            source = public_topic / (name + ".lean")
+            shutil.copyfile(source.with_suffix(".lean.in"), source)
+        env["LEAN_PATH"] = os.pathsep.join([str(work / "obj"), *map(str, objs), os.environ["LEAN_PATH"]])
+        env["LEAN_SRC_PATH"] = os.pathsep.join([str(work / "src"), *map(str, srcs), os.environ["LEAN_SRC_PATH"]])
+        verify_sources(fc, snapshot, [public_topic / (n + ".lean") for n in TEMPLATES[-2:]], env)
+        subprocess.run([sys.executable, runner, "CunninghamPairedSubpowerCount",
+                        "CunninghamPairedRoughPrimeSeeds"], cwd=fc, env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()
