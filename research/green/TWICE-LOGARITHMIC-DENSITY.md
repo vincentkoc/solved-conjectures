@@ -4,7 +4,7 @@ Let $F(n,\alpha)$ be Green’s largest affine dimension guaranteed in $A+A$ for 
 $$
 F\!\left(n,\frac12-\frac{1}{\sqrt{2\pi(n-c\log_2 n)}}\right)=n-2.
 $$
-Every such double contains a linear subspace of codimension at most two. A Hamming ball bounds the guaranteed affine dimension from above. This extends the notebook’s earlier range $0<c<1$. The endpoint $c=2$ and the full density interval with guarantee $n-2$ remain open here. [Logarithmic shift](Green51TwiceLogarithmicShift.lean) · [Previous interval](GIRTH-DENSITY-WINDOW.md) · [Pinned Green 51](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
+Every such double contains a linear subspace of codimension at most two. A Hamming ball bounds the guaranteed affine dimension from above. This extends the notebook’s earlier range $0<c<1$. The [fixed-coefficient theorem](FIXED-SUPERCRITICAL-DENSITY.md) extends this to every fixed $c>0$. The full density interval with guarantee $n-2$ remains open. [Logarithmic shift](Green51TwiceLogarithmicShift.lean) · [Previous interval](GIRTH-DENSITY-WINDOW.md) · [Pinned Green 51](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
 
 ## Finite bounds
 
