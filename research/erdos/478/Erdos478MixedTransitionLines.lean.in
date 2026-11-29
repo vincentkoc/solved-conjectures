@@ -1,0 +1,37 @@
+import Erdos478MixedResponseMoment
+import MerelyTrue.FactorialResidues.IncidenceAggregation
+
+/-! # Mixed factorial transition counts and their affine-line second moment -/
+namespace Erdos478.MixedTransitions
+open Finset MerelyTrue.FactorialResidues
+noncomputable section
+variable {F : Type*} [Field F] [DecidableEq F]
+
+def mixedCount (A B C : Finset F) : ℕ :=
+  ∑ x ∈ A,(B.filter fun b => transition b x∈C).card
+
+theorem common_response_le (A C : Finset F) (ha : ∀ x∈A,x≠0) {v : F} (hv : v≠0) (w : F) :
+    (A.filter fun x => transition v x∈C ∧ transition w x∈C).card≤
+      lineIncidenceCount C (transitionLine v w) := by
+  apply card_le_card_of_injOn (transition v)
+  · intro x hx
+    obtain ⟨_,hvx,hwx⟩ := mem_filter.mp hx
+    refine mem_filter.mpr ⟨hvx,?_⟩
+    have comp := transition_comp_inverse (a:=v) (b:=w) (u:=transition v x) hv
+    rw [transitionInv_transition hv] at comp
+    simpa only [←comp] using hwx
+  · intro x hx y hy h
+    exact transition_injectiveOn_nonzero hv (ha _ (mem_filter.mp hx).1) (ha _ (mem_filter.mp hy).1) h
+
+theorem mixed_second_moment (A B C : Finset F) (ha : ∀ x∈A,x≠0) (hb : ∀ v∈B,v≠0) :
+    mixedCount A B C^2≤A.card*(∑ v ∈ B,∑ w ∈ B,lineIncidenceCount C (transitionLine v w)) := by
+  let R := fun x v => transition v x ∈ C
+  calc _ ≤ A.card*(∑ x ∈ A,(B.filter (R x)).card^2) := sq_sum_le_card_mul_sum_sq
+       _ = A.card*(∑ v ∈ B,∑ w ∈ B,(A.filter fun x => R x v ∧ R x w).card) := congrArg (A.card*·) (response_square A B R)
+       _ ≤ _ := Nat.mul_le_mul_left _ (sum_le_sum fun v hv => sum_le_sum fun w _ =>
+                    common_response_le A C ha (hb v hv) w)
+
+#print axioms common_response_le
+#print axioms mixed_second_moment
+end
+end Erdos478.MixedTransitions

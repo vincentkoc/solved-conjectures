@@ -1,0 +1,63 @@
+import MerelyTrue.FactorialResidues.FactorialTransitions
+import Mathlib.Tactic
+
+/-! # One-step and two-step endpoint fibres of positive factorial residues -/
+namespace Erdos478.MixedTransitions
+open Finset MerelyTrue.FactorialResidues
+noncomputable section
+variable {p : ℕ} [Fact p.Prime]
+
+def value (p n : ℕ) : ZMod p := n.factorial
+
+theorem value_step (i : ℕ) : value p (i+1)=((i:ZMod p)+1)*value p i := by
+  simp [value,Nat.factorial_succ]
+
+theorem value_two_steps (i : ℕ) :
+    value p (i+2)=(((i:ZMod p)+1)*((i:ZMod p)+2))*value p i := by
+  rw [show i+2=(i+1)+1 by omega,value_step,value_step]
+  push_cast
+  ring
+
+private theorem cast_index {i j : ℕ} (hi : i<p) (hj : j<p) (e : (i:ZMod p)=j) : i=j := by
+  simpa only [ZMod.val_natCast_of_lt hi,ZMod.val_natCast_of_lt hj] using congrArg ZMod.val e
+
+theorem single_step_index {i j : ℕ} (hi : i<p) (hj : j<p) (h : value p i=value p j)
+    (next : value p (i+1)=value p (j+1)) : i=j := by
+  rw [value_step,value_step,←h] at next
+  have nz : value p i≠0 := cast_factorial_ne_zero Fact.out hi
+  exact cast_index hi hj (add_right_cancel (mul_right_cancel₀ nz next))
+
+theorem two_step_alternatives {i j : ℕ} (hi : i<p) (h : value p i=value p j)
+    (next : value p (i+2)=value p (j+2)) :
+    (i:ZMod p)=j ∨ (i:ZMod p)=-(j:ZMod p)-3 := by
+  rw [value_two_steps,value_two_steps,←h] at next
+  have e := mul_right_cancel₀ (show value p i≠0 from cast_factorial_ne_zero Fact.out hi) next
+  have root : ((i:ZMod p)-j)*((i:ZMod p)+j+3)=0 := by linear_combination e
+  rcases mul_eq_zero.mp root with z|z
+  · exact Or.inl (sub_eq_zero.mp z)
+  · right;linear_combination z
+
+theorem outer_fibre_card (J : Finset ℕ) (inside : ∀ n∈J,n<p) (a c : ZMod p) :
+    (J.filter fun n => value p n=a ∧ value p (n+2)=c).card≤2 := by
+  let S := J.filter fun n => value p n=a ∧ value p (n+2)=c
+  change S.card≤2
+  rcases S.eq_empty_or_nonempty with e|hne
+  · simp [e]
+  obtain ⟨m,hm⟩ := hne
+  obtain ⟨_,hm0,hm2⟩ := mem_filter.mp hm
+  let choices : Finset (ZMod p) := {(m:ZMod p),-(m:ZMod p)-3}
+  apply le_trans (card_le_card_of_injOn (s:=S) (t:=choices) (fun n : ℕ => (n:ZMod p)) ?_ ?_)
+    (card_le_two)
+  · intro n hn
+    obtain ⟨hnJ,hn0,hn2⟩ := mem_filter.mp hn
+    change (n:ZMod p)∈choices
+    simpa only [choices,mem_insert,mem_singleton] using
+      two_step_alternatives (inside n hnJ) (hn0.trans hm0.symm) (hn2.trans hm2.symm)
+  · intro i hi j hj e
+    exact cast_index (inside i (mem_filter.mp hi).1) (inside j (mem_filter.mp hj).1) e
+
+#print axioms single_step_index
+#print axioms two_step_alternatives
+#print axioms outer_fibre_card
+end
+end Erdos478.MixedTransitions

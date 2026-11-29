@@ -1,0 +1,47 @@
+import Erdos478FactorialCellMass
+import Erdos478LogCellSize
+
+/-! # Entropy of factorial values on a finite set containing many consecutive triples -/
+namespace Erdos478.FactorialEntropy
+open Finset MixedTransitions SampleEntropy
+noncomputable section
+variable {p : ℕ} [Fact p.Prime]
+
+omit [Fact p.Prime] in
+private theorem shifted_information {I J : Finset ℕ} (f : ℕ → ZMod p) (s : ℕ)
+    (maps : ∀ n∈J,n+s∈I) :
+    ∑ n ∈ J,information I f (n+s)≤∑ n ∈ I,information I f n := by
+  let g (i : ℕ) := i+s
+  have inj : Set.InjOn g J := fun _ _ _ _ eq => Nat.add_right_cancel eq
+  rw [←sum_image (f:=information I f) inj]
+  apply sum_le_sum_of_subset_of_nonneg
+  · rintro _ h;obtain ⟨i,hi,rfl⟩ := mem_image.mp h;exact maps i hi
+  · exact fun _ hi _ => information_nonneg hi
+
+theorem entropy_from_triples (I J : Finset ℕ) (pop : J.Nonempty)
+    (inside : ∀ n∈J,n+2<p) (cover : ∀ n∈J,n∈I ∧ n+1∈I ∧ n+2∈I) :
+    (J.card:ℝ)*(6*Real.log J.card-18*Real.log (binCount I)-Real.log 1331-11*Real.log 2)≤
+      11*(I.card:ℝ)*entropy I (value p) := by
+  let f := value p
+  have low := log_cell_size J (tripleKey I f) pop (cell_capacity I J f)
+  change (J.card:ℝ)*(Real.log J.card-Real.log ((binCount I^3:ℕ):ℝ))≤
+    ∑ n ∈ J,Real.log (cellSize I J p n) at low
+  rw [Nat.cast_pow,Real.log_pow,Nat.cast_ofNat] at low
+  have high := sum_le_sum (s:=J) fun _ hi => log_factorial_cell I J inside cover hi
+  simp only [sum_add_distrib,←mul_sum,sum_const,nsmul_eq_mul] at high
+  have h0 := shifted_information f 0 (fun n hn => (cover n hn).1)
+  have h1 := shifted_information f 1 (fun n hn => (cover n hn).2.1)
+  have h2 := shifted_information f 2 (fun n hn => (cover n hn).2.2)
+  obtain ⟨i,hi⟩ := pop
+  have nz : (I.card:ℝ)≠0 := by exact_mod_cast (card_pos.mpr ⟨i,(cover i hi).1⟩).ne'
+  have total : (I.card:ℝ)*entropy I f=∑ n ∈ I,information I f n := by
+    unfold entropy
+    field_simp
+  change _≤11*(I.card:ℝ)*entropy I f
+  rw [mul_assoc,total]
+  dsimp only [f,Nat.add_zero] at h0 h1 h2 ⊢
+  linarith only [low,high,h0,h1,h2]
+
+#print axioms entropy_from_triples
+end
+end Erdos478.FactorialEntropy
