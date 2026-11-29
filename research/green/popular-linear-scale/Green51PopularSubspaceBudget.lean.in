@@ -1,0 +1,66 @@
+import Green51RareDirectionCover
+
+/-! # A linear subspace of popular sums under a finite binomial budget -/
+
+open scoped Pointwise
+
+/-
+Copyright 2026 The Formal Conjectures Authors.
+Portions adapted from Maxence Faldor's Lean formalization of the proof of Jensen
+Kohlmeyer and Liam Kruer. The modifications in this file are described below.
+SPDX-License-Identifier: Apache-2.0
+-/
+
+open Green51SeparatorNames Green51PopularLayers Finset
+namespace Green51RobustSeparator
+
+noncomputable def normalized_target {n : ℕ} (A : Finset (𝔽₂ n)) (η : ℝ) : Finset (𝔽₂ n) :=
+  univ.filter fun z => η < ((representatives A z).card:ℝ)/(2:ℝ)^n
+
+theorem subspace_of_budget {n k : ℕ} (A : Finset (𝔽₂ n)) {ε η : ℝ} (non : 0 ≤ η)
+    (small : ε+η ≤ 1/4) (dense : 1/2-ε ≤ (A.dens:ℝ))
+    (budget : (fraction ε η)^k * ∑ j ∈ Finset.range (k+1), (n.choose j:ℝ) < 1) :
+    ∃ H : Submodule (ZMod 2) (𝔽₂ n), (H : Set (𝔽₂ n)) ⊆ ↑(normalized_target A η) ∧
+      n ≤ Module.finrank (ZMod 2) H + k := by
+  classical
+  let Tgt := normalized_target A η
+  let B := Finset.univ.filter fun x => x ∉ Tgt
+  have hrare (v) (hv : v ∈ B) : rare A η v := by
+    have notmem := (Finset.mem_filter.mp hv).2
+    simpa [Tgt,normalized_target,rare] using notmem
+  have hd_cov := cover_of_binomial A B non small dense hrare budget
+  obtain ⟨r, hr⟩ := hd_cov
+  let T : 𝔽₂ n →ₗ[ZMod 2] (Fin k → ZMod 2) :=
+    { toFun := fun x i => g51_dot (r i) x
+      map_add' := fun x y => by funext i; exact g51_dot_add_right (r i) x y
+      map_smul' := fun c x => by
+        funext i
+        simp only [g51_dot, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        ring }
+  let H : Submodule (ZMod 2) (𝔽₂ n) := LinearMap.ker T
+  have hH_sub : (H : Set (𝔽₂ n)) ⊆ ↑Tgt := by
+    intro x hx
+    change x ∈ Tgt
+    by_contra hnot
+    have hxB : x ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_univ x, hnot⟩
+    obtain ⟨i, hi⟩ := hr x hxB
+    have hTx : T x = 0 := LinearMap.mem_ker.mp hx
+    exact hi (congrFun hTx i)
+  have hH_rank : n ≤ Module.finrank (ZMod 2) H + k := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker T
+    have hdom : Module.finrank (ZMod 2) (𝔽₂ n) = n := Module.finrank_fin_fun (ZMod 2)
+    have hcod : Module.finrank (ZMod 2) (LinearMap.range T) ≤ k := by
+      calc Module.finrank (ZMod 2) (LinearMap.range T)
+          ≤ Module.finrank (ZMod 2) (Fin k → ZMod 2) := Submodule.finrank_le _
+        _ = k := Module.finrank_fin_fun (ZMod 2)
+    change n ≤ Module.finrank (ZMod 2) (LinearMap.ker T) + k
+    omega
+  exact ⟨H,hH_sub,hH_rank⟩
+
+
+end Green51RobustSeparator
+
+#print axioms Green51RobustSeparator.normalized_target
+#print axioms Green51RobustSeparator.subspace_of_budget

@@ -1,0 +1,79 @@
+import Green51SeparatorNames
+
+/-! # Counting opposite-sign edges in ternary cube restrictions -/
+
+open scoped Pointwise
+
+open Green51SeparatorNames
+namespace Green51RobustSeparator
+
+noncomputable def opposite (a b : ℝ) : ℝ := if a*b = -1 then 1 else 0
+
+noncomputable def edge {m : ℕ} (u : g51_Cube m → ℝ) (j : Fin m) : ℝ :=
+  g51_mean (fun y => opposite (u (Function.update y j false)) (u (Function.update y j true)))
+
+noncomputable def edgeMass {m : ℕ} (I : Finset (Fin m)) (u : g51_Cube m → ℝ) : ℝ := ∑ j ∈ I, edge u j
+
+theorem edge_nonneg {m : ℕ} (u : g51_Cube m → ℝ) (j : Fin m) : 0 ≤ edge u j := by
+  rw [← g51_mean_const (m:=m) 0]
+  apply g51_mean_mono
+  intro y
+  simp only [opposite]
+  split_ifs <;> norm_num
+
+theorem edge_le_one {m : ℕ} (u : g51_Cube m → ℝ) (j : Fin m) : edge u j ≤ 1 := by
+  rw [← g51_mean_const (m:=m) 1]
+  apply g51_mean_mono
+  intro y
+  simp only [opposite]
+  split_ifs <;> norm_num
+
+theorem nonneg_mass {m : ℕ} (I : Finset (Fin m)) (u : g51_Cube m → ℝ) : 0 ≤ edgeMass I u :=
+  Finset.sum_nonneg fun i _ => edge_nonneg u i
+
+theorem slice_edges {m : ℕ} (u : g51_Cube m → ℝ) {i j : Fin m} (h : i ≠ j) :
+    edge u i = (edge (fun y => u (Function.update y j false)) i +
+      edge (fun y => u (Function.update y j true)) i)/2 := by
+  unfold edge
+  rw [g51_mean_split j]
+  simp only [Function.update_comm h]
+
+theorem edge_split {m : ℕ} (u : g51_Cube m → ℝ) (I : Finset (Fin m)) (j : Fin m) (hj : j ∉ I) :
+    edgeMass (insert j I) u = edge u j + (edgeMass I (fun y => u (Function.update y j false)) +
+      edgeMass I (fun y => u (Function.update y j true)))/2 := by
+  unfold edgeMass
+  rw [Finset.sum_insert hj]
+  congr 1
+  rw [← Finset.sum_add_distrib, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  exact fun i hi => slice_edges u (fun h => hj (h ▸ hi))
+
+theorem face_edge {m : ℕ} (I : Finset (Fin m)) {j : Fin m} (hj : j ∈ I) (u : g51_Cube m → ℝ) :
+    g51_mean (fun a => edge (fun w => u (g51_patch I a w)) j) = edge u j := by
+  have eq (a w : g51_Cube m) (b : Bool) :
+      g51_patch I a (Function.update w j b) = Function.update (g51_patch I a w) j b := by
+    funext i
+    by_cases hi : i=j
+    · subst i; simp [g51_patch, hj]
+    · simp [g51_patch,Function.update,hi]
+  unfold edge
+  simp_rw [eq]
+  exact g51_mean_patch I (fun y => opposite (u (Function.update y j false)) (u (Function.update y j true)))
+
+theorem mean_sum {m : ℕ} {ι : Type*} (s : Finset ι) (f : ι → g51_Cube m → ℝ) :
+    g51_mean (fun y => ∑ i ∈ s, f i y) = ∑ i ∈ s, g51_mean (f i) := by
+  unfold g51_mean
+  rw [Finset.sum_comm, Finset.mul_sum]
+
+end Green51RobustSeparator
+
+#print axioms Green51RobustSeparator.opposite
+#print axioms Green51RobustSeparator.edge
+#print axioms Green51RobustSeparator.edgeMass
+#print axioms Green51RobustSeparator.nonneg_mass
+#print axioms Green51RobustSeparator.edge_le_one
+#print axioms Green51RobustSeparator.edge_nonneg
+#print axioms Green51RobustSeparator.slice_edges
+#print axioms Green51RobustSeparator.edge_split
+#print axioms Green51RobustSeparator.face_edge
+#print axioms Green51RobustSeparator.mean_sum
