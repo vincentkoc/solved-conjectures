@@ -45,6 +45,27 @@ COUNT_INPUTS = (
     "CunninghamClusterFixedCount",
     "CunninghamQuantitativeIsolatedClusters",
 )
+AFFINE_INPUTS = (
+    "CunninghamAffineCenterCRT",
+    "CunninghamAffineFamilyPresieve",
+    "CunninghamAffineMomentTransfer",
+    "CunninghamAffinePrimeMass",
+    "CunninghamAffinePrimeWindow",
+    "CunninghamAffineProgressionDiscrepancy",
+    "CunninghamAffineScoreTransfer",
+    "CunninghamAffineSieveAggregates",
+    "CunninghamAffineSieveCells",
+    "CunninghamAffineSieveCollisions",
+    "CunninghamAffineSieveDistribution",
+    "CunninghamAffineSieveExpansion",
+    "CunninghamAffineSieveLocalMoments",
+    "CunninghamAffineSieveModuli",
+    "CunninghamAffineSieveScore",
+    "CunninghamAffineSmoothErrors",
+    "CunninghamAffineTranslateMoments",
+    "CunninghamUnequalSlopeClusters",
+    "CunninghamUnconditionalAffinePrimeReturns",
+)
 ENDGAME = "PrimeGapsTheory.Endgame.Main"
 IMPORT = re.compile(r"^(?:(?:public|private|meta) )*import\s+([A-Za-z0-9_.]+)", re.M)
 KERNEL = """import LeanChecker
@@ -107,13 +128,16 @@ def main():
     parser.add_argument("--clusters", action="store_true", help="replay the arbitrary cluster-size theorem")
     parser.add_argument("--counts", action="store_true", help="replay the quantitative fixed-pattern theorem")
     parser.add_argument("--growing", action="store_true", help="replay growing isolation depths")
+    parser.add_argument("--affine", action="store_true", help="replay unequal-slope affine forms and prime returns")
     args = parser.parse_args()
-    clusters = args.clusters or args.counts or args.growing
+    clusters = args.clusters or args.counts or args.growing or args.affine
     inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
-    if args.counts or args.growing:
+    if args.counts or args.growing or args.affine:
         inputs += COUNT_INPUTS
     if args.growing:
         inputs += ("CunninghamGrowingIsolatedStarts", "CunninghamGrowingSeedClusters")
+    if args.affine:
+        inputs += AFFINE_INPUTS
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")

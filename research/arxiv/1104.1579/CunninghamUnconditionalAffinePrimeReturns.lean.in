@@ -1,0 +1,65 @@
+import CunninghamUnequalSlopeClusters
+import CunninghamConfinedPrimeClusters
+
+/-! Unconditional recurring prime patterns for the two Jones recurrences. -/
+
+namespace CunninghamChain.PrimeReturns
+open Finset Filter
+
+/-- The unrestricted affine-family hypothesis used in the Cunningham return
+theorems follows from the dyadic unequal-slope sieve. -/
+theorem maynard_affine_clusters : MaynardAffineClusters := by
+  classical
+  intro m
+  obtain ⟨k, _, many⟩ := AffineSieve.affine_clusters_in_dyadic_windows m
+  refine ⟨k, ?_⟩
+  intro A a c size pos dist adm X
+  obtain ⟨S, sub, num⟩ := Finset.exists_subset_card_eq size
+  let e := S.orderEmbOfFin num
+  have mem (i : Fin k) : e i ∈ A := sub (S.orderEmbOfFin_mem num i)
+  have windows := many (a ∘ e) (c ∘ e) (fun i => pos _ (mem i))
+    (fun i j hij => dist _ (mem i) _ (mem j) (fun h => hij (e.injective h)))
+    (fun p hp => by
+      obtain ⟨n, hn⟩ := adm p hp
+      exact ⟨n, fun i => hn _ (mem i)⟩)
+  obtain ⟨N, ⟨n, hn, primes⟩, large⟩ := (windows.and (eventually_ge_atTop X)).exists
+  refine ⟨n, large.trans (Finset.mem_Ioc.mp hn).1.le, ?_⟩
+  let P := univ.filter (fun i : Fin k => (a (e i)*n+c (e i)).Prime)
+  have hs : P.image e ⊆ A.filter (fun j => (a j*n+c j).Prime) := by
+    intro j hj
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hj
+    exact mem_filter.mpr ⟨mem i, (mem_filter.mp hi).2⟩
+  have card := card_le_card hs
+  rw [card_image_of_injective _ e.injective] at card
+  exact primes.le.trans card
+
+/-- Infinitely many centers realize an exact prime pattern of size at least m
+among the prescribed sites of either Jones orbit. -/
+theorem unconditional_recurring_exact_patterns (m : ℕ) :
+    ∃ K : ℕ, ∀ (first : Bool) (A : Finset ℕ) (D : ℕ), K ≤ A.card → (∀ i ∈ A, i≤D) →
+      ∃ U ⊆ A, m ≤ U.card ∧
+        {x : ℕ | 3 ≤ x ∧ ∀ i ≤ D, (orbitValue first x i).Prime ↔ i ∈ U}.Infinite :=
+  recurring_exact_patterns maynard_affine_clusters m
+
+/-- The set of spacings shared by both signs at every prescribed positive
+scale has bounded gaps. -/
+theorem unconditional_bounded_gaps_of_common_spacings (E : Finset ℕ)
+    (hpos : ∀ s ∈ E, 0<s) :
+    ∃ D : ℕ, ∀ n, ∃ d ∈ commonSpacings E, n ≤ d ∧ d ≤ n+D :=
+  bounded_gaps_of_common_spacings maynard_affine_clusters E hpos
+
+/-- Arbitrarily large clusters recur inside a reduced seed class exactly when
+cancelling the center removes the full two-part of its modulus. -/
+theorem unconditional_prime_clusters_in_class_iff (first : Bool) {w B : ℕ}
+    (hw : 0 < w) (hB : 0 < B) (hunit : (orbitValue first B 0).Coprime w) :
+    Odd (w / w.gcd B) ↔ ∀ m : ℕ, ∃ V : Finset ℕ, 0 ∈ V ∧ m < V.card ∧
+      {p : ℕ | p.Prime ∧ p ≡ orbitValue first B 0 [MOD w] ∧
+        ∀ j ∈ V, (SquarefreeSeeds.term first p j).Prime ∧
+          SquarefreeSeeds.term first p j ≡ p [MOD w]}.Infinite :=
+  ConfinedClusters.prime_clusters_in_class_iff maynard_affine_clusters first hw hB hunit
+
+#print axioms maynard_affine_clusters
+#print axioms unconditional_recurring_exact_patterns
+#print axioms unconditional_bounded_gaps_of_common_spacings
+#print axioms unconditional_prime_clusters_in_class_iff
+end CunninghamChain.PrimeReturns
