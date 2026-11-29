@@ -1,0 +1,74 @@
+import Green51NoisyCubeEdges
+import Green51ShellEditReserve
+
+/-! # Finite averages of binary indicators and rare differences -/
+
+open scoped Pointwise
+
+open Green51SeparatorNames Finset Green51PopularLayers
+namespace Green51RobustSeparator
+
+noncomputable def avg {n : ℕ} (f : 𝔽₂ n → ℝ) : ℝ := ((2:ℝ)^n)⁻¹ * ∑ x, f x
+
+theorem avg_add {n : ℕ} (f g : 𝔽₂ n → ℝ) :
+    avg (fun x => f x+g x) = avg f+avg g := by simp [avg, Finset.sum_add_distrib, mul_add]
+
+theorem avg_sub {n : ℕ} (f g : 𝔽₂ n → ℝ) :
+    avg (fun x => f x-g x) = avg f-avg g := by simp [avg, Finset.sum_sub_distrib, mul_sub]
+
+theorem avg_const {n : ℕ} (a : ℝ) : avg (fun _ : 𝔽₂ n => a) = a := by
+  simp [avg,g51_card_f2,←mul_assoc]
+
+theorem avg_scale {n : ℕ} (a : ℝ) (f : 𝔽₂ n → ℝ) :
+    avg (fun x => a*f x) = a*avg f := by simp only [avg, ←Finset.mul_sum]; ring
+
+theorem avg_mono {n : ℕ} {f g : 𝔽₂ n → ℝ} (h : ∀ x, f x ≤ g x) : avg f ≤ avg g :=
+  mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => h x) (by positivity)
+
+theorem avg_sum {n : ℕ} {ι : Type*} (s : Finset ι) (f : ι → 𝔽₂ n → ℝ) :
+    avg (fun y => ∑ i ∈ s, f i y) = ∑ i ∈ s, avg (f i) := by
+  unfold avg
+  rw [Finset.sum_comm,Finset.mul_sum]
+
+theorem avg_translate {n : ℕ} (d : 𝔽₂ n) (f : 𝔽₂ n → ℝ) :
+    avg (fun x => f (x+d)) = avg f := by
+  unfold avg
+  congr 1
+  exact Fintype.sum_equiv (Equiv.addRight d) _ _ (fun _ => rfl)
+
+theorem swap_mean {n m : ℕ} (f : 𝔽₂ n → g51_Cube m → ℝ) :
+    avg (fun x => g51_mean (f x)) = g51_mean (fun y => avg (fun x => f x y)) := by
+  unfold avg g51_mean
+  simp_rw [←Finset.mul_sum]
+  rw [Finset.sum_comm]
+  ring
+
+noncomputable def flag {n : ℕ} (A : Finset (𝔽₂ n)) (x : 𝔽₂ n) : ℝ :=
+  if x ∈ A then 1 else 0
+
+theorem pair_mean {n : ℕ} (A : Finset (𝔽₂ n)) (d : 𝔽₂ n) :
+    avg (fun x => flag A x*flag A (x+d)) =
+      ((representatives A d).card:ℝ)/(2:ℝ)^n := by
+  classical
+  have pt (x : 𝔽₂ n) : flag A x*flag A (x+d) =
+      (if x ∈ representatives A d then (1:ℝ) else 0) := by
+    by_cases hx : x ∈ A <;> by_cases hd : x+d ∈ A <;> simp [flag,representatives,add_comm d x,hx,hd]
+  simp [avg,pt,div_eq_inv_mul]
+
+theorem flag_mean {n : ℕ} (A : Finset (𝔽₂ n)) : avg (flag A) = (A.dens:ℝ) := by
+  simp [avg,flag,Finset.nnratCast_dens,g51_card_f2,div_eq_inv_mul]
+
+end Green51RobustSeparator
+
+#print axioms Green51RobustSeparator.avg
+#print axioms Green51RobustSeparator.avg_add
+#print axioms Green51RobustSeparator.avg_sub
+#print axioms Green51RobustSeparator.avg_const
+#print axioms Green51RobustSeparator.avg_scale
+#print axioms Green51RobustSeparator.avg_mono
+#print axioms Green51RobustSeparator.avg_sum
+#print axioms Green51RobustSeparator.avg_translate
+#print axioms Green51RobustSeparator.swap_mean
+#print axioms Green51RobustSeparator.flag
+#print axioms Green51RobustSeparator.pair_mean
+#print axioms Green51RobustSeparator.flag_mean
