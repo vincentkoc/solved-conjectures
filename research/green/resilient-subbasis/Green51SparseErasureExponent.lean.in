@@ -1,0 +1,23 @@
+import Green51ErasureWitnessEnvelope
+import Green51ErasureRateComparison
+
+/-! # Exact exponential cost of a sparse erasure-resistant hyperplane -/
+
+open scoped Pointwise
+
+open Filter Real Green50Downsets
+open scoped Topology
+namespace Green51SparseReliability
+
+theorem half_erasure_exponent (A : (n : ℕ) → Finset (Cube n)) (t : ℕ → ℕ)
+    (dense : ∀ᶠ n in atTop,2^n≤2*(A n).card)
+    (budget : ∀ᶠ n in atTop,8*n*(2*t n+1)≤2^n*Nat.log 16 n) :
+    Tendsto (fun n : ℕ => log (cost (A n) 1 (t n):ℝ)/n-log ((t n:ℝ)+1)/(2*n))
+      atTop (𝓝 (log 2/2)) := by
+  apply adjusted_exponent 1
+  filter_upwards [half_envelope,dense,budget] with n available density allowance
+  exact available (A n) density (t n) allowance
+
+end Green51SparseReliability
+
+#print axioms Green51SparseReliability.half_erasure_exponent
