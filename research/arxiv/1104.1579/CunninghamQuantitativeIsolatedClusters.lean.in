@@ -1,0 +1,24 @@
+import CunninghamClusterFixedCount
+
+/-! Quantitative recurrence of a fixed pattern of consecutive isolated Cunningham seeds. -/
+namespace CunninghamChain.ClusterCounts
+open Finset SeedClusters Filter
+
+/-- The exponent is chosen before the modulus. The same pattern and positive constant
+work for every finite isolation depth, on arbitrarily large dyadic intervals. -/
+theorem quantitative_isolated_cluster (m : ℕ) : ∃ E : ℕ, ∀ M : ℕ, 0<M →
+    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, 0<u ∧ u≤D ∧ M∣u) ∧
+    ∃ c : ℝ, 0<c ∧ ∀ H X : ℕ, ∃ N≥X,
+      c*N ≤ logFactor E N*((window N (fun x => realizes D H x U)).card:ℝ) := by
+  classical
+  obtain ⟨K,_,many⟩ := many_isolated_starts m
+  refine ⟨logExponent K,?_⟩
+  intro M pos
+  obtain ⟨A,D,card,bounds,adm⟩ := admissible_multiple_tuple K M pos
+  obtain ⟨c,cp,depths⟩ := many A D card.ge (fun u hu => ⟨(bounds u hu).1,(bounds u hu).2.1⟩) adm
+  obtain ⟨U,sub,size,freq⟩ := fixed_count_of_supply cp depths
+  exact ⟨D,U,size,fun u hu => bounds u (sub hu),c/(A.powerset.card:ℝ),
+    div_pos cp (by simp),freq⟩
+
+#print axioms quantitative_isolated_cluster
+end CunninghamChain.ClusterCounts

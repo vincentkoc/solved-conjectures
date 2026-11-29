@@ -33,6 +33,18 @@ CLUSTER_INPUTS = (
     "CunninghamClusterManyPrimes",
     "CunninghamUnboundedIsolatedClusters",
 )
+COUNT_INPUTS = (
+    "CunninghamClusterDivisorMoments",
+    "CunninghamClusterWeightMoments",
+    "CunninghamClusterCountingMargin",
+    "CunninghamClusterSmoothMoment",
+    "CunninghamClusterAsymptoticMargin",
+    "CunninghamClusterPrimeRichCount",
+    "CunninghamClusterMaskedCount",
+    "CunninghamClusterIsolatedCount",
+    "CunninghamClusterFixedCount",
+    "CunninghamQuantitativeIsolatedClusters",
+)
 ENDGAME = "PrimeGapsTheory.Endgame.Main"
 IMPORT = re.compile(r"^(?:(?:public|private|meta) )*import\s+([A-Za-z0-9_.]+)", re.M)
 KERNEL = """import LeanChecker
@@ -93,8 +105,12 @@ def share_definition(name, text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clusters", action="store_true", help="replay the arbitrary cluster-size theorem")
-    clusters = parser.parse_args().clusters
+    parser.add_argument("--counts", action="store_true", help="replay the quantitative fixed-pattern theorem")
+    args = parser.parse_args()
+    clusters = args.clusters or args.counts
     inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
+    if args.counts:
+        inputs += COUNT_INPUTS
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")

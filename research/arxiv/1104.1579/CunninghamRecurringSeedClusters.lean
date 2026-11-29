@@ -65,18 +65,12 @@ def isolatedSingleton (p H : ℕ) : Prop :=
   IsFirstKindChainOfLength p 1 ∧ IsSecondKindChainOfLength p 1 ∧
   ∀ j<H, ¬(firstKindTerm p (j+1)).Prime ∧ ¬(secondKindTerm p (j+1)).Prime
 
-/-- A recurrent tuple supply gives modulus-constrained consecutive isolated primes. -/
-theorem consecutive_cluster_of_supply (m M : ℕ) (modpos : 0<M)
-    (recurrent : ∃ K : ℕ, ∀ (A : Finset ℕ) (D : ℕ), K≤A.card →
-      (∀ u∈A, 0<u ∧ u≤D) → (∀ p : ℕ, p.Prime → ∃ x, ∀ u∈A, ¬p ∣ x+u) →
-      ∃ U ⊆ A, m≤U.card ∧ ∀ H X : ℕ, ∃ x≥X,
-        (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
-        ∀ u∈U, ∀ b : Bool, ∀ j<H, ¬(seedTerm b (x+u) (j+1)).Prime) :
-    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, u≤D ∧ M∣u) ∧
-      ∀ H X : ℕ, ∃ x≥X, (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
-        ∀ u∈U, isolatedSingleton (x+u) H := by
+/-- An admissible tuple of any fixed size with all offsets divisible by a prescribed modulus. -/
+theorem admissible_multiple_tuple (K M : ℕ) (modpos : 0<M) :
+    ∃ (A : Finset ℕ) (D : ℕ), A.card=K ∧
+      (∀ u∈A, 0<u ∧ u≤D ∧ M∣u) ∧
+      ∀ p : ℕ, p.Prime → ∃ x, ∀ u∈A, ¬p∣x+u := by
   classical
-  obtain ⟨K,supply⟩ := recurrent
   let L := M*K.factorial
   have lp : 0<L := Nat.mul_pos modpos K.factorial_pos
   let f (i : ℕ) := L*(i+1)
@@ -112,8 +106,24 @@ theorem consecutive_cluster_of_supply (m M : ℕ) (modpos : 0<M)
       have e := (ZMod.natCast_eq_zero_iff ..).mpr dv
       rw [Nat.cast_add,hx] at e
       exact ⟨u,hu,(eq_neg_of_add_eq_zero_left e).symm⟩
-  obtain ⟨U,sub,size,recur⟩ := supply A (L*K) card.ge (fun u hu => ⟨(spec hu).1,(spec hu).2.1⟩) adm
-  refine ⟨L*K,U,size,fun u hu => ⟨(spec (sub hu)).2.1,(spec (sub hu)).2.2⟩,?_⟩
+  exact ⟨A,L*K,card,fun _ hu => spec hu,adm⟩
+
+/-- A recurrent tuple supply gives modulus-constrained consecutive isolated primes. -/
+theorem consecutive_cluster_of_supply (m M : ℕ) (modpos : 0<M)
+    (recurrent : ∃ K : ℕ, ∀ (A : Finset ℕ) (D : ℕ), K≤A.card →
+      (∀ u∈A, 0<u ∧ u≤D) → (∀ p : ℕ, p.Prime → ∃ x, ∀ u∈A, ¬p ∣ x+u) →
+      ∃ U ⊆ A, m≤U.card ∧ ∀ H X : ℕ, ∃ x≥X,
+        (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, ∀ b : Bool, ∀ j<H, ¬(seedTerm b (x+u) (j+1)).Prime) :
+    ∃ D : ℕ, ∃ U : Finset ℕ, m≤U.card ∧ (∀ u∈U, u≤D ∧ M∣u) ∧
+      ∀ H X : ℕ, ∃ x≥X, (∀ i≤D, (x+i).Prime ↔ i∈U) ∧
+        ∀ u∈U, isolatedSingleton (x+u) H := by
+  classical
+  obtain ⟨K,supply⟩ := recurrent
+  obtain ⟨A,D,card,bounds,adm⟩ := admissible_multiple_tuple K M modpos
+  have spec {u : ℕ} (hu : u∈A) := bounds u hu
+  obtain ⟨U,sub,size,recur⟩ := supply A D card.ge (fun u hu => ⟨(spec hu).1,(spec hu).2.1⟩) adm
+  refine ⟨D,U,size,fun u hu => ⟨(spec (sub hu)).2.1,(spec (sub hu)).2.2⟩,?_⟩
   intro H X
   obtain ⟨x,hx,sites,clear⟩ := recur (H+1) X
   refine ⟨x,hx,sites,?_⟩
