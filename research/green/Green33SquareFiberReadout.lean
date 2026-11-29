@@ -47,9 +47,57 @@ theorem real_readout (A:Finset G) (c:G) (stable:reflectedPart A c=A)
   rw [data] at err
   convert err using 1 <;> push_cast <;> ring
 
-/-- Each bounded-deficit witness of square size at a fixed odd prime
-divisor gives an approximation at the same nonzero fiber in that prime
-quotient, uniformly over the original finite abelian groups. -/
+/-- For a witness size within D of a v², a fixed odd prime divisor gives a
+Fourier approximation with error Oₚ((H+D+1)/v), uniform in all witnesses.
+The threshold on v is linear in the two error parameters. -/
+theorem class_tube_readout (a:ℕ) (ap:0 < a) {p:ℕ} (prime:p.Prime) (odd:Odd p) :
+    let pn:ℕ+:=⟨p,prime.pos⟩
+    let half:=cyclic_half pn odd
+    let J:=Fintype.card (Freq (ZMod pn))
+    ∃ C:ℕ,∀ H D v k:ℕ,C*(H+D+1) ≤ v → k≤a*v^2+D → a*v^2≤k+D → Green33AbelianDefect.occursAt H p k →
+      ∃ S:Finset (Freq (ZMod pn)),nearInteger ((Real.sqrt (a:ℝ):ℂ)*mask (pattern S) 1) (mask (offset half S) 1)
+        ((J:ℝ)*(((H:ℝ)+D+6)/2)) v := by
+  let pn:ℕ+:=⟨p,prime.pos⟩
+  obtain ⟨R,cut⟩:=Green33AbelianDefect.reflection_uniform
+  refine ⟨R+7,?_⟩
+  intro H D v k large upper lower ⟨q,ex,dv⟩
+  have hr:R+D≤v ∧ 4*H+1+D≤v:=by constructor <;> nlinarith only [large,Nat.zero_le (R*H),Nat.zero_le (R*D)]
+  have enough:H+D+6≤v:=by nlinarith only [large,Nat.zero_le (R*H),Nat.zero_le (R*D)]
+  obtain ⟨G,g,f,d,A,full,size,order,budget⟩:=ex
+  have vp:1 ≤ v:=by omega
+  have v2:v ≤ v^2:=by simpa [pow_two] using Nat.mul_le_mul_left v vp
+  have vk:v^2 ≤ a*v^2:=by simpa using Nat.mul_le_mul_right (v^2) ap
+  obtain ⟨c,stable⟩:=cut H G A (by rw [size];apply max_le <;> omega) full (by rwa [size,order])
+  obtain ⟨π,onto⟩:=Green33AbelianDefect.prime_quotient G prime (order ▸ dv)
+  have lo:(H:ℝ)+D+4+2 ≤ v := by exact_mod_cast (show H+D+4+2 ≤ v by omega)
+  let s:=Real.sqrt (a:ℝ)*(v:ℝ)
+  have ar:1 ≤ Real.sqrt (a:ℝ):=Real.one_le_sqrt.mpr (by exact_mod_cast ap)
+  have vs:(v:ℝ) ≤ s:=by simpa [s] using mul_le_mul_of_nonneg_right ar (Nat.cast_nonneg (α:=ℝ) v)
+  have ss:s^2=(a:ℝ)*v^2:=by dsimp [s];rw [mul_pow,Real.sq_sqrt (Nat.cast_nonneg _)]
+  have di:|(A.card:ℝ)-s^2|≤D:=by
+    rw [ss,size]
+    have u:(k:ℝ)≤(a:ℝ)*v^2+D:=by exact_mod_cast upper
+    have l:(a:ℝ)*v^2≤k+D:=by exact_mod_cast lower
+    exact abs_le.mpr ⟨by linarith,by linarith⟩
+  have mass:(A.card:ℝ)^2-2*Fintype.card G+4*(univ\(A+A)).card+4+|(A.card:ℝ)-s^2| ≤ H+D+4 := by
+    rw [full,sdiff_self,bot_eq_empty,card_empty,Nat.cast_zero,mul_zero,add_zero]
+    have bg:(A.card:ℝ)^2≤2*Fintype.card G+H:=by rw [size,order];exact_mod_cast budget
+    linarith only [bg,di]
+  have non:1 < Fintype.card (ZMod pn):=by rw [ZMod.card];exact prime.one_lt
+  obtain ⟨S,all⟩:=real_readout (K:=ZMod pn) A c stable π onto (cyclic_half pn odd) non s (H+D+4)
+    (by positivity) (lo.trans vs) mass
+  obtain ⟨z,hz⟩:=all 1
+  refine ⟨S,z,?_⟩
+  let J:ℝ:=Fintype.card (Freq (ZMod pn))
+  change ‖(z:ℂ)-s*mask (pattern S) 1-mask (offset (cyclic_half pn odd) S) 1‖ ≤ J*((H+D+4+2)/2)/s at hz
+  have hr:J*((H+D+4+2)/2)/s ≤ J*((H+D+6)/2)/v := by
+    rw [show (H:ℝ)+D+4+2=H+D+6 by ring]
+    apply div_le_div_of_nonneg_left (by dsimp [J];positivity) (by exact_mod_cast vp) vs
+  have id:((v:ℕ):ℂ)*((Real.sqrt (a:ℝ):ℂ)*mask (pattern S) 1)=(s:ℂ)*mask (pattern S) 1 := by
+    dsimp [s];push_cast;ring
+  rw [id]
+  exact hz.trans hr
+
 theorem class_readout (H a:ℕ) (ap:0 < a) {p:ℕ} (prime:p.Prime) (odd:Odd p) :
     let pn:ℕ+:=⟨p,prime.pos⟩
     let half:=cyclic_half pn odd
@@ -57,41 +105,11 @@ theorem class_readout (H a:ℕ) (ap:0 < a) {p:ℕ} (prime:p.Prime) (odd:Odd p) :
     ∃ L:ℕ,∀ v:ℕ,L ≤ v → Green33AbelianDefect.occursAt H p (a*v^2) →
       ∃ S:Finset (Freq (ZMod pn)),nearInteger ((Real.sqrt (a:ℝ):ℂ)*mask (pattern S) 1) (mask (offset half S) 1)
         ((J:ℝ)*(((H:ℝ)+6)/2)) v := by
-  let pn:ℕ+:=⟨p,prime.pos⟩
-  obtain ⟨R,cut⟩:=Green33AbelianDefect.reflection_cutoff H
-  refine ⟨max (R+1) (H+6),?_⟩
-  intro v large ⟨q,ex,dv⟩
-  obtain ⟨G,g,f,d,A,full,size,order,budget⟩:=ex
-  have vp:1 ≤ v:=by omega
-  have v2:v ≤ v^2:=by simpa [pow_two] using Nat.mul_le_mul_left v vp
-  have vk:v^2 ≤ a*v^2:=by simpa using Nat.mul_le_mul_right (v^2) ap
-  obtain ⟨c,stable⟩:=cut G A (by omega) full (by rwa [size,order])
-  obtain ⟨π,onto⟩:=Green33AbelianDefect.prime_quotient G prime (order ▸ dv)
-  have lo:(H:ℝ)+4+2 ≤ v := by exact_mod_cast (show H+4+2 ≤ v by omega)
-  let s:=Real.sqrt (a:ℝ)*(v:ℝ)
-  have ar:1 ≤ Real.sqrt (a:ℝ):=Real.one_le_sqrt.mpr (by exact_mod_cast ap)
-  have vs:(v:ℝ) ≤ s:=by simpa [s] using mul_le_mul_of_nonneg_right ar (Nat.cast_nonneg (α:=ℝ) v)
-  have ss:s^2=A.card := by rw [size,Nat.cast_mul,Nat.cast_pow];dsimp [s];rw [mul_pow,Real.sq_sqrt (Nat.cast_nonneg _)]
-  have mass:(A.card:ℝ)^2-2*Fintype.card G+4*(univ\(A+A)).card+4+|(A.card:ℝ)-s^2| ≤ H+4 := by
-    rw [ss,sub_self,abs_zero,add_zero,full,sdiff_self,bot_eq_empty,card_empty]
-    have bg:((a:ℝ)*(v:ℝ)^2)^2 ≤ 2*q+H:=by exact_mod_cast budget
-    rw [size,order,Nat.cast_mul,Nat.cast_pow,Nat.cast_zero,mul_zero,add_zero]
-    linarith only [bg]
-  have non:1 < Fintype.card (ZMod pn):=by rw [ZMod.card];exact prime.one_lt
-  obtain ⟨S,all⟩:=real_readout (K:=ZMod pn) A c stable π onto (cyclic_half pn odd) non s (H+4)
-    (by positivity) (lo.trans vs) mass
-  obtain ⟨z,hz⟩:=all 1
-  refine ⟨S,z,?_⟩
-  let J:ℝ:=Fintype.card (Freq (ZMod pn))
-  change ‖(z:ℂ)-s*mask (pattern S) 1-mask (offset (cyclic_half pn odd) S) 1‖ ≤ J*((H+4+2)/2)/s at hz
-  have hr:J*((H+4+2)/2)/s ≤ J*((H+6)/2)/v := by
-    rw [show (H:ℝ)+4+2=H+6 by ring]
-    apply div_le_div_of_nonneg_left (by dsimp [J];positivity) (by exact_mod_cast vp) vs
-  have id:((v:ℕ):ℂ)*((Real.sqrt (a:ℝ):ℂ)*mask (pattern S) 1)=(s:ℂ)*mask (pattern S) 1 := by
-    dsimp [s];push_cast;ring
-  rw [id]
-  exact hz.trans hr
+  obtain ⟨C,readout⟩:=class_tube_readout a ap prime odd
+  refine ⟨C*(H+1),fun v high ex=>?_⟩
+  simpa using readout H 0 v (a*v^2) (by simpa using high) (by omega) (by omega) ex
 
 #print axioms real_readout
+#print axioms class_tube_readout
 #print axioms class_readout
 end Green33SquareRootSieve
