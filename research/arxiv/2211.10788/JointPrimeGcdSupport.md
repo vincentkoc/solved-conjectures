@@ -4,7 +4,7 @@ Let $U_n=F_n+L_{n+1}=2F_n+F_{n+2}$. For a finite set $F$ of quadruples $(c,r,d,k
 $$
 \gcd(p+c,U_{r+d(p+c)})=k,\qquad (c,r,d,k)\in F.
 $$
-The ordinary count of these primes through $x$, divided by $\pi(x)$, converges. Its limit is positive exactly when one reduced residue satisfies the finite test below. The same condition is equivalent to infinitely many simultaneous prime witnesses. Conditions involving the same value or the same shift are allowed. [Unconditional theorems](HosoyaOrdinaryJointPrimeSupport.lean.in) · [Single-test theorem](JointPrimeGcdSupport.md)
+The ordinary count of these primes through $x$, divided by $\pi(x)$, converges. Its limit is positive exactly when one reduced residue satisfies the finite test below. The same condition is equivalent to infinitely many simultaneous prime witnesses. Conditions involving the same value or the same shift are allowed. [Unconditional theorems](HosoyaOrdinaryJointPrimeSupport.lean.in) · [Single-test theorem](ShiftedPrimeGcdSupport.md)
 
 ## The common modulus
 
