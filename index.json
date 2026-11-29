@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-7628",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1",
+      "label": "Erdos338 triangular",
+      "problem_url": "https://lefttosolve.com/p/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/7628",
+      "pr_number": 7628,
+      "date": "2026-11-28",
+      "date_utc": "2026-11-28T14:44:05Z",
+      "files": [
+        "proofs/open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Erdős 338 triangular step: the cube of Gauss's ψ product counts representations as a sum of three triangular numbers.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-28055",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -9,11 +28,11 @@
       "label": "Erdős 78 R1.H3 unary padding",
       "problem_url": "https://lefttosolve.com/p/Erdos78.erdos_78.R1.H3",
       "kind": "proof",
-      "status": "open",
+      "status": "merged",
       "pr": "https://github.com/lefttosolve2/open-math-agents/pull/28055",
       "pr_number": 28055,
       "date": "2026-11-28",
-      "date_utc": "2026-11-28T11:30:19Z",
+      "date_utc": "2026-11-28T14:12:42Z",
       "files": [
         "proofs/Erdos78.erdos_78.R1.H3.lean"
       ],
@@ -164,25 +183,6 @@
       "notes": "FGY Theorem 3.12 formalization. Closed after Deldor14 solved Green3 outright.",
       "ai_assistance": true,
       "superseded_by": "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/5869"
-    },
-    {
-      "id": "oma-7628",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/GuillaumeBAUD-coder/open-math-agents",
-      "problem": "Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1",
-      "label": "Erdos338 triangular",
-      "problem_url": "https://lefttosolve.com/p/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7628",
-      "pr_number": 7628,
-      "date": "2026-11-27",
-      "date_utc": "2026-11-27T14:56:45Z",
-      "files": [
-        "proofs/open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean"
-      ],
-      "notes": "Erdős 338 triangular step: the cube of Gauss's ψ product counts representations as a sum of three triangular numbers.",
-      "ai_assistance": true
     },
     {
       "id": "oma-5722",
