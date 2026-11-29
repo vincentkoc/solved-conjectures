@@ -1,0 +1,84 @@
+import CunninghamJonesDescentSquareclasses
+
+/-! The scalar classes of −1 and 3 have independent norms. -/
+namespace CunninghamChain.JonesCubicDescent
+open WeierstrassCurve.Affine NumberField IsDedekindDomain JonesCubicCurve
+open scoped Classical
+noncomputable section
+
+private def three : ℚˣ := Units.mk0 3 (by norm_num)
+private def threeA : curve.Aˣ := Units.map (algebraMap ℚ curve.A).toMonoidHom three
+private abbrev sc (u : ℚˣ) : Units.modPow ℚ 2 := QuotientGroup.mk u
+
+private theorem three_mem : (QuotientGroup.mk threeA : curve.M) ∈ ambient := by
+  apply (curve.mem_selmerGroupA_unit_iff _ _ _).mpr
+  intro p w hw
+  let u := Units.map (AdjoinRoot.projFactor curve.f_ne_zero curve.squarefree_f p).toMonoidHom threeA
+  have uval : (u : AdjoinRoot (p : Polynomial ℚ)) = 3 := by
+    change (AdjoinRoot.projFactor curve.f_ne_zero curve.squarefree_f p) (algebraMap ℚ curve.A 3) = 3
+    rw [map_ofNat, map_ofNat]
+  have unit : w.valuationOfNeZero u = 1 := by
+    apply (w.valuationOfNeZero_eq_iff u 1).mpr
+    rw [uval, WithZero.coe_one]
+    simpa only [map_ofNat] using
+      (w.valuation_eq_one_iff_notMem (K := AdjoinRoot (p : Polynomial ℚ)) (r := 3)).mpr
+        (fun h => hw ((above_iff p w).mpr h))
+  change (2 : ℤ) ∣ Multiplicative.toAdd (w.valuationOfNeZero u)
+  rw [unit]
+  exact dvd_zero _
+
+private theorem norm_three : curve.normM (QuotientGroup.mk threeA) = sc three := by
+  rw [normM, Units.modPow.map_mk]
+  have cube : Units.map (Algebra.norm ℚ) threeA = three ^ 3 := by
+    apply Units.ext
+    change Algebra.norm ℚ (algebraMap ℚ curve.A (three : ℚ)) = (three : ℚ)^3
+    rw [Algebra.norm_algebraMap, curve.finrank_A]
+  rw [cube, QuotientGroup.mk_pow, pow_succ, Units.modPow.pow_eq_one, one_mul]
+
+private theorem four_le {H : Type*} [CommGroup H] [Finite H] (s t : H)
+    (ss : s^2=1) (s1 : s≠1) (t1 : t≠1) (st1 : s*t≠1) : 4 ≤ Nat.card H := by
+  classical
+  have st : s≠t := fun e => st1 (by rw [←e, ←sq, ss])
+  have a : s≠s*t := fun e => t1 (by simpa using (mul_left_cancel (show s*t=s*1 by simpa using e.symm)))
+  have b : t≠s*t := fun e => s1 (by simpa using (mul_right_cancel (show s*t=1*t by simpa using e.symm)))
+  let := Fintype.ofFinite H
+  have c : ({1,s,t,s*t} : Finset H).card = 4 := by simp [Ne.symm s1,Ne.symm t1,Ne.symm st1,st,a,b]
+  rw [←c, Nat.card_eq_fintype_card]
+  exact Finset.card_le_univ _
+
+theorem norm_kernel_card : Nat.card (ambient ⊓ curve.normM.ker : Subgroup curve.M) ≤ 2 := by
+  let := ambient_finite
+  let φ := curve.normM.comp ambient.subtype
+  let : Finite φ.range := Finite.of_surjective _ φ.rangeRestrict_surjective
+  let s := φ.rangeRestrict ⟨QuotientGroup.mk (-1 : curve.Aˣ), curve.neg_one_mem_selmerGroupA _ _⟩
+  let t := φ.rangeRestrict ⟨QuotientGroup.mk threeA, three_mem⟩
+  have hs : (s : Units.modPow ℚ 2) = sc (-1) := curve.normM_neg_one
+  have ht : (t : Units.modPow ℚ 2) = sc three := norm_three
+  have four : 4 ≤ Nat.card φ.range := by
+    apply four_le s t
+    · apply Subtype.ext
+      exact Units.modPow.pow_eq_one _
+    · intro eq
+      have e := congrArg Subtype.val eq
+      rw [hs] at e
+      exact (by norm_num : ¬ IsSquare (-1 : ℚ))
+        (Units.modPow.mk_eq_one_iff_isSquare.mp e)
+    · intro eq
+      have e := congrArg Subtype.val eq
+      rw [ht] at e
+      exact (by norm_num : ¬ IsSquare (3 : ℚ))
+        (Units.modPow.mk_eq_one_iff_isSquare.mp e)
+    · intro eq
+      have e : (s : Units.modPow ℚ 2) * (t : Units.modPow ℚ 2) = 1 := congrArg Subtype.val eq
+      rw [hs,ht,show sc (-1) * sc three = sc ((-1) * three) from rfl] at e
+      apply (by norm_num : ¬ IsSquare (-3 : ℚ))
+      simpa [three] using (Units.modPow.mk_eq_one_iff_isSquare.mp e)
+  have ker : Nat.card φ.ker = Nat.card (ambient ⊓ curve.normM.ker : Subgroup curve.M) :=
+    Nat.card_congr ⟨fun a => ⟨a.1,a.1.2,a.2⟩,fun a => ⟨⟨a.1,a.2.1⟩,a.2.2⟩,fun _ => rfl,fun _ => rfl⟩
+  have bound := (Nat.mul_le_mul_left (Nat.card φ.ker) four).trans_eq φ.card_ker_mul_card_range
+  have h := bound.trans ambient_card
+  omega
+
+#print axioms norm_kernel_card
+end
+end CunninghamChain.JonesCubicDescent

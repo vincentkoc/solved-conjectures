@@ -1,0 +1,25 @@
+import CunninghamMaynardMaskedPairs
+import CunninghamMaynardScaledTuple
+import CunninghamPrimeSeedGapWitness
+
+/-! Bounded gaps between primes whose two Cunningham orbits are isolated. -/
+namespace CunninghamChain.PrimeSeedPresieve
+open Finset SeedClusters
+
+/-- For every positive modulus one gap, at most 600 times that modulus and
+divisible by it, recurs at all finite isolation depths between consecutive primes. -/
+theorem unconditional_consecutive_gap (M : ℕ) (pos : 0<M) :
+    ∃ g : ℕ, 0<g ∧ g≤600*M ∧ M∣g ∧ ∀ H : ℕ,
+      {p : ℕ | isolatedSingleton p H ∧ isolatedSingleton (p+g) H ∧
+        ∀ i : ℕ, (0 < i) → (i < g) → ¬(p+i).Prime}.Infinite := by
+  apply recurrent_gap_of_depths
+  intro H X
+  have admissible := sites_admissible pos
+  apply bounded_gap_at_depth (L:=M) (site M) admissible.1 _ (seed_admissible pos) _ H X
+  · intro i
+    obtain ⟨lo,hi,div⟩ := site_bounds M i
+    exact ⟨pos.trans_le lo,lo,by omega,div⟩
+  · exact masked_prime_pair (site M) admissible
+
+#print axioms unconditional_consecutive_gap
+end CunninghamChain.PrimeSeedPresieve
