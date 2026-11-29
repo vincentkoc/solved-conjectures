@@ -1,0 +1,45 @@
+import PrimeGapsTheory.Sieve.S2m.CRT
+import Mathlib.Tactic
+
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps
+noncomputable section
+
+/-- The prime represented by an affine form on a single class runs over exactly
+one reduced-scale progression, with both the window and modulus multiplied by the slope. -/
+theorem affine_window {a : ℕ} (ha : 0 < a) (c r : ℤ) (q N : ℕ) :
+    (∑ n ∈ (window N).filter (fun n => n ≡ r [ZMOD (q:ℤ)]), chiP ((a:ℤ)*n+c)) =
+      piShift (a*N) (a*q) ((a:ℤ)*r+c) c := by
+  have az : (0:ℤ)<a := by exact_mod_cast ha
+  have lift (p : ℤ) (h : p ≡ (a:ℤ)*r+c [ZMOD ((a*q:ℕ):ℤ)]) :
+      ∃ n : ℤ, n ≡ r [ZMOD (q:ℤ)] ∧ p = (a:ℤ)*n+c := by
+    obtain ⟨t,ht⟩ := Int.modEq_iff_dvd.mp h
+    push_cast at ht
+    refine ⟨r-q*t,Int.modEq_iff_dvd.mpr ⟨t,by ring⟩,?_⟩
+    linear_combination -ht
+  unfold piShift window
+  apply Finset.sum_nbij' (i:=fun n : ℤ => a*n+c) (j:=fun p : ℤ => (p-c)/a)
+  · intro n hn
+    simp only [mem_filter,mem_Ioc] at hn ⊢
+    push_cast
+    refine ⟨⟨by nlinarith only [mul_lt_mul_of_pos_left hn.1.1 az],
+      by nlinarith only [mul_le_mul_of_nonneg_left hn.1.2 az.le]⟩,?_⟩
+    exact hn.2.mul_left'.add_right c
+  · intro p hp
+    simp only [mem_filter,mem_Ioc] at hp ⊢
+    obtain ⟨n,hn,rfl⟩ := lift p hp.2
+    simp only [add_sub_cancel_right,Int.mul_ediv_cancel_left _ az.ne']
+    push_cast at hp
+    exact ⟨⟨lt_of_mul_lt_mul_left (by linarith only [hp.1.1]) az.le,
+      (mul_le_mul_iff_right₀ az).mp (by nlinarith only [hp.1.2])⟩,hn⟩
+  · intro n _
+    simp only [add_sub_cancel_right,Int.mul_ediv_cancel_left _ az.ne']
+  · intro p hp
+    obtain ⟨n,_,rfl⟩ := lift p (mem_filter.mp hp).2
+    simp only [add_sub_cancel_right,Int.mul_ediv_cancel_left _ az.ne']
+  · intro n _
+    rfl
+
+#print axioms affine_window
+end
+end CunninghamChain.AffineSieve

@@ -1,0 +1,65 @@
+import CunninghamAffineSieveCollisions
+
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps
+noncomputable section
+
+abbrev coprimePair {k : ℕ} (d e : Fin k → ℕ) :=
+  Pairwise fun i j => ((d i).lcm (e i)).Coprime ((d j).lcm (e j))
+
+abbrev sites {k : ℕ} (a c : Fin k → ℕ) (W v N : ℕ) (d e : Fin k → ℕ) :=
+  cell (fun i => (a i:ℤ)) (fun i => (c i:ℤ)) W v N d e
+
+private theorem mod_pos {k R W : ℕ} {l : (Fin k → ℕ) →₀ ℝ} (wp : 0<W)
+    (supp : l.HasPermissibleSupport R W) {d e : Fin k → ℕ} (hd : l d≠0) (he : l e≠0) :
+    0<qMod W d e := by
+  apply lem_qMod_pos W d e wp <;>
+    exact fun i => Nat.pos_of_ne_zero (Finset.squarefree_of_mem_permissibleSupport
+      (supp (Finsupp.mem_support_iff.mpr (by assumption))) i).ne_zero
+
+open Classical in
+theorem prepared_card_bound {k R W v N : ℕ} {a c : Fin k → ℕ} (prep : Prepared a c W v)
+    (wp : 0<W) {l : (Fin k → ℕ) →₀ ℝ} (supp : l.HasPermissibleSupport R W) {d e : Fin k → ℕ}
+    (hd : l d≠0) (he : l e≠0) :
+    |((sites a c W v N d e).card:ℝ)-(if coprimePair d e then N/(qMod W d e:ℝ) else 0)|≤1 := by
+  have cw := lcm_coprime_presieve supp hd he
+  split_ifs with cp
+  · exact cell_card _ _ _ d e (mod_pos wp supp hd he)
+      (fun i => int_unit_of_cover (cw i) (by simpa using prep.slope i)) cw cp
+  · have empty : sites a c W v N d e = ∅ :=
+      eq_empty_iff_forall_notMem.mpr (fun n hn => cp (pairwise_of_cell prep cw hn))
+    simp [empty]
+
+open Classical in
+theorem prepared_prime_bound {k R W v N : ℕ} {a c : Fin k → ℕ} (prep : Prepared a c W v)
+    (wp : 0<W) (small : R≤N) {l : (Fin k → ℕ) →₀ ℝ} (supp : l.HasPermissibleSupport R W)
+    {d e : Fin k → ℕ} (hd : l d≠0) (he : l e≠0) (m : Fin k) :
+    let q := qMod W d e
+    |(∑ n ∈ sites a c W v N d e, chiP ((a m:ℤ)*n+c m)) -
+      (if coprimePair d e ∧ d m=1 ∧ e m=1 then
+        (Nat.primeCountingIoc (a m*N) (2*(a m*N)):ℝ)/((a m:ℝ)*q.totient) else 0)| ≤
+      (1+2*(c m:ℝ))*Nat.primeCountingIocError (a m*N) (2*(a m*N)) (a m*q) := by
+  have cw := lcm_coprime_presieve supp hd he
+  dsimp only
+  split_ifs with ok
+  · obtain ⟨cp,pd,pe⟩ := ok
+    have cv (i : Fin k) : IsCoprime (a i:ℤ) ((d i).lcm (e i):ℤ) :=
+      int_unit_of_cover (cw i) (by simpa using prep.slope i)
+    have unit {x y : ℕ} (h : x.Coprime y) : IsCoprime (x:ℤ) (y:ℤ) := by
+      rw [Int.isCoprime_iff_gcd_eq_one]; simpa [Int.gcd] using h
+    have bound := (cell_counts a c m (N:=N) v d e (mod_pos wp supp hd he) cv cw cp
+      (by simp [pd,pe]) (prep.positive m) (unit (prep.primitive m))
+      (by simpa using unit (prep.avoids m))
+      (fun i ne => int_unit_of_cover (cw i) (prep.separated m i ne.symm)) (prep.slope m)).2
+    simpa [abs_of_nonneg (Nat.cast_nonneg (c m): (0:ℝ)≤_)] using bound
+  · have zero : (∑ n ∈ sites a c W v N d e, chiP ((a m:ℤ)*n+c m))=0 := by
+      apply sum_eq_zero
+      intro n hn
+      by_contra pp
+      exact ok ⟨pairwise_of_cell prep cw hn,prime_coordinate_one prep.positive small supp hd he m hn pp⟩
+    rw [zero,sub_zero,abs_zero]
+    exact mul_nonneg (by positivity) (Nat.primeCountingIocError_nonneg ..)
+
+#print axioms prepared_prime_bound
+end
+end CunninghamChain.AffineSieve

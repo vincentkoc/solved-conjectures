@@ -1,0 +1,99 @@
+import CunninghamAffineSieveLocalMoments
+import CunninghamAffineSieveDistribution
+
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps MaynardS2Error
+noncomputable section
+
+def moment {k : ℕ} (a c : Fin k → ℕ) (W v N : ℕ) (l : (Fin k → ℕ) →₀ ℝ) (g : ℤ→ℝ) : ℝ :=
+  ∑ n ∈ (window N).filter (fun n => n ≡ (v:ℤ) [ZMOD (W:ℤ)]),
+    AffineSieve.weight (fun i => (a i:ℤ)) (fun i => (c i:ℤ)) l n*g n
+
+def bilinear {k : ℕ} (l : (Fin k → ℕ) →₀ ℝ) (f : (Fin k → ℕ) → (Fin k → ℕ) → ℝ) : ℝ :=
+  ∑ d ∈ l.support, ∑ e ∈ l.support, l d*l e*f d e
+
+open Classical in
+def totalKernel {k : ℕ} (W N : ℕ) (d e : Fin k → ℕ) : ℝ :=
+  if coprimePair d e then N/(qMod W d e:ℝ) else 0
+
+open Classical in
+def primeKernel {k : ℕ} (W : ℕ) (m : Fin k) (d e : Fin k → ℕ) : ℝ :=
+  if coprimePair d e ∧ d m=1 ∧ e m=1 then ((qMod W d e).totient:ℝ)⁻¹ else 0
+
+theorem bilinear_sub_le {k : ℕ} (l : (Fin k → ℕ) →₀ ℝ) (f g E : (Fin k → ℕ) → (Fin k → ℕ) → ℝ)
+    (bound : ∀ d ∈ l.support, ∀ e ∈ l.support, |f d e-g d e|≤E d e) :
+    |bilinear l f-bilinear l g| ≤ ∑ d ∈ l.support, ∑ e ∈ l.support, |l d| * |l e| * E d e := by
+  unfold bilinear
+  simp_rw [←sum_sub_distrib,←mul_sub]
+  refine (abs_sum_le_sum_abs ..).trans (sum_le_sum fun d _ => ?_)
+  refine (abs_sum_le_sum_abs ..).trans (sum_le_sum fun e _ => ?_)
+  rw [abs_mul,abs_mul]
+  exact mul_le_mul_of_nonneg_left (bound d (by assumption) e (by assumption)) (by positivity)
+
+private theorem window_nat (T Q : ℕ) : windowError (T:ℝ) Q =
+    Nat.primeCountingIocError T (2*T) Q := by
+  unfold windowError
+  rw [show (2:ℝ)*T=((2*T:ℕ):ℝ) by push_cast; rfl,Nat.floor_natCast,Nat.floor_natCast]
+
+theorem all_errors {k : ℕ} (l : (Fin k → ℕ) →₀ ℝ) (X : ℝ) (W : ℕ) :
+    (∑ d ∈ l.support, ∑ e ∈ l.support, |l d| * |l e| * windowError X (qMod W d e)) =
+      gatedErrorContribution X W l (fun _ _ => True) := by
+  classical
+  unfold gatedErrorContribution
+  rw [tsum_eq_sum (s:=l.support) (fun d hd => by
+    rw [Finsupp.notMem_support_iff.mp hd]; simp)]
+  apply sum_congr rfl
+  intro d hd
+  rw [tsum_eq_sum (s:=l.support) (fun e he => by rw [Finsupp.notMem_support_iff.mp he]; simp)]
+  exact sum_congr rfl (fun e he => by simp [Finsupp.mem_support_iff.mp hd,Finsupp.mem_support_iff.mp he])
+
+theorem total_error {k R W v N : ℕ} {a c : Fin k → ℕ} (prep : Prepared a c W v)
+    (wp : 0<W) {l : (Fin k → ℕ) →₀ ℝ} (supp : l.HasPermissibleSupport R W) :
+    |moment a c W v N l (fun _ => 1)-bilinear l (totalKernel W N)| ≤
+      gatedErrorContribution N W l (fun _ _ => True) := by
+  rw [moment,moment_expansion,←all_errors]
+  apply bilinear_sub_le
+  intro d hd e he
+  have b := prepared_card_bound (N:=N) prep wp supp (Finsupp.mem_support_iff.mp hd) (Finsupp.mem_support_iff.mp he)
+  have one := Nat.one_le_primeCountingIocError N (2*N) (qMod W d e)
+  simpa [sites,totalKernel,window_nat] using b.trans one
+
+theorem prime_error {k R W v N : ℕ} {a c : Fin k → ℕ} (prep : Prepared a c W v)
+    (wp : 0<W) (small : R≤N) {l : (Fin k → ℕ) →₀ ℝ} (supp : l.HasPermissibleSupport R W) (m : Fin k) :
+    let T := a m*N
+    |moment a c W v N l (fun n => chiP ((a m:ℤ)*n+c m)) -
+      ((Nat.primeCountingIoc T (2*T):ℝ)/(a m:ℝ))*bilinear l (primeKernel W m)| ≤
+      (1+2*(c m:ℝ))*gatedErrorContribution T (a m*W) l (fun _ _ => True) := by
+  classical
+  let b : ℝ := (Nat.primeCountingIoc (a m*N) (2*(a m*N)):ℝ)/(a m:ℝ)
+  let h := fun d e => ∑ n ∈ sites a c W v N d e, chiP ((a m:ℤ)*n+c m)
+  let E := fun (d e : Fin k → ℕ) => windowError (a m*N:ℕ) (qMod (a m*W) d e)
+  have lin : bilinear l (fun d e => b*primeKernel W m d e) = b*bilinear l (primeKernel W m) := by
+    unfold bilinear; simp_rw [mul_sum]
+    exact sum_congr rfl (fun _ _ => sum_congr rfl (fun _ _ => by ring))
+  have bd := bilinear_sub_le l h (fun d e => b*primeKernel W m d e)
+    (fun d e => (1+2*(c m:ℝ))*E d e) (by
+      intro d hd e he
+      have B := prepared_prime_bound prep wp small supp (Finsupp.mem_support_iff.mp hd)
+        (Finsupp.mem_support_iff.mp he) m (N:=N)
+      dsimp only at B
+      have modEqn : qMod (a m*W) d e = a m*qMod W d e := by unfold qMod; ring
+      have win : windowError (a m*N:ℕ) (qMod (a m*W) d e) =
+          Nat.primeCountingIocError (a m*N) (2*(a m*N)) (a m*qMod W d e) := by
+        rw [window_nat,modEqn]
+      dsimp only [h,E]
+      rw [win]
+      by_cases ok : coprimePair d e ∧ d m=1 ∧ e m=1
+      · simpa [primeKernel,ok,b,div_eq_mul_inv,mul_assoc,mul_left_comm,mul_comm] using B
+      · simpa [primeKernel,ok] using B)
+  rw [lin] at bd
+  dsimp only
+  rw [moment,moment_expansion,←all_errors]
+  refine bd.trans_eq ?_
+  simp_rw [mul_sum]
+  exact sum_congr rfl (fun _ _ => sum_congr rfl (fun _ _ => by dsimp [E]; ring))
+
+#print axioms total_error
+#print axioms prime_error
+end
+end CunninghamChain.AffineSieve

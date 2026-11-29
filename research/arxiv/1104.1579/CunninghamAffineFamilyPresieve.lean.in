@@ -1,0 +1,62 @@
+import CunninghamAffineSieveModuli
+import Mathlib.Data.Nat.ChineseRemainder
+
+namespace CunninghamChain.AffineSieve
+open Filter Finset
+
+def determinant {k : ℕ} (a c : Fin k → ℕ) (i j : Fin k) : ℤ :=
+  (a i:ℤ)*c j-(a j:ℤ)*c i
+
+/-- The fixed bad primes lie in the pre-sieve, and its chosen class avoids
+all affine roots. -/
+structure Prepared {k : ℕ} (a c : Fin k → ℕ) (W v : ℕ) : Prop where
+  positive : ∀ i, 0<a i
+  primitive : ∀ i, (c i).Coprime (a i)
+  slope : ∀ i p, p.Prime → p ∣ a i → p ∣ W
+  separated : ∀ i j, i≠j → ∀ p, p.Prime → p ∣ (determinant a c i j).natAbs → p ∣ W
+  avoids : ∀ i, (a i*v+c i).Coprime W
+
+private theorem presieve {k W : ℕ} (wp : 0<W) (a c : Fin k → ℕ)
+    (adm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ i, ¬p ∣ a i*n+c i) :
+    ∃ v : ℕ, ∀ i, (a i*v+c i).Coprime W := by
+  classical
+  let P := W.primeFactors
+  have exists_class (p : ℕ) : ∃ n : ℕ, p.Prime → ∀ i, ¬p ∣ a i*n+c i := by
+    by_cases hp : p.Prime
+    · obtain ⟨n,hn⟩ := adm p hp
+      exact ⟨n,fun _ => hn⟩
+    · exact ⟨0,fun h => (hp h).elim⟩
+  choose b hb using exists_class
+  have cop : Set.Pairwise (↑P) (Function.onFun Nat.Coprime id) := by
+    intro p hp q hq ne
+    exact (Nat.coprime_primes (Nat.prime_of_mem_primeFactors hp) (Nat.prime_of_mem_primeFactors hq)).mpr ne
+  let v := Nat.chineseRemainderOfFinset b id P (fun p hp => (Nat.prime_of_mem_primeFactors hp).ne_zero) cop
+  refine ⟨v.val,fun i => ?_⟩
+  by_contra bad
+  obtain ⟨p,pp,pd,pw⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  have eq := (v.property p (Nat.mem_primeFactors.mpr ⟨pp,pw,wp.ne'⟩)).mul_left (a i)
+  exact hb p pp i (((eq.add_right (c i)).dvd_iff dvd_rfl).mp pd)
+
+theorem eventually_prepared {k : ℕ} (a c : Fin k → ℕ) (pos : ∀ i, 0<a i)
+    (dist : ∀ i j, i≠j → a i*c j≠a j*c i)
+    (adm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ i, ¬p ∣ a i*n+c i) :
+    ∀ᶠ N : ℝ in atTop, ∃ v : ℕ, Prepared a c (primorial ⌊PrimeGaps.D₀ N⌋₊) v := by
+  have pri (i : Fin k) : (c i).Coprime (a i) := by
+    by_contra bad
+    obtain ⟨p,pp,pc,pa⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+    obtain ⟨n,hn⟩ := adm p pp
+    exact hn i (dvd_add (dvd_mul_of_dvd_left pa _) pc)
+  have s := Filter.eventually_all.mpr (fun i => eventually_slope_cover (pos i))
+  have ds (i j : Fin k) : ∀ᶠ N : ℝ in atTop, i≠j → ∀ p : ℕ, p.Prime →
+      p ∣ (determinant a c i j).natAbs → p ∣ primorial ⌊PrimeGaps.D₀ N⌋₊ := by
+    by_cases ne : i=j
+    · exact .of_forall (fun _ h => (h ne).elim)
+    · have nz : determinant a c i j ≠ 0 := by
+        dsimp [determinant]; apply sub_ne_zero.mpr; exact_mod_cast dist i j ne
+      filter_upwards [eventually_slope_cover (Int.natAbs_pos.mpr nz)] with N h using fun _ => h
+  filter_upwards [s,Filter.eventually_all.mpr (fun i => Filter.eventually_all.mpr (ds i))] with N hs hd
+  obtain ⟨v,hv⟩ := presieve (primorial_pos _) a c adm
+  exact ⟨v,pos,pri,hs,hd,hv⟩
+
+#print axioms eventually_prepared
+end CunninghamChain.AffineSieve

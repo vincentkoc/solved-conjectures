@@ -1,0 +1,75 @@
+import CunninghamAffineFamilyPresieve
+import CunninghamAffineSieveCells
+
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps
+noncomputable section
+
+theorem int_unit_of_cover {W L : ℕ} {z : ℤ} (cop : W.Coprime L)
+    (cover : ∀ p : ℕ, p.Prime → p ∣ z.natAbs → p ∣ W) : IsCoprime z (L:ℤ) := by
+  rw [Int.isCoprime_iff_gcd_eq_one,Int.gcd,Int.natAbs_natCast]
+  change z.natAbs.Coprime L
+  by_contra bad
+  obtain ⟨p,hp,hz,hl⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,cover p hp hz,hl⟩ cop
+
+theorem lcm_coprime_presieve {k R W : ℕ} {l : (Fin k → ℕ) →₀ ℝ}
+    (supp : l.HasPermissibleSupport R W) {d e : Fin k → ℕ}
+    (hd : l d≠0) (he : l e≠0) (i : Fin k) : W.Coprime ((d i).lcm (e i)) := by
+  by_contra bad
+  obtain ⟨p,hp,hw,hl⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  have no (f : Fin k → ℕ) (hf : l f≠0) (div : p∣f i) : False :=
+    Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,div.trans (Finset.dvd_prod_of_mem _ (mem_univ i)),hw⟩
+      (supp.coprime_prod_W_of_ne_zero hf)
+  exact (hp.dvd_lcm.mp hl).elim (no d hd) (no e he)
+
+/-- A collision between two divisors at a simultaneous affine value forces
+a divisor of the fixed determinant. The presieve excludes that prime. -/
+theorem pairwise_of_cell {k N W v : ℕ} {a c : Fin k → ℕ} (prep : Prepared a c W v)
+    {d e : Fin k → ℕ} (cw : ∀ i, W.Coprime ((d i).lcm (e i))) {n : ℤ}
+    (hn : n ∈ cell (fun i => (a i:ℤ)) (fun i => (c i:ℤ)) W v N d e) :
+    Pairwise fun i j => ((d i).lcm (e i)).Coprime ((d j).lcm (e j)) := by
+  intro i j ne
+  by_contra bad
+  obtain ⟨p,hp,pi,pj⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+  have hit := (mem_filter.mp hn).2.2
+  have both (s : Fin k) (hs : p∣(d s).lcm (e s)) : (p:ℤ)∣(a s:ℤ)*n+c s :=
+    (by exact_mod_cast hs : (p:ℤ)∣((d s).lcm (e s):ℤ)).trans (hit s)
+  have dp : (p:ℤ)∣determinant a c i j := by
+    rw [show determinant a c i j=(a i:ℤ)*((a j:ℤ)*n+c j)-(a j:ℤ)*((a i:ℤ)*n+c i) by unfold determinant; ring]
+    exact dvd_sub (dvd_mul_of_dvd_right (both j pj) _) (dvd_mul_of_dvd_right (both i pi) _)
+  have pw := prep.separated i j ne p hp (by simpa using Int.natAbs_dvd_natAbs.mpr dp)
+  exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hp,pw,pi⟩ (cw i)
+
+theorem prime_coordinate_one {k R W v N : ℕ} {l : (Fin k → ℕ) →₀ ℝ}
+    {a c : Fin k → ℕ} (pos : ∀ i, 0<a i) (small : R≤N) (supp : l.HasPermissibleSupport R W)
+    {d e : Fin k → ℕ} (hd : l d≠0) (he : l e≠0) (m : Fin k) {n : ℤ}
+    (hn : n∈cell (fun i => (a i:ℤ)) (fun i => (c i:ℤ)) W v N d e)
+    (prime : chiP ((a m:ℤ)*n+c m)≠0) : d m=1 ∧ e m=1 := by
+  have hi := (mem_Ioc.mp (mem_filter.mp hn).1).1
+  have div := (mem_filter.mp hn).2.2 m
+  have hP : 0<(a m:ℤ)*n+c m ∧ Nat.Prime ((a m:ℤ)*n+c m).natAbs := by
+    by_contra bad
+    exact prime (if_neg bad)
+  have nx : (N:ℤ)<(a m:ℤ)*n+c m := by
+    have h1 : (1:ℤ)≤a m := by exact_mod_cast pos m
+    have hz : (0:ℤ)≤n := by omega
+    nlinarith only [hi,mul_nonneg (sub_nonneg.mpr h1) hz,Int.natCast_nonneg (c m)]
+  have bound (f : Fin k → ℕ) (hf : l f≠0) (hit : f m∣(d m).lcm (e m)) : f m=1 := by
+    have pdiv := (by exact_mod_cast hit : (f m:ℤ)∣((d m).lcm (e m):ℤ)).trans div
+    have alt := (Nat.dvd_prime hP.2).mp (by simpa using Int.natAbs_dvd_natAbs.mpr pdiv)
+    refine alt.resolve_right (fun eq => ?_)
+    have pp : 0<∏ i, f i := Finset.prod_pos (fun i _ => Nat.pos_of_ne_zero
+      (Finset.squarefree_of_mem_permissibleSupport (supp (Finsupp.mem_support_iff.mpr hf)) i).ne_zero)
+    have le := ((Nat.le_of_dvd pp (Finset.dvd_prod_of_mem f (mem_univ m))).trans
+      (supp.prod_lt_R_of_ne_zero hf)).trans small
+    rw [eq] at le
+    have cast := (by exact_mod_cast le : (((a m:ℤ)*n+c m).natAbs:ℤ)≤N)
+    rw [Int.natCast_natAbs,abs_of_pos hP.1] at cast
+    omega
+  exact ⟨bound d hd (Nat.dvd_lcm_left ..), bound e he (Nat.dvd_lcm_right ..)⟩
+
+#print axioms pairwise_of_cell
+#print axioms prime_coordinate_one
+end
+end CunninghamChain.AffineSieve
