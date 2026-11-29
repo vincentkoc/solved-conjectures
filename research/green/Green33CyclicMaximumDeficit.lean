@@ -7,7 +7,8 @@ namespace Green33AbelianDefect
 open Finset Filter Green33MaximalOrders
 open scoped Topology Pointwise Classical
 
-private theorem attained (k:ℕ) : maxOrder false k=0 ∨
+/-- The at-most-size ordinary cyclic maximum either vanishes or is attained. -/
+theorem ordinary_maximum_attained (k:ℕ) : maxOrder false k=0 ∨
     ∃ N:ℕ+,N.val=maxOrder false k ∧ ∃ A:Finset (ZMod N),A.card≤k ∧ Covers false A := by
   classical
   generalize eq:maxOrder false k=m
@@ -36,7 +37,7 @@ theorem cyclic_maximum_density (H:ℕ) :
       (range K).filter (budgetOccurs H)∪range (H+1) := by
     intro k hk
     obtain ⟨idx,near⟩:=mem_filter.mp hk
-    rcases attained k with empty|⟨N,ord,A,small,cover⟩
+    rcases ordinary_maximum_attained k with empty|⟨N,ord,A,small,cover⟩
     · apply mem_union_right
       rw [empty,mul_zero,zero_add] at near
       have ksq:k≤k^2:=Nat.le_self_pow (by decide) _
