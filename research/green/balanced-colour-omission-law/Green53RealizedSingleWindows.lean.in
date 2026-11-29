@@ -1,0 +1,85 @@
+import Green53SingleColourScale
+import Green53CompleteColourFrequency
+
+/-! # Explicit integer schedules attaining every single-colour coverage parameter -/
+
+open scoped Pointwise
+
+open Filter Real Finset Green50Downsets Green51PartitionConcentration
+open scoped Classical Topology Pointwise
+namespace Green51BalancedOmissions
+
+theorem single_adjusted (t : ℝ) :
+    Tendsto (fun x : ℝ => x/(2*(single_count x t:ℝ)^2)-single_load x t/2) atTop (𝓝 0) := by
+  have eventual : ∀ᶠ x : ℝ in atTop,
+      0 ≤ x/(2*(single_count x t:ℝ)^2)-single_load x t/2 ∧
+      x/(2*(single_count x t:ℝ)^2)-single_load x t/2 ≤ 4*(single_load x t/single_colours x t) := by
+    filter_upwards [(single_growth t).eventually_gt_atTop 2,(single_load_grows t).eventually_gt_atTop 0,
+      eventually_gt_atTop (0:ℝ)] with x hy hb hx
+    have sz : 0<single_colours x t := by linarith
+    have sq : (single_colours x t)^2=x/single_load x t := sq_sqrt (div_nonneg hx.le hb.le)
+    have ident : x=single_load x t*(single_colours x t)^2 := by rw [sq];field_simp
+    have fl := Nat.lt_floor_add_one (single_colours x t)
+    have floorpos : 1 ≤ ⌊single_colours x t⌋₊ := Nat.le_floor (by push_cast;linarith)
+    have val : (single_count x t:ℝ)=⌊single_colours x t⌋₊ := by rw [single_count,max_eq_right floorpos]
+    rw [val]
+    exact round_profile_loss hb.le sz ident (by linarith) (Nat.floor_le sz.le) (by linarith)
+  have z := (single_rounding_cost t).const_mul 4
+  rw [mul_zero] at z
+  exact squeeze_zero' (eventual.mono fun _ h => h.1) (eventual.mono fun _ h => h.2) z
+
+
+theorem single_realized_schedule (t : ℝ) :
+    let L := fun n : ℕ => single_count ((2:ℝ)^n) t
+    (∀ᶠ n in atTop,L n≤2^n) ∧
+      Tendsto (fun n => (2:ℝ)^n/(2*(L n:ℝ)^2)-log ((2^n-1:ℕ):ℝ)) atTop (𝓝 t) := by
+  intro L
+  have powers : Tendsto (fun n : ℕ => (2:ℝ)^n) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
+  have cap : ∀ᶠ n in atTop,L n ≤ 2^n := by
+    filter_upwards [((single_load_grows t).comp powers).eventually_ge_atTop 1] with n hb
+    change 1 ≤ single_load ((2:ℝ)^n) t at hb
+    have one : 1 ≤ (2:ℝ)^n := one_le_pow₀ (by norm_num)
+    have sz : single_colours ((2:ℝ)^n) t ≤ (2:ℝ)^n := by
+      unfold single_colours
+      apply Real.sqrt_le_iff.mpr
+      refine ⟨by positivity,?_⟩
+      have pos : 0<single_load ((2:ℝ)^n) t := by linarith
+      apply (div_le_iff₀ pos).mpr
+      exact (le_self_pow₀ one (by norm_num : 2≠0)).trans (le_mul_of_one_le_right (by positivity) hb)
+    apply max_le (pow_pos (by decide : 0<(2:ℕ)) n)
+    apply Nat.floor_le_of_le
+    simpa only [Nat.cast_pow,Nat.cast_ofNat] using sz
+  refine ⟨cap,?_⟩
+  have inv : Tendsto (fun x : ℝ => 1/x) atTop (𝓝 0) := (tendsto_const_nhds (x:=(1:ℝ))).div_atTop tendsto_id
+  have pre := (tendsto_const_nhds (f:=atTop) (x:=(1:ℝ))).sub inv
+  rw [sub_zero] at pre
+  have logdiff := pre.log (by norm_num : (1:ℝ)≠0)
+  rw [log_one] at logdiff
+  have lim := (((single_adjusted t).sub logdiff).add_const t).comp powers
+  simp only [sub_zero,zero_add] at lim
+  apply lim.congr'
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  let x := (2:ℝ)^n
+  have hp : 0<x := by positivity
+  have h1 : 1<x := one_lt_pow₀ (by norm_num) (by omega : n≠0)
+  have cast_sub : ((2^n-1:ℕ):ℝ) = x-1 := by
+    rw [Nat.cast_sub (show 1 ≤ 2^n from pow_pos (by decide : 0<(2:ℕ)) n),Nat.cast_pow,Nat.cast_one,Nat.cast_ofNat]
+  change x/(2*(single_count x t:ℝ)^2)-single_load x t/2-log (1-1/x)+t=_
+  rw [cast_sub,show 1-1/x=(x-1)/x by field_simp,log_div (by linarith : x-1≠0) hp.ne']
+  dsimp [single_load,L,x]
+  ring
+
+theorem single_realized_risk (t : ℝ) :
+    let L := fun n : ℕ => single_count ((2:ℝ)^n) t
+    Tendsto (fun n => balanced_mean univ (fun C : Fin (L n) → Finset (Cube n) =>
+      (complete_share C-exp (-exp (-t)))^2)) atTop (𝓝 0) := by
+  intro L
+  obtain ⟨cap,h⟩ := single_realized_schedule t
+  exact complete_colour_mean_square L (fun _ => le_max_left ..) cap h
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.single_adjusted
+#print axioms Green51BalancedOmissions.single_realized_schedule
+#print axioms Green51BalancedOmissions.single_realized_risk

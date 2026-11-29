@@ -1,0 +1,42 @@
+import Green53SelectedCoverageLaw
+import Green53CoverageVariance
+
+/-! # Counting complete colour classes in the original balanced assignment model -/
+
+open scoped Pointwise
+
+open Green50Downsets Green51PartitionFailure Green51PartitionConcentration Finset
+open scoped Classical Pointwise
+namespace Green51BalancedOmissions
+
+noncomputable def complete_colours {V : Type*} [Fintype V] [DecidableEq V] [AddCommGroup V]
+    {L : ℕ} (C : Fin L → Finset V) : Finset (Fin L) := univ.filter fun i => C i+C i=univ
+
+noncomputable def complete_share {V : Type*} [Fintype V] [DecidableEq V] [AddCommGroup V]
+    {L : ℕ} (C : Fin L → Finset V) : ℝ := ((complete_colours C).card:ℝ)/L
+
+noncomputable def balanced_mean {n L : ℕ} (A : Finset (Cube n)) (f : (Fin L → Finset (Cube n)) → ℝ) : ℝ :=
+  finite_mean (fun w : balanced_words A L => f (word_parts A w.val))
+
+theorem balanced_sample_event {n L : ℕ} (A : Finset (Cube n)) (P : (Fin L → Finset (Cube n)) → Prop) :
+    event_mean (fun w : balanced_words A L => P (word_parts A w.val))=balanced_event A P := by
+  classical
+  unfold event_mean finite_mean balanced_event
+  rw [Fintype.card_coe]
+  congr 1
+  change ∑ w∈(balanced_words A L).attach,(if P (word_parts A w.val) then (1:ℝ) else 0)=_
+  rw [Finset.sum_attach (balanced_words A L) (fun w => if P (word_parts A w) then (1:ℝ) else 0),←sum_filter]
+  simp
+
+theorem complete_colours_subset {V : Type*} [Fintype V] [DecidableEq V] [AddCommGroup V]
+    {L : ℕ} (C : Fin L → Finset V) (I : Finset (Fin L)) :
+    I⊆complete_colours C ↔ ∀ i∈I,C i+C i=univ := by
+  simp [complete_colours,Finset.subset_iff]
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.complete_colours
+#print axioms Green51BalancedOmissions.complete_share
+#print axioms Green51BalancedOmissions.balanced_mean
+#print axioms Green51BalancedOmissions.balanced_sample_event
+#print axioms Green51BalancedOmissions.complete_colours_subset
