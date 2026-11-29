@@ -1,0 +1,48 @@
+import CunninghamClusterWeightMoments
+import PrimeGapsTheory.Endgame.ManyPrimes
+
+/-! Counting prime-rich translates from a margin in the two sieve moments. -/
+namespace CunninghamChain.ClusterCounts
+open Finset PrimeGaps
+open scoped BigOperators PrimeGaps.sieveModulus
+
+/-- The count is confined to precisely the prescribed residue class. -/
+theorem score_sq_le_count {k N : ℕ} (h : Fin k → ℕ) (l : (Fin k → ℕ) →₀ ℝ)
+    (r : ZMod (W N)) (ρ : ℝ) (hr : 0≤ρ) (margin : 0≤S₂ h l N r-ρ*S₁ h l N r) :
+    (S₂ h l N r-ρ*S₁ h l N r)^2 ≤ (k:ℝ)^2 *
+      (((Ioc N (2*N)).filter (fun n : ℕ => (n:ZMod (W N))=r ∧
+        ρ<((univ.filter (fun i : Fin k => (n+h i).Prime)).card:ℝ))).card:ℝ) *
+      ∑ n∈Ioc N (2*N), weight h l n ^ 2 := by
+  classical
+  let I := Ioc N (2*N)
+  let V := I.filter fun n : ℕ => (n : ZMod (W N))=r
+  let p (n : ℕ) : ℝ := (univ.filter (fun i : Fin k => (n+h i).Prime)).card
+  let G := V.filter fun n => ρ<p n
+  have gi : G⊆I := (filter_subset ..).trans (filter_subset ..)
+  have nonneg (n : ℕ) : 0≤weight h l n := sq_nonneg _
+  have bound : S₂ h l N r-ρ*S₁ h l N r ≤ (k:ℝ)*∑ n∈G, weight h l n := by
+    change (∑ n∈V, p n*weight h l n)-ρ*(∑ n∈V, weight h l n) ≤ _
+    dsimp only [G]
+    rw [mul_sum,←sum_sub_distrib]
+    conv_rhs => rw [sum_filter,mul_sum]
+    apply sum_le_sum
+    intro n _
+    by_cases hp : ρ<p n
+    · rw [if_pos hp,←sub_mul]
+      have le : p n≤k := by
+        dsimp [p]; exact_mod_cast (card_filter_le _ _).trans_eq (card_fin k)
+      exact mul_le_mul_of_nonneg_right (by linarith) (nonneg n)
+    · rw [if_neg hp,mul_zero,←sub_mul]
+      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (le_of_not_gt hp)) (nonneg n)
+  have cs : (∑ n∈G, weight h l n)^2 ≤ (G.card:ℝ)*∑ n∈G, weight h l n^2 := by
+    simpa using sum_mul_sq_le_sq_mul_sq G (fun _ => (1:ℝ)) (fun n => weight h l n)
+  have up := sum_le_sum_of_subset_of_nonneg (f:=fun n => weight h l n^2) gi (fun _ _ _ => sq_nonneg _)
+  have count_eq : G = I.filter (fun n : ℕ => (n:ZMod (W N))=r ∧ ρ<p n) := by simp [G,V,filter_filter]
+  calc
+    _ ≤ ((k:ℝ)*∑ n∈G, weight h l n)^2 := pow_le_pow_left₀ margin bound _
+    _ ≤ (k:ℝ)^2*((G.card:ℝ)*∑ n∈I, weight h l n^2) := by
+      rw [mul_pow]; gcongr; exact cs.trans (mul_le_mul_of_nonneg_left up (by positivity))
+    _ = _ := by rw [count_eq,mul_assoc]
+
+#print axioms score_sq_le_count
+end CunninghamChain.ClusterCounts
