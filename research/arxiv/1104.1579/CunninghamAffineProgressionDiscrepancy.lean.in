@@ -1,0 +1,46 @@
+import CunninghamAffinePrimeWindow
+import Mathlib.Data.Nat.Factorization.Induction
+
+namespace CunninghamChain.AffineSieve
+open Finset PrimeGaps
+noncomputable section
+
+/-- Multiplying the modulus by a slope introduces no new prime factor
+after the fixed primes of that slope have entered the presieve. -/
+theorem totient_slope (a q : ℕ) (cover : ∀ p : ℕ, p.Prime → p ∣ a → p ∣ q) :
+    (a*q).totient = a*q.totient := by
+  induction a using Nat.recOnMul generalizing q with
+  | zero => simp
+  | one => simp
+  | prime p hp => exact Nat.totient_mul_of_prime_of_dvd hp (cover p hp dvd_rfl)
+  | mul a b ia ib =>
+    rw [Nat.mul_assoc,ia (b*q) (fun p hp ha => dvd_mul_of_dvd_right
+      (cover p hp (dvd_mul_of_dvd_left ha b)) b),ib q (fun p hp hb =>
+      cover p hp (dvd_mul_of_dvd_right hb a)),Nat.mul_assoc]
+
+/-- Discrepancy of the affine prime count on a reduced class, with the same
+interval error used in the Bombieri–Vinogradov input to the Maynard sieve. -/
+theorem affine_window_error {a q : ℕ} (ha : 0<a) (hq : 0<q) (N : ℕ) (c r : ℤ)
+    (unit : Int.gcd ((a:ℤ)*r+c) ((a*q:ℕ):ℤ)=1)
+    (cover : ∀ p : ℕ, p.Prime → p ∣ a → p ∣ q) :
+    |(∑ n ∈ (window N).filter (fun n => n ≡ r [ZMOD (q:ℤ)]), chiP ((a:ℤ)*n+c)) -
+      (Nat.primeCountingIoc (a*N) (2*(a*N)):ℝ) / ((a:ℝ)*q.totient)| ≤
+      (1+2*|(c:ℝ)|)*Nat.primeCountingIocError (a*N) (2*(a*N)) (a*q) := by
+  let T := a*N
+  let Q := a*q
+  let R := (a:ℤ)*r+c
+  have pos : 1≤Q := Nat.mul_pos ha hq
+  have one := Nat.one_le_primeCountingIocError T (2*T) Q
+  have h := abs_sub_le (piShift T Q R c) (ZMod.primeCountingIoc T (2*T) (R:ZMod Q):ℝ)
+    ((Nat.primeCountingIoc T (2*T):ℝ)/(Q.totient:ℝ))
+  have bound := h.trans (add_le_add (piShift_sub_zmodCount_le T Q R c) (iSup_bound T Q pos R unit))
+  have den : (Q.totient:ℝ)=(a:ℝ)*q.totient := by exact_mod_cast totient_slope a q cover
+  rw [affine_window ha c r q N,←den]
+  rw [Int.cast_abs] at bound
+  change |piShift T Q R c - _| ≤ (1+2*|(c:ℝ)|)*Nat.primeCountingIocError T (2*T) Q
+  exact bound.trans (by nlinarith only [one,mul_nonneg (abs_nonneg (c:ℝ)) (sub_nonneg.mpr one)])
+
+#print axioms totient_slope
+#print axioms affine_window_error
+end
+end CunninghamChain.AffineSieve
