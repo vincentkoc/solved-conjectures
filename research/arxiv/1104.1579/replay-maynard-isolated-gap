@@ -66,6 +66,14 @@ AFFINE_INPUTS = (
     "CunninghamUnequalSlopeClusters",
     "CunninghamUnconditionalAffinePrimeReturns",
 )
+AFFINE_COUNT_INPUTS = (
+    "CunninghamAffineDivisorMoments",
+    "CunninghamAffineSmoothSecondMoment",
+    "CunninghamAffineRichWeight",
+    "CunninghamUnequalSlopeCounts",
+    "CunninghamAffinePatternWindows",
+    "CunninghamQuantitativeOrbitReturns",
+)
 ENDGAME = "PrimeGapsTheory.Endgame.Main"
 IMPORT = re.compile(r"^(?:(?:public|private|meta) )*import\s+([A-Za-z0-9_.]+)", re.M)
 KERNEL = """import LeanChecker
@@ -129,15 +137,19 @@ def main():
     parser.add_argument("--counts", action="store_true", help="replay the quantitative fixed-pattern theorem")
     parser.add_argument("--growing", action="store_true", help="replay growing isolation depths")
     parser.add_argument("--affine", action="store_true", help="replay unequal-slope affine forms and prime returns")
+    parser.add_argument("--affine-counts", action="store_true", help="replay lower counts for unequal slopes and exact orbit returns")
     args = parser.parse_args()
-    clusters = args.clusters or args.counts or args.growing or args.affine
+    affine = args.affine or args.affine_counts
+    clusters = args.clusters or args.counts or args.growing or affine
     inputs = INPUTS + CLUSTER_INPUTS if clusters else INPUTS
-    if args.counts or args.growing or args.affine:
+    if args.counts or args.growing or affine:
         inputs += COUNT_INPUTS
     if args.growing:
         inputs += ("CunninghamGrowingIsolatedStarts", "CunninghamGrowingSeedClusters")
-    if args.affine:
+    if affine:
         inputs += AFFINE_INPUTS
+    if args.affine_counts:
+        inputs += AFFINE_COUNT_INPUTS
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir():
         raise SystemExit("Run from Formal Conjectures in its Lake environment")
