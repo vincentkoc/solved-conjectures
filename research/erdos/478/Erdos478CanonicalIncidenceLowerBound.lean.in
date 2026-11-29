@@ -1,0 +1,56 @@
+import Erdos478IncidenceTransitionPower
+
+/-! # Super-square-root bounds for the exact factorial image in Erdős 478 -/
+namespace Erdos478.TransitionIncidences
+open MerelyTrue.FactorialResidues Finset
+noncomputable section
+
+def canonicalImage (p : ℕ) := (Ico 1 p).image (fun k => k.factorial%p)
+
+theorem image_card (p : ℕ) (hp : p.Prime) : (canonicalImage p).card=(factorialResidues p).card := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  have eq : factorialResidues p=(Ico 1 p).image (fun n => (n.factorial : ZMod p)) := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨n,hn,rfl⟩ := mem_image.mp hx
+      have lt := mem_range.mp hn
+      by_cases zero : n=0
+      · subst n;exact mem_image.mpr ⟨1,mem_Ico.mpr ⟨le_rfl,hp.one_lt⟩,by simp⟩
+      · exact mem_image.mpr ⟨n,mem_Ico.mpr ⟨by omega,lt⟩,rfl⟩
+    · intro hx
+      obtain ⟨n,hn,rfl⟩ := mem_image.mp hx
+      exact factorial_mem_factorialResidues (mem_Ico.mp hn).2
+  rw [←card_image_of_injective (factorialResidues p) (ZMod.val_injective p),eq,image_image]
+  simp [canonicalImage,Function.comp_def,ZMod.val_natCast]
+
+theorem two_ne_zero {p : ℕ} (hp : p.Prime) (odd : p≠2) : (2 : ZMod p)≠0 := by
+  intro eq
+  have div := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast eq)
+  exact (show 2<p by have := hp.two_le;omega).not_ge (Nat.le_of_dvd (by decide) div)
+
+theorem factorial_six_elevenths {p : ℕ} (hp : p.Prime) :
+    (p-2)^6≤1331*((Ico 1 p).image (fun k => k.factorial%p)).card^11 := by
+  change _≤1331*(canonicalImage p).card^11
+  rw [image_card p hp]
+  by_cases small : p=2
+  · subst p;norm_num
+  let : Fact p.Prime := ⟨hp⟩
+  have two := two_ne_zero hp small
+  exact transition_power p hp.ne_zero two _ (fun x hx eq => factorialResidues_zero_not_mem hp (eq ▸ hx))
+    transitionCount_factorialResidues_ge (by omega)
+
+theorem canonical_real_bound {p : ℕ} (hp : p.Prime) :
+    ((p-2:ℕ):ℝ)^((6:ℝ)/11)≤(1331:ℝ)^((1:ℝ)/11)*(canonicalImage p).card := by
+  have h : ((p-2:ℕ):ℝ)^6≤1331*((canonicalImage p).card:ℝ)^11 := by exact_mod_cast factorial_six_elevenths hp
+  have root := Real.rpow_le_rpow (by positivity) h (by norm_num : (0:ℝ)≤1/11)
+  rw [Real.mul_rpow (by norm_num) (by positivity),←Real.rpow_natCast _ 6,←Real.rpow_mul (by positivity),
+    ←Real.rpow_natCast _ 11,←Real.rpow_mul (by positivity)] at root
+  norm_num at root ⊢
+  exact root
+
+#print axioms image_card
+#print axioms factorial_six_elevenths
+#print axioms canonical_real_bound
+end
+end Erdos478.TransitionIncidences

@@ -1,0 +1,47 @@
+import MerelyTrue.FactorialResidues.IncidenceAggregation
+import MathCollab.IncidenceCounting
+
+/-! # Counting Hu's distinct transition lines in Lewko's incidence relation -/
+namespace Erdos478.TransitionIncidences
+open MerelyTrue.FactorialResidues MathCollab.IncidenceCounting Finset
+noncomputable section
+attribute [local instance] Classical.propDecidable
+variable {F : Type*} [Field F] [DecidableEq F]
+
+def coefficients : AffineLineData F ↪ F × F where
+  toFun l := (l.slope,l.intercept)
+  inj' := by intro a b eq;exact AffineLineData.ext (congrArg Prod.fst eq) (congrArg Prod.snd eq)
+
+def graphLines (A : Finset F) := (nonidentityTransitionLines A).map coefficients
+
+theorem line_graph_card (A : Finset F) (l : AffineLineData F) :
+    lineIncidenceCount A l=((A ×ˢ A).filter fun p => onGraph p (coefficients l)).card := by
+  classical
+  unfold lineIncidenceCount
+  apply card_bij (fun x _ => (x,l.eval x))
+  · intro x hx
+    simp only [mem_filter] at hx
+    exact mem_filter.mpr ⟨mem_product.mpr hx,rfl⟩
+  · intro x _ y _ eq;exact congrArg Prod.fst eq
+  · rintro ⟨x,y⟩ h
+    obtain ⟨h,e⟩ := mem_filter.mp h
+    obtain ⟨hx,hy⟩ := mem_product.mp h
+    change y=l.eval x at e
+    exact ⟨x,mem_filter.mpr ⟨hx,e ▸ hy⟩,Prod.ext rfl e.symm⟩
+
+theorem distinct_graph_count (A : Finset F) :
+    distinctLineIncidence A=count (A ×ˢ A) (graphLines A) onGraph := by
+  classical
+  rw [distinctLineIncidence,count,graphLines,sum_map]
+  exact sum_congr rfl fun l _ => line_graph_card A l
+
+theorem graph_card_le (A : Finset F) : (graphLines A).card≤A.card^2 := by
+  classical
+  rw [graphLines,card_map,nonidentityTransitionLines]
+  apply (card_le_card (erase_subset ..)).trans
+  exact (card_image_le.trans (by rw [card_product,pow_two]))
+
+#print axioms distinct_graph_count
+#print axioms graph_card_le
+end
+end Erdos478.TransitionIncidences

@@ -1,0 +1,92 @@
+import Erdos478CanonicalIncidenceLowerBound
+
+/-! # Factorials in an interval after arbitrary index deletions -/
+namespace Erdos478.TransitionIncidences
+open Finset MerelyTrue.FactorialResidues
+noncomputable section
+
+def survivingTriples (b H : ℕ) (D : Finset ℕ) :=
+  (Ico b (b+(H-2))).filter (fun n => n∉D ∧ n+1∉D ∧ n+2∉D)
+
+def remainingValues (p b H : ℕ) (D : Finset ℕ) :=
+  ((Ico b (b+H)) \ D).image (fun n => (n.factorial : ZMod p))
+
+theorem triple_loss (b H : ℕ) (D : Finset ℕ) :
+    H-2-3*D.card≤(survivingTriples b H D).card := by
+  let S := Ico b (b+(H-2))
+  let B (j : ℕ) := S.filter (fun n => n+j∈D)
+  have shift (j : ℕ) : (B j).card≤D.card :=
+    card_le_card_of_injOn (fun n => n+j) (fun _ h => (mem_filter.mp h).2)
+      (fun _ _ _ _ eq => Nat.add_right_cancel eq)
+  have cover : S⊆survivingTriples b H D ∪ (B 0 ∪ B 1 ∪ B 2) := by
+    intro i hi
+    by_cases h : i∉D ∧ i+1∉D ∧ i+2∉D
+    · exact mem_union_left _ (mem_filter.mpr ⟨hi,h⟩)
+    · apply mem_union_right
+      simp only [B,mem_union,mem_filter,Nat.add_zero,hi,true_and]
+      tauto
+  have size : S.card=H-2 := by simp [S]
+  have sum := (card_le_card cover).trans (card_union_le ..)
+  have both := card_union_le (B 0) (B 1)
+  have three := card_union_le (B 0 ∪ B 1) (B 2)
+  have := shift 0;have := shift 1;have := shift 2
+  omega
+
+theorem surviving_incidence {p : ℕ} [Fact p.Prime] (b H : ℕ) (D : Finset ℕ) (fit : b+H≤p) :
+    (survivingTriples b H D).card≤transitionCount (remainingValues p b H D) := by
+  let A := remainingValues p b H D
+  have bounds {n : ℕ} (h : n∈survivingTriples b H D) : b≤n ∧ n+2<b+H ∧ n<p-2 := by
+    obtain ⟨lo,hi⟩ := mem_Ico.mp (mem_filter.mp h).1
+    omega
+  have member {n : ℕ} (lo : b≤n) (hi : n<b+H) (alive : n∉D) : (n.factorial : ZMod p)∈A :=
+    mem_image.mpr ⟨n,mem_sdiff.mpr ⟨mem_Ico.mpr ⟨lo,hi⟩,alive⟩,rfl⟩
+  apply card_le_card_of_injOn (factorialPair p)
+  · intro n h
+    obtain ⟨lo,hi,_⟩ := bounds h
+    obtain ⟨h0,h1,h2⟩ := (mem_filter.mp h).2
+    apply mem_filter.mpr
+    refine ⟨mem_product.mpr ⟨member lo (by omega) h0,member (by omega) (by omega) h1⟩,?_⟩
+    change transition ((n+1).factorial : ZMod p) (n.factorial : ZMod p) ∈ A
+    rw [transition_factorial_eq]
+    exact member (by omega) hi h2
+  · intro i hi j hj eq
+    exact factorialPair_injOn (bounds hi).2.2 (bounds hj).2.2 eq
+
+/-- The bound holds at every start, with any set of deleted factorial indices. -/
+theorem interval_after_deletions {p : ℕ} (hp : p.Prime) (b H : ℕ) (D : Finset ℕ) (fit : b+H≤p) :
+    (H-2-3*D.card)^6≤1331*(remainingValues p b H D).card^11 := by
+  by_cases small : p=2
+  · subst p;rw [show H-2-3*D.card=0 by omega];simp
+  let : Fact p.Prime := ⟨hp⟩
+  have two := two_ne_zero hp small
+  apply transition_power p hp.ne_zero two
+  · intro x hx
+    obtain ⟨i,sel,rfl⟩ := mem_image.mp hx
+    exact cast_factorial_ne_zero hp ((mem_Ico.mp (mem_sdiff.mp sel).1).2.trans_le fit)
+  · exact (triple_loss b H D).trans (surviving_incidence b H D fit)
+  · omega
+
+/-- Natural representatives, charging only deletions inside the given interval. -/
+theorem interval_image {p : ℕ} (hp : p.Prime) (b H : ℕ) (D : Finset ℕ) (fit : b+H≤p) :
+    (H-2-3*(D ∩ Ico b (b+H)).card)^6≤
+      1331*(((Ico b (b+H)) \ D).image (fun n => n.factorial%p)).card^11 := by
+  let : NeZero p := ⟨hp.ne_zero⟩
+  have h := interval_after_deletions hp b H (D ∩ Ico b (b+H)) fit
+  have eq : Ico b (b+H) \ (D ∩ Ico b (b+H))=Ico b (b+H) \ D := by
+    ext n
+    simp only [mem_sdiff,mem_inter]
+    tauto
+  rw [←card_image_of_injective (remainingValues p b H _) (ZMod.val_injective p),remainingValues,eq,image_image] at h
+  simpa [Function.comp_def,ZMod.val_natCast] using h
+
+theorem interval_image_all {p : ℕ} (hp : p.Prime) (b H : ℕ) (fit : b+H≤p) :
+    (H-2)^6≤1331*((Ico b (b+H)).image (fun n => n.factorial%p)).card^11 := by
+  simpa using interval_image hp b H ∅ fit
+
+#print axioms interval_image
+#print axioms interval_image_all
+#print axioms triple_loss
+#print axioms surviving_incidence
+#print axioms interval_after_deletions
+end
+end Erdos478.TransitionIncidences
