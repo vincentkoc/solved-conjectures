@@ -1,0 +1,49 @@
+import Erdos478TransitionPowerArithmetic
+import Erdos478HuTransitionIncidences
+import Erdos478LewkoGraphBound
+
+/-! # A sixth-power bound for factorial-type transitions in a prime-characteristic field -/
+namespace Erdos478.TransitionIncidences
+open MerelyTrue.FactorialResidues Finset
+noncomputable section
+variable {F : Type*} [Field F] [DecidableEq F]
+
+theorem transition_power (p : ℕ) [CharP F p] (hp : p≠0) (two : (2:F)≠0)
+    (A : Finset F) (nonzero : ∀ x∈A,x≠0) {t : ℕ} (ht : t≤transitionCount A) (bound : t≤p) :
+    t^6≤1331*A.card^11 := by
+  classical
+  by_cases empty : A=∅
+  · subst A
+    simp [transitionCount,transitionPairs] at ht
+    simp [ht]
+  have ha := card_pos.mpr (nonempty_iff_ne_empty.mpr empty)
+  by_cases small : A.card^4≤p^3
+  · let L := graphLines A
+    have hl : L.card≤A.card^2 := graph_card_le A
+    have prod : (A ×ˢ A).card*L.card≤A.card^4 := by
+      rw [card_product]
+      calc _ ≤ (A.card*A.card)*A.card^2 := Nat.mul_le_mul_left _ hl
+           _ = _ := by ring
+    have h := graph_subcritical p hp (A ×ˢ A) L (prod.trans small)
+    have inc : (distinctLineIncidence A : ℝ)≤3*((A.card:ℝ)^4)^((2:ℝ)/3)+2*(A.card:ℝ)^2 := by
+      rw [distinct_graph_count]
+      apply h.trans
+      have pc : (((A ×ˢ A).card:ℕ):ℝ)*(L.card:ℝ)≤(A.card:ℝ)^4 := by exact_mod_cast prod
+      have lc : (L.card:ℝ)≤(A.card:ℝ)^2 := by exact_mod_cast hl
+      have pw := Real.rpow_le_rpow (by positivity) pc (by norm_num : (0:ℝ)≤2/3)
+      rw [card_product,Nat.cast_mul] at pw ⊢
+      linarith only [pw,lc,sq (A.card:ℝ)]
+    apply numeric_power A.card t _ ha _ inc
+    exact ((Nat.pow_le_pow_left ht 2).trans (transitionCount_sq_le_card_mul_weightedLineIncidence nonzero)).trans
+      (Nat.mul_le_mul_left _ (weightedLineIncidence_le_diagonal_add_distinct nonzero (nonempty_iff_ne_empty.mpr empty) two))
+  · have k : p^3≤A.card^4 := by omega
+    calc t^6 ≤ p^6 := Nat.pow_le_pow_left bound 6
+         _ = (p^3)^2 := by ring
+         _ ≤ (A.card^4)^2 := Nat.pow_le_pow_left k 2
+         _ = A.card^8 := by ring
+         _ ≤ A.card^11 := Nat.pow_le_pow_right ha (by decide)
+         _ ≤ _ := by omega
+
+#print axioms transition_power
+end
+end Erdos478.TransitionIncidences
