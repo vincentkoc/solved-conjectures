@@ -1,0 +1,52 @@
+import Green51MedianErasureComparison
+
+/-! # The largest permitted erasure count over all natural budgets -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PopularLayers Green51PartitionFailure
+open scoped Classical
+namespace Green51PartitionConcentration
+
+theorem linear_budget_cap {n L t : ℕ} (hn : 2 ≤ n) (lp : 0<L) {C : Fin L → Finset (Cube n)}
+    (safe : linear_safe C t) : 2*t < 2^n := by
+  obtain ⟨H,dim,all⟩ := safe
+  let i : Fin L := ⟨0,lp⟩
+  obtain ⟨z,hz,nz⟩ := linear_nonzero hn H dim
+  have count := (target_survival_iff _ _ _ (linear_nonzero hn H dim)).mp (all i) z hz nz
+  have size : (C i).card ≤ 2^n := by simpa [Cube] using card_le_univ (C i)
+  exact count.trans_le ((card_filter_le ..).trans size)
+
+theorem permits_cap {n L t : ℕ} (hn : 2 ≤ n) (lp : 0<L) (good : median_permits n L t) :
+    2*t < 2^n := by
+  by_contra fail
+  let A : Finset (Cube n) := univ
+  have dense : 2^n ≤ 2*A.card := by simp [A,Cube]
+  have half := good A dense
+  have emp : ((balanced_words A L).filter (fun f => linear_safe (word_parts A f) t))=∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro f h
+    exact fail (linear_budget_cap hn lp (mem_filter.mp h).2)
+  unfold balanced_event at half
+  rw [emp] at half
+  simp at half
+  linarith
+
+theorem median_permits_iff {n L t : ℕ} (hn : 40 ≤ n) (hl : 2 ≤ L)
+    (room : 2*L^2*(n+1)^5 ≤ 2^n) : median_permits n L t ↔ t ≤ median_budget n L := by
+  classical
+  constructor
+  · intro ok
+    have h := permits_cap (by omega) (by omega) ok
+    exact Nat.le_findGreatest (by omega : t ≤ 2^n) ok
+  · intro le A mass
+    apply (attained_median hn hl room A mass).trans
+    apply event_mono
+    rintro C ⟨H,dim,all⟩
+    exact ⟨H,dim,fun i B sub small => all i B sub (small.trans le)⟩
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.linear_budget_cap
+#print axioms Green51PartitionConcentration.permits_cap
+#print axioms Green51PartitionConcentration.median_permits_iff

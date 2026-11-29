@@ -1,0 +1,39 @@
+import Green53IndependentColourCounts
+import Green51ScaledLevelMass
+
+/-! # A single row of Bernoulli marks and its Poisson probability -/
+
+open scoped Pointwise
+
+open Finset Filter Real
+open scoped Topology Classical
+namespace Green51BalancedOmissions
+
+noncomputable def binomial_level (m b : ℕ) (lam : ℝ) := (m.choose b:ℝ)*mark_mass m b (lam/m)
+noncomputable def poisson_weight (lam : ℝ) (b : ℕ) := lam^b*exp (-lam)/b.factorial
+
+theorem binomial_level_limit (b : ℕ) (lam : ℝ) :
+    Tendsto (fun m => binomial_level m b lam) atTop (𝓝 (poisson_weight lam b)) := by
+  have h := (choose_normalized b).mul (mark_scaled_limit b lam)
+  have iden : (1/(b.factorial:ℝ))*(lam^b*exp (-lam))=poisson_weight lam b := by
+    unfold poisson_weight;ring
+  rw [iden] at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop 0] with m hm
+  have ne : (m:ℝ)^b≠0 := pow_ne_zero _ (by exact_mod_cast hm.ne')
+  dsimp [binomial_level]
+  field_simp
+
+theorem selected_row_model (V : Type*) [Zero V] [DecidableEq V] [Fintype V] {L : ℕ}
+    (I : Finset (Fin L)) (b : ℕ) (lam : ℝ) :
+    mark_probability (colour_sites V I) (lam/(Fintype.card V-1:ℕ))
+      (fun S => ∀ i∈I,(S∩single_row V i).card=b)=(binomial_level (Fintype.card V-1) b lam)^I.card := by
+  rw [independent_colour_counts V I _ (fun _ => b)]
+  simp [binomial_level]
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.binomial_level
+#print axioms Green51BalancedOmissions.poisson_weight
+#print axioms Green51BalancedOmissions.binomial_level_limit
+#print axioms Green51BalancedOmissions.selected_row_model

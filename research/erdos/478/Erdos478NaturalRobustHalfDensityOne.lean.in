@@ -1,0 +1,29 @@
+import Erdos478RobustHalfDensityOne
+import Erdos478NaturalDensity
+
+/-! The ordinary-prime density-one statement with the prime ideal theorem discharged. -/
+namespace Erdos478.HalfDeficitDensity
+open Finset Filter Topology GapDensity PrimeSpacing
+open scoped Classical
+noncomputable section
+
+theorem robust_half_density_one (b D : ℕ) {c : ℝ} (hc : 3<c) :
+    Tendsto (fun X : ℕ =>
+      (((Nat.primesLE X).filter fun p =>
+        ∀ J ∈ ({Ico 1 (p/2), Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ), W.card ≤ b →
+            (∀ w ∈ W, ∀ x ∈ w, ∀ y ∈ w, x ≤ y + ⌊(p:ℝ)/(Real.log p)^c⌋₊) →
+            let S := J \ W.biUnion id
+            (S.image (fun i => i.factorial % p)).card + D ≤ S.card).card:ℝ) / X.primeCounting)
+      atTop (𝓝 1) := by
+  apply (worst_density_one degree_one_prime_ideal_theorem b D hc).congr
+  intro X
+  unfold primeFraction
+  congr 3
+  ext p
+  simp only [mem_filter]
+  exact and_congr_right fun _ => measured_half_deficit_iff b D p c
+
+#print axioms robust_half_density_one
+end
+end Erdos478.HalfDeficitDensity

@@ -1,0 +1,60 @@
+import Green51BalancedWordConcentration
+
+/-! # Majority events under a uniform balanced partition -/
+
+open scoped Pointwise
+
+open Finset Real Green50Downsets Green51PartitionFailure
+open scoped Classical Pointwise
+namespace Green51PartitionConcentration
+
+theorem event_mono {n L : ℕ} (A : Finset (Cube n)) {P Q : (Fin L → Finset (Cube n)) → Prop}
+    (inc : ∀ C,P C → Q C) : balanced_event A P ≤ balanced_event A Q := by
+  unfold balanced_event
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  exact_mod_cast (card_le_card (s:=(balanced_words A L).filter (fun f => P (word_parts A f)))
+    (t:=(balanced_words A L).filter (fun f => Q (word_parts A f)))
+    (fun f h => mem_filter.mpr ⟨(mem_filter.mp h).1,inc _ (mem_filter.mp h).2⟩))
+
+theorem event_complement {n L : ℕ} (A : Finset (Cube n)) (hl : 0 < L) (P : (Fin L → Finset (Cube n)) → Prop) :
+    balanced_event A P+balanced_event A (fun C => ¬P C)=1 := by
+  classical
+  let W := balanced_words A L
+  have hp : 0 < (W.card:ℝ) := by exact_mod_cast (card_pos.mpr (balanced_word_exists A hl))
+  have cnt := card_filter_add_card_filter_not (s:=W) (fun f => P (word_parts A f))
+  unfold balanced_event
+  rw [←add_div]
+  apply (div_eq_one_iff_eq hp.ne').mpr
+  norm_cast
+  calc _ = ((W.filter (fun f => P (word_parts A f))).card + (W.filter (fun f => ¬P (word_parts A f))).card) := by
+             congr 2 <;> ext f <;> simp [W]
+       _ = W.card := by convert cnt using 2 <;> ext f <;> simp
+
+theorem exponential_minority {n : ℕ} (hn : 1 ≤ n) : exp (-(n:ℝ)) < 1/2 := by
+  have one : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have two : (2:ℝ) < exp 1 := by linarith only [add_one_lt_exp (one_ne_zero : (1:ℝ)≠0)]
+  rw [exp_neg,←one_div]
+  exact one_div_lt_one_div_of_lt (by norm_num) (two.trans_le (exp_le_exp.mpr one))
+
+theorem typical_margin_implication {n L : ℕ} (A : Finset (Cube n)) (hl : 0 < L)
+    (P : (Fin L → Finset (Cube n)) → Prop) (negligible : balanced_event A P < 1/2)
+    (Q : (Fin L → Finset (Cube n)) → Prop) (suff : ∀ C,¬P C → Q C) :
+    1/2 < balanced_event A Q := by
+  have add := event_complement A hl P
+  have mo := event_mono A suff
+  linarith
+
+theorem typical_margin_witness {n L : ℕ} (A : Finset (Cube n))
+    (P Q : (Fin L → Finset (Cube n)) → Prop) (bad : balanced_event A P < 1/2)
+    (good : 1/2 ≤ balanced_event A Q) : ∃ C,¬P C ∧ Q C := by
+  by_contra! no
+  have mono := event_mono A (P:=Q) (Q:=P) (fun C h => by by_contra miss;exact no C miss h)
+  linarith
+
+end Green51PartitionConcentration
+
+#print axioms Green51PartitionConcentration.event_mono
+#print axioms Green51PartitionConcentration.event_complement
+#print axioms Green51PartitionConcentration.exponential_minority
+#print axioms Green51PartitionConcentration.typical_margin_implication
+#print axioms Green51PartitionConcentration.typical_margin_witness

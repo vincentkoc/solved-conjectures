@@ -62,9 +62,9 @@ theorem map_injective {A B : Type*} [CommRing A] [CommRing B] (i : A →+* B)
 
 
 /-- The integral root algebra embeds in the ring of integers with full additive rank. -/
-theorem exists_full_order (f g : ℤ[X]) (hf : f.Monic) (hg : g.Monic)
-    (hi : Irreducible (f.map (algebraMap ℤ ℚ))) (hj : Irreducible (g.map (algebraMap ℤ ℚ)))
-    (hc : g.natDegree.Coprime f.natDegree) :
+theorem exists_full_order_of_relative (f g : ℤ[X]) (hf : f.Monic) (hg : g.Monic)
+    (hi : Irreducible (f.map (algebraMap ℤ ℚ)))
+    (hrel : Irreducible ((g.map (algebraMap ℤ ℚ)).map (AdjoinRoot.of (f.map (algebraMap ℤ ℚ))))) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (j : pairOrder f g →+* 𝓞 K),
       Function.Injective j ∧ finrank ℤ (pairOrder f g) = finrank ℚ K := by
   classical
@@ -81,10 +81,7 @@ theorem exists_full_order (f g : ℤ[X]) (hf : f.Monic) (hg : g.Monic)
   have hm : h.Monic := hg.map _
   have hG : h.map j = (g.map (algebraMap ℤ ℚ)).map (algebraMap ℚ F) := by
     simp only [h,Polynomial.map_map,RingHom.ext_int (j.comp _) ((algebraMap ℚ F).comp (algebraMap ℤ ℚ))]
-  have hi' : Irreducible (h.map j) := by
-    rw [hG]
-    apply irreducible_map_coprime (hg.map _) hj
-    rwa [hF,hg.natDegree_map]
+  have hi' : Irreducible (h.map j) := hG ▸ hrel
   let K := AdjoinRoot (h.map j)
   let : Fact (Irreducible (h.map j)) := ⟨hi'⟩
   let : FiniteDimensional F K := (AdjoinRoot.powerBasis hi'.ne_zero).finite
@@ -108,6 +105,22 @@ theorem exists_full_order (f g : ℤ[X]) (hf : f.Monic) (hg : g.Monic)
   have h3 : finrank F K = (h.map j).natDegree := (AdjoinRoot.powerBasis hi'.ne_zero).finrank
   rw [h1,h2,h3,hm.natDegree_map]
 
+/-- The integral root algebra embeds in the ring of integers with full additive rank. -/
+theorem exists_full_order (f g : ℤ[X]) (hf : f.Monic) (hg : g.Monic)
+    (hi : Irreducible (f.map (algebraMap ℤ ℚ))) (hj : Irreducible (g.map (algebraMap ℤ ℚ)))
+    (hc : g.natDegree.Coprime f.natDegree) :
+    ∃ (K : Type) (_ : Field K) (_ : NumberField K) (j : pairOrder f g →+* 𝓞 K),
+      Function.Injective j ∧ finrank ℤ (pairOrder f g) = finrank ℚ K := by
+  apply exists_full_order_of_relative f g hf hg hi
+  let : Fact (Irreducible (f.map (algebraMap ℤ ℚ))) := ⟨hi⟩
+  let F := AdjoinRoot (f.map (algebraMap ℤ ℚ))
+  let : FiniteDimensional ℚ F := (AdjoinRoot.powerBasis hi.ne_zero).finite
+  have dim : finrank ℚ F = f.natDegree :=
+    (AdjoinRoot.powerBasis hi.ne_zero).finrank.trans (hf.natDegree_map _)
+  apply irreducible_map_coprime (K := F) (hg.map _) hj
+  rwa [dim,hg.natDegree_map]
+
+#print axioms exists_full_order_of_relative
 #print axioms exists_full_order
 #print axioms irreducible_map_coprime
 #print axioms map_injective

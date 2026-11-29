@@ -1,0 +1,56 @@
+import Green51BalancedProcessWindow
+
+/-! # Uniform probability approximation for changing events on the labelled grid -/
+
+open scoped Pointwise
+
+open Green50Downsets Green51PartitionFailure Green51PartitionConcentration Finset Filter Real
+open scoped Topology Pointwise Classical
+namespace Green51BalancedOmissions
+
+theorem balanced_event_atoms {n L : ℕ} (hl : 1 ≤ L) (E : Finset (Finset (Fin L × Cube n))) :
+    balanced_event univ (fun C => omitted_cells C∈E)=∑ S∈E,balanced_atom S := by
+  classical
+  obtain ⟨u,hu⟩ := balanced_word_exists (univ : Finset (Cube n)) hl
+  let w := u ∘ (whole_equiv (Cube n)).symm
+  let D := fun z : quota_words w => missing_pairs z.val
+  calc _ = event_mean (fun z : quota_words w => D z∈E) := by
+          rw [balanced_full_event u hu,quota_event_mean w (fun z => missing_pairs z∈E)]
+          rfl
+       _ = ∑ S∈E,configuration_mass D S := (configuration_event D E).symm
+       _ = _ := sum_congr rfl (fun S _ => (balanced_atom_eq u hu S).symm)
+
+theorem balanced_atom_total {n L : ℕ} (hl : 1 ≤ L) :
+    ∑ S∈(pair_space (Cube n) L).powerset,balanced_atom S=1 := by
+  classical
+  obtain ⟨u,hu⟩ := balanced_word_exists (univ : Finset (Cube n)) hl
+  let w := u ∘ (whole_equiv (Cube n)).symm
+  letI : Nonempty (quota_words w) := ⟨⟨w,mem_filter.mpr ⟨mem_univ _,fun _ => rfl⟩⟩⟩
+  simp_rw [balanced_atom_eq u hu]
+  exact configuration_total _ _ (fun _ => filter_subset ..)
+
+theorem balanced_event_bound {n L : ℕ} (hl : 1 ≤ L) (E : Finset (Finset (Fin L × Cube n)))
+    (sub : E⊆(pair_space (Cube n) L).powerset) (p : ℝ) :
+    |balanced_event univ (fun C => omitted_cells C∈E)-
+      ∑ S∈E,mark_mass (pair_space (Cube n) L).card S.card p| ≤ balanced_grid_variation n L p := by
+  rw [balanced_event_atoms hl]
+  exact finite_event_discrepancy _ E sub _ _ (balanced_atom_total hl) (mark_total _ p)
+
+theorem adaptive_grid_events (L : ℕ → ℕ) (lp : ∀ n,1 ≤ L n)
+    (cap : ∀ᶠ n in atTop,L n ≤ 2^n) {t : ℝ}
+    (center : Tendsto (fun n => (2:ℝ)^n/(2*(L n:ℝ)^2)-log ((L n*(2^n-1):ℕ):ℝ)) atTop (𝓝 t))
+    {ε : ℝ} (ep : 0 < ε) :
+    ∀ᶠ n in atTop,∀ E⊆(pair_space (Cube n) (L n)).powerset,
+      |balanced_event univ (fun C => omitted_cells C∈E)-
+        ∑ S∈E,mark_mass (L n*(2^n-1)) S.card (exp (-t)/(L n*(2^n-1):ℕ))| < ε := by
+  filter_upwards [(balanced_process_window L lp cap center).eventually_lt_const ep] with n hn
+  intro E hE
+  have h := (balanced_event_bound (lp n) E hE (exp (-t)/(L n*(2^n-1):ℕ))).trans_lt hn
+  simpa only [pair_space_card,Cube,Fintype.card_fun,Fintype.card_fin,ZMod.card] using h
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.balanced_event_atoms
+#print axioms Green51BalancedOmissions.balanced_atom_total
+#print axioms Green51BalancedOmissions.balanced_event_bound
+#print axioms Green51BalancedOmissions.adaptive_grid_events

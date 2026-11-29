@@ -1,0 +1,63 @@
+import Green51QuotaOmissionEvents
+import Green51BalancedWordConcentration
+
+/-! # Uniform balanced assignments on the full binary cube -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51PartitionFailure
+open scoped Classical Pointwise
+namespace Green51BalancedOmissions
+variable {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {L : ℕ}
+
+def whole_equiv (X : Type*) [Fintype X] : (univ : Finset X) ≃ X :=
+  ⟨Subtype.val,fun x => ⟨x,mem_univ _⟩,fun _ => rfl,fun _ => rfl⟩
+
+theorem word_cell_transport (e : X≃Y) (f : X → Fin L) (i : Fin L) :
+    (word_cell f i).map e.toEmbedding=word_cell (f ∘ e.symm) i := by
+  classical
+  ext y
+  simp [word_cell,Function.comp_apply]
+
+theorem quota_transport (e : X≃Y) (f : X → Fin L) (R : (Y → Fin L) → Prop) :
+    quota_frequency f (fun w => R (w ∘ e.symm)) = quota_frequency (f ∘ e.symm) R := by
+  rw [←quota_mean,←quota_mean]
+  let Q := fun g : Equiv.Perm Y => R ((f ∘ e.symm) ∘ g)
+  have changevars : event_mean (fun g : Equiv.Perm X => Q (e.permCongr g))=event_mean Q :=
+    finite_mean_equiv e.permCongr (fun g => if Q g then 1 else 0)
+  apply Eq.trans _ changevars
+  congr 1
+  funext g
+  have same : (f ∘ g) ∘ e.symm=(f ∘ e.symm) ∘ (e.permCongr g) := by
+    funext y
+    simp [Function.comp_apply,Equiv.permCongr_apply]
+  rw [same]
+
+theorem balanced_full_event {n : ℕ} (f : ↥(univ : Finset (Cube n)) → Fin L)
+    (ok : f∈balanced_words univ L) (P : (Fin L → Finset (Cube n)) → Prop) :
+    Green51PartitionConcentration.balanced_event univ P =
+      quota_frequency (f ∘ (whole_equiv (Cube n)).symm) (fun w => P (word_cell w)) := by
+  let e := whole_equiv (Cube n)
+  have q : quota_words f=balanced_words univ L := by
+    ext w
+    simp only [quota_words,balanced_words,mem_filter,mem_univ,true_and]
+    have good := (mem_filter.mp ok).2
+    constructor <;> intro h i
+    · exact (h i).symm.trans (good i)
+    · exact (good i).trans (h i).symm
+  have cells (w : ↥(univ : Finset (Cube n)) → Fin L) : word_parts univ w=word_cell (w ∘ e.symm) := by
+    funext i
+    exact word_cell_transport e w i
+  rw [←quota_transport]
+  unfold Green51PartitionConcentration.balanced_event quota_frequency
+  rw [q]
+  congr 3
+  ext w
+  simp only [mem_filter,cells,e]
+
+end Green51BalancedOmissions
+
+#print axioms Green51BalancedOmissions.whole_equiv
+#print axioms Green51BalancedOmissions.word_cell_transport
+#print axioms Green51BalancedOmissions.quota_transport
+#print axioms Green51BalancedOmissions.balanced_full_event
