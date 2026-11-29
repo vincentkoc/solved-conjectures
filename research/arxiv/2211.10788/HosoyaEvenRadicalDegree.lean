@@ -7,43 +7,52 @@ namespace Arxiv.«2211.10788».HosoyaEvenRadicals
 open Polynomial HosoyaRadicalClasses
 noncomputable section
 
-theorem pair_root_generators {E : Type*} [Field E] {n : ℕ} (hn : 0<n)
-    {ζ a b : E} (prim : IsPrimitiveRoot ζ n) (na : a≠0) (nb : b≠0) :
-    let L := ((X^n-C a)*(X^n-C b)).SplittingField
-    ∃ r s : L,r^n=algebraMap E L a ∧ s^n=algebraMap E L b ∧ Algebra.adjoin E ({r,s}:Set L)=⊤ := by
+theorem unequal_root_generators {E : Type*} [Field E] {n m : ℕ} (hn : 0<n) (hm : 0<m)
+    {ζ η a b : E} (prim : IsPrimitiveRoot ζ n) (short : IsPrimitiveRoot η m) (na : a≠0) (nb : b≠0) :
+    let L := ((X^n-C a)*(X^m-C b)).SplittingField
+    ∃ r s : L,r^n=algebraMap E L a ∧ s^m=algebraMap E L b ∧ Algebra.adjoin E ({r,s}:Set L)=⊤ := by
   let : NeZero n := ⟨hn.ne'⟩
-  let p := (X^n-C a)*(X^n-C b)
+  let : NeZero m := ⟨hm.ne'⟩
+  let p := (X^n-C a)*(X^m-C b)
   let L := p.SplittingField
   let f := algebraMap E L
-  have splits : ((X^n-C (f a))*(X^n-C (f b))).Splits := by
+  have splits : ((X^n-C (f a))*(X^m-C (f b))).Splits := by
     have sp := SplittingField.splits p
-    change (((X^n-C a)*(X^n-C b)).map f).Splits at sp
+    change (((X^n-C a)*(X^m-C b)).map f).Splits at sp
     simpa only [Polynomial.map_mul,Polynomial.map_sub,Polynomial.map_pow,map_X,map_C] using sp
-  have sides := (splits_mul (monic_X_pow_sub_C _ hn.ne').ne_zero (monic_X_pow_sub_C _ hn.ne').ne_zero).mp splits
-  have root (x : E) (sp : (X^n-C (f x)).Splits) : ∃ r : L,r^n=f x := by
+  have sides := (splits_mul (monic_X_pow_sub_C _ hn.ne').ne_zero (monic_X_pow_sub_C _ hm.ne').ne_zero).mp splits
+  have root {n : ℕ} (hn : 0<n) (x : E) (sp : (X^n-C (f x)).Splits) : ∃ r : L,r^n=f x := by
     obtain ⟨r,h⟩ := sp.exists_eval_eq_zero (by rw [degree_X_pow_sub_C hn];exact_mod_cast hn.ne')
     exact ⟨r,by simpa [sub_eq_zero] using h⟩
-  obtain ⟨r,hr⟩ := root _ sides.1
-  obtain ⟨s,hs⟩ := root _ sides.2
+  obtain ⟨r,hr⟩ := root hn _ sides.1
+  obtain ⟨s,hs⟩ := root hm _ sides.2
   refine ⟨r,s,hr,hs,?_⟩
   let V := Algebra.adjoin E ({r,s}:Set L)
-  have belongs {x t : L} (tV : t∈V) (nt : t≠0) (eq : x^n=t^n) : x∈V := by
+  have belongs {n : ℕ} [NeZero n] {ζ : E} (pζ : IsPrimitiveRoot ζ n) {x t : L} (tV : t∈V) (nt : t≠0) (eq : x^n=t^n) : x∈V := by
     have rx : (x/t)^n=1 := by rw [div_pow,eq,div_self (pow_ne_zero _ nt)]
-    obtain ⟨i,_,hi⟩ := (prim.map_of_injective f.injective).eq_pow_of_pow_eq_one rx
+    obtain ⟨i,_,hi⟩ := (pζ.map_of_injective f.injective).eq_pow_of_pow_eq_one rx
     rw [←(eq_div_iff nt).mp hi]
     exact V.mul_mem (V.pow_mem (V.algebraMap_mem ζ) _) tV
   have nr : r≠0 := fun h => ((_root_.map_ne_zero f).mpr na) (by simpa only [h,zero_pow hn.ne'] using hr.symm)
-  have ns : s≠0 := fun h => ((_root_.map_ne_zero f).mpr nb) (by simpa only [h,zero_pow hn.ne'] using hs.symm)
+  have ns : s≠0 := fun h => ((_root_.map_ne_zero f).mpr nb) (by simpa only [h,zero_pow hm.ne'] using hs.symm)
   apply top_unique
   rw [←SplittingField.adjoin_rootSet p]
   apply Algebra.adjoin_le
   intro x hx
   have h := (mem_rootSet.mp hx).2
-  change (aeval x) ((X^n-C a)*(X^n-C b))=0 at h
+  change (aeval x) ((X^n-C a)*(X^m-C b))=0 at h
   simp only [map_mul,map_sub,map_pow,aeval_X,aeval_C,mul_eq_zero,sub_eq_zero] at h
   rcases h with l|right
-  · exact belongs (Algebra.subset_adjoin (Set.mem_insert ..)) nr (l.trans hr.symm)
-  · exact belongs (Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _))) ns (right.trans hs.symm)
+  · exact belongs prim (Algebra.subset_adjoin (Set.mem_insert ..)) nr (l.trans hr.symm)
+  · exact belongs short (Algebra.subset_adjoin (Set.mem_insert_of_mem _ (Set.mem_singleton _))) ns (right.trans hs.symm)
+
+theorem pair_root_generators {E : Type*} [Field E] {n : ℕ} (hn : 0<n)
+    {ζ a b : E} (prim : IsPrimitiveRoot ζ n) (na : a≠0) (nb : b≠0) :
+    let L := ((X^n-C a)*(X^n-C b)).SplittingField
+    ∃ r s : L,r^n=algebraMap E L a ∧ s^n=algebraMap E L b ∧ Algebra.adjoin E ({r,s}:Set L)=⊤ :=
+  unequal_root_generators hn hn prim prim na nb
+
+#print axioms unequal_root_generators
 
 theorem square_pair_degree {E : Type*} [Field E] [CharZero E] {m : ℕ}
     (hm : 0<m) {ζ : E} (prim : IsPrimitiveRoot ζ (2*m)) {a b u v : E}
