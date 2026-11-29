@@ -1,0 +1,75 @@
+import CunninghamSuccessorRosserCount
+
+/-! The weighted Rosser main term has one logarithm. The sum of theta
+errors saves a second, and removing the prime weights gives the seed count. -/
+namespace CunninghamChain.LinearPrefix
+open Filter Finset Real Chen.LinearSieve Chen.BombieriVinogradov
+open scoped Classical
+noncomputable section
+
+def passSeeds (first : Bool) (h : ℕ) :=
+  (seeds first (scale h)).filter fun p => (modulus (cutoff h)).Coprime (next first p)
+
+def lowerWeight (h : ℕ) :=
+  rosserEval (smallPrimes (cutoff h)) primeDensity (cutoff h+1) false (sieveLevel h)
+
+theorem scale_tendsto : Tendsto scale atTop atTop :=
+  tendsto_atTop_mono (fun h => Nat.le_self_pow (by decide : 48≠0) h) tendsto_id
+
+theorem log_level_room (A : ℝ) : ∀ᶠ h : ℕ in atTop,
+    ((5*sieveLevel h:ℕ):ℝ) ≤ sqrt (scale h)/log (scale h)^A := by
+  have grow := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp scale_tendsto
+  have saving := (isLittleO_log_rpow_rpow_atTop (s:=1/48) A (by norm_num)).bound (by norm_num : (0:ℝ)<1)
+  filter_upwards [grow.eventually saving,eventually_ge_atTop (5:ℕ)] with h small hh
+  have hs : h ≤ scale h := Nat.le_self_pow (by decide : 48≠0) h
+  have hx : (1:ℝ) < scale h := by exact_mod_cast (show 1 < scale h by omega)
+  have xp : (0:ℝ)< scale h := by linarith
+  have lp := log_pos hx
+  have bound : log (scale h)^A ≤ (scale h:ℝ)^(1/48:ℝ) := by
+    simpa only [Function.comp_apply,Real.norm_eq_abs,one_mul,abs_of_nonneg (Real.rpow_nonneg lp.le A),
+      abs_of_nonneg (Real.rpow_nonneg xp.le (1/48:ℝ))] using small
+  have cap := bv_room hh
+  have cap' : ((5*sieveLevel h:ℕ):ℝ) ≤ (scale h:ℝ)^(23/48:ℝ) :=
+    (Nat.cast_le.mpr cap).trans (Nat.floor_le (Real.rpow_nonneg xp.le _))
+  refine cap'.trans ((le_div_iff₀ (Real.rpow_pos_of_pos lp A)).mpr ?_)
+  calc
+    _ ≤ (scale h:ℝ)^(23/48:ℝ)*(scale h:ℝ)^(1/48:ℝ) := mul_le_mul_of_nonneg_left bound (Real.rpow_nonneg xp.le _)
+    _ = sqrt (scale h) := by rw [←Real.rpow_add xp,Real.sqrt_eq_rpow];norm_num
+
+private theorem combine {X L R S B C : ℝ} (hX : 0<X) (hL : 0<L)
+    (main : B ≤ R*L) (threshold : 8*C ≤ B*L)
+    (sieve : X/4*R-C*X/L^2 ≤ L*S) : B/8*X ≤ L^2*S := by
+  have err : L*(C*X/L^2) ≤ B/8*X := by
+    rw [show L*(C*X/L^2)=(C/L)*X by field_simp]
+    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ hL).mpr (by linarith)) hX.le
+  have s := mul_le_mul_of_nonneg_left sieve hL.le
+  rw [mul_sub] at s
+  linarith only [mul_le_mul_of_nonneg_right main hX.le,s,err]
+
+theorem lower_count (theta : ThetaStatement) {B : ℝ} (hB : 0<B)
+    (weight : ∀ᶠ h : ℕ in atTop, B ≤ lowerWeight h*log h) :
+    ∀ᶠ h : ℕ in atTop, ∀ first : Bool,
+      B/8*(scale h:ℝ) ≤ log (scale h)^2*(passSeeds first h).card := by
+  obtain ⟨A,C,hA,hC,dist⟩ := sum_thetaError theta 2 (by norm_num)
+  have loglim := tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp scale_tendsto)
+  filter_upwards [weight,scale_tendsto.eventually dist,log_level_room A,
+    eventually_ge_atTop (5:ℕ), loglim.eventually (eventually_ge_atTop (8*C/B))] with h w e room hh th
+  intro first
+  have hs : h ≤ scale h := Nat.le_self_pow (by decide : 48≠0) _
+  have high : 1<sieveLevel h := (Nat.le_self_pow (by decide : 22≠0) h).trans_lt' (by omega)
+  have logh : 0<log h := log_pos (by exact_mod_cast (show 1<h by omega))
+  have logx : log h ≤ log (scale h) := log_le_log (by positivity) (Nat.cast_le.mpr hs)
+  have rwpos := pos_of_mul_pos_left (hB.trans_le w) logh.le
+  have small := e (5*sieveLevel h) room
+  rw [show (2:ℝ)=((2:ℕ):ℝ) by norm_num,Real.rpow_natCast] at small
+  have sift := rosser_count first (scale h) (cutoff h) (sieveLevel h) (sieveLevel h)
+    (by exact_mod_cast high) le_rfl
+  apply combine (R:=lowerWeight h) (C:=C) (by exact_mod_cast (show 0 < scale h by omega))
+    (logh.trans_le logx) (w.trans (mul_le_mul_of_nonneg_left logx rwpos.le))
+  · simpa only [Function.comp_apply,mul_comm B] using (div_le_iff₀ hB).mp th
+  · exact (sub_le_sub_left small _).trans sift
+
+#print axioms log_level_room
+#print axioms lower_count
+end
+end CunninghamChain.LinearPrefix

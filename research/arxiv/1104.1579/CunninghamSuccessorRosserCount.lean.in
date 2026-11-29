@@ -1,0 +1,66 @@
+import CunninghamLogSuccessorProgressions
+import ChenTheorem.Lemma9.LinearSieve.PrimeSequence
+
+/-! A Rosser lower sieve for a single companion of a prime in a
+prescribed class modulo five, with prime logarithmic weights and theta remainders. -/
+namespace CunninghamChain.LinearPrefix
+open Finset Filter Real Chen.LinearSieve
+open scoped Classical
+noncomputable section
+
+private theorem selected_prime {p y : ℕ} (h : p∈smallPrimes y) : p.Prime :=
+  (Nat.mem_primesLE.mp (mem_filter.mp h).1).2
+
+def companionSieve (first : Bool) (x y : ℕ) : BoundingSieve where
+  support := images first x
+  prodPrimes := modulus y
+  prodPrimes_squarefree := squarefree_prod_primes _ (fun _ h => selected_prime h)
+  weights := seedWeight first
+  weights_nonneg := weight_nonneg first
+  totalMass := (x : ℝ)/4
+  nu := primeDensity
+  nu_mult := primeDensity_multiplicative
+  nu_pos_of_prime := by
+    intro p pr _
+    simp only [primeDensity_apply,inv_pos]
+    exact_mod_cast Nat.totient_pos.mpr pr.pos
+  nu_lt_one_of_prime := by
+    intro p pr dv
+    obtain ⟨q,hq,div⟩ := (pr.prime.dvd_finsetProd_iff id).mp dv
+    have eq : p=q := (Nat.prime_dvd_prime_iff_eq pr (selected_prime hq)).mp div
+    have hi := (mem_filter.mp hq).2.1
+    simp only [primeDensity_apply,Nat.totient_prime pr]
+    apply inv_lt_one_of_one_lt₀
+    exact_mod_cast (show 1<p-1 by omega)
+
+theorem rosser_count (first : Bool) (x y Q : ℕ) (D : ℝ) (dp : 1<D) (level : D≤Q) :
+    (x:ℝ)/4*rosserEval (smallPrimes y) primeDensity (y+1) false D -
+        (∑ m∈Icc 1 (5*Q),thetaError x m) ≤
+      log x * (((seeds first x).filter fun p => (modulus y).Coprime (next first p)).card : ℝ) := by
+  classical
+  let s := companionSieve first x y
+  have test := rosser_sieve_bounds_of_divisor_remainders s (smallPrimes y)
+    (fun _ h => selected_prime h) rfl (y+1) (fun p h => Nat.lt_succ_of_le (Nat.mem_primesLE.mp (mem_filter.mp h).1).1)
+    D dp Q level (fun d => thetaError x (5*d)) (fun d hd _ => by
+      have divisor := Nat.dvd_of_mem_divisors hd
+      have h := modulus_coprime y
+      exact theta_discrepancy first x d (h.1.of_dvd_right divisor) (h.2.of_dvd_right divisor) (Nat.pos_of_mem_divisors hd))
+  let T := (seeds first x).filter fun p => (modulus y).Coprime (next first p)
+  have sum : s.siftedSum=∑ p∈T,log p := by
+    change (∑ n∈images first x, if (modulus y).Coprime n then seedWeight first n else 0)=_
+    rw [sum_images]
+    simp only [weight_at]
+    exact (sum_filter ..).symm
+  have cap : ∑ p∈T,log p ≤ log x*(T.card:ℝ) := calc
+    _ ≤ ∑ _p∈T,log x := sum_le_sum fun p hp => by
+      obtain ⟨seed,_⟩ := mem_filter.mp hp
+      obtain ⟨px,pr,_⟩ := mem_filter.mp seed
+      exact log_le_log (Nat.cast_pos.mpr pr.pos) (by exact_mod_cast (Nat.lt_succ_iff.mp (mem_range.mp px)))
+    _ = _ := by simp [mul_comm]
+  have low := (sub_le_sub_left (error_sum_subset y Q (thetaError x) (thetaError_nonneg x)) _).trans test.1
+  rw [sum] at low
+  exact low.trans cap
+
+#print axioms rosser_count
+end
+end CunninghamChain.LinearPrefix
