@@ -1,0 +1,17 @@
+# Green 51. Prescribed images of binary sumsets
+
+For each $m\ge3$, there is a set of $2^m$ points in $\mathbb F_2^{5m-3}$ whose sumset contains an affine plane, contains no affine three-space, and maps linearly onto all $2^{2m-2}$ points of a $(2m-2)$-dimensional cube. This is the largest possible full image in **any** ambient dimension with $2^m$ input points. The example also attains Green's guaranteed maximum affine dimension at its own density. [Optimality and the canonical guarantee](Green51OptimalQuotientPlateau.lean)
+
+More generally, fix $k\ge3$ and any nonempty $B\subseteq\mathbb F_2^d$ with $|B|\le k$. In dimension $4\lceil\log_2 k\rceil-2+d$, one can choose $|A|=k$ and a linear map $P$ with $P(A)=B$, $P(A+A)=B+B$, and maximum affine dimension two in $A+A$. Thus the existence of a full $d$-bit image at this affine dimension is equivalent to the cube having an ordinary additive two-basis of size at most $k$. The ordinary two-basis problem is the binary linear covering-radius-two problem after translating a label to zero and taking the other labels as parity-check columns. Schmutz and Tait give this correspondence in §5.2. The general Green 51 density function remains open. [Pattern theorem](Green51PrescribedImage.lean) · [Two-basis criterion](Green51FullImageCapacity.lean) · [Schmutz–Tait, §5.2](https://math.colgate.edu/~integers/z77/z77.pdf) · [Canonical statement](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean)
+
+The construction assigns the desired labels to points of the compressed BCH example and takes the graph of that assignment. On five or more points, the original double has one distinct sum for each unordered pair of different labels, in addition to zero. Projection back to the seed is consequently injective on the entire graph double and preserves the dimension of each affine flat in it. With at most four points, the double contains at most seven points. [Graph construction](Green51PrescribedGraph.lean) · [Projection and pair count](Green51FaithfulSumLifts.lean) · [BCH seed](Green51BCHPlateau.lean)
+
+At a power-of-two budget the distinct-pair bound gives $|A+A|\le1+\binom{2^m}{2}<2^{2m-1}$. To attain $2m-2$ bits, split the field parameter of the BCH seed into one bit and an $(m-1)$-bit vector $z$. Append zero on the first bit row and $z$ on the second. A linear map then sends the rows onto the two complementary coordinate axes, whose mixed sums fill the target. This saves $m-1$ ambient coordinates compared with assigning arbitrary marks. The two-axis covering itself is the standard direct sum construction for radius-one Hamming codes. The additional constraint here is the maximum affine dimension upstairs. [Two-row construction](Green51PairedQuotientRows.lean) · [Systematic field parameter](Green51SystematicQuotient.lean) · [Struik, *Covering codes*, §4.3](https://doi.org/10.6100/IR425174)
+
+Independent enumeration checked all 5,120 maps from the five- and six-point binary simplex label sets into two bits. In the field constructions with $m=3,4,5$, the doubles have 29, 121 and 497 points. They cover 16, 64 and 256 patterns respectively. A direct test for parallel affine planes excluded affine three-spaces in each double.
+
+Run the notebook replay from the pinned Formal Conjectures checkout.
+
+```sh
+lake env python3 /path/to/solved-conjectures/scripts/replay-research Green51OptimalQuotientPlateau
+```
