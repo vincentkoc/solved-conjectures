@@ -32,6 +32,7 @@ ADAPTERS = {
     "diverse-windows": "Erdos478NaturalHitWindows",
     "gap-forecasts": "Erdos478NaturalGapForecasts",
     "forecast-lists": "Erdos478NaturalForecastLists",
+    "polynomial-forecasts": "Erdos478NaturalPolynomialForecasts",
     "first-collisions": "Erdos478NaturalFirstCollisions",
     "window-spacing": "Erdos478NaturalWindowSpacing",
     "window-incidence": "Erdos478NaturalWindowIncidence",
