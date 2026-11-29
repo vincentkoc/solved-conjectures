@@ -1,0 +1,44 @@
+import Green51ResilientWitnessWindow
+
+/-! # A polynomial envelope uniform in the erasure budget -/
+
+open scoped Pointwise
+
+open Filter Green50Downsets
+namespace Green51SparseReliability
+
+theorem polynomial_envelope {n t k : ℕ} (hn : 1≤n) (hk : 2≤k)
+    (small : (k-1)^2≤32*n*(2*t+n+2)*2^n) :
+    k^2≤512*n^2*(t+1)*2^n := by
+  have dbl : k≤2*(k-1) := by omega
+  have size := Nat.pow_le_pow_left dbl 2
+  have row : 2*t+n+2≤4*n*(t+1) := by
+    nlinarith only [show 0≤(n-1)*t by positivity,show n-1+1=n by omega,
+      congrArg (·*t) (show n-1+1=n by omega),hn]
+  calc k^2 ≤ 4*(k-1)^2 := by nlinarith only [size]
+       _ ≤ 4*(32*n*(2*t+n+2)*2^n) := Nat.mul_le_mul_left 4 small
+       _ ≤ 4*(32*n*(4*n*(t+1))*2^n) := by gcongr
+       _ = _ := by ring
+
+theorem half_envelope :
+    ∀ᶠ n : ℕ in atTop, ∀ A : Finset (Cube n),2^n≤2*A.card → ∀ t : ℕ,
+    8*n*(2*t+1)≤2^n*Nat.log 16 n →
+    2^(n-1)*(t+1)≤(cost A 1 t)^2 ∧ (cost A 1 t)^2≤512*n^2*(t+1)*2^n := by
+  filter_upwards [half_cost_window,eventually_ge_atTop 16] with n h hn A dense t ht
+  obtain ⟨lo,hi⟩ := h A dense t ht
+  have LL : 0<Nat.log 16 n := Nat.log_pos (by decide) hn
+  have left : 2^(n-1)*(t+1)≤(cost A 1 t)^2 := by
+    rw [mul_comm]
+    exact (Nat.mul_le_mul_right _ (by omega : t+1≤2*t+2)).trans lo
+  have nk : 2≤cost A 1 t := by
+    by_contra! h
+    have one : (cost A 1 t)^2 ≤ 1 := by simpa using Nat.pow_le_pow_left (show cost A 1 t≤1 by omega) 2
+    have pp : 2≤2^(n-1) := by simpa using Nat.pow_le_pow_right (by decide : 0<2) (show 1≤n-1 by omega)
+    have h' := Nat.le_mul_of_pos_right (2^(n-1)) (show 0<t+1 by omega)
+    omega
+  exact ⟨left,polynomial_envelope (by omega) nk ((Nat.le_mul_of_pos_left _ LL).trans hi)⟩
+
+end Green51SparseReliability
+
+#print axioms Green51SparseReliability.polynomial_envelope
+#print axioms Green51SparseReliability.half_envelope

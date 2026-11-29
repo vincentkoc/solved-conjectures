@@ -54,7 +54,7 @@ private theorem value_upper (s : HosoyaNeighbor) (n : ℕ) : s.value n ≤ 2^(n+
     rw [show n+2+3 = (n+1+3)+1 by omega,pow_succ]
     exact (Nat.add_le_add h₁ (h₀.trans h₂)).trans_eq (by ring)
 
-private theorem shiftDet_le (s t : HosoyaNeighbor) (h : ℕ) : shiftDet s t h ≤ 2^(h+10) := by
+theorem shiftDet_le (s t : HosoyaNeighbor) (h : ℕ) : shiftDet s t h ≤ 2^(h+10) := by
   have bound (u : HosoyaNeighbor) (n : ℕ) : u.value n ≤ 2^(n+4) :=
     (u.value_upper n).trans (Nat.pow_le_pow_right (by decide) (by omega))
   have h₀ := bound s 0

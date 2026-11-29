@@ -1,0 +1,60 @@
+import Green51ListsOfSurvivingFlats
+import Green51FourPointDeletionWitness
+
+/-! # Four candidates are necessary and sufficient at order eight -/
+
+open scoped Pointwise
+
+open Finset Green50Downsets Green51DeletionPolicy Module
+open scoped Classical Pointwise
+namespace Green51DeletionMenus
+
+def triangleSums (x : Cube 3) : Finset (Cube 3) := tetra.erase x+tetra.erase x
+
+theorem intersections : ∀ a∈tetra,∀ b∈tetra,a≠b → (triangleSums a ∩ triangleSums b).card=2 := by
+  decide +kernel
+
+theorem four_required {L : ℕ} (law : listed 3 4 1 L 1) : 4 ≤ L := by
+  classical
+  obtain ⟨menu,limit,elig,good⟩ := law tetra tetra_size
+  have each (a : tetra) : ∃ S∈menu,∀ z∈S,z ∈ triangleSums a := by
+    apply good (tetra.erase a) (erase_subset ..)
+    rw [card_sdiff_of_subset (erase_subset ..),card_erase_of_mem a.property,tetra_size]
+  choose pick member safe using each
+  have inject : Function.Injective pick := by
+    intro a b eq
+    by_contra ne
+    have distinct : a.val ≠ b.val := fun h => ne (Subtype.ext h)
+    have small := intersections a a.property b b.property distinct
+    have sub : ((pick a:Set (Cube 3)).toFinset) ⊆ triangleSums a ∩ triangleSums b := by
+      intro z hz
+      have hit : z ∈ pick a := Set.mem_toFinset.mp hz
+      exact mem_inter.mpr ⟨safe a z hit,safe b z (eq ▸ hit)⟩
+    have count := card_le_card sub
+    obtain ⟨⟨x,hx⟩,dim⟩ := elig (pick a) (member a)
+    let pt : pick a := ⟨x,hx⟩
+    letI : Nonempty (pick a) := ⟨pt⟩
+    have many : 4 ≤ ((pick a:Set (Cube 3)).toFinset).card := by
+      rw [Set.toFinset_card]
+      change 4 ≤ Fintype.card (pick a)
+      rw [←Fintype.card_congr (Equiv.vaddConst pt : (pick a).direction ≃ pick a),
+        Module.card_eq_pow_finrank (K := ZMod 2),ZMod.card]
+      exact Nat.pow_le_pow_right (by decide : 0<2) (show 2 ≤ finrank (ZMod 2) (pick a).direction by omega)
+    omega
+  let f (a : tetra) : menu := ⟨pick a,member a⟩
+  have bound := Fintype.card_le_of_injective f (fun a b h => inject (congrArg Subtype.val h))
+  simp only [Fintype.card_coe,tetra_size] at bound
+  exact bound.trans limit
+
+theorem four_iff (L : ℕ) : listed 3 4 1 L 1 ↔ 4 ≤ L := by
+  refine ⟨four_required,?_⟩
+  intro length A sz
+  obtain ⟨menu,size,good,law⟩ := adaptive_list tetra_repair A sz
+  exact ⟨menu,size.trans ((show Nat.choose 4 (4-1)=4 by decide) ▸ length),good,law⟩
+
+end Green51DeletionMenus
+
+#print axioms Green51DeletionMenus.triangleSums
+#print axioms Green51DeletionMenus.intersections
+#print axioms Green51DeletionMenus.four_required
+#print axioms Green51DeletionMenus.four_iff
