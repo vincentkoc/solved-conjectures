@@ -1,0 +1,60 @@
+import Erdos478UniformPhaseEntropy
+import Erdos478PhaseProgressionSamples
+
+/-! # Pointwise entropy bounds for three neighboring classes of the index modulo m -/
+namespace Erdos478.ConditionalFactorialInformation
+open Finset Real WeightedInformation SampleEntropy
+noncomputable section
+
+def classEntropy (p b h m z : ℕ) :=
+  entropy (part (Ico b (b+h)) (phase m) z) (fun n => n.factorial%p)
+
+/-- The offset runs from 0 to m−1, including triples that wrap through class zero. -/
+theorem adjacent_core {p b h m a : ℕ} (hp : p.Prime) (hm : 0 < m) (ha : a < m)
+    (hh : 2≤h) (fit : b+h≤p) (large : 4≤(h-2)/m) :
+    let k := (h-2)/m
+    let E := fun j => classEntropy p b h m ((b+a+j)%m)
+    6*log k≤3*E 0+4*E 1+4*E 2+log 1331+117+18*log (2+log k) := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  let k := (h-2)/m
+  let J := progression (b+a) m k
+  let f (n : ℕ) := n.factorial%p
+  have count : J.card=k := progression_card _ _ hm
+  have hj : J.Nonempty := card_pos.mp (by rw [count];omega)
+  have hits (j : ℕ) (hs : j≤2) (n : ℕ) (hn : n∈J) :=
+    progression_hits (b:=b) (h:=h) ha hs hn
+  have inside (n : ℕ) (hn : n∈J) : n+2<p := by
+    have upper := (mem_Ico.mp (mem_filter.mp (hits 2 le_rfl n hn)).1).2
+    omega
+  have core := factorial_law (uniform J hj) inside
+  rw [uniform_source,count] at core
+  let E := fun j => classEntropy p b h m ((b+a+j)%m)
+  have per (j : ℕ) (small : j≤2) : (uniform J hj).entropy (residue p j)≤E j+8 := by
+    let shift (n : ℕ) := n+j
+    have inj : Function.Injective shift := fun _ _ eq => Nat.add_right_cancel eq
+    let S := J.image shift
+    let I := part (Ico b (b+h)) (phase m) ((b+a+j)%m)
+    have size : S.card=J.card := card_image_of_injective J inj
+    have sub : S⊆I := by
+      rintro _ hS
+      obtain ⟨n,hn,rfl⟩ := mem_image.mp hS
+      exact hits j small n hn
+    have cap : I.card≤S.card+4 := by
+      have one := phase_class_real b h m ((b+a+j)%m)
+      have two := (quotient_real_bounds hh hm).2
+      rw [size,count]
+      change I.card≤k+4
+      change (I.card:ℝ)≤(h:ℝ)/m+1 at one
+      change (h:ℝ)/m≤(k:ℝ)+3 at two
+      exact_mod_cast (show (I.card:ℝ)≤(k:ℝ)+4 by linarith only [one,two])
+    have cost := sample_within_four f sub (by rw [size,count];exact large) cap
+    rw [uniform_entropy]
+    change totalInfo J (fun n => f (shift n))/J.card≤entropy I f+8
+    rw [←totalInfo_image J shift inj f,←size]
+    exact cost
+  change 6*log k≤3*E 0+4*E 1+4*E 2+log 1331+117+18*log (2+log k)
+  linarith only [core,per 0 (by decide),per 1 (by decide),per 2 (by decide)]
+
+#print axioms adjacent_core
+end
+end Erdos478.ConditionalFactorialInformation
