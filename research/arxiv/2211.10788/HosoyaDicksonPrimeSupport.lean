@@ -35,7 +35,7 @@ private lemma five_ne {p : ℕ} [Fact p.Prime] (h5 : p≠5) : (5:ZMod p) ≠ 0 :
   exact_mod_cast (ZMod.natCast_eq_zero_iff 5 p).not.mpr
     (fun h => h5 ((Nat.prime_dvd_prime_iff_eq Fact.out (by decide)).mp h))
 
-private lemma base_two {p : ℕ} [Fact p.Prime] (h5 : p≠5) (n : ℕ) :
+theorem base_two {p : ℕ} [Fact p.Prime] (h5 : p≠5) (n : ℕ) :
     D n (-3:ZMod p)=2 ↔ fibonacciStepRank p 1 ∣ n := by
   have h := congrArg (Int.castRingHom (ZMod p)) (trace_value n)
   simp only [map_D,map_neg,map_ofNat,map_add,map_mul,map_pow,map_one,

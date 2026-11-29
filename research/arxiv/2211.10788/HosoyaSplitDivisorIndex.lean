@@ -9,7 +9,7 @@ noncomputable section
 
 variable {p : ℕ} [Fact p.Prime] (L : Logs p)
 
-private theorem trace_coordinate (large : 11<p) (b : Bool) :
+theorem trace_coordinate (large : 11<p) (b : Bool) :
     traceValue (torusValue L.s b)=level b := by
   have unit {a : ℕ} (ha : 0<a) (h : a<p) : (a:ZMod p)≠0 :=
     fun e => Nat.not_dvd_of_pos_of_lt ha h ((ZMod.natCast_eq_zero_iff ..).mp e)

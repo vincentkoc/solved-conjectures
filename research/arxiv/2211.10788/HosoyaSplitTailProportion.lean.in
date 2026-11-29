@@ -1,0 +1,33 @@
+import HosoyaSplitSourceTail
+import Erdos478IntegralMeanCalibration
+
+/-! The large-prime estimate expressed as a relative share of all primes. -/
+namespace Arxiv.«2211.10788».HosoyaSplitDensity
+open Filter Real
+open scoped Topology
+noncomputable section
+
+theorem source_tail_small {C : ℝ} (hc : 0≤C) (bound : sourceBound C) {ε : ℝ} (hp : 0<ε) :
+    ∃ Y : ℕ, 11≤Y ∧ ∀ᶠ X : ℕ in atTop, ((largeSource Y X).card:ℝ)/X.primeCounting < ε := by
+  obtain ⟨E,lim,est⟩ := whole_bound hc bound
+  let c := log 2/2
+  have cp : 0<c := by dsimp [c];positivity
+  have small : (0:ℝ)<ε*c/2 := by positivity
+  have low := ((tendsto_const_div_atTop_nhds_zero_nat C).eventually_lt_const small).and (eventually_ge_atTop 11)
+  obtain ⟨Y,yc,hy⟩ := low.exists
+  refine ⟨Y,hy,?_⟩
+  filter_upwards [est Y hy,lim.eventually_lt_const small,Erdos478.MaximalWindows.chebyshev_denominator,
+    eventually_ge_atTop 2] with X bd ec base two
+  have xp : (1:ℝ)<X := by exact_mod_cast (show 1<X by omega)
+  have lp := log_pos xp
+  have pos : (0:ℝ)<X.primeCounting := pos_of_mul_pos_left ((mul_pos cp (by positivity : (0:ℝ)<X)).trans_le base) lp.le
+  rw [div_lt_iff₀ pos]
+  calc
+    _ ≤ _ := bd
+    _ < ((X:ℝ)/log X)*(ε*c) := mul_lt_mul_of_pos_left (by linarith only [yc,ec]) (by positivity)
+    _ = ε*((c*X)/log X) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left ((div_le_iff₀ lp).mpr base) hp.le
+
+#print axioms source_tail_small
+end
+end Arxiv.«2211.10788».HosoyaSplitDensity

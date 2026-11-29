@@ -1,0 +1,33 @@
+import HosoyaSplitUniformFieldTest
+import HosoyaSplitDensityFromSourceBounds
+import HosoyaSplitLargeCoindexDensity
+import Erdos478NaturalDensity
+
+/-! The sole analytic assumption for the exact split density concerns
+one family of splitting tests on prime conductors in the short range. -/
+namespace Arxiv.«2211.10788».HosoyaSplitDensity
+open Finset Real Filter PrimaryObstructions SimultaneousPrimitiveRoots
+open scoped Topology Classical
+noncomputable section
+
+def shortSplittingBound (C : ℝ) : Prop := ∀ᶠ X : ℕ in atTop, ∀ q : ℕ, q.Prime → 11<q →
+  q≤grhCutoff X → ((X.primesLE.filter (sourceSplits q)).card:ℝ) ≤
+    (C*((X:ℝ)/log X))*(1/((q:ℝ)*(q-1))) + C*sqrt X*log X^2
+
+theorem split_divisor_density {C : ℝ} (hc : 0≤C) (analytic : shortSplittingBound C) :
+    Tendsto (share splitDivisor) atTop (𝓝 ((712671/1569610:ℝ)*stephens)) := by
+  apply split_density_of_source_bound Erdos478.GapDensity.degree_one_prime_ideal_theorem hc
+  filter_upwards [analytic] with X count
+  intro q qp large short
+  have eq : sourcePrimes q X=X.primesLE.filter (sourceSplits q) := by
+    apply filter_congr
+    intro p hp
+    let : Fact p.Prime := ⟨Nat.prime_of_mem_primesLE hp⟩
+    exact prime_source_splits qp.pos
+  rw [eq]
+  exact count q qp large short
+
+#print axioms split_divisor_density
+#print axioms moving_coindex_tail
+end
+end Arxiv.«2211.10788».HosoyaSplitDensity
