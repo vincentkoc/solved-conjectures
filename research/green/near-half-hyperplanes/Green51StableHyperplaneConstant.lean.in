@@ -1,0 +1,58 @@
+import Green51NearHalfPopularHyperplane
+import Green51UniformHyperplaneMinimax
+
+/-! # The sharp leading coefficient survives a sub-square-root density loss -/
+
+open scoped Pointwise
+
+open Finset Filter Green51PopularLayers Green51PopularHyperplanes Green53ParityThreshold Module Real
+open scoped Classical Topology
+namespace Green51NoisyHyperplanes
+
+def nearScale (ε : ℕ → ℝ) (a : ℝ) : Prop := ∀ᶠ n : ℕ in atTop, ∀ A : Finset (𝔽₂ n), 1/2-ε n≤(A.dens:ℝ) →
+    ∃ H : Submodule F (𝔽₂ n), n≤finrank F H+1 ∧ ∀ z∈H, a*(2:ℝ)^n<n*(representatives A z).card
+
+theorem positive_loss {ε : ℕ → ℝ} (density : Tendsto (fun n : ℕ => sqrt n*ε n) atTop (𝓝 0))
+    (nonnegative : ∀ᶠ n in atTop, 0≤ε n) {a : ℝ} (lt : a<1/2) : nearScale ε a := by
+  let b := max 0 a
+  have b0 : 0≤b := le_max_left _ _
+  have ab : a≤b := le_max_right _ _
+  have bs : b<1/2 := max_lt (by norm_num) lt
+  filter_upwards [subroot density nonnegative b0 bs,eventually_ge_atTop 1] with n hi hn
+  intro A hA
+  obtain ⟨H,dim,rich⟩ := hi A hA
+  refine ⟨H,dim,fun z hz => ?_⟩
+  have np : 0<(n:ℝ) := by exact_mod_cast (show 0<n by omega)
+  have h := (div_lt_div_iff₀ np (by positivity)).mp (rich z hz)
+  calc _ ≤ b*2^n := mul_le_mul_of_nonneg_right ab (by positivity)
+       _ < _ := by linarith only [h]
+
+theorem monotone_input {ε : ℕ → ℝ} (nonnegative : ∀ᶠ n in atTop, 0≤ε n) {a : ℝ} (ok : nearScale ε a) :
+    atScale a := by
+  filter_upwards [ok,nonnegative] with n hi hn
+  intro A hA
+  apply hi A
+  have den : (A.dens:ℝ)=A.card/(2:ℝ)^n := by simp [Finset.nnratCast_dens,Green50Downsets.Cube]
+  rw [den,le_div_iff₀ (by positivity)]
+  have rr : (2:ℝ)^n ≤ 2*A.card := by exact_mod_cast hA
+  nlinarith only [rr,mul_nonneg hn (show 0≤(2:ℝ)^n by positivity)]
+
+theorem upper_constant {ε : ℕ → ℝ} (nonnegative : ∀ᶠ n in atTop, 0≤ε n) {a : ℝ} (ok : nearScale ε a) :
+    a≤1/2 := (scale_iff a).mp (monotone_input nonnegative ok)
+
+theorem supremal {ε : ℕ → ℝ} (density : Tendsto (fun n : ℕ => sqrt n*ε n) atTop (𝓝 0))
+    (nonnegative : ∀ᶠ n in atTop, 0≤ε n) : IsLUB {a : ℝ | nearScale ε a} (1/2) := by
+  constructor
+  · exact fun _ h => upper_constant nonnegative h
+  · intro a ha
+    by_contra! small
+    obtain ⟨b,ab,bh⟩ := exists_between small
+    exact (not_le.mpr ab) (ha (positive_loss density nonnegative bh))
+
+end Green51NoisyHyperplanes
+
+#print axioms Green51NoisyHyperplanes.nearScale
+#print axioms Green51NoisyHyperplanes.positive_loss
+#print axioms Green51NoisyHyperplanes.monotone_input
+#print axioms Green51NoisyHyperplanes.upper_constant
+#print axioms Green51NoisyHyperplanes.supremal
