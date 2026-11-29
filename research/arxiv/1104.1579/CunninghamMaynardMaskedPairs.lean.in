@@ -1,0 +1,58 @@
+import CunninghamMaynardPresieve
+import PrimeGapsTheory.Endgame.Main
+import BombieriVinogradov.Assembly.PrimeCountingConversion.Main
+
+/-! Two primes in a prescribed admissible tuple with fixed congruences at
+all prime divisors of a seed modulus. -/
+namespace CunninghamChain.PrimeSeedPresieve
+open PrimeGaps MeasureTheory Finset
+open scoped PrimeGaps PrimeGaps.sieveModulus BigOperators
+noncomputable section
+
+/-- An admissible tuple of 105 translates has two prime entries at arbitrarily
+large parameters agreeing with a prescribed class at every prime divisor of Q.
+The local condition allows a different parameter at each prime. -/
+theorem masked_prime_pair (h : Fin 105 → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
+    (Q B : ℕ) (hQ : 0<Q)
+    (allowed : ∀ p : ℕ, p.Prime → ∃ t, ∀ i, ¬p∣Q*t+B+h i) (X : ℕ) :
+    ∃ n≥X, (∀ p : ℕ, p.Prime → p∣Q → n ≡ B [MOD p]) ∧
+      2≤(univ.filter (fun i : Fin 105 => (n+h i).Prime)).card := by
+  classical
+  have four := PrimeGaps.four_lt_M_verified
+  have pos : 0<PrimeGaps.M 105 := lt_trans (by norm_num) four
+  let θ : ℝ := 1/4+1/PrimeGaps.M 105
+  have θpos : 0<θ := by dsimp [θ]; positivity
+  have θlt : θ<1/2 := by
+    have := one_div_lt_one_div_of_lt (by norm_num : (0:ℝ)<4) four
+    dsimp [θ]; linarith
+  have gain : 1<θ*PrimeGaps.M 105/2 := by
+    rw [show θ*PrimeGaps.M 105/2=PrimeGaps.M 105/8+1/2 by dsimp [θ]; field_simp; ring]
+    linarith
+  obtain ⟨F,hF,ht,hmem,hI,δ,hδ,hwit⟩ := PrimeGaps.maynard_smooth_witness_ineq
+    105 (by decide) θ ⟨θpos,by linarith⟩ (θ*PrimeGaps.M 105/2-1) (by linarith) 1 (by ring)
+  have hsupp : Function.support F ⊆ 𝓡 105 := (subset_tsupport F).trans ht
+  have nonneg : 0 ≤ ∑ i, PrimeGaps.J i (hmem.toLp F) :=
+    Finset.sum_nonneg (fun i _ => by rw [PrimeGaps.J_eq_normSq]; positivity)
+  have tiny : δ<θ/2 := by
+    by_contra! high
+    have := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr high) nonneg
+    linarith
+  have bv : _root_.BombieriVinogradov := _root_.BombieriVinogradov.PrimeCountingConversion.weighted_to_prime_counting
+  have ld := bv.hasLevelOfDistribution θlt
+  obtain ⟨N₀,hs⟩ := PrimeGaps.MainProp.lem_S_positive (by decide : 2≤105) h hadm F hF hsupp
+    θ δ θpos θlt hδ tiny 1 (by norm_num) ld hwit
+  obtain ⟨N,hN⟩ := exists_nat_ge (max N₀ (max (X:ℝ) (Real.exp (Real.exp (Real.exp (Q:ℝ)))+1)))
+  have hNX : X≤N := by exact_mod_cast (le_trans ((le_max_left ..).trans (le_max_right ..)) hN : (X:ℝ)≤N)
+  have qcut : (Q:ℝ)≤D₀ N :=
+    (PrimeGaps.lt_D₀_of_le (((le_max_right ..).trans (le_max_right ..)).trans hN)).le
+  obtain ⟨v,valid,track⟩ := maynard_residue h Q B N hQ qcut allowed
+  obtain ⟨n,hn,count⟩ := PrimeGaps.exists_prime_count_gt_of_S_pos h _ 1 N v
+    (hs N ((le_max_left ..).trans hN) v valid)
+  obtain ⟨interval,eq⟩ := mem_filter.mp hn
+  exact ⟨n,hNX.trans (mem_Ioc.mp interval).1.le,track n eq,by
+    have cn : 1<(univ.filter (fun i : Fin 105 => (n+h i).Prime)).card := by exact_mod_cast count
+    omega⟩
+
+#print axioms masked_prime_pair
+end
+end CunninghamChain.PrimeSeedPresieve
