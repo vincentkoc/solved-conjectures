@@ -433,4 +433,15 @@ theorem long_prefix_seed_exceptional_bound :
 
 #print axioms chain_full_root_band
 
+/-- Local exclusions for every prime seed above the sieving prime. -/
+theorem prime_prefix_exclusions (b : Bool) (k q : ℕ) (hq : q.Prime) (odd : 2<q)
+    (full : k ≤ orderOf (2:ZMod q)) :
+    ∃ R : Finset (ZMod q), R.card=k ∧ ∀ p, q<p →
+      (∀ i<k, ((if b then firstKindTerm else secondKindTerm) p i).Prime) → (p:ZMod q) ∉ R := by
+  let : Fact q.Prime := ⟨hq⟩
+  refine ⟨prefixResidues b k q,?_,fun p hp h => prefix_residue_avoid b hq hp h⟩
+  rw [prefixResidues_card b k q hq,chainForms_omega_odd k q odd,min_eq_left full]
+
+#print axioms prime_prefix_exclusions
+
 end CunninghamChain

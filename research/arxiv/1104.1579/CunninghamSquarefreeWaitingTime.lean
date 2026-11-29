@@ -176,4 +176,21 @@ theorem first_square_total :
 #print axioms summable_prefixDensity_moments
 #print axioms prefixDensity_tail
 
+/-- A quadratic range supplies large orders of two with explicit logarithmic mass. -/
+theorem plentiful_large_orders :
+    ∀ᶠ k : ℕ in atTop, ∃ Q ⊆ (16*k^2).primesLE,
+      (∀ q ∈ Q, 2 < q ∧ k < orderOf (2 : ZMod q)) ∧
+      (k:ℝ)^2 * log 2 ≤ Q.card * log (16*(k:ℝ)^2) := by
+  have top : Tendsto (fun k : ℕ => 16*k^2) atTop atTop := by
+    apply tendsto_atTop_mono (f:=id) _ tendsto_id
+    intro k
+    change k ≤ 16*k^2
+    have : k ≤ k^2 := Nat.le_pow (by decide)
+    omega
+  filter_upwards [top.eventually eventually_prime_log_lower, eventually_ge_atTop 1] with k hk hpos
+  obtain ⟨Q,hQ,ho,hc⟩ := large_orders k _ hpos rfl hk
+  exact ⟨Q,hQ,ho,by simpa using hc⟩
+
+#print axioms plentiful_large_orders
+
 end CunninghamChain.SquarefreeDensity
