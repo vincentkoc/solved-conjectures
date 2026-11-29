@@ -15,14 +15,14 @@ def HasIsolatedOddPrime (s : HosoyaNeighbor) (n H Y : ℕ) : Prop :=
   ∃ p : ℕ, p.Prime ∧ Y<p ∧ Odd ((s.value n).factorization p) ∧
     ∀ t m, s≠t ∨ n≠m → Nat.dist n m ≤ H → ¬p ∣ t.value m
 
-private theorem pos_value (s : HosoyaNeighbor) (n : ℕ) : 0 < s.value n := by
+theorem pos_value (s : HosoyaNeighbor) (n : ℕ) : 0 < s.value n := by
   have hh := s.supportBounds.lower n
   by_contra! he
   rw [Nat.eq_zero_of_le_zero he] at hh
   have := Nat.one_le_two_pow (n:=n)
   omega
 
-private theorem squarefree_part_rep {y : ℕ} (hy : y≠0) :
+theorem squarefree_part_rep {y : ℕ} (hy : y≠0) :
     ∃ u : ℕ, y = y.squarefreePart*u^2 := by
   refine ⟨∏ p ∈ y.primeFactors, p ^ (y.factorization p/2),?_⟩
   rw [Nat.squarefreePart,Finsupp.prod,Nat.support_factorization,← Finset.prod_pow,← Finset.prod_mul_distrib]
