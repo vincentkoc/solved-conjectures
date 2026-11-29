@@ -1,0 +1,34 @@
+# The largest point groups in the fixed-path Steiner quadruple systems
+
+Let $d\ge3$, $n=2^d$ and $B=\binom n3/4$. Take the binary affine quadruple system on $n$ points, replace each point by a fibre $F=\mathbb F_2^2$, fix the notebook’s rigid path matching and allow **all** labelled order-four Latin cubes on the $B$ transversal blocks. The largest possible full point automorphism group has order $4^{d+1}$. Its members can be classified and counted exactly.
+
+| Among the fixed-path fillings | Count with group order $4^{d+1}$ |
+| --- | --- |
+| Labelled fillings | $6^{n-1}4^B$ |
+| Point-isomorphism classes | $6^{n-1}4^{B+d+1-n}$ |
+
+A point isomorphism is any permutation of the $4n$ points carrying one block family to the other. At order 32, **293,534,171,136** classes have group order 256 and binary incidence rank 28. All $75,144,747,810,816$ labelled fillings counted at this order use the fixed matching. The representative theorem puts the general family on the pinned carrier `Fin (4*2^d)`, proves `H.IsBlockDesign 3 4` for each representative and separates every pair under arbitrary point permutations. [Exact counts](Erdos722MaximalPointGroupCounts.lean) · [representatives](Erdos722MaximalSteinerRepresentatives.lean)
+
+## The construction and its converse
+
+Choose an invertible binary linear map $g_x:F\to F$ at every base point, with $g_0$ the identity. Choose any $u_S\in F$ for each affine base quadruple $S$. For transversal points $(x,z_x)$ above $S$, use the rule
+\[
+                  \sum_{x\in S} g_x^{-1}(z_x)=u_S .
+\]
+The fibre blocks and pair blocks retain the fixed path rule. The full point group consists of the independent fibre translations $z_x\mapsto z_x+t(x)$ with $t(x)=g_x(f(x))$ and $f:\mathbb F_2^d\to F$ affine. These functions form an elementary abelian group of order $4^{d+1}$. For an unrestricted Latin filling with that group order, the normalized gauges and offsets exist and are unique. [Coset motions](Erdos722GlobalGaugeCosets.lean) · [classification equivalence](Erdos722MaximalFillingParameters.lean)
+
+To see why equality forces the construction, restrict the translations to the $d+1$ affine basis marks. Their agreement set is closed under $x+y+z$. Agreement at the marks implies agreement everywhere. At maximum order every assignment on the marks extends to a unique motion. [Restriction and extension](Erdos722MaximalPointGroupGauge.lean)
+
+Write $b_i$ for the binary barycentric coordinates on this basis. A motion supported at the single basis mark $i$ vanishes wherever $b_i=0$. At each point with $b_i=1$, evaluating this motion gives an additive permutation of $F$ as its basis value varies. For two marks $i,j$, if two such single-mark motions agree at one point with $b_i=b_j=1$, they agree at every point of that overlap. Indeed, choose a third mark $z$ with both bits zero. For two points $x,y$ of the overlap, $z+x+y$ also has both bits zero, and ternary agreement carries equality from $x,z,z+x+y$ to $y$. Every three coordinate charts have a common point. Their comparison maps therefore give one consistent fibre coordinate at each site. Summing the single-mark motions recovers the entire group. Normalizing the origin removes the one common change of input coordinates. [Opposite faces](Erdos722BarycentricAgreementFaces.lean) · [chart agreement](Erdos722GluedMotionCharts.lean) · [affine factorization](Erdos722MaximalMotionFactorization.lean) · [uniqueness](Erdos722UniqueMotionGauge.lean)
+
+On any base quadruple an affine function can take arbitrary prescribed values at three sites. It follows that every accepted Latin word brings with it all 64 words in its translated zero-sum relation. The unique-output condition then recovers the entire relation and its offset. There are six choices at each nonorigin site and four choices per block. Passing to point classes divides the labelled count by the common orbit size $4^{n-d-1}$. [Three-site interpolation](Erdos722ThreeSiteFibreInterpolation.lean) · [local converse](Erdos722GaugeCosetRecovery.lean) · [orbit count](Erdos722SelectedClassMass.lean)
+
+## Scope and attribution
+
+Zinoviev and Zinoviev's Construction II supplies the four-fibre design construction. The earlier notebook already bounded the point group and exhibited maximum-order systems with identity coefficients. It also counted designated coefficient patterns. This result identifies **every** maximum-order member among the independent Latin fillings with this fixed matching. Its counts apply to this family. Historical priority for this extremal classification is unestablished. The pinned Erdős declaration quantifies over every $1\le r<k$ and all sufficiently large admissible orders. The family above has $r=3,k=4$ and orders $4\cdot2^d$. [Construction II](https://www.moi.math.bas.bg/oc2013/a33.pdf) · [earlier upper bound](Erdos722UnrestrictedPathIsomorphismCount.lean) · [identity coefficients](https://github.com/vincentkoc/solved-conjectures/pull/415) · [marked coefficients](https://github.com/vincentkoc/solved-conjectures/pull/428) · [pinned predicate and quantifiers](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/ErdosProblems/722.lean)
+
+The live DeepMind Steiner-system PR on $S(6,7,23)$ studies a different parameter set. The Left to Solve target and the Open Math Agents assembly and divisibility records address the general existence statement. An Open Math Agents search for both “Steiner quadruple” and “automorphisms” returned no results. [DeepMind investigation](https://github.com/google-deepmind/formal-conjectures/pull/3700) · [Left to Solve](https://www.lefttosolve.com/p/Erdos722.erdos_722) · [OMA assembly](https://github.com/lefttosolve2/open-math-agents/pull/35115) · [OMA divisibility](https://github.com/lefttosolve2/open-math-agents/pull/35931)
+
+An independent finite calculation reconstructed six random normalized gauges on the eight-point base from their observed motion groups. It exhausted all 65,536 candidate translations in each case. A separate sample reconstructed its 1,240 blocks on 32 points, checked all 4,960 triples exactly once and computed binary rank 28. Elimination on bases of sizes 8, 16, 32 and 64 gave translation nullities 8, 10, 12 and 14 respectively.
+
+The direct audit imports the pinned Erdős statement and checks 23 comparisons, including the 32-point family, the arbitrary point-isomorphism predicate, rank, group order and the small-dimensional coordinate lemmas. Of 70 new declarations audited (including the frame constructor and projections), one is axiom-free. The others depend only on a subset of `propext`, `Classical.choice` and `Quot.sound`. From the pinned Lean 4.33.1 Lake environment, pass `Erdos722MaximalSteinerRepresentatives` to the [notebook replay runner](../../../scripts/replay-research). The import closure has 169 notebook modules, including the 13 introduced here.
