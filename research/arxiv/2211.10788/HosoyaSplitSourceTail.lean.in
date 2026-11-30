@@ -7,12 +7,12 @@ open Finset Filter Real SimultaneousPrimitiveRoots
 open scoped Topology Classical
 noncomputable section
 
-def sourceBound (C : ℝ) : Prop := ∀ᶠ X : ℕ in atTop, ∀ q : ℕ, q.Prime → 11<q →
-  q≤grhCutoff X → ((sourcePrimes q X).card:ℝ) ≤
+def uniformShortBound (family : ℕ → ℕ → Finset ℕ) (C : ℝ) : Prop := ∀ᶠ X : ℕ in atTop, ∀ q : ℕ, q.Prime → 11<q →
+  q≤grhCutoff X → ((family q X).card:ℝ) ≤
     (C*((X:ℝ)/log X))*(1/((q:ℝ)*(q-1))) + C*sqrt X*log X^2
 
-theorem short_bound {C : ℝ} (hc : 0≤C) (h : sourceBound C) {Y : ℕ} (hY : 11≤Y) :
-    ∀ᶠ X : ℕ in atTop, ((shortSource Y X).card:ℝ) ≤
+theorem uniform_short_sum (family : ℕ → ℕ → Finset ℕ) {C : ℝ} (hc : 0≤C) (h : uniformShortBound family C) {Y : ℕ} (hY : 11≤Y) :
+    ∀ᶠ X : ℕ in atTop, ((((Ioc Y (grhCutoff X)).filter Nat.Prime).biUnion (fun q => family q X)).card:ℝ) ≤
       ((X:ℝ)/log X)*(C/Y + C/log X) := by
   filter_upwards [h,eventually_ge_atTop 2] with X each two
   let S := (Ioc Y (grhCutoff X)).filter Nat.Prime
@@ -31,14 +31,23 @@ theorem short_bound {C : ℝ} (hc : 0≤C) (h : sourceBound C) {Y : ℕ} (hY : 1
       _ ≤ sqrt X/log X^4*(C*sqrt X*log X^2) := mul_le_mul_of_nonneg_right sz (by positivity)
       _ = _ := by field_simp; linear_combination C*Real.sq_sqrt (Nat.cast_nonneg (α:=ℝ) X)
   calc
-    _ ≤ ∑ q∈S, ((sourcePrimes q X).card:ℝ) := by
-      exact_mod_cast (card_biUnion_le (s:=S) (t:=fun q => sourcePrimes q X))
+    _ ≤ ∑ q∈S, ((family q X).card:ℝ) := by
+      exact_mod_cast (card_biUnion_le (s:=S) (t:=fun q => family q X))
     _ ≤ ∑ q∈S, ((C*(X/log X))*(1/((q:ℝ)*(q-1))) + C*sqrt X*log X^2) :=
       sum_le_sum fun q hq => each q (mem hq).2 (hY.trans_lt (low hq)) (hi hq)
     _ = C*(X/log X)*(∑ q∈S,1/((q:ℝ)*(q-1)))+(S.card:ℝ)*(C*sqrt X*log X^2) := by rw [sum_add_distrib,←mul_sum,sum_const,nsmul_eq_mul]
     _ ≤ C*(X/log X)*(1/Y) + C*X/log X^2 :=
       add_le_add (mul_le_mul_of_nonneg_left mass (by positivity)) vol
     _ = _ := by ring
+
+def sourceBound (C : ℝ) : Prop := ∀ᶠ X : ℕ in atTop, ∀ q : ℕ, q.Prime → 11<q →
+  q≤grhCutoff X → ((sourcePrimes q X).card:ℝ) ≤
+    (C*((X:ℝ)/log X))*(1/((q:ℝ)*(q-1))) + C*sqrt X*log X^2
+
+theorem short_bound {C : ℝ} (hc : 0≤C) (h : sourceBound C) {Y : ℕ} (hY : 11≤Y) :
+    ∀ᶠ X : ℕ in atTop, ((shortSource Y X).card:ℝ) ≤
+      ((X:ℝ)/log X)*(C/Y + C/log X) :=
+  uniform_short_sum sourcePrimes hc h hY
 
 theorem whole_bound {C : ℝ} (hc : 0≤C) (h : sourceBound C) :
     ∃ E : ℕ → ℝ, Tendsto E atTop (𝓝 0) ∧ ∀ Y : ℕ, 11≤Y → ∀ᶠ X : ℕ in atTop,

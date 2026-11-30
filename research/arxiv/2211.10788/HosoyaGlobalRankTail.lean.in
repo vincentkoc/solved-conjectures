@@ -1,0 +1,71 @@
+import HosoyaGlobalRankRanges
+import HosoyaSplitTailProportion
+
+/-! Coindex divisors beyond the moving cutoff have relative density zero.
+A uniform estimate below that cutoff controls every fixed prime-factor tail. -/
+namespace Arxiv.«2211.10788».HosoyaGlobalRank
+open Finset Filter Real SimultaneousPrimitiveRoots HosoyaSplitDensity
+open scoped Topology Classical
+noncomputable section
+
+theorem moving_coindex_tail :
+    Tendsto (fun X : ℕ => ((largeRank (grhCutoff X) X).card:ℝ)/X.primeCounting) atTop (𝓝 0) := by
+  obtain ⟨err,lim,win⟩ := middle_negligible
+  let c := log 2/2
+  have cp : 0<c := by dsimp [c];positivity
+  have logs := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have small := (tendsto_const_nhds (x:=(4:ℝ))).div_atTop ((tendsto_pow_atTop (by decide : 3≠0)).comp logs)
+  have e := ((lim.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).add small).div_const c
+  rw [add_zero,zero_div] at e
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds e
+  · exact Eventually.of_forall fun _ => by positivity
+  · filter_upwards [tendsto_natCast_atTop_atTop.eventually win,Erdos478.MaximalWindows.chebyshev_denominator,
+      eventually_ge_atTop 2] with X w base two
+    have xp : 1<X := by omega
+    have xr : (1:ℝ)<X := by exact_mod_cast xp
+    have lp := log_pos xr
+    have rank := rank_negligible xr
+    have cap := (card_le_card (global_range_cover (grhCutoff X) X xp)).trans (card_union_le ..)
+    simp [shortRank] at cap
+    have counts : ((largeRank (grhCutoff X) X).card:ℝ) ≤ (X/log X)*(err X+4/log X^3) := by
+      calc
+        _ ≤ ((middleRank X).card:ℝ)+(rankFactors (smallOrderCutoff X)).card := by exact_mod_cast cap
+        _ ≤ _ := add_le_add w rank
+        _ = _ := by ring
+    have coeff : 0≤err X+4/log (X:ℝ)^3 := nonneg_of_mul_nonneg_right
+      ((Nat.cast_nonneg _).trans counts) (by positivity : 0<(X:ℝ)/log X)
+    have pos : (0:ℝ)<X.primeCounting := pos_of_mul_pos_left ((mul_pos cp (by positivity : (0:ℝ)<X)).trans_le base) lp.le
+    change _ / (X.primeCounting:ℝ) ≤ (err X+4/log X^3)/c
+    rw [div_le_iff₀ pos]
+    calc
+      _ ≤ _ := counts
+      _ ≤ ((X.primeCounting:ℝ)/c)*(err X+4/log X^3) := by
+        apply mul_le_mul_of_nonneg_right _ coeff
+        apply (div_le_div_iff₀ lp cp).mpr
+        simpa only [mul_comm (X:ℝ) c] using base
+      _ = _ := by ring
+
+theorem rank_tail_bound {C : ℝ} (hc : 0≤C) (h : uniformShortBound rankPrimes C) :
+    ∃ E : ℕ → ℝ, Tendsto E atTop (𝓝 0) ∧ ∀ Y : ℕ, 11≤Y → ∀ᶠ X : ℕ in atTop,
+      ((largeRank Y X).card:ℝ) ≤ (X/log X)*(C/Y+E X) := by
+  obtain ⟨ε,lim,win⟩ := middle_negligible
+  have logs := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have a := (tendsto_const_nhds (x:=C)).div_atTop logs
+  have b := lim.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have c := (tendsto_const_nhds (x:=(4:ℝ))).div_atTop ((tendsto_pow_atTop (by decide : 3≠0)).comp logs)
+  refine ⟨fun X => C/log X+ε X+4/log X^3,by simpa using (a.add b).add c,?_⟩
+  intro Y y
+  filter_upwards [uniform_short_sum rankPrimes hc h y,tendsto_natCast_atTop_atTop.eventually win,eventually_ge_atTop 2] with X sh mid two
+  have xp : 1<X := by omega
+  have zz := rank_negligible (x:=(X:ℝ)) (by exact_mod_cast xp)
+  have edge := (card_le_card (global_range_cover Y X xp)).trans (card_union_le ..)
+  have comb := edge.trans (Nat.add_le_add_right (card_union_le ..) _)
+  calc
+    _ ≤ ((shortRank Y X).card:ℝ)+(middleRank X).card+(rankFactors (smallOrderCutoff X)).card := by exact_mod_cast comb
+    _ ≤ _ := add_le_add (add_le_add sh mid) zz
+    _ = _ := by ring
+
+#print axioms moving_coindex_tail
+#print axioms rank_tail_bound
+end
+end Arxiv.«2211.10788».HosoyaGlobalRank

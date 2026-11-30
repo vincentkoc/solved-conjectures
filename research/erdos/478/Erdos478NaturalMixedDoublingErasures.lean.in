@@ -1,0 +1,73 @@
+import Erdos478MixedCarrierDensity
+import Erdos478NaturalSmallDoublingErasures
+
+/-! An unconditional density-one factorial deficit after an arbitrary
+mixture of additive and multiplicative small-doubling erasures. -/
+namespace Erdos478.MultiplicativeErasures
+open Finset Filter Topology PrimeSpacing GapDensity DoublingErasures
+open scoped Classical Pointwise
+noncomputable section
+
+theorem product_carrier_mono {p i j : ℕ} (pr : p.Prime) (le : i≤j) {w : Finset ℕ}
+    (carrier : ProductCarrier p i i w) : ProductCarrier p j j w := by
+  obtain ⟨C,dbl,lim,inc⟩ := carrier
+  let : NeZero p := ⟨pr.ne_zero⟩
+  have cap : C.card≤p := by simpa only [ZMod.card] using card_le_univ C
+  refine ⟨C,dbl.trans (Nat.mul_le_mul_right _ le),?_,inc⟩
+  obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le le
+  rw [show i+d+1=i+1+d by omega,pow_add C.card (i+1) d,pow_add p i d]
+  exact Nat.mul_le_mul lim (Nat.pow_le_pow_left cap d)
+
+theorem fixed_mixed_erasures (K m b D : ℕ) :
+    Tendsto (fun X => primeFraction X (MixedSurvival K m b D)) atTop (𝓝 1) :=
+  fixed_mixed_density degree_one_prime_ideal_theorem K m b D
+
+theorem mixed_stage_ceiling {p L : ℕ} (pos : 0<p) (two : 2≤L) (good : MixedSurvival L L L L p) :
+    L^(L+1)<p :=
+  stage_growth_ceiling pos two fun J half W few carrier =>
+    good J half W few (fun w hw => Or.inl (carrier w hw))
+
+theorem growing_mixed_erasures :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun p => (L p:ℝ)/((L p:ℝ)+1)) atTop (𝓝 1) ∧
+      Tendsto (fun X : ℕ => (((Nat.primesLE X).filter fun p =>
+        ∀ J∈({Ico 1 (p/2),Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ),W.card≤L p →
+            (∀ w∈W,∃ C : Finset (ZMod p),((C+C).card≤L p*C.card ∨ (C*C).card≤L p*C.card) ∧
+              C.card^(L p+1)≤p^(L p) ∧ ∀ i∈w,(i:ZMod p)∈C) →
+            let S := J \ W.biUnion id
+            (S.image (fun j => j.factorial % p)).card+L p≤S.card).card:ℝ)/X.primeCounting)
+        atTop (𝓝 1) := by
+  have nested {i j : ℕ} (le : i≤j) (p : ℕ) (pr : p.Prime) (good : MixedSurvival j j j j p) :
+      MixedSurvival i i i i p := by
+    intro J half W few holes
+    apply (Nat.add_le_add_left le _).trans (good J half W (few.trans le) ?_)
+    intro w hw
+    exact (holes w hw).imp (carrier_mono_at_prime pr le) (product_carrier_mono pr le)
+  obtain ⟨L,mono,grow,dense⟩ := prime_diagonal (fun k p => MixedSurvival k k k k p) nested
+    (fun k => fixed_mixed_erasures k k k k)
+  refine ⟨L,mono,grow,stage_exponent_limit grow,?_⟩
+  apply dense.congr
+  intro X
+  apply congrArg (fun S : Finset ℕ => (S.card:ℝ)/X.primeCounting)
+  ext p
+  simp only [mem_filter,and_congr_right_iff]
+  intro _
+  constructor
+  · intro h J half W few all
+    apply h J half W few
+    intro w hw
+    obtain ⟨C,hc,size,inside⟩ := all w hw
+    exact hc.elim (fun add => Or.inl ⟨C,add,size,inside⟩) (fun mul => Or.inr ⟨C,mul,size,inside⟩)
+  · intro h J half W few all
+    apply h J half W few
+    intro w hw
+    rcases all w hw with ⟨C,add,size,inc⟩|⟨C,mul,size,inc⟩
+    · exact ⟨C,Or.inl add,size,inc⟩
+    · exact ⟨C,Or.inr mul,size,inc⟩
+
+#print axioms fixed_mixed_erasures
+#print axioms mixed_stage_ceiling
+#print axioms growing_mixed_erasures
+end
+end Erdos478.MultiplicativeErasures
