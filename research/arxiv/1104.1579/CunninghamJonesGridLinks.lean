@@ -11,11 +11,11 @@ theorem swap_link {j p s : ℕ} (h : JonesOrderLink j p s) : JonesOrderLink j s 
   obtain ⟨p0,s0,k,kj,both⟩ := h
   exact ⟨s0,p0,k,kj,fun q hq hdiv => (both q hq hdiv).symm⟩
 
-theorem large_orders_link {a b c q R H : ℕ} [pr : Fact q.Prime]
+theorem order_product_link {a b c q G H : ℕ} [pr : Fact q.Prime]
     (pa : a.Prime) (pb : b.Prime) (pc : c.Prime)
     (na : (a:ZMod q) ≠ 0) (nb : (b:ZMod q) ≠ 0) (nc : (c:ZMod q) ≠ 0)
-    (pair : (R+1)^2 ≤ jointOrder a b q) (single : H < orderOf (c:ZMod q))
-    (cutoff : q ≤ (R+1)^2*H) (n : ℕ) :
+    (pair : G ≤ jointOrder a b q) (single : H < orderOf (c:ZMod q))
+    (cutoff : q ≤ G*H) (n : ℕ) :
     JonesOrderLink (q^n) a c ∨ JonesOrderLink (q^n) b c := by
   have qp : 2 ≤ q := pr.out.two_le
   have divides {p : ℕ} (nz : (p:ZMod q) ≠ 0) : orderOf (p:ZMod q) ∣ q-1 :=
@@ -48,6 +48,15 @@ theorem large_orders_link {a b c q R H : ℕ} [pr : Fact q.Prime]
   · exact Or.inl (linked pa na hp)
   · exact Or.inr (linked pb nb hp)
 
+theorem large_orders_link {a b c q R H : ℕ} [pr : Fact q.Prime]
+    (pa : a.Prime) (pb : b.Prime) (pc : c.Prime)
+    (na : (a:ZMod q) ≠ 0) (nb : (b:ZMod q) ≠ 0) (nc : (c:ZMod q) ≠ 0)
+    (pair : (R+1)^2 ≤ jointOrder a b q) (single : H < orderOf (c:ZMod q))
+    (cutoff : q ≤ (R+1)^2*H) (n : ℕ) :
+    JonesOrderLink (q^n) a c ∨ JonesOrderLink (q^n) b c :=
+  order_product_link pa pb pc na nb nc pair single cutoff n
+
+#print axioms order_product_link
 #print axioms swap_link
 #print axioms large_orders_link
 end
