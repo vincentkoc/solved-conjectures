@@ -8,6 +8,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Curling numbers.** From every starting time, a width-$W$ suffix underestimates the true curling number within $W+(W+2)(W+1)^W$ steps. Any orbit avoiding one must repeatedly need arbitrarily long individual maximizing blocks. General termination remains open. [Bounded-suffix witnesses](https://github.com/vincentkoc/solved-conjectures/pull/1011)
 - **Grimm’s conjecture.** For every $0<c<1/\sqrt{2}$, a density-one set of starts up to $X$ admits distinct prime divisors simultaneously for all interval lengths through $\exp(c\sqrt{\log X\log\log X})$. The conjecture for every all-composite interval remains open. [Growing intervals](https://github.com/vincentkoc/solved-conjectures/pull/1010)
 - **Wieferich primes across bases.** In every translated interval of $N$ positive bases, the number of Wieferich prime witnesses through $N^{1/4}$ has normal order $\log\log N$. This extends Murata’s initial-interval formulation to arbitrary translations. Infinitude at each fixed nontrivial base remains open. [Uniform normal order](https://github.com/vincentkoc/solved-conjectures/pull/1009)
 - **Shanks’s maximal prime gaps.** The global law $G(x)\sim(\log x)^2$ holds exactly when the same law holds along record primes and the preceding-to-new record gap ratio tends to one. The proof uses jlgmaarav’s [record-infinitude theorem](https://github.com/lefttosolve2/open-math-agents/pull/307). [Record criterion](https://github.com/vincentkoc/solved-conjectures/pull/1006)
