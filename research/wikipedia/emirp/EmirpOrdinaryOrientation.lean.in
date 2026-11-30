@@ -1,0 +1,61 @@
+import EmirpPrimeOrientationDensity
+import EmirpDecimalBoundaryLimits
+import ThetaNaturalPrimeMeans
+import PrimeNumberTheoremAnd.Wiener
+
+/-! The orientation fraction for the original decimal reversal along ordinary primes. -/
+namespace Emirp.Orientation
+open Finset Filter Real
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Topology
+
+theorem ordinary_progression_counts : ProgressionCounts := by
+  intro q a hq ha unit
+  apply inclusive_to_exclusive
+  have mang : Tendsto (fun N : ℕ => selectedPsi (fun n => n%q=a) N/N)
+      atTop (𝓝 (1/(q.totient:ℝ))) := by
+    apply (WeakPNT_AP hq unit ha).congr'
+    apply Eventually.of_forall
+    intro N
+    simp only [selectedPsi,cumsum]
+    congr 1
+    apply sum_congr rfl
+    intro n _
+    by_cases h : n%q=a <;> simp [h]
+  have eq (N : ℕ) : count (fun n => n%q=a) (N+1) =
+      (primeSet (fun n => n%q=a) N).card := by
+    classical
+    unfold count primeSet
+    apply congrArg Finset.card
+    ext n
+    simp [Nat.primesLE_eq_filter_range,and_assoc]
+  simpa only [eq] using prime_count_of_mangoldt mang
+
+theorem ordinary_orientation_no_density (c : ℝ) :
+    ¬Tendsto (fun N : ℕ => (count (fun p => reverse10 p < p) N:ℝ)/N.primeCounting')
+      atTop (𝓝 c) := relative_orientation_no_limit ordinary_progression_counts c
+
+theorem ordinary_first_digit (b : ℕ) (pos : 0<b) (bd : b<10) :
+    Tendsto (fun k : ℕ => (row (fun p => reverse10 p<p) b k:ℝ)/row (fun _ => True) b k)
+      atTop (𝓝 (digitRate b)) := digit_prime_fraction ordinary_progression_counts pos bd
+
+theorem ordinary_boundaries {j : ℕ} (bound : j≤9) :
+    Tendsto (fun k : ℕ => (count (fun p => reverse10 p<p) ((j+1)*10^k):ℝ)/((j+1)*10^k).primeCounting')
+      atTop (𝓝 (boundaryRate j)) := boundary_fraction ordinary_progression_counts bound
+
+theorem ordinary_excursions :
+    Tendsto (fun k : ℕ => (count smaller (10^k):ℝ)/(10^k:ℕ).primeCounting') atTop (𝓝 (1/2:ℝ)) ∧
+    Tendsto (fun k : ℕ => (count smaller (2*10^k):ℝ)/(2*10^k:ℕ).primeCounting') atTop (𝓝 (5/16:ℝ)) ∧
+    Tendsto (fun k : ℕ => (count smaller (3*10^k):ℝ)/(3*10^k:ℕ).primeCounting') atTop (𝓝 (7/24:ℝ)) := by
+  refine ⟨decade_end ordinary_progression_counts,?_,?_⟩
+  · simpa only [Nat.reduceAdd,two_boundary_values.2.1] using boundary_fraction ordinary_progression_counts (j:=1) (by decide)
+  · simpa only [Nat.reduceAdd,two_boundary_values.2.2] using boundary_fraction ordinary_progression_counts (j:=2) (by decide)
+
+#print axioms Emirp.Orientation.ordinary_boundaries
+#print axioms Emirp.Orientation.ordinary_excursions
+#print axioms Emirp.Orientation.ordinary_first_digit
+#print axioms WeakPNT_AP
+#print axioms Emirp.Orientation.ordinary_progression_counts
+#print axioms Emirp.Orientation.ordinary_orientation_no_density
+
+end Emirp.Orientation
