@@ -1,0 +1,63 @@
+import HosoyaPolynomialIndexChineseRemainder
+import HosoyaProgressionOrdinaryRootLaw
+
+/-! A finite product of explicit local densities bounds prime divisors at integer polynomial indices. -/
+namespace Arxiv.«2211.10788».PolynomialPrimeSupport
+open Polynomial Finset Filter Topology OddHosoyaAction PrimaryObstructions Erdos478.FrobeniusCounts
+open scoped Classical
+noncomputable section
+
+def support (P : ℤ[X]) (p : ℕ) := ∃ z : ℤ, ∃ m : ℕ, P.eval z=(m:ℤ) ∧ p∣lucasFibonacciSum m
+
+def localTest (P : ℤ[X]) (n : ℕ) [NeZero n] (p : ℕ) := ∃ x : ZMod n, 0 < projectiveCount n (value P x).val p
+
+theorem divisor_passes (P : ℤ[X]) (n : ℕ) [NeZero n] {p : ℕ} [Fact p.Prime]
+    (hit : support P p) : localTest P n p := by
+  obtain ⟨z,m,h,div⟩ := hit
+  have eq : value P (z:ZMod n)=(m:ZMod n) := by
+    unfold value;rw [show (z:ZMod n)=Int.castRingHom (ZMod n) z from rfl,eval₂_hom,h]
+    simp
+  refine ⟨(z:ZMod n),progression_hit_has_root (k:=m/n) ?_⟩
+  rwa [eq,ZMod.val_natCast,Nat.mod_add_div]
+
+theorem model_density {n : ℕ} [NeZero n] (odd : Odd n) (P : ℤ[X]) :
+    Tendsto (share (localTest P n)) atTop (𝓝 (uniform (Motion n) (fun M => indicator (allowed P M)))) := by
+  let w (v : ZMod n → ℕ) := indicator (∃ x, 0 < v x)
+  have law := ordinary_progression_root_law odd (fun x : ZMod n => (value P x).val) w
+  have mw (M : Motion n) : w (fun x => M.offsetFixed (value P x).val)=indicator (allowed P M) := by
+    unfold w; rw [←allowed_iff]
+  simp_rw [mw] at law
+  apply law.congr;intro X
+  unfold share
+  congr 1
+  simp only [w,indicator,localTest,card_filter,Nat.cast_sum]
+  apply sum_congr rfl;intro p _
+  by_cases h : ∃ x : ZMod n, 0 < projectiveCount n (value P x).val p <;> simp [h]
+
+def localFactor (P : ℤ[X]) (q : ℕ) [NeZero q] : ℝ := 1-((q:ℝ)+1-(residues P q).card)/(q:ℝ)^2
+
+variable {ι : Type*} [Fintype ι] (d : ι → ℕ) [∀ j,Fact (d j).Prime]
+
+theorem finite_sieve (cop : Pairwise (fun i j => (d i).Coprime (d j))) (odd : ∀ j, Odd (d j)) (P : ℤ[X]) :
+    let n := ∏ j,d j
+    let _ : NeZero n := ⟨(Finset.prod_induction d Odd (fun _ _ => Odd.mul) odd_one (fun j _ => odd j)).pos.ne'⟩
+    Tendsto (share (localTest P n)) atTop (𝓝 (∏ j,localFactor P (d j))) := by
+  let n := ∏ j,d j
+  have on : Odd n := prod_induction d Odd (fun _ _ => Odd.mul) odd_one (fun j _ => odd j)
+  let _ : NeZero n := ⟨on.pos.ne'⟩
+  have law := model_density on P
+  rw [joint_survival d cop] at law
+  simpa only [localFactor,local_survival] using law
+
+theorem support_le_test (P : ℤ[X]) (n : ℕ) [NeZero n] (X : ℕ) :
+    share (support P) X ≤ share (localTest P n) X := by
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  exact_mod_cast card_le_card (monotone_filter_right _ (fun p hp h => by
+    let _ : Fact p.Prime := ⟨Nat.prime_of_mem_primesLE hp⟩
+    exact divisor_passes P n h))
+
+#print axioms divisor_passes
+#print axioms finite_sieve
+#print axioms support_le_test
+end
+end Arxiv.«2211.10788».PolynomialPrimeSupport
