@@ -26,15 +26,13 @@ theorem mem_affordableDegrees {L : ℕ→ℕ} {k q : ℕ} :
   have cap := (Nat.lt_succ_sqrt' q).le.trans (Nat.pow_le_pow_left (su.trans (Nat.le_succ k)) 2)
   exact mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le cap),ok,le⟩
 
-theorem one_affordable_count {L : ℕ→ℕ} {q k : ℕ} (ok : q∈affordableDegrees L k) (T : ℕ) :
+theorem bounded_layer_count {q k : ℕ} (qp : 0 < q) (ql : q≤(k+1)^2)
+    (factors : (localFactors q).card≤2+k) (T : ℕ) :
     (exceptional q T).card ≤ 96*(Nat.log 2 T+1)*(k+2)^6*2^k := by
-  obtain ⟨ord,fee⟩ := mem_affordableDegrees.mp ok
-  have ql : q≤(k+1)^2 := Nat.le_of_lt_succ (mem_range.mp (mem_filter.mp ok).1)
   have deg : q+2≤(k+2)^2 := by
     rw [show (k+2)^2=(k+1)^2+(2*k+3) by ring];omega
   have deg' := (Nat.le_succ (q+1)).trans deg
-  have factors := (sufficient_layer_bound ord).trans (Nat.add_le_add_left fee 2)
-  have ex := local_mask_count ord.1.pos T
+  have ex := local_mask_count qp T
   let h := k+2
   let M := Nat.log 2 T+1
   have mh : 1≤M := Nat.le_add_left 1 _
@@ -51,6 +49,12 @@ theorem one_affordable_count {L : ℕ→ℕ} {q k : ℕ} (ok : q∈affordableDeg
          _ = 32*M*h^4*2^k := by ring
          _ ≤ _ := by gcongr;omega
   exact ex.trans ((Nat.add_le_add first second).trans_eq (by ring))
+
+theorem one_affordable_count {L : ℕ→ℕ} {q k : ℕ} (ok : q∈affordableDegrees L k) (T : ℕ) :
+    (exceptional q T).card ≤ 96*(Nat.log 2 T+1)*(k+2)^6*2^k := by
+  obtain ⟨ord,fee⟩ := mem_affordableDegrees.mp ok
+  exact bounded_layer_count ord.1.pos (Nat.le_of_lt_succ (mem_range.mp (mem_filter.mp ok).1))
+    ((sufficient_layer_bound ord).trans (Nat.add_le_add_left fee 2)) T
 
 theorem prime_cost_packing (L : ℕ→ℕ) (k T : ℕ) :
     (primeCostFailures L k T).card ≤ 96*(Nat.log 2 T+1)*(k+2)^8*2^k := by

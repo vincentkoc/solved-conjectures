@@ -43,8 +43,10 @@ theorem prime_parameter_weight (L : ℕ→ℕ) {T : ℕ} (big : orderHeight 0≤
        _ = 1344*((k+2)^12*2^k) := by ring
        _ ≤ _ := Nat.mul_le_mul_left _ paid
 
-theorem typical_prime_degree_parameters (L : ℕ→ℕ) :
-    Tendsto (fun T : ℕ => (((oddParameters T).filter (stablePrimeDegrees L)).card:ℝ)/(oddParameters T).card)
+theorem parameter_density_of_weight {P : ℕ→Prop}
+    (bound : ∀ {T : ℕ}, orderHeight 0≤T →
+      (lastOrderCost T+2)^3*((oddParameters T).filter (fun t => ¬P t)).card≤1344*T) :
+    Tendsto (fun T : ℕ => (((oddParameters T).filter P).card:ℝ)/(oddParameters T).card)
       atTop (𝓝 1) := by
   apply complement_density
   have grow : Tendsto (fun T : ℕ => ((lastOrderCost T+2:ℕ):ℝ)) atTop atTop := by
@@ -53,20 +55,27 @@ theorem typical_prime_degree_parameters (L : ℕ→ℕ) :
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (grow.const_div_atTop (5376:ℝ))
   · exact Eventually.of_forall fun _ => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   filter_upwards [eventually_ge_atTop (orderHeight 0),eventually_ge_atTop (8:ℕ)] with T big tp
-  let B := ((oddParameters T).filter (fun t => ¬stablePrimeDegrees L t)).card
+  let B := ((oddParameters T).filter (fun t => ¬P t)).card
   let D := (oddParameters T).card
   let K := lastOrderCost T+2
   have d : T≤4*D := by dsimp [D];rw [odd_parameter_count];omega
   have den : 0<(D:ℝ) := by exact_mod_cast (show 0<D by omega)
   have kp : 0<K := by dsimp [K];omega
   have budget : K*B≤5376*D := by
-    have w := prime_parameter_weight L big
+    have w := bound big
     change K^3*B≤1344*T at w
     have h := (Nat.mul_le_mul_right B (Nat.le_self_pow (by decide : 3≠0) K)).trans w
     omega
   change (B:ℝ)/D≤5376/K
   apply (div_le_div_iff₀ den (by exact_mod_cast kp : (0:ℝ)<K)).mpr
   exact_mod_cast (show B*K≤5376*D by simpa [Nat.mul_comm B K] using budget)
+
+
+theorem typical_prime_degree_parameters (L : ℕ→ℕ) :
+    Tendsto (fun T : ℕ => (((oddParameters T).filter (stablePrimeDegrees L)).card:ℝ)/(oddParameters T).card)
+      atTop (𝓝 1) := by
+
+  exact parameter_density_of_weight (prime_parameter_weight L)
 
 theorem prime_degree_populations {L : ℕ→ℕ} (grow : Tendsto L atTop atTop) :
     Tendsto (fun X : ℕ => (((range (X+1)).filter (sufficientOrder L)).card:ℝ)/X.primeCounting)
