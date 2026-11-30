@@ -1,0 +1,82 @@
+import HosoyaProgressionFixedCounts
+import HosoyaCoindexSourceTests
+import HosoyaCompleteFamilyDensity
+import Erdos478NaturalDensity
+
+/-! A finite Galois average for progression-divisor profiles at bounded coindex. -/
+namespace Arxiv.«2211.10788».ProgressionDensities
+open Finset Filter Topology Polynomial DicksonDivisors DicksonModels HosoyaCoindexFibres
+open PrimaryObstructions OddHosoyaAction HosoyaSplitDensity
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.CollisionLaw Erdos478.RootMoments
+open scoped Classical
+noncomputable section
+
+variable {ι : Type*} [Fintype ι]
+abbrev Divisors (K : ℕ) := {i : ℕ // i∈K.divisors}
+abbrev TestIndex (ι : Type*) (K : ℕ) := Sum (Divisors K) (ι × Divisors K)
+
+def tests (K : ℕ) (r d : ι → ℕ) : TestIndex ι K → ℤ[X]
+  | .inl i => model ℤ i.val false
+  | .inr (j,i) => progressionModel (r j) (i.val*d j)
+
+def profile {K : ℕ} (v : TestIndex ι K → ℕ) (j : ι) : Prop :=
+  ∃ i : Divisors K, v (.inl i)=i.val ∧
+    (∀ a : Divisors K, v (.inl a)=a.val → a.val∣i.val) ∧ 0<v (.inr (j,i))
+
+omit [Fintype ι] in
+theorem test_good (K : ℕ) (r d : ι → ℕ) (pos : ∀ j, 0<d j) (t : TestIndex ι K) :
+    Good (tests K r d t) := by
+  cases t with
+  | inl i =>
+    have hi := Nat.pos_of_mem_divisors i.property
+    exact ⟨(model_degree ℤ hi false).monic,(model_degree ℤ hi false).natDegree_eq.symm ▸ hi,
+      by change ((model ℤ i.val false).map (Int.castRingHom ℚ)).Separable
+         rw [model_map]; exact model_separable hi false⟩
+  | inr a =>
+    obtain ⟨j,i⟩ := a
+    let n := i.val*d j
+    let : NeZero n := ⟨(Nat.mul_pos (Nat.pos_of_mem_divisors i.property) (pos j)).ne'⟩
+    let L := Classical.choice (layer_exists (field_splits (NeZero.pos n)))
+    exact (L.progression_model_good (r j)).1
+
+def finiteEvent (K : ℕ) (r d : ι → ℕ) (B : (ι → Prop) → Prop) (p : ℕ) : Prop :=
+  B (profile fun t => primeRoots (tests K r d t) p)
+
+def galoisMass (K : ℕ) (r d : ι → ℕ) (B : (ι → Prop) → Prop) : ℝ :=
+  let f := tests K r d
+  let E := (rationalProduct f).SplittingField
+  let _ : NumberField E := ⟨⟩
+  uniform (Aut E) (fun g => if B (profile fun t => fixed E (f t) g) then 1 else 0)
+
+theorem finite_galois_density (K : ℕ) (r d : ι → ℕ) (pos : ∀ j, 0<d j) (B : (ι → Prop) → Prop) :
+    Tendsto (share (finiteEvent K r d B)) atTop (𝓝 (galoisMass K r d B)) := by
+  let f := tests K r d
+  let P := rationalProduct f
+  let E := P.SplittingField
+  let : IsSplittingField ℚ E P := IsSplittingField.splittingField P
+  let : NumberField E := ⟨⟩
+  let : IsGalois ℚ E := { to_isSeparable := inferInstance, to_normal := SplittingField.instNormal _ }
+  let A := GapDensity.countingAverage GapDensity.degree_one_prime_ideal_theorem
+  let w (v : TestIndex ι K → ℕ) : ℝ := if B (profile v) then 1 else 0
+  have good := test_good K r d pos
+  have nz : P≠0 := prod_ne_zero_iff.mpr fun i _ => ((good i).1.map _).ne_zero
+  have splits (i) : ((f i).map (Int.castRingHom E)).Splits := by
+    have comp : (algebraMap ℚ E).comp (Int.castRingHom ℚ)=Int.castRingHom E := Subsingleton.elim _ _
+    rw [←comp,←Polynomial.map_map]
+    exact (SplittingField.splits P).of_dvd (Polynomial.map_ne_zero nz)
+      (Polynomial.map_dvd _ (dvd_prod_of_mem (fun i => (f i).map (Int.castRingHom ℚ)) (mem_univ i)))
+  apply (observable_mean A f E (fun i => ⟨good i,splits i⟩) w).congr
+  intro X
+  change (X.primeCounting:ℝ)⁻¹*(∑ p∈X.primesLE,if finiteEvent K r d B p then (1:ℝ) else 0)=_
+  rw [←sum_filter]
+  simp [share,div_eq_inv_mul]
+
+theorem finite_density (K : ℕ) (r d : ι → ℕ) (pos : ∀ j, 0<d j) (B : (ι → Prop) → Prop) :
+    ∃ c : ℝ, Tendsto (share (finiteEvent K r d B)) atTop (𝓝 c) :=
+  ⟨_,finite_galois_density K r d pos B⟩
+
+#print axioms finite_galois_density
+#print axioms test_good
+#print axioms finite_density
+end
+end Arxiv.«2211.10788».ProgressionDensities
