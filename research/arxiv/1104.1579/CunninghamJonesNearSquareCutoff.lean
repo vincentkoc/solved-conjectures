@@ -13,25 +13,34 @@ theorem loss_exponent_mono : Monotone degreeLossExponent := by
   intro j k le
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (order_scale_mono (Nat.log_mono_right le)) _)
 
-theorem stable_at_near_square :
-    Tendsto (fun T : ℕ => (((oddParameters T).filter (fun t => ∀ j : ℕ,nearSquareDegree j →
+theorem stable_at_near_square_of_cost (G : ℕ→Prop)
+    (cost : ∀ j,G j → 0<j ∧ (14*(layerCost j+2))^2≤2^(degreeLossExponent j)*j) :
+    Tendsto (fun T : ℕ => (((oddParameters T).filter (fun t => ∀ j : ℕ,G j →
       j≤nearSquareCutoff (Nat.log 2 t) →
       Irreducible ((jonesSumPolynomial (jonesConstant t) j).map (Int.castRingHom ℚ)))).card:ℝ)/
         (oddParameters T).card) atTop (𝓝 1) := by
   apply promote_parameter_density typical_layer_window
   filter_upwards [eventually_ge_atTop (1:ℕ)] with t tp
   intro stable j good cut
-  apply stable j good.1.pos
+  obtain ⟨positive,paidCost⟩ := cost j good
+  apply stable j positive
   let L := Nat.log 2 t
   have jl : j≤L^2 := cut.trans (Nat.div_le_self ..)
   have budget : j*2^(degreeLossExponent (L^2))≤L^2 := (Nat.le_div_iff_mul_le (Nat.two_pow_pos _)).mp cut
-  have paid : (14*(layerCost j+2))^2≤L^2 := good.2.trans (by
+  have paid : (14*(layerCost j+2))^2≤L^2 := paidCost.trans (by
     rw [Nat.mul_comm]
     exact (Nat.mul_le_mul_left j (Nat.pow_le_pow_right (by decide : 0<(2:ℕ)) (loss_exponent_mono jl))).trans budget)
   have usable : 14*(layerCost j+2)≤L := by
     by_contra! no
     exact (not_lt_of_ge paid) (Nat.pow_lt_pow_left no (by decide))
   exact (order_height_upper _).trans ((Nat.pow_le_pow_right (by decide) usable).trans (Nat.pow_log_le_self 2 (by omega : t≠0)))
+
+theorem stable_at_near_square :
+    Tendsto (fun T : ℕ => (((oddParameters T).filter (fun t => ∀ j : ℕ,nearSquareDegree j →
+      j≤nearSquareCutoff (Nat.log 2 t) →
+      Irreducible ((jonesSumPolynomial (jonesConstant t) j).map (Int.castRingHom ℚ)))).card:ℝ)/
+        (oddParameters T).card) atTop (𝓝 1) :=
+  stable_at_near_square_of_cost nearSquareDegree fun _ h => ⟨h.1.pos,h.2⟩
 
 theorem cutoff_covers_subsquare {s : ℝ} (sub : s<2) : ∀ᶠ L : ℕ in atTop,
     ∀ j : ℕ, (j:ℝ)≤(L:ℝ)^s → j≤nearSquareCutoff L := by
@@ -76,6 +85,7 @@ theorem cutoff_covers_subsquare {s : ℝ} (sub : s<2) : ∀ᶠ L : ℕ in atTop,
   rw [←Real.rpow_add (by exact_mod_cast lp : 0<(L:ℝ)),show s+δ=2 by dsimp [δ];ring,Real.rpow_two] at a
   exact_mod_cast a
 
+#print axioms stable_at_near_square_of_cost
 #print axioms stable_at_near_square
 #print axioms cutoff_covers_subsquare
 end
