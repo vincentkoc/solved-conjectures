@@ -51,20 +51,18 @@ theorem gram_swap (S : Finset ℕ) (w : ℕ→ℝ) (z : ℕ→ℂ) (i j : ℕ) :
   intro n _
   simp [mul_comm]
 
-theorem prime_arc_modes (a d : ℕ) : ∀ᶠ X : ℕ in atTop,
-    ∀ M r : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → ∀ s : ℝ,∀ i j : ℕ,
-    i≤(Nat.log 2 X+1)^a → j≤(Nat.log 2 X+1)^a →
+theorem gram_bound_of_moments {M r X N : ℕ} {e : ℝ} (en : 0≤e)
+    (ready : ∀ k : ℕ, 0<k → k≤N → ‖average M r X (fun n => phase (angle k 0 M)^n)‖≤e)
+    (s : ℝ) (i j : ℕ) (il : i≤N) (jl : j≤N) :
     ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) i j -
-      (if i=j then (weightedClass M r X:ℂ) else 0)‖≤11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
-  filter_upwards [uniform_progression_moments a d] with X ready
-  intro M r mp ml s i j il jl
-  have up {u v : ℕ} (h : u<v) (vl : v≤(Nat.log 2 X+1)^a) :
-      ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) v u‖≤11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
+      (if i=j then (weightedClass M r X:ℂ) else 0)‖≤e := by
+  have up {u v : ℕ} (h : u<v) (vl : v≤N) :
+      ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) v u‖≤e := by
     let k := v-u
     have kp : 0<k := by dsimp [k];omega
-    have le : k≤(Nat.log 2 X+1)^a := (Nat.sub_le _ _).trans vl
+    have le : k≤N := (Nat.sub_le _ _).trans vl
     rw [show v=k+u by dsimp [k];omega,centered_gram_add,norm_mul,phase_unit,one_mul]
-    exact ready k M kp mp le ml r
+    exact ready k kp le
   rcases lt_trichotomy i j with h|eq|h
   · rw [if_neg h.ne,sub_zero,gram_swap,Complex.norm_conj];exact up h jl
   · subst j
@@ -78,8 +76,17 @@ theorem prime_arc_modes (a d : ℕ) : ∀ᶠ X : ℕ in atTop,
       rw [Complex.mul_conj',norm_pow,u]
       simp
     rw [diag,sub_self,norm_zero]
-    positivity
+    exact en
   · rw [if_neg h.ne',sub_zero];exact up h il
+
+theorem prime_arc_modes (a d : ℕ) : ∀ᶠ X : ℕ in atTop,
+    ∀ M r : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → ∀ s : ℝ,∀ i j : ℕ,
+    i≤(Nat.log 2 X+1)^a → j≤(Nat.log 2 X+1)^a →
+    ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) i j -
+      (if i=j then (weightedClass M r X:ℂ) else 0)‖≤11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
+  filter_upwards [uniform_progression_moments a d] with X ready
+  intro M r mp ml s i j il jl
+  exact gram_bound_of_moments (by positivity) (fun k kp kl => ready k M kp mp kl ml r) s i j il jl
 
 #print axioms prime_arc_modes
 end

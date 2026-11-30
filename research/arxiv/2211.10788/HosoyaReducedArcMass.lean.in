@@ -19,6 +19,17 @@ theorem weighted_class_eq_progression (q r X : ℕ) :
   · have ne : (r:ZMod q)≠(n:ZMod q) := fun e => h ((ZMod.natCast_eq_natCast_iff r n q).mp e).symm
     simp [arcWeight,h,ne]
 
+theorem reduced_arc_bounds_of_mass {M r X : ℕ} {s E : ℝ}
+    (u : 1/4≤(M.totient:ℝ)*weightedClass M r X ∧ (M.totient:ℝ)*weightedClass M r X≤3)
+    (up : (M:ℝ)*progressionArc M r X s≤32*weightedClass M r X+32*M*E)
+    (dn : weightedClass M r X≤1024*(M:ℝ)*(progressionArc M r X s+E))
+    (pay : ((M:ℝ)*M.totient)*E≤1/8192) :
+    1/8192≤((M:ℝ)*M.totient)*progressionArc M r X s ∧
+    ((M:ℝ)*M.totient)*progressionArc M r X s≤97 := by
+  have hi := mul_le_mul_of_nonneg_left up (Nat.cast_nonneg (α:=ℝ) M.totient)
+  have lo := mul_le_mul_of_nonneg_left dn (Nat.cast_nonneg (α:=ℝ) M.totient)
+  constructor <;> nlinarith only [pay,hi,lo,u.1,u.2]
+
 theorem reduced_arc_mass (a : ℕ) : ∀ᶠ X : ℕ in atTop,
     ∀ M r : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → r.Coprime M → ∀ s : ℝ,
     1/8192≤((M:ℝ)*M.totient)*progressionArc M r X s ∧
@@ -42,11 +53,7 @@ theorem reduced_arc_mass (a : ℕ) : ∀ᶠ X : ℕ in atTop,
     rw [mul_div_assoc',pow_succ]
     apply (div_le_iff₀ (mul_pos (pow_pos hp _) hp)).mpr
     nlinarith only [sz,mul_le_mul_of_nonneg_left hn (pow_nonneg hp.le (2*a))]
-  change (M:ℝ)*progressionArc M r X s≤32*weightedClass M r X+32*M*E at up
-  change weightedClass M r X≤1024*(M:ℝ)*(progressionArc M r X s+E) at dn
-  have hi := mul_le_mul_of_nonneg_left up (Nat.cast_nonneg (α:=ℝ) M.totient)
-  have lo := mul_le_mul_of_nonneg_left dn (Nat.cast_nonneg (α:=ℝ) M.totient)
-  constructor <;> nlinarith only [pay,hi,lo,u.1,u.2]
+  exact reduced_arc_bounds_of_mass u up dn pay
 
 #print axioms reduced_arc_mass
 end
