@@ -1,0 +1,73 @@
+import HosoyaGoldenProgressionLaw
+import Mathlib.MeasureTheory.Group.AddCircle
+
+/-! Natural von Mangoldt mass of each arc in a fixed reduced progression. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open MeasureTheory Filter Finset Real Set Metric ArithmeticFunction
+open scoped Topology NNReal ENNReal
+noncomputable section
+
+theorem unit_volume : (volume : Measure Torus)=(circleLaw:Measure Torus) := by
+  simpa [circleLaw] using AddCircle.volume_eq_smul_haarAddCircle (T:=(1:ℝ))
+
+theorem boundary_zero (x : Torus) (h : ℝ) : circleLaw (frontier (ball x h))=0 := by
+  have eq := AddCircle.closedBall_ae_eq_ball (x:=x) (ε:=h)
+  have empty : closedBall x h \ ball x h =ᵐ[volume] (∅:Set Torus) := by
+    filter_upwards [eq] with t hit
+    change (t∈closedBall x h ∧ t∉ball x h) = (t∈(∅:Set Torus))
+    apply propext
+    constructor
+    · intro ht
+      exact (ht.2 (Eq.mp hit ht.1)).elim
+    · intro ht
+      exact ht.elim
+  have sub : frontier (ball x h) ⊆ closedBall x h \ ball x h := by
+    rw [frontier,isOpen_ball.interior_eq]
+    exact sdiff_subset_sdiff_left closure_ball_subset_closedBall
+  have bound := measure_mono (μ:=(volume:Measure Torus)) sub
+  have z : (volume : Measure Torus) (closedBall x h \ ball x h) = 0 := (measure_congr empty).trans measure_empty
+  have bound' := bound.trans z.le
+  rw [unit_volume] at bound'
+  have zero := le_zero_iff.mp bound'
+  change ((circleLaw:Measure Torus) (frontier (ball x h))).toNNReal=0
+  simp [zero]
+
+theorem real_ball_mass (x : Torus) {h : ℝ} (hp : 0≤h) :
+    ((circleLaw (ball x h):ℝ≥0):ℝ)=min 1 (2*h) := by
+  have eq := AddCircle.closedBall_ae_eq_ball (x:=x) (ε:=h)
+  change ((circleLaw:Measure Torus) (ball x h)).toReal=_
+  rw [←unit_volume,←measure_congr eq,AddCircle.volume_closedBall,ENNReal.toReal_ofReal]
+  exact le_min zero_le_one (by positivity)
+
+theorem progression_ball {M r : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) (x : Torus) {h : ℝ} (hp : 0≤h) :
+    Tendsto (fun X => ((atomic M r X (ball x h):ℝ≥0):ℝ)) atTop (𝓝 ((1/(M.totient:ℝ))*min 1 (2*h))) := by
+  have prob := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto
+    (golden_progression_law hm hr lt) (boundary_zero x h)
+  have re := NNReal.continuous_coe.continuousAt.tendsto.comp prob
+  have prod := (atomic_mass hm hr lt).mul re
+  rw [←real_ball_mass x hp]
+  apply prod.congr
+  intro X
+  exact (congrArg (fun w : ℝ≥0 => (w:ℝ)) ((atomic M r X).self_eq_mass_mul_normalize (ball x h))).symm
+
+open scoped Classical in
+theorem atomic_set (M r X : ℕ) (E : Set Torus) (me : MeasurableSet E) :
+    ((atomic M r X E:ℝ≥0):ℝ)=(∑ n∈Icc 1 X,if n ≡ r [MOD M] ∧ orbitPoint M n∈E then vonMangoldt n else 0)/X := by
+  classical
+  change ((atomic M r X:Measure Torus) E).toReal=_
+  unfold atomic
+  rw [FiniteMeasure.toMeasure_sum,Measure.finsetSum_apply,ENNReal.toReal_sum,Finset.sum_div]
+  · apply sum_congr rfl
+    intro n hn
+    rw [FiniteMeasure.toMeasure_smul,Measure.smul_apply]
+    change (((atomWeight M r X n:ℝ≥0):ℝ≥0∞)*Measure.dirac (orbitPoint M n) E).toReal=_
+    rw [Measure.dirac_apply' _ me,ENNReal.toReal_mul]
+    by_cases hit : n ≡ r [MOD M] <;> by_cases loc : orbitPoint M n∈E <;> simp [hit,loc,atomWeight]
+    rfl
+  · intro n hn
+    exact measure_ne_top _ _
+
+#print axioms progression_ball
+#print axioms atomic_set
+end
+end Arxiv.«2211.10788».PrimeRotation

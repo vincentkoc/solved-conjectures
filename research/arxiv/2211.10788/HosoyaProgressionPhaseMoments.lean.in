@@ -1,0 +1,60 @@
+import HosoyaPrimeFourierProjection
+
+/-! Fourier moments for the golden rotation restricted to any input progression. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Filter Finset ArithmeticFunction
+open scoped Topology ComplexConjugate
+open BombieriVinogradov.VaughanIdentity
+
+noncomputable def average (M r X : ℕ) (f : ℕ→ℂ) :=
+  (∑ n∈Icc 1 X, if n ≡ r [MOD M] then (vonMangoldt n:ℂ)*f n else 0)/(X:ℂ)
+
+private theorem expand_projection {M : ℕ} (hm : 0<M) (k r X : ℕ) :
+    (M:ℂ)*average M r X (fun n => phase (angle k 0 M)^n) =
+      ∑ l∈range M,phase (-(r:ℝ)*l/M)*(mangoldtSum X (fun n => phase (angle k (l:ℤ) M)^n)/(X:ℂ)) := by
+  have regroup (n l : ℕ) : phase (-(r:ℝ)*l/M)*(phase (angle k (l:ℤ) M)^n) =
+      phase (((n:ℝ)-r)/M*l)*(phase (angle k 0 M)^n) := by
+    simp only [phase_pow,←phase_add,angle]
+    congr 1
+    push_cast
+    ring
+  unfold average mangoldtSum weightedKernelSum
+  simp_rw [←mul_div_assoc]
+  rw [←sum_div]
+  congr 1
+  simp_rw [mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro n _
+  have terms (l : ℕ) : phase (-(r:ℝ)*l/M)*((vonMangoldt n:ℂ)*phase (angle k (l:ℤ) M)^n)=
+      phase (((n:ℝ)-r)/M*l)*((vonMangoldt n:ℂ)*phase (angle k 0 M)^n) := by
+    rw [mul_left_comm,regroup,mul_left_comm]
+  simp_rw [terms]
+  rw [←sum_mul,residue_sum hm]
+  split_ifs <;> simp
+
+theorem progression_moment {M k : ℕ} (hm : 0<M) (hk : 0<k) (r : ℕ) :
+    Tendsto (fun X => average M r X (fun n => phase (angle k 0 M)^n)) atTop (𝓝 0) := by
+  have each (l : ℕ) : Tendsto (fun X => phase (-(r:ℝ)*l/M)*
+      (mangoldtSum X (fun n => phase (angle k (l:ℤ) M)^n)/(X:ℂ))) atTop (𝓝 0) := by
+    simpa using (phase_decay hk hm (l:ℤ)).const_mul (phase (-(r:ℝ)*l/M))
+  have sum := tendsto_finsetSum (range M) (fun l _ => each l)
+  have lim := sum.const_mul ((M:ℂ)⁻¹)
+  simp only [sum_const_zero,mul_zero] at lim
+  apply lim.congr
+  intro X
+  change (M:ℂ)⁻¹*(∑ l∈range M,_) = _
+  rw [←expand_projection hm k r X,inv_mul_cancel_left₀ (by exact_mod_cast hm.ne')]
+
+theorem average_conj (M r X : ℕ) (f : ℕ→ℂ) :
+    average M r X (fun n => conj (f n))=conj (average M r X f) := by
+  unfold average
+  rw [map_div₀,map_sum]
+  simp only [map_natCast]
+  congr 1
+  apply sum_congr rfl
+  intro n _
+  split_ifs <;> simp
+
+#print axioms progression_moment
+end Arxiv.«2211.10788».PrimeRotation
