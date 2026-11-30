@@ -1,0 +1,103 @@
+import ErdosMoserSharedSlope
+
+/-! # Eventual uniqueness of a solution with a prescribed rational slope -/
+
+open Finset
+namespace ErdosMoser.DyadicCounts
+
+private theorem finite_clearance (L : ℝ) (T : Finset ℝ) :
+    ∃ ε > 0, ∀ r ∈ T, r < L → ε ≤ L-r := by
+  classical
+  induction T using Finset.induction_on with
+  | empty => exact ⟨1,by norm_num,by simp⟩
+  | @insert x T _ ih =>
+    obtain ⟨e,ep,valid⟩ := ih
+    by_cases h : x < L
+    · refine ⟨min e (L-x),lt_min ep (sub_pos.mpr h),?_⟩
+      intro r hr lt
+      rcases mem_insert.mp hr with eq | mem
+      · exact eq ▸ min_le_right _ _
+      · exact (min_le_left ..).trans (valid r mem lt)
+    · refine ⟨e,ep,?_⟩
+      intro r hr lt
+      rcases mem_insert.mp hr with eq | mem
+      · exact (h (eq ▸ lt)).elim
+      · exact valid r mem lt
+
+theorem slope_distance {m k : ℕ} (hm : 10^9 < m) (sol : powerSum k m = m^k) :
+    0 < Real.log 2 - slope k m ∧ Real.log 2-slope k m < 1/(m:ℝ) := by
+  rw [slope_identity hm]
+  have pos : (10^9:ℝ) < m := by exact_mod_cast hm
+  have mp : 0 < (m:ℝ) := by linarith
+  have dp : 0 < 2*(m:ℝ)-3 := by linarith
+  obtain ⟨hp,hu⟩ := shift_window hm sol
+  refine ⟨by positivity,?_⟩
+  rw [div_lt_div_iff₀ (by positivity) mp]
+  have h := mul_lt_mul_of_pos_left (show 2*shift k m < 2*(m:ℝ)-3 by linarith) mp
+  linarith only [h]
+
+private noncomputable def smallFractions (H : ℕ) : Finset ℝ := by
+  classical
+  exact ((range (H+1)) ×ˢ (range (H+1))).image (fun p : ℕ × ℕ ↦ (p.1:ℝ)/p.2)
+
+private theorem fraction_mem {H a b : ℕ} (ha : a ≤ H) (hb : b ≤ H) :
+    (a:ℝ)/b ∈ smallFractions H := by
+  classical
+  unfold smallFractions
+  refine mem_image.mpr ⟨(a,b),mem_product.mpr ⟨mem_range.mpr (by omega),mem_range.mpr (by omega)⟩,rfl⟩
+
+private theorem distinct_of_width (H : ℕ) (width_bound : ∀ ⦃m n k l : ℕ⦄,
+    10^9 < m → m ≤ n → powerSum k m = m^k → powerSum l n = n^l →
+    slope k m = slope l n → n-m ≤ H) : ∃ M : ℕ, ∀ ⦃m n k l : ℕ⦄, M ≤ m → m < n →
+    powerSum k m = m^k → powerSum l n = n^l → slope k m ≠ slope l n := by
+  classical
+  obtain ⟨ε,ep,clear⟩ := finite_clearance (Real.log 2) (smallFractions H)
+  refine ⟨max (10^9+1) (⌈1/ε⌉₊+1),?_⟩
+  intro m n k l high mn sm sn same
+  have hm : 10^9 < m := (max_le_iff.mp high).1
+  have hn := hm.trans mn
+  have scale : 1/ε < (m:ℝ) := (Nat.le_ceil _).trans_lt (by exact_mod_cast (max_le_iff.mp high).2)
+  have mp : (0:ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have mR : (10^9:ℝ) < m := by exact_mod_cast hm
+  have nR : (m:ℝ) < n := by exact_mod_cast mn
+  obtain ⟨dp,du⟩ := slope_distance hm sm
+  have sl : 0 ≤ slope k m := by
+    unfold slope
+    exact div_nonneg (by positivity) (by linarith)
+  have su : slope k m < 1 := by linarith only [dp,Real.log_two_lt_d9]
+  have mEq : slope k m*(2*(m:ℝ)-3)=2*k := by
+    unfold slope
+    exact div_mul_cancel₀ _ (by linarith)
+  have nEq : slope k m*(2*(n:ℝ)-3)=2*l := by
+    rw [same]
+    unfold slope
+    exact div_mul_cancel₀ _ (by linarith)
+  have delta : (l:ℝ)-k=slope k m*((n:ℝ)-m) := by linarith only [mEq,nEq]
+  have dpos := sub_pos.mpr nR
+  have kl : k ≤ l := by
+    exact_mod_cast (show (k:ℝ) ≤ l by linarith only [delta,mul_nonneg sl dpos.le])
+  have width := width_bound hm mn.le sm sn same
+  have small : l-k ≤ n-m := by
+    have cmp := mul_le_mul_of_nonneg_right su.le dpos.le
+    exact_mod_cast (show ((l-k:ℕ):ℝ) ≤ ((n-m:ℕ):ℝ) by
+      rw [Nat.cast_sub kl,Nat.cast_sub mn.le];linarith only [delta,cmp])
+  have eq : (((l-k:ℕ):ℝ)/((n-m:ℕ):ℝ)) = slope k m := by
+    rw [Nat.cast_sub kl,Nat.cast_sub mn.le]
+    exact (div_eq_iff dpos.ne').mpr delta
+  have mem : slope k m ∈ smallFractions H := by
+    rw [← eq]
+    exact fraction_mem (H:=H) (a:=l-k) (b:=n-m) (small.trans width) width
+  have lb := clear (slope k m) mem (by linarith only [dp])
+  have tiny : 1/(m:ℝ) < ε := (div_lt_iff₀ mp).mpr (by
+    have := (div_lt_iff₀ ep).mp scale
+    linarith only [this])
+  linarith only [lb,du,tiny]
+
+theorem different_slopes : ∃ M : ℕ, ∀ ⦃m n k l : ℕ⦄, M ≤ m → m < n →
+    powerSum k m = m^k → powerSum l n = n^l → slope k m ≠ slope l n :=
+  distinct_of_width 3006000 fun _ _ _ _ ↦ linear_width
+
+end ErdosMoser.DyadicCounts
+
+#print axioms ErdosMoser.DyadicCounts.slope_distance
+#print axioms ErdosMoser.DyadicCounts.different_slopes

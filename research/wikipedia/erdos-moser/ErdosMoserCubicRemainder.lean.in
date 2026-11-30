@@ -1,0 +1,60 @@
+import ErdosMoserUniformGeometric
+
+/-! # Bounding the cubic remainder in the power-sum expansion -/
+
+open OMA.ErdosMoserGMZ
+namespace ErdosMoser.DyadicCounts
+
+private theorem tail_bound {m a : ℝ} (hm : 1 ≤ m) (ha : |a| ≤ 200) {j : ℕ} (hj : 3 ≤ j) :
+    |a/m^j| ≤ 200/m^3 := by
+  have hp : 0 < m := by linarith
+  rw [abs_div,abs_of_pos (pow_pos hp _)]
+  calc
+    _ ≤ 200/m^j := div_le_div_of_nonneg_right ha (by positivity)
+    _ ≤ 200/m^3 := div_le_div_of_nonneg_left (by norm_num) (by positivity)
+      (pow_le_pow_right₀ hm hj)
+
+theorem model_cubic_error {m b : ℝ} (hm : 1 ≤ m) (hb : 0 ≤ b) (hb' : b ≤ 1) :
+    let L := Real.log 2
+    let α := m*L-(3/2:ℝ)*L-b/m
+    |geometricModel m α - 1 - (2*b+6*L^2-25/6*L)/m^2| ≤ 800/m^3 := by
+  intro L α
+  have mp : 0 < m := by linarith
+  have lp : 0 ≤ L := (Real.log_pos (by norm_num : (1:ℝ)<2)).le
+  have l' : L ≤ 1 := by have := Real.log_two_lt_d9; change Real.log 2 ≤ 1; linarith
+  have ll := mul_self_le_mul_self lp l'
+  have bb := mul_self_le_mul_self hb hb'
+  have lb := mul_le_mul l' hb' hb (by norm_num : (0:ℝ) ≤ 1)
+  have zero := mul_nonneg lp hb
+  have delta : Real.log 2-α/m = (3/2:ℝ)*L/m+b/m^2 := by
+    change L-(m*L-(3/2:ℝ)*L-b/m)/m = _
+    field_simp
+    ring
+  let a3 := -4*L*b-27*L^2-49/2*L+3*b
+  let a4 := 3*b^2+3/2*L*b+26/3*b+675/16*L^2+225/4*L
+  let a5 := 13*b^2+225/4*L*b+75/2*b
+  let a6 := 75/4*b^2
+  have poly := gmz_main_poly_lo m L b mp.ne'
+  dsimp only at poly
+  have exactModel : geometricModel m α = 1+(2*b+6*L^2-25/6*L)/m^2+
+      a3/m^3+a4/m^4+a5/m^5+a6/m^6 := by
+    unfold geometricModel
+    rw [delta]
+    exact poly
+  have bounds : |a3| ≤ 200 ∧ |a4| ≤ 200 ∧ |a5| ≤ 200 ∧ |a6| ≤ 200 := by
+    dsimp only [a3,a4,a5,a6]
+    simp only [abs_le]
+    refine ⟨⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩,⟨?_,?_⟩⟩ <;>
+      nlinarith only [bb,ll,lb,zero,hb,hb',lp,l',sq_nonneg b,sq_nonneg L]
+  obtain ⟨h3,h4,h5,h6⟩ := bounds
+  obtain ⟨lo3,hi3⟩ := abs_le.mp (tail_bound hm h3 (j:=3) (by decide))
+  obtain ⟨lo4,hi4⟩ := abs_le.mp (tail_bound hm h4 (j:=4) (by decide))
+  obtain ⟨lo5,hi5⟩ := abs_le.mp (tail_bound hm h5 (j:=5) (by decide))
+  obtain ⟨lo6,hi6⟩ := abs_le.mp (tail_bound hm h6 (j:=6) (by decide))
+  have total : 4*((200:ℝ)/m^3)=800/m^3 := by ring
+  rw [exactModel,abs_le]
+  constructor <;> linarith only [lo3,lo4,lo5,lo6,hi3,hi4,hi5,hi6,total]
+
+end ErdosMoser.DyadicCounts
+
+#print axioms ErdosMoser.DyadicCounts.model_cubic_error

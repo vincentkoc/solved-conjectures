@@ -1,0 +1,39 @@
+import ErdosMoserRationalError
+import ErdosMoserApproximationWidth
+
+/-! # Width of the bases giving a fixed rational approximation -/
+
+namespace ErdosMoser.DyadicCounts
+
+noncomputable def slope (k m : ℕ) : ℝ := (2*k:ℝ)/(2*m-3)
+
+theorem slope_identity {k m : ℕ} (hm : 10^9 < m) :
+    Real.log 2-slope k m = 2*shift k m/((m:ℝ)*(2*m-3)) := by
+  have ml : (10^9:ℝ) < m := by exact_mod_cast hm
+  have mp : (m:ℝ) ≠ 0 := by linarith
+  have dp : 2*(m:ℝ)-3 ≠ 0 := by linarith
+  unfold slope shift
+  field_simp
+
+theorem linear_width {m n k l : ℕ} (hm : 10^9 < m) (mn : m ≤ n)
+    (sm : powerSum k m = m^k) (sn : powerSum l n = n^l)
+    (same : slope k m = slope l n) : n-m ≤ 3006000 := by
+  have hn := hm.trans_le mn
+  have c : (1/1000:ℝ) < leadingConstant := by
+    unfold leadingConstant
+    nlinarith only [Real.log_two_gt_d9,Real.log_two_lt_d9]
+  have mr : (10^9:ℝ) < m := by exact_mod_cast hm
+  have b := slope_error hn sn
+  change |(Real.log 2-slope l n)*(n:ℝ)^2-leadingConstant| * (n:ℝ) ≤ 1503 at b
+  rw [←same] at b
+  have gap := shared_slope_width (s:=(m:ℝ)) (t:=(n:ℝ)) (by linarith)
+    (by exact_mod_cast mn) leadingConstant_pos (by nlinarith only [c,mr]) (slope_error hm sm) b
+  have nongap : (0:ℝ) ≤ (n:ℝ)-m := sub_nonneg.mpr (by exact_mod_cast mn)
+  have lim := mul_le_mul_of_nonneg_right c.le nongap
+  have bound : (n:ℝ)-m ≤ 3006000 := by linarith only [gap,lim]
+  exact_mod_cast (show ((n-m:ℕ):ℝ) ≤ 3006000 by rwa [Nat.cast_sub mn])
+
+end ErdosMoser.DyadicCounts
+
+#print axioms ErdosMoser.DyadicCounts.slope_identity
+#print axioms ErdosMoser.DyadicCounts.linear_width
