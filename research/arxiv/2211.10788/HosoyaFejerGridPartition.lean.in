@@ -1,0 +1,72 @@
+import HosoyaShortArcGeometry
+import HosoyaPrimeFourierProjection
+
+/-! Squared geometric sums on a uniform frequency grid form a partition of unity. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Complex Real
+open scoped ComplexConjugate
+noncomputable section
+
+def gridWeight (N : ℕ) (x : ℝ) (a : ℕ) :=
+  ‖arcEval (range N) (fun _ => 1) (phase (x-(a:ℝ)/N))‖^2/(N:ℝ)^2
+
+theorem grid_weight_nonneg (N : ℕ) (x : ℝ) (a : ℕ) : 0≤gridWeight N x a := by
+  unfold gridWeight;positivity
+
+private theorem conj_phase_eq (x : ℝ) : conj (phase x)=phase (-x) := by
+  apply mul_left_cancel₀ (a:=phase x) (by intro z;have := phase_unit x;simp [z] at this)
+  rw [Complex.mul_conj',phase_unit,←phase_add]
+  simp [phase]
+
+theorem grid_gram {N : ℕ} (np : 0<N) (x : ℝ) {i j : ℕ} (il : i<N) (jl : j<N) :
+    arcGram (range N) (fun _ => 1) (fun a => phase (x-(a:ℝ)/N)) i j =
+      if i=j then (N:ℂ) else 0 := by
+  have shape (a : ℕ) : phase (x-(a:ℝ)/N)^i*conj (phase (x-(a:ℝ)/N)^j) =
+      phase (x*(i-j:ℝ))*phase (((j:ℝ)-i)/N*a) := by
+    simp only [phase_pow,conj_phase_eq,←phase_add]
+    congr 1
+    ring
+  unfold arcGram
+  simp only [Complex.ofReal_one,one_mul,shape,←mul_sum,residue_sum np]
+  have eq : j ≡ i [MOD N] ↔ i=j := by simp [Nat.ModEq,Nat.mod_eq_of_lt jl,Nat.mod_eq_of_lt il,eq_comm]
+  by_cases same : i=j
+  · rw [if_pos (eq.mpr same),if_pos same];subst j;simp [phase]
+  · rw [if_neg (fun h => same (eq.mp h)),if_neg same,mul_zero]
+
+theorem grid_partition {N : ℕ} (np : 0<N) (x : ℝ) : ∑ a∈range N,gridWeight N x a=1 := by
+  have exactGram (i : ℕ) (hi : i∈range N) (j : ℕ) (hj : j∈range N) :=
+    grid_gram np x (mem_range.mp hi) (mem_range.mp hj)
+  have h := arc_energy_error (S:=range N) (I:=range N) (w:=fun _ => 1) (z:=fun a => phase (x-(a:ℝ)/N)) (c:=fun _ => (1:ℝ)) (mass:=(N:ℝ)) (ε:=0)
+    (fun i hi j hj => by simp [exactGram i hi j hj])
+  simp only [abs_one,one_pow,sum_const,card_range,nsmul_eq_mul,mul_one,one_mul,zero_mul,abs_nonpos_iff,sub_eq_zero] at h
+  unfold gridWeight
+  rw [←sum_div,h]
+  field_simp [Nat.cast_ne_zero.mpr np.ne']
+
+theorem grid_far_weight {N B : ℕ} (np : 0<N) (bp : 0<B) {x : ℝ} {a : ℕ}
+    (far : (B:ℝ)/N≤|(x-(a:ℝ)/(N:ℝ))-round (x-(a:ℝ)/(N:ℝ))|) :
+    gridWeight N x a ≤ 1/(4*(B:ℝ)^2) := by
+  let z := phase (x-(a:ℝ)/N)
+  let A := arcEval (range N) (fun _ => 1) z
+  have unit : ‖z‖=1 := phase_unit _
+  have prod : A*(z-1)=z^N-1 := by simpa [A,arcEval] using geom_sum_mul z N
+  have bound : ‖A‖*‖z-1‖≤2 := by
+    rw [←norm_mul,prod]
+    have h := norm_sub_le (z^N) 1
+    norm_num [norm_pow,unit] at h
+    exact h
+  have npos : 0<(N:ℝ) := by exact_mod_cast np
+  have bpos : 0<(B:ℝ) := by exact_mod_cast bp
+  have d := chord (x-(a:ℝ)/N)
+  have lower : 4*(B:ℝ)≤N*‖z-1‖ := by
+    nlinarith only [(div_le_iff₀ npos).mp far,mul_le_mul_of_nonneg_left d npos.le]
+  have mag : 2*(B:ℝ)*‖A‖≤N := by
+    nlinarith only [mul_le_mul_of_nonneg_right lower (norm_nonneg A),mul_le_mul_of_nonneg_left bound npos.le]
+  change ‖A‖^2/(N:ℝ)^2≤1/(4*(B:ℝ)^2)
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith only [pow_le_pow_left₀ (by positivity : 0≤2*(B:ℝ)*‖A‖) mag 2]
+
+#print axioms grid_partition
+#print axioms grid_far_weight
+end
+end Arxiv.«2211.10788».PrimeRotation

@@ -1,0 +1,71 @@
+import HosoyaPolylogTableAsymptotic
+import HosoyaSmallPrimeCutoffErrors
+import HosoyaPrimeWeightCutoff
+import HosoyaPrimeWeightTransfer
+import HosoyaMovingBankExceptions
+
+/-! A uniform ordinary-prime asymptotic for every bank whose common modulus is polylogarithmic. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real CompanionPrimeTests
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Classical Topology
+noncomputable section
+
+theorem uniform_prime_bank_asymptotic (a : ℕ) {ε : ℝ} (ep : 0<ε) : ∀ᶠ X : ℕ in atTop,
+    ∀ M : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → ∀ B : Finset ℕ, (∀ q∈B,q∣M) →
+    let R := ((patterns B M).card:ℝ)/((M:ℝ)*M.totient)
+    let F := ((primeSet (falseCandidate B) X).card:ℝ)/X.primeCounting
+    |F/R-1|<ε := by
+  let u := min (ε/20) (1/8)
+  have up : 0<u := lt_min (by positivity) (by norm_num)
+  have tiny : u≤1/8 := min_le_right _ _
+  have four : 14*u<ε := by have le : u≤ε/20 := min_le_left _ _;linarith
+  obtain ⟨K,kn,weights⟩ := uniform_prime_weights
+  have normal := Metric.tendsto_nhds.mp prime_count_normalizer u up
+  filter_upwards [polylog_table_asymptotic a up,arbitrary_polylog_error_budget a K kn up,
+    small_prime_error_budget a (by linarith : 1-u<1) up,normal,eventually_ge_atTop (2:ℕ)]
+    with X tables errs small dense big
+  intro M mp ml B div
+  let T := patterns B M
+  let P := fun n => coordinates M n∈T
+  let A : ℝ := T.card
+  let W := selectedPsi P (X+1)
+  let F : ℝ := (primeSet (falseCandidate B) X).card
+  let C : ℝ := (primeSet P X).card
+  let D := (M:ℝ)*M.totient
+  let L := log (X:ℝ)
+  let v := (X.primeCounting:ℝ)*L/X
+  have xp : 0<(X:ℝ) := by exact_mod_cast (by omega : 0<X)
+  have lp : 0<L := log_pos (by exact_mod_cast big : (1:ℝ)<X)
+  have dp : 0<D := mul_pos (by exact_mod_cast mp) (by exact_mod_cast Nat.totient_pos.mpr mp)
+  have one : 1≤A := by
+    dsimp [A,T]
+    exact_mod_cast (show 1≤(patterns B M).card from patterns_pos mp B div)
+  have mass := tables M mp ml T (by
+    intro i hi
+    obtain ⟨r,cp,_⟩ := mem_filter.mp hi
+    exact ⟨mem_range.mp (mem_product.mp r).1,mem_range.mp (mem_product.mp r).2,cp⟩)
+  change |D*(W/X)-A|≤u*A at mass
+  have weight := (weights P X (by omega)).1
+  have cut := prime_weight_cut P (X:=X) (by omega) (γ:=1-u) (by linarith)
+  have exc := moving_bank_exceptions mp B div X
+  have transfer := transfer_prime_weights xp dp.le lp.le (sqrt_nonneg _) kn up (by linarith : u≤1)
+    weight cut exc (errs M ml) (small M ml)
+  rw [Real.dist_eq] at dense
+  change |v-1|<u at dense
+  have err := normalized_prime_error up tiny one mass transfer.1 transfer.2 dense.le
+  change |(D*(F*L/X))/(A*v)-1|≤14*u at err
+  change |(F/X.primeCounting)/(A/D)-1|<ε
+  have ap : 0<A := by linarith
+  have cp : 0<(X.primeCounting:ℝ) := by
+    by_contra! h
+    have z := le_antisymm h (Nat.cast_nonneg _)
+    dsimp [v] at dense
+    rw [z,zero_mul,zero_div,zero_sub,abs_neg,abs_one] at dense
+    linarith
+  rw [show (F/X.primeCounting)/(A/D)=(D*(F*L/X))/(A*v) by dsimp [v];field_simp]
+  exact err.trans_lt four
+
+#print axioms uniform_prime_bank_asymptotic
+end
+end Arxiv.«2211.10788».PrimeRotation

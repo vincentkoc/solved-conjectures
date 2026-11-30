@@ -17,18 +17,18 @@ theorem log_sqrt_budget (n : ℕ) :
   have pos : 0<(X:ℝ) := by exact_mod_cast xp
   rw [div_eq_div_iff (sqrt_pos.mpr pos).ne' pos.ne',mul_assoc,Real.mul_self_sqrt pos.le]
 
-theorem polylog_error_budget (a : ℕ) (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ in atTop,
+theorem arbitrary_polylog_error_budget (a : ℕ) (K : ℝ) (kn : 0≤K) {δ : ℝ} (dp : 0<δ) : ∀ᶠ X : ℕ in atTop,
     ∀ M : ℕ, M≤(Nat.log 2 X+1)^a →
     let S := sqrt X
     let L := log X
-    ((M:ℝ)*M.totient)*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤X/65536 := by
+    ((M:ℝ)*M.totient)*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤δ*X := by
   have q (n : ℕ) : Tendsto (fun X : ℕ => (log X)^n/X) atTop (𝓝 0) := by
     simpa [Function.comp_def] using (tendsto_pow_log_div_mul_add_atTop 1 0 n one_ne_zero).comp
       (tendsto_natCast_atTop_atTop (R:=ℝ))
   have lim := ((((log_sqrt_budget (4*a)).const_mul K).add (log_sqrt_budget (4*a+1))).add
     ((q (4*a+1)).const_mul 12)).add ((q (4*a+(2*a+1))).add ((q (4*a+2)).const_mul (2/log 2)))
   simp only [mul_zero,add_zero] at lim
-  have sm := lim.eventually_lt_const (by norm_num : (0:ℝ)<1/65536)
+  have sm := lim.eventually_lt_const dp
   filter_upwards [sm,binary_log_comparison,eventually_ge_atTop (2:ℕ)] with X small hl large
   have xp : 0<(X:ℝ) := by exact_mod_cast (by omega : 0<X)
   let L := log (X:ℝ)
@@ -47,15 +47,22 @@ theorem polylog_error_budget (a : ℕ) (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ i
   change (M:ℝ)*M.totient*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤_
   calc
     _ ≤ L^(4*a)*(K*S+(S+1)*L+(L^(2*a)+11+2*L/log 2)*L) := by gcongr
-    _ ≤ X/65536 := by
+    _ ≤ δ*X := by
       apply (div_le_div_iff_of_pos_right xp).mp
-      change L^(4*a)*(K*S+(S+1)*L+(L^(2*a)+11+2*L/log 2)*L)/(X:ℝ)≤(X/65536)/(X:ℝ)
-      rw [show (X/65536:ℝ)/X=1/65536 by field_simp]
+      change L^(4*a)*(K*S+(S+1)*L+(L^(2*a)+11+2*L/log 2)*L)/(X:ℝ)≤(δ*X)/(X:ℝ)
+      rw [show δ*(X:ℝ)/X=δ by field_simp]
       apply le_of_eq_of_le _ small.le
       change _ = K*(L^(4*a)*S/X)+L^(4*a+1)*S/X+12*(L^(4*a+1)/X)+
         (L^(4*a+(2*a+1))/X+(2/log 2)*(L^(4*a+2)/X))
       simp only [pow_add,pow_one]
       ring
+
+theorem polylog_error_budget (a : ℕ) (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ in atTop,
+    ∀ M : ℕ, M≤(Nat.log 2 X+1)^a →
+    let S := sqrt X
+    let L := log X
+    ((M:ℝ)*M.totient)*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤X/65536 := by
+  simpa only [one_div,div_eq_inv_mul,mul_one] using arbitrary_polylog_error_budget a K kn (by norm_num : (0:ℝ)<1/65536)
 
 #print axioms polylog_error_budget
 end
