@@ -1,0 +1,32 @@
+import Green39TerminalCouponRealization
+import PrimeNumberTheoremAnd.Wiener
+
+/-! # Unconditional first-coset mixtures using the pinned PNT+ theorem -/
+
+open Filter Topology Real Green39PrimeSquareCouponFamilies Green39TerminalTwoPointLaw
+open Green39ThetaSpacingInput
+
+namespace Green39UnconditionalCouponLaw
+
+theorem mangoldt : MangoldtLimit := WeakPNT
+
+theorem mixture (c : ℝ) :
+    Tendsto (index c) atTop atTop ∧
+    Tendsto (fun j => atom (index c j) (fibreSize c j) (sampleSize c j) 1)
+      atTop (𝓝 (exp (-exp (-c)))) ∧
+    Tendsto (fun j => atom (index c j) (fibreSize c j) (sampleSize c j) 2)
+      atTop (𝓝 (1-exp (-exp (-c)))) ∧
+    Tendsto (fun j => tail (index c j) (fibreSize c j) (sampleSize c j)) atTop (𝓝 0) :=
+  Green39TerminalCouponRealization.mixture mangoldt c
+
+theorem prescribed {u : ℝ} (pos : 0 < u) (below : u < 1) :
+    ∃ c : ℝ, Tendsto (fun j => atom (index c j) (fibreSize c j) (sampleSize c j) 1) atTop (𝓝 u) ∧
+      Tendsto (fun j => atom (index c j) (fibreSize c j) (sampleSize c j) 2) atTop (𝓝 (1-u)) :=
+  Green39TerminalCouponRealization.prescribed pos below mangoldt
+
+#print axioms prescribed
+#print axioms WeakPNT
+#print axioms mangoldt
+#print axioms mixture
+
+end Green39UnconditionalCouponLaw
