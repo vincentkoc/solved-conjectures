@@ -1,0 +1,36 @@
+import BondySaturatedTraceability
+import OreHamiltonian
+
+/-! Discharge the Dirac input and specialize the original longest-cycle predicate. -/
+
+open SimpleGraph Finset
+
+namespace Arxiv.«2606.03696».SeparatorCycles
+
+universe u
+
+theorem verified_dirac : DiracCycles.{u} := fun _ _ _ F _ => dirac_hamiltonian F
+
+variable {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+theorem saturated_trace {k : ℕ} (S : Finset V) (hS : S.card = k)
+    (sat : Nat.card (G.induce ((S:Set V)ᶜ)).ConnectedComponent = k)
+    (bound : ((Fintype.card V:ℝ)+k*(k-1))/(k+1) ≤ G.minDegree) : TraceablePieces G S :=
+  traceable_at_saturated_cut G verified_dirac S hS sat bound
+
+theorem original_saturated {k : ℕ} (S : Finset V) (hS : S.card = k)
+    (sat : Nat.card (G.induce ((S:Set V)ᶜ)).ConnectedComponent = k)
+    (hub : ∀ s ∈ S, ∀ x, s ≠ x → G.Adj s x)
+    (bound : ((Fintype.card V:ℝ)+k*(k-1))/(k+1) ≤ G.minDegree)
+    {a : V} (C : G.Walk a a) (hC : C.IsCycle) (hlong : C.length = G.circumference) :
+    ∀ (u v : offWalk C) (P : (G.induce (offWalk C)).Walk u v), P.IsPath →
+      P.support.length + 1 ≤ k :=
+  original_at_universal_cut G S hS.ge (Or.inl hS) bound hub
+    (saturated_trace G S hS sat bound) C hC hlong
+
+#print axioms dirac_hamiltonian
+#print axioms Arxiv.«2606.03696».SeparatorCycles.verified_dirac
+#print axioms Arxiv.«2606.03696».SeparatorCycles.saturated_trace
+#print axioms Arxiv.«2606.03696».SeparatorCycles.original_saturated
+
+end Arxiv.«2606.03696».SeparatorCycles
