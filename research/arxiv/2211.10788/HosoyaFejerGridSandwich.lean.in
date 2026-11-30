@@ -1,0 +1,62 @@
+import HosoyaFejerGridPartition
+import HosoyaFejerGridGeometry
+
+/-! Inner and outer grid arcs approximate an open arc, with a pointwise tail bound. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real
+open scoped Classical
+noncomputable section
+
+def gridMass (N C : ℕ) (x : ℝ) := ∑ a∈gridNodes N C,gridWeight N x a
+
+theorem grid_tail_sum {N B : ℕ} (np : 0<N) (bp : 0<B) (x : ℝ) (S : Finset ℕ)
+    (sub : S⊆range N) (separated : ∀ a∈S, (B:ℝ)/N≤|(x-(a:ℝ)/(N:ℝ))-round (x-(a:ℝ)/(N:ℝ))|) :
+    ∑ a∈S,gridWeight N x a≤N/(4*(B:ℝ)^2) := by
+  have h := sum_le_sum (s:=S) (fun a ha => grid_far_weight np bp (separated a ha))
+  have le : (S.card:ℝ)≤N := by exact_mod_cast (card_le_card sub).trans_eq (card_range _)
+  simpa [nsmul_eq_mul,mul_div_assoc'] using h.trans (by
+    rw [sum_const,nsmul_eq_mul,mul_div_assoc',mul_one]
+    exact div_le_div_of_nonneg_right le (by positivity))
+
+theorem grid_sandwich {N B T M : ℕ} (np : 0<N) (bp : 0<B)
+    (cut : (T:ℝ)/N=1/(2*(M:ℝ))) (x : ℝ) :
+    gridMass N (T-B) x≤(if arcHit M x then (1:ℝ) else 0)+N/(4*(B:ℝ)^2) ∧
+    (if arcHit M x then (1:ℝ) else 0)≤gridMass N (T+B) x+N/(4*(B:ℝ)^2) := by
+  let U := gridNodes N (T+B)
+  let V := gridNodes N (T-B)
+  have un : U⊆range N := filter_subset _ _
+  have vn : V⊆range N := filter_subset _ _
+  have pos : 0<(N:ℝ) := by exact_mod_cast np
+  have tail : 0≤(N:ℝ)/(4*(B:ℝ)^2) := by positivity
+  by_cases hit : arcHit M x
+  · rw [if_pos hit]
+    have inside : |x-round x|<(T:ℝ)/N := by rwa [cut]
+    have far (a : ℕ) (h : a∈range N \ U) :
+        (B:ℝ)/N≤|(x-(a:ℝ)/(N:ℝ))-round (x-(a:ℝ)/(N:ℝ))| := by
+      obtain ⟨hr,no⟩ := mem_sdiff.mp h
+      have wide : T+B≤min a (N-a) := le_of_not_gt (fun z => no (mem_filter.mpr ⟨hr,z⟩))
+      have gap := radial_grid_gap (mem_range.mp hr) x
+      have wid := div_le_div_of_nonneg_right (by exact_mod_cast wide : (T:ℝ)+B≤(min a (N-a):ℕ)) pos.le
+      rw [add_div] at wid
+      linarith only [wid,inside,gap,neg_le_abs (|x-round x|-(min a (N-a):ℕ)/(N:ℝ))]
+    have hsum := grid_tail_sum np bp x _ sdiff_subset far
+    have tot := sum_sdiff un (f:=gridWeight N x)
+    rw [grid_partition np] at tot
+    have vcap := sum_le_sum_of_subset_of_nonneg vn (fun i _ _ => grid_weight_nonneg N x i)
+    rw [grid_partition np] at vcap
+    change (∑ a∈V,_)≤1+_ ∧ 1≤(∑ a∈U,_)+_
+    constructor <;> linarith
+  · rw [if_neg hit,zero_add]
+    have outside : (T:ℝ)/N≤|x-round x| := by rw [cut];exact le_of_not_gt hit
+    have far (a : ℕ) (h : a∈V) : (B:ℝ)/N≤|(x-(a:ℝ)/(N:ℝ))-round (x-(a:ℝ)/(N:ℝ))| := by
+      obtain ⟨hr,tight⟩ := mem_filter.mp h
+      have nat : min a (N-a)+B≤T := by omega
+      have wid := div_le_div_of_nonneg_right (by exact_mod_cast nat : (min a (N-a):ℕ)+(B:ℝ)≤T) pos.le
+      rw [add_div] at wid
+      have gap := radial_grid_gap (mem_range.mp hr) x
+      linarith only [wid,outside,gap,le_abs_self (|x-round x|-(min a (N-a):ℕ)/(N:ℝ))]
+    exact ⟨grid_tail_sum np bp x V vn far,add_nonneg (sum_nonneg (fun a _ => grid_weight_nonneg N x a)) tail⟩
+
+#print axioms grid_sandwich
+end
+end Arxiv.«2211.10788».PrimeRotation
