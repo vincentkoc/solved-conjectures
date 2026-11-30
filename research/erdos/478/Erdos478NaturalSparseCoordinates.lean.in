@@ -1,0 +1,43 @@
+import Erdos478SparsePolynomialSurvival
+import Erdos478SparseCarrierBudgets
+import Erdos478NaturalDensity
+import Erdos478GrowingDoublingBudgets
+
+/-! Sparse polynomial pullbacks of small-doubling sets leave a growing factorial-image deficit on a set of primes of relative natural density one. -/
+namespace Erdos478.SparseCoordinates
+open Finset Filter Topology PrimeSpacing GapDensity DoublingErasures
+open scoped Classical Pointwise
+noncomputable section
+
+theorem fixed_sparse_erasures (d K m b D : ℕ) :
+    Tendsto (fun X => primeFraction X (SparseSurvival d K m b D)) atTop (𝓝 1) :=
+  fixed_sparse_density degree_one_prime_ideal_theorem d K m b D
+
+theorem growing_sparse_erasures :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun X => primeFraction X (fun p => SparseSurvival (L p) (L p) (L p) (L p) (L p) p)) atTop (𝓝 1) := by
+  have nest {i j : ℕ} (le : i≤j) (p : ℕ) (prime : p.Prime) (good : SparseSurvival j j j j j p) :
+      SparseSurvival i i i i i p := by
+    intro J half W few holes
+    apply (Nat.add_le_add_left le _).trans (good J half W (few.trans le) ?_)
+    exact fun w hw => sparse_carrier_mono prime.pos le w (holes w hw)
+  exact prime_diagonal (fun k p => SparseSurvival k k k k k p) nest (fun k => fixed_sparse_erasures k k k k k)
+
+theorem arbitrary_sparse_pullback_deficit :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun X => primeFraction X (fun p =>
+        ∀ J∈({Ico 1 (p/2),Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ),W.card≤L p → (∀ w∈W,∃ t≤L p,
+            ∃ (e : Fin t → ℕ) (c : Fin t → ZMod p) (b : ZMod p) (C : Finset (ZMod p)),
+              Function.Injective e ∧ (∀ j,0<e j) ∧ (∀ j,e j≤L p) ∧ c≠0 ∧
+              (C+C).card≤L p*C.card ∧ C.card^(t*L p+1)≤p^(L p) ∧
+              ∀ i∈w,(∑ j,c j*(i:ZMod p)^(e j))+b∈C) →
+            let S := J \ W.biUnion id
+            (S.image (fun i => i.factorial%p)).card+L p≤S.card)) atTop (𝓝 1) :=
+  growing_sparse_erasures
+
+#print axioms fixed_sparse_erasures
+#print axioms growing_sparse_erasures
+#print axioms arbitrary_sparse_pullback_deficit
+end
+end Erdos478.SparseCoordinates
