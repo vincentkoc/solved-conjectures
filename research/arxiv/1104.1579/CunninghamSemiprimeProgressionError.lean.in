@@ -1,0 +1,52 @@
+import CunninghamSemiprimeCountingSieve
+import CunninghamMarkedBandBounds
+
+/-! Summed prime-counting errors for disjoint marked divisor bands. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open LinearPrefix ThreeFactor Finset Chen.LinearSieve ElliottHalberstamConjecture
+open scoped Classical
+noncomputable section
+
+theorem discrepancy_nonneg (x m : ℕ) : 0≤E x m := by
+  cases m with
+  | zero =>
+    change 0≤⨆ a : (ZMod 0)ˣ, |(x.primeCountingMod 0 a:ℝ)-(x.primeCounting:ℝ)/(0:ℕ).totient|
+    exact (abs_nonneg _).trans (le_ciSup_of_le (Finite.bddAbove_range _) (1:(ZMod 0)ˣ) le_rfl)
+  | succ m =>
+    exact (abs_nonneg _).trans (le_ciSup_of_le (Finite.bddAbove_range _) (1:(ZMod (m+1))ˣ) le_rfl)
+
+def totalError (x Q : ℕ) := ∑ m∈Icc 1 (5*Q),E x m
+
+theorem unmarked_lower (first : Bool) (x y Q : ℕ) (D : ℝ) (dp : 1<D) (room : D≤Q) :
+    primeMass x*rosserEval (smallPrimes y) primeDensity (y+1) false D-totalError x Q ≤
+      siftedCount first x y 1 := by
+  have low := (counting_rosser first x y 1 Q D dp room (by decide) (by simp) (by simp) (by simp)).1
+  simp only [Nat.totient_one,Nat.cast_one,inv_one,mul_one] at low
+  exact (sub_le_sub_left (error_sum_subset y Q (E x) (discrepancy_nonneg x)) _).trans low
+
+theorem marked_upper (first : Bool) (x y Q L : ℕ) (D : ℝ) (dp : 1<D) (room : D≤Q)
+    (K : Finset ℕ) (valid : ∀ k∈K,k.Prime ∧ 5<k ∧ y<k ∧ Q*k≤L) :
+    (∑ k∈K,siftedCount first x y k) ≤
+      primeMass x*rosserEval (smallPrimes y) primeDensity (y+1) true D*
+        (∑ k∈K,(k.totient:ℝ)⁻¹)+totalError x L := by
+  let U := rosserEval (smallPrimes y) primeDensity (y+1) true D
+  let err := fun k => ∑ d∈(modulus y).divisors with d≤Q,E x (5*(d*k))
+  have bound (k : ℕ) (hk : k∈K) : siftedCount first x y k ≤
+      primeMass x*U*(k.totient:ℝ)⁻¹+err k := by
+    obtain ⟨pr,large,high,_⟩ := valid k hk
+    have eq := (counting_rosser first x y k Q D dp room pr.pos
+      (Nat.prime_two.coprime_iff_not_dvd.mpr (by
+        intro h;have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two pr).mp h;omega))
+      ((by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr (by
+        intro h;have := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) pr).mp h;omega))
+      (separated_coprime y k pr high)).2
+    simpa only [U,err,mul_right_comm (primeMass x)] using eq
+  have sum := sum_le_sum bound
+  rw [sum_add_distrib,←mul_sum] at sum
+  exact sum.trans (_root_.add_le_add le_rfl (band_error_sum (E x) (discrepancy_nonneg x) y Q L K valid))
+
+#print axioms discrepancy_nonneg
+#print axioms unmarked_lower
+#print axioms marked_upper
+end
+end CunninghamChain.SemiprimeSuccessor

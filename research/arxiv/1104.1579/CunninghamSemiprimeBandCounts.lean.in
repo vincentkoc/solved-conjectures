@@ -1,0 +1,67 @@
+import CunninghamSemiprimeSiftedCounts
+import CunninghamSemiprimeProgressionError
+import CunninghamSemiprimeRosserSignal
+
+/-! Prime-counting lower and upper estimates for the seed count and each divisor band. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open Finset Real Filter LinearPrefix ThreeFactor
+open scoped Classical
+noncomputable section
+
+def errorAt (a h : ℕ) := totalError (h^sampleExponent a) (h^(4*a+1))
+
+theorem main_count {a : ℕ} (ha : 12≤a) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, ∀ first : Bool,
+      primeMass (h^sampleExponent a)*product a h*(calibration*log 3/4-ε)-errorAt a h ≤
+        siftedCount first (h^sampleExponent a) (cutoffAt a h) 1 := by
+  filter_upwards [lower_calibration (a:=a) (by omega) ep,eventually_ge_atTop (2:ℕ)] with h low hh
+  intro first
+  let x := h^sampleExponent a
+  have hp : 0<h := by omega
+  have dl : 1<h^(4*a) := (Nat.le_self_pow (by omega : 4*a≠0) h).trans_lt' (by omega)
+  have room : h^(4*a)≤h^(4*a+1) := Nat.pow_le_pow_right hp (by omega)
+  have bound := unmarked_lower first x (cutoffAt a h) (h^(4*a+1))
+    (h^(4*a):ℕ) (by exact_mod_cast dl) (by exact_mod_cast room)
+  have pm : 0≤primeMass x := by unfold primeMass;positivity
+  have cmp := mul_le_mul_of_nonneg_left low pm
+  rw [←mul_assoc] at cmp
+  exact (sub_le_sub_right cmp (errorAt a h)).trans bound
+
+theorem band_count {a i : ℕ} (ha : 12≤a) (hi : i∈Ico a (3*a)) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, ∀ first : Bool,
+      bandCount first (h^sampleExponent a) a h i ≤
+        primeMass (h^sampleExponent a)*product a h*bandBound a i ε+errorAt a h := by
+  have mid := mem_Ico.mp hi
+  have up := upper_calibration (by omega : 0<a) hi ep
+  have tot := band_mass_upper (show 2 ≤ i by omega) (Nat.le_succ i) ep
+  filter_upwards [up,tot,eventually_ge_atTop (6:ℕ)] with h upper mass hh
+  intro first
+  let j := 4*a-i
+  let y := cutoffAt a h
+  let x := h^sampleExponent a
+  have hp : 0<h := by omega
+  have high : 1<h^j := (Nat.le_self_pow (by dsimp [j];omega : j≠0) h).trans_lt' (by omega)
+  have bound := marked_upper first x y (h^j) (h^(4*a+1)) (h^j:ℕ) (by exact_mod_cast high) le_rfl
+    (band h i (i+1)) (by
+      intro k hk
+      obtain ⟨pr,lo,lt⟩ := (mem_band hp).mp hk
+      have start := Nat.pow_le_pow_right hp mid.1
+      have grow := Nat.le_self_pow (by omega : a≠0) h
+      refine ⟨pr,by omega,by dsimp [y,cutoffAt];omega,?_⟩
+      calc h^j*k ≤ h^j*h^(i+1) := Nat.mul_le_mul_left _ lt.le
+           _ = h^(4*a+1) := by rw [←pow_add,show j+(i+1)=4*a+1 by dsimp [j];omega] )
+  let A := calibration/((j:ℝ)/a)+ε
+  have pm : 0≤primeMass x := by unfold primeMass;positivity
+  have aj : 0≤A := by dsimp [A,calibration];positivity
+  have mult := mul_le_mul upper mass (by positivity) (mul_nonneg (product_pos a h).le aj)
+  have endp : (((i+1:ℕ):ℝ)/i) = ((i:ℝ)+1)/i := by push_cast;rfl
+  rw [endp] at mult
+  have cmp := mul_le_mul_of_nonneg_left mult pm
+  refine bound.trans (_root_.add_le_add ?_ le_rfl)
+  change primeMass x*weight a j true h*_ ≤ primeMass x*product a h*bandBound a i ε
+  simpa only [bandBound,j,mul_assoc] using cmp
+
+#print axioms main_count
+#print axioms band_count
+end
+end CunninghamChain.SemiprimeSuccessor

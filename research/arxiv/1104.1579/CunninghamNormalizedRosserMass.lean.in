@@ -7,9 +7,11 @@ open Filter Finset Real Chen Chen.LinearSieve
 open scoped Classical
 noncomputable section
 
-theorem product_eq (h : ℕ) : density h = primeSieveProduct 5 (cutoff h) := by
-  unfold density primeSieveProduct
-  rw [sieveProduct_eq_prod (smallPrimes (cutoff h)) primeDensity (cutoff h+1) (fun p hp =>
+def primeSiftProduct (y : ℕ) := sieveProduct (smallPrimes y) primeDensity (y+1)
+
+theorem prime_sift_product_eq (y : ℕ) : primeSiftProduct y=primeSieveProduct 5 y := by
+  unfold primeSiftProduct primeSieveProduct
+  rw [sieveProduct_eq_prod (smallPrimes y) primeDensity (y+1) (fun p hp =>
     Nat.lt_succ_of_le (Nat.mem_primesLE.mp (mem_filter.mp hp).1).1)]
   congr 1
   ext p
@@ -20,19 +22,28 @@ theorem product_eq (h : ℕ) : density h = primeSieveProduct 5 (cutoff h) := by
   · rintro ⟨⟨mem,odd⟩,nd⟩
     exact ⟨mem,odd,fun eq => nd (eq ▸ dvd_refl _)⟩
 
-theorem positive_product : ∃ c : ℝ, 0<c ∧
-    ∀ᶠ h : ℕ in atTop, c ≤ density h*log (cutoff h) := by
+theorem product_eq (h : ℕ) : density h = primeSieveProduct 5 (cutoff h) := prime_sift_product_eq _
+
+theorem uniform_positive_product : ∃ c : ℝ, 0<c ∧
+    ∀ᶠ y : ℕ in atTop, c ≤ primeSiftProduct y*log y := by
   have cn : 0<chenConst 5 := twinConst_pos.trans_le (twinConst_le_chenConst 5)
   let a := exp (-eulerMascheroniConstant)
   have ha : 0<a := exp_pos _
-  have lim := primeSieveProduct_fixed_log_normalized_tendsto 5 (by decide) cutoff cutoff_tendsto
+  have lim := primeSieveProduct_fixed_log_normalized_tendsto 5 (by decide) id tendsto_id
   refine ⟨a*chenConst 5,mul_pos ha cn,?_⟩
   filter_upwards [(tendsto_order.mp lim).1 a (show a<2*exp (-eulerMascheroniConstant) by change a<2*a; linarith)] with h bound
-  rw [product_eq]
-  have eq : primeSieveProduct 5 (cutoff h)/chenConst 5*log (cutoff h)*chenConst 5 =
-      primeSieveProduct 5 (cutoff h)*log (cutoff h) := by field_simp
+  rw [prime_sift_product_eq]
+  have eq : primeSieveProduct 5 h/chenConst 5*log h*chenConst 5 =
+      primeSieveProduct 5 h*log h := by field_simp
   exact eq ▸ (mul_le_mul_of_nonneg_right bound.le cn.le)
 
+theorem positive_product : ∃ c : ℝ, 0<c ∧
+    ∀ᶠ h : ℕ in atTop, c ≤ density h*log (cutoff h) := by
+  obtain ⟨c,cp,h⟩ := uniform_positive_product
+  exact ⟨c,cp,cutoff_tendsto.eventually h⟩
+
+#print axioms prime_sift_product_eq
+#print axioms uniform_positive_product
 #print axioms positive_product
 end
 end CunninghamChain.LinearPrefix

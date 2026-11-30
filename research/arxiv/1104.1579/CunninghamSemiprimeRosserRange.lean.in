@@ -1,0 +1,69 @@
+import CunninghamSemiprimeBandMargin
+import CunninghamNormalizedRosserMass
+import CunninghamThreeBandCalibration
+import CunninghamBandDensityMass
+
+/-! Rosser calibration for each band in the four-sevenths weighted sieve. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open Finset Real Filter LinearPrefix Chen.LinearSieve
+open scoped Classical Topology
+noncomputable section
+
+def cutoffAt (a h : ℕ) := h^a-1
+def product (a h : ℕ) := primeSiftProduct (cutoffAt a h)
+def weight (a j : ℕ) (upper : Bool) (h : ℕ) :=
+  rosserEval (smallPrimes (cutoffAt a h)) primeDensity (cutoffAt a h+1) upper (h^j:ℕ)
+
+theorem power_tendsto {j : ℕ} (jp : 0<j) : Tendsto (fun h : ℕ => h^j) atTop atTop :=
+  tendsto_atTop_mono (fun h => Nat.le_self_pow jp.ne' h) tendsto_id
+
+theorem cutoff_tends {a : ℕ} (ap : 0<a) : Tendsto (cutoffAt a) atTop atTop := by
+  apply tendsto_atTop.2
+  intro n
+  filter_upwards [(power_tendsto ap).eventually_ge_atTop (n+1)] with h hi
+  unfold cutoffAt
+  omega
+
+theorem parameter {h a : ℕ} (hh : 2≤h) (ap : 0<a) (j : ℕ) :
+    sieveParameter (h^j:ℕ) ((cutoffAt a h:ℝ)+1)=(j:ℝ)/a := by
+  have eq : cutoffAt a h+1=h^a := Nat.sub_add_cancel (Nat.one_le_pow _ _ (by omega))
+  have cast : (cutoffAt a h:ℝ)+1=(h:ℝ)^a := by exact_mod_cast eq
+  have lp : log (h:ℝ)≠0 := (log_pos (by exact_mod_cast (show 1<h by omega))).ne'
+  simp only [sieveParameter,cast,Nat.cast_pow,log_pow]
+  field_simp
+
+theorem product_pos (a h : ℕ) : 0<product a h :=
+  primeDensity_sieveProduct_pos _ (fun _ hp => (Nat.mem_primesLE.mp (mem_filter.mp hp).1).2)
+    (fun _ hp => (mem_filter.mp hp).2.1) _
+
+theorem lower_calibration {a : ℕ} (ap : 0<a) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, product a h*(ThreeFactor.calibration*log 3/4-ε) ≤ weight a (4*a) false h := by
+  have lb := eventually_rosser_lower_polynomial_calibrated 4 4 ε (by norm_num) le_rfl (by norm_num) ep
+  have top := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp (power_tendsto (show 0<4*a by omega))
+  filter_upwards [top.eventually lb,eventually_ge_atTop (2:ℕ),(cutoff_tends ap).eventually_ge_atTop 2] with h bound hh hy
+  have eq : sieveParameter (h^(4*a):ℕ) ((cutoffAt a h:ℝ)+1)=4 := by
+    rw [parameter hh ap,Nat.cast_mul,Nat.cast_ofNat,mul_div_cancel_right₀ _ (by exact_mod_cast ap.ne')]
+  have got := bound (cutoffAt a h) hy eq.ge eq.le (smallPrimes (cutoffAt a h)) (fun _ mem => (Nat.mem_primesLE.mp (mem_filter.mp mem).1).2)
+    (fun _ mem => (mem_filter.mp mem).2.1)
+  simpa only [weight,product,primeSiftProduct,ThreeFactor.calibration,Function.comp_apply,eq,show (4:ℝ)-1=3 by norm_num] using got
+
+theorem upper_calibration {a i : ℕ} (ap : 0<a) (hi : i∈Ico a (3*a)) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, weight a (4*a-i) true h ≤ product a h*
+      (ThreeFactor.calibration/(((4*a-i:ℕ):ℝ)/a)+ε) := by
+  obtain ⟨lo,hi⟩ := mem_Ico.mp hi
+  let s : ℝ := ((4*a-i:ℕ):ℝ)/a
+  have den : (0:ℝ)<a := by exact_mod_cast ap
+  have low : 1<s := (one_lt_div den).mpr (by exact_mod_cast (show a<4*a-i by omega))
+  have high : s≤3 := (div_le_iff₀ den).mpr (by exact_mod_cast (show 4*a-i≤3*a by omega))
+  have ub := eventually_rosser_upper_polynomial_calibrated s s ε low le_rfl high ep
+  have top := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp (power_tendsto (show 0<4*a-i by omega))
+  filter_upwards [top.eventually ub,eventually_ge_atTop (2:ℕ),(cutoff_tends ap).eventually_ge_atTop 2] with h bound hh hy
+  have eq := parameter hh ap (4*a-i)
+  have got := bound (cutoffAt a h) hy eq.ge eq.le (smallPrimes (cutoffAt a h)) (fun _ mem => (Nat.mem_primesLE.mp (mem_filter.mp mem).1).2)
+    (fun _ mem => (mem_filter.mp mem).2.1)
+  simpa only [weight,product,primeSiftProduct,ThreeFactor.calibration,Function.comp_apply,eq] using got
+
+#print axioms lower_calibration
+#print axioms upper_calibration
+end
+end CunninghamChain.SemiprimeSuccessor

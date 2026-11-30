@@ -1,0 +1,50 @@
+import CunninghamSemiprimeScaleCount
+import CunninghamSemiprimeCanonicalStops
+
+/-! Conditional prime-or-semiprime successors for both canonical Cunningham iterations. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open Finset Filter Real
+open scoped Classical
+noncomputable section
+
+theorem natural_count_at_level {θ : ℝ} (high : 4/7 < θ) (dist : distributionAt θ) :
+    ∃ c > (0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool,
+      c*X ≤ log X^2*(counted first X).card := by
+  obtain ⟨a,ha,room⟩ := level_parameters high
+  let L := sampleExponent a
+  have lp : 0 < L := by dsimp [L,sampleExponent];omega
+  obtain ⟨k,kp,mass⟩ := power_scale_count dist ha room
+  obtain ⟨H,atH⟩ := eventually_atTop.mp mass
+  let B := max (max H 6) (2^L)
+  refine ⟨k/2^L,by positivity,?_⟩
+  filter_upwards [eventually_ge_atTop (B^L)] with X large
+  obtain ⟨h,low,lo,up⟩ := power_bracket lp large
+  have six : 6 ≤ h := ((le_max_right H 6).trans (le_max_left ..)).trans low
+  have hH : H ≤ h := ((le_max_left H 6).trans (le_max_left ..)).trans low
+  have big : 2^L ≤ h := (le_max_right ..).trans low
+  have pos : 0 < h^L := Nat.pow_pos (by omega : 0<h)
+  have lx := log_nonneg (by exact_mod_cast (by omega : 1≤h^L) : (1:ℝ)≤(h^L:ℕ))
+  have logs : log (h^L:ℕ) ≤ log X := log_le_log (by exact_mod_cast pos) (by exact_mod_cast lo)
+  have cap : (X:ℝ) ≤ 2^L*(h^L:ℕ) := by exact_mod_cast between_powers (by omega : 1≤h) up
+  intro first
+  have cards := card_le_card (include_counted first ha six big lo up)
+  have cmp := mul_le_mul (pow_le_pow_left₀ lx logs 2) (Nat.cast_le.mpr cards : ((twoFactorSeeds first (h^L) (cutoffAt a h)).card:ℝ) ≤ (counted first X).card)
+    (Nat.cast_nonneg (α:=ℝ) _) (sq_nonneg _)
+  calc (k/2^L)*X ≤ (k/2^L)*(2^L*(h^L:ℕ)) := mul_le_mul_of_nonneg_left cap (by positivity)
+       _ = k*(h^L:ℕ) := by field_simp
+       _ ≤ _ := (atH h hH first).trans cmp
+
+theorem of_elliott_halberstam
+    (eh : ∀ θ : ℝ, θ < 1 → ∀ A : ℝ, 0 < A → ∃ C > (0:ℝ), ∀ x : ℕ, 2 < x →
+      ∑ q ∈ Icc 1 ⌊(x:ℝ)^θ⌋₊, ElliottHalberstamConjecture.E x q ≤ C*x/log x^A) :
+    ∃ c > (0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool,
+      c*X ≤ log X^2*(counted first X).card := by
+  apply natural_count_at_level (θ:=(3/5:ℝ)) (by norm_num)
+  obtain ⟨C,cp,bound⟩ := eh (3/5) (by norm_num) 3 (by norm_num)
+  refine ⟨C,cp,fun x hx => ?_⟩
+  simpa only [show (3:ℝ)=((3:ℕ):ℝ) by norm_num,rpow_natCast] using bound x hx
+
+#print axioms natural_count_at_level
+#print axioms of_elliott_halberstam
+end
+end CunninghamChain.SemiprimeSuccessor
