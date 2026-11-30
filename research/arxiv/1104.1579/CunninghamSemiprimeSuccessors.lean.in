@@ -7,13 +7,12 @@ open Finset Filter Real
 open scoped Classical
 noncomputable section
 
-theorem natural_count_at_level {θ : ℝ} (high : 4/7 < θ) (dist : distributionAt θ) :
+theorem natural_count_of_power_counts {a L : ℕ} (ap : 0<a) (lp : 0<L) (rough : L+1≤a*7)
+    (power : ∃ κ>(0:ℝ), ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^L
+      κ*x ≤ log x^2*(twoFactorSeeds first x (cutoffAt a h)).card) :
     ∃ c > (0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool,
       c*X ≤ log X^2*(counted first X).card := by
-  obtain ⟨a,ha,room⟩ := level_parameters high
-  let L := sampleExponent a
-  have lp : 0 < L := by dsimp [L,sampleExponent];omega
-  obtain ⟨k,kp,mass⟩ := power_scale_count dist ha room
+  obtain ⟨k,kp,mass⟩ := power
   obtain ⟨H,atH⟩ := eventually_atTop.mp mass
   let B := max (max H 6) (2^L)
   refine ⟨k/2^L,by positivity,?_⟩
@@ -27,12 +26,22 @@ theorem natural_count_at_level {θ : ℝ} (high : 4/7 < θ) (dist : distribution
   have logs : log (h^L:ℕ) ≤ log X := log_le_log (by exact_mod_cast pos) (by exact_mod_cast lo)
   have cap : (X:ℝ) ≤ 2^L*(h^L:ℕ) := by exact_mod_cast between_powers (by omega : 1≤h) up
   intro first
-  have cards := card_le_card (include_counted first ha six big lo up)
+  have cards := card_le_card (include_counted_at first ap rough six big lo up)
   have cmp := mul_le_mul (pow_le_pow_left₀ lx logs 2) (Nat.cast_le.mpr cards : ((twoFactorSeeds first (h^L) (cutoffAt a h)).card:ℝ) ≤ (counted first X).card)
     (Nat.cast_nonneg (α:=ℝ) _) (sq_nonneg _)
   calc (k/2^L)*X ≤ (k/2^L)*(2^L*(h^L:ℕ)) := mul_le_mul_of_nonneg_left cap (by positivity)
        _ = k*(h^L:ℕ) := by field_simp
        _ ≤ _ := (atH h hH first).trans cmp
+
+theorem natural_count_at_level {θ : ℝ} (high : 4/7 < θ) (dist : distributionAt θ) :
+    ∃ c > (0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool,
+      c*X ≤ log X^2*(counted first X).card := by
+  obtain ⟨a,ha,room⟩ := level_parameters high
+  apply natural_count_of_power_counts (a:=a) (L:=sampleExponent a) (by omega)
+    (by unfold sampleExponent; omega) (by unfold sampleExponent; omega)
+  exact power_scale_count dist ha room
+
+#print axioms natural_count_of_power_counts
 
 theorem of_elliott_halberstam
     (eh : ∀ θ : ℝ, θ < 1 → ∀ A : ℝ, 0 < A → ∃ C > (0:ℝ), ∀ x : ℕ, 2 < x →

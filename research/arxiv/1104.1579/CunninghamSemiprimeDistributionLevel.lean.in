@@ -10,9 +10,9 @@ noncomputable section
 def distributionAt (θ : ℝ) : Prop := ∃ C > (0:ℝ), ∀ x : ℕ, 2<x →
   ∑ q∈Icc 1 ⌊(x:ℝ)^θ⌋₊, E x q ≤ C*x/log x^3
 
-theorem modulus_room {θ : ℝ} {a : ℕ} (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
-    ∀ᶠ h : ℕ in atTop, 5*h^(4*a+1)≤⌊((h^sampleExponent a:ℕ):ℝ)^θ⌋₊ := by
-  let d : ℝ := θ*sampleExponent a-(4*a+1:ℕ)
+theorem modulus_room_at {θ : ℝ} {D L : ℕ} (room : ((D:ℕ):ℝ)<θ*L) :
+    ∀ᶠ h : ℕ in atTop, 5*h^D≤⌊((h^L:ℕ):ℝ)^θ⌋₊ := by
+  let d : ℝ := θ*L-(D:ℕ)
   have dp : 0<d := sub_pos.mpr room
   have top := (tendsto_rpow_atTop dp).comp (tendsto_natCast_atTop_atTop (R:=ℝ))
   filter_upwards [top.eventually_ge_atTop 5,eventually_ge_atTop (2:ℕ)] with h high hh
@@ -20,26 +20,37 @@ theorem modulus_room {θ : ℝ} {a : ℕ} (room : ((4*a+1:ℕ):ℝ)<θ*sampleExp
   have hp : 0<(h:ℝ) := by exact_mod_cast (by omega : 0<h)
   apply Nat.le_floor
   push_cast
-  calc (5:ℝ)*h^(4*a+1) ≤ (h:ℝ)^d*h^(4*a+1) := mul_le_mul_of_nonneg_right high (by positivity)
-       _ = (h:ℝ)^(θ*sampleExponent a) := by
-         rw [←rpow_natCast (h:ℝ) (4*a+1),←rpow_add hp]
+  calc (5:ℝ)*h^D ≤ (h:ℝ)^d*h^D := mul_le_mul_of_nonneg_right high (by positivity)
+       _ = (h:ℝ)^(θ*L) := by
+         rw [←rpow_natCast (h:ℝ) (D),←rpow_add hp]
          congr 1
          dsimp [d]
          ring
-       _ = ((h:ℝ)^sampleExponent a)^θ := by rw [←rpow_natCast,←rpow_mul hp.le,mul_comm]
+       _ = ((h:ℝ)^L)^θ := by rw [←rpow_natCast,←rpow_mul hp.le,mul_comm]
+
+theorem modulus_room {θ : ℝ} {a : ℕ} (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
+    ∀ᶠ h : ℕ in atTop, 5*h^(4*a+1)≤⌊((h^sampleExponent a:ℕ):ℝ)^θ⌋₊ := modulus_room_at room
+
+theorem distribution_saving_at {θ : ℝ} (dist : distributionAt θ) {D L : ℕ} (lp : 0<L)
+    (room : ((D:ℕ):ℝ)<θ*L) :
+    ∃ C > (0:ℝ), ∀ᶠ h : ℕ in atTop, let x := h^L
+      totalError x (h^D) ≤ C*x/log x^3 := by
+  obtain ⟨C,cp,est⟩ := dist
+  refine ⟨C,cp,?_⟩
+  filter_upwards [modulus_room_at room,(power_tendsto lp).eventually_gt_atTop 2] with h bound large
+  intro x
+  change (∑ q∈Icc 1 (5*h^D), E x q) ≤ _
+  refine le_trans (sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => discrepancy_nonneg x i)) (est x large)
+  exact Icc_subset_Icc_right bound
 
 theorem distribution_saving {θ : ℝ} (dist : distributionAt θ) {a : ℕ} (ha : 12≤a)
     (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
     ∃ C > (0:ℝ), ∀ᶠ h : ℕ in atTop, let x := h^sampleExponent a
       errorAt a h ≤ C*x/log x^3 := by
-  obtain ⟨C,cp,est⟩ := dist
-  refine ⟨C,cp,?_⟩
-  have lp : 0<sampleExponent a := by unfold sampleExponent;omega
-  filter_upwards [modulus_room room,(power_tendsto lp).eventually_gt_atTop 2] with h bound large
-  intro x
-  change (∑ q∈Icc 1 (5*h^(4*a+1)), E x q) ≤ _
-  refine le_trans (sum_le_sum_of_subset_of_nonneg ?_ (fun i _ _ => discrepancy_nonneg x i)) (est x large)
-  exact Icc_subset_Icc_right bound
+  exact distribution_saving_at dist (by unfold sampleExponent; omega) room
+
+#print axioms modulus_room_at
+#print axioms distribution_saving_at
 
 theorem square_saving {L : ℕ} (lp : 0<L) : ∀ᶠ h : ℕ in atTop,
     ((h^(L-1):ℕ):ℝ) ≤ ((h^L:ℕ):ℝ)/log ((h^L:ℕ):ℝ)^3 := by

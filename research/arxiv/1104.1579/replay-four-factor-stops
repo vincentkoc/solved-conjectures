@@ -138,11 +138,14 @@ def main():
     if sys.argv[1:] == ["CunninghamPrimeThreeFactorStops"]:
         target = sys.argv[1]
         templates += THREE_FACTOR_TEMPLATES
-    elif sys.argv[1:] == ["CunninghamSemiprimeSuccessors"]:
+    elif sys.argv[1:] in (["CunninghamSemiprimeSuccessors"], ["CunninghamShortLevelSuccessors"]):
         target = sys.argv[1]
         templates += THREE_FACTOR_TEMPLATES + SEMIPRIME_TEMPLATES
+        if target == "CunninghamShortLevelSuccessors":
+            templates += ("CunninghamVariableSieveCutoff", "CunninghamShortLevelBandEstimates",
+                          "CunninghamShortLevelSignal", "CunninghamShortLevelSuccessors")
     elif sys.argv[1:]:
-        raise SystemExit("usage: replay-four-factor-stops [CunninghamPrimeThreeFactorStops | CunninghamSemiprimeSuccessors]")
+        raise SystemExit("usage: replay-four-factor-stops [CunninghamPrimeThreeFactorStops | CunninghamSemiprimeSuccessors | CunninghamShortLevelSuccessors]")
     fc = Path.cwd().resolve()
     if not (fc / "FormalConjectures").is_dir() or "LEAN_PATH" not in os.environ:
         raise SystemExit("Run in the pinned Formal Conjectures Lake environment")

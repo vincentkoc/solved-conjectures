@@ -5,13 +5,9 @@ namespace CunninghamChain.SemiprimeSuccessor
 open Finset ThreeFactor
 open scoped Classical
 
-theorem square_count (first : Bool) {a h i : ℕ} (ha : 12≤a) (hh : 2≤h) (hi : i∈Ico a (3*a)) :
-    squareCount first (h^sampleExponent a) h i ≤ 4*((h^(sampleExponent a-1):ℕ):ℝ) := by
-  let L := sampleExponent a
-  have lo := (mem_Ico.mp hi).1
-  have large := (mem_Ico.mp hi).2
+theorem square_count_at (first : Bool) {h i L : ℕ} (hh : 2≤h) (lo : 2≤ i) (exp : 2*i≤L) :
+    squareCount first (h^L) h i ≤ 4*((h^(L-1):ℕ):ℝ) := by
   have hp : 0<h := by omega
-  have exp : 2*i ≤ L := by dsimp [L,sampleExponent];omega
   have id : h^L=h^(L-2*i)*(h^i)^2 := by rw [←pow_mul,←pow_add];congr 1;omega
   have nz : 0<h^L := pow_pos hp _
   have small : (2*h^L+1)/(h^i)^2 ≤ 3*h^(L-2*i) := by
@@ -35,5 +31,13 @@ theorem square_count (first : Bool) {a h i : ℕ} (ha : 12≤a) (hh : 2≤h) (hi
   unfold squareCount
   exact_mod_cast bound
 
+theorem square_count (first : Bool) {a h i : ℕ} (ha : 12≤a) (hh : 2≤h) (hi : i∈Ico a (3*a)) :
+    squareCount first (h^sampleExponent a) h i ≤ 4*((h^(sampleExponent a-1):ℕ):ℝ) := by
+  obtain ⟨lo,up⟩ := mem_Ico.mp hi
+  apply square_count_at first hh (by omega)
+  unfold sampleExponent
+  omega
+
+#print axioms square_count_at
 #print axioms square_count
 end CunninghamChain.SemiprimeSuccessor
