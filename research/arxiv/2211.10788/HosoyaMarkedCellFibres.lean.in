@@ -1,0 +1,72 @@
+import HosoyaGoldenPrefixDiscrepancy
+import HosoyaRoundedCellJumps
+import HosoyaMarkedClassLengths
+
+/-! Uniform residue counts inside a prescribed golden companion cell. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real CompanionPrimeTests
+
+def cellSample (M a s N : ℕ) : Finset ℕ :=
+  (range N).filter fun k => s ≡ rounded (a+M*k) [MOD M]
+
+theorem marked_cell_sum {M D b : ℕ} (hm : 0<M) (bp : b<D) (a s N : ℕ) :
+    (((cellSample M a s N).filter (fun k => k%D=b)).card:ℝ)=
+      orbitSum (cellEdge M a s-1/M+goldenRatio*b) (cellEdge M a s+goldenRatio*b)
+        (goldenRatio*D) (classLength N D b) := by
+  unfold cellSample
+  rw [count_marked_class _ bp N]
+  unfold orbitSum
+  rw [←Int.cast_natCast]
+  congr 1
+  rw [natCast_card_filter]
+  apply sum_congr rfl
+  intro i _
+  have shift (c : ℝ) : c+goldenRatio*(b+D*i:ℕ)=c+goldenRatio*b+goldenRatio*D*i := by
+    push_cast;ring
+  have h := rounded_cell_jump hm a s (b+D*i)
+  simp only [floorInterval,shift] at h ⊢
+  exact h.symm
+
+noncomputable def cellError (N M Q : ℕ) : ℝ :=
+  12*((N:ℝ)+Q)/(Q+1)+(Q:ℝ)/M+4
+
+theorem marked_cell_error {M D b Q : ℕ} (hm : 0<M) (bp : b<D) (small : D≤Q) (a s N : ℕ) :
+    |(((cellSample M a s N).filter (fun k => k%D=b)).card:ℝ)-(N:ℝ)/M/D|≤
+      cellError N M Q := by
+  let K := classLength N D b
+  have dp : 0<D := by omega
+  have qp : 0<Q := by omega
+  have mpos : (0:ℝ)<M := by exact_mod_cast hm
+  have dpos : (0:ℝ)<D := by exact_mod_cast dp
+  have d1 : (1:ℝ)≤D := by exact_mod_cast dp
+  have m1 : (1:ℝ)≤M := by exact_mod_cast hm
+  have dq : (D:ℝ)≤Q := by exact_mod_cast small
+  let u := cellEdge M a s-1/M+goldenRatio*b
+  let v := cellEdge M a s+goldenRatio*b
+  have width : v-u=1/(M:ℝ) := by dsimp [u,v];ring
+  have order : u≤v := sub_nonneg.mp (width.symm ▸ (by positivity : 0≤1/(M:ℝ)))
+  have raw := marked_prefix_discrepancy dp qp order K
+  rw [width] at raw
+  have near := class_length_near bp N
+  change |(K:ℝ)*D-N|≤D at near
+  have lengthBound := (abs_le.mp near).2
+  have cost : (3*(D:ℝ)+1)*K≤4*((N:ℝ)+Q) := by
+    nlinarith only [lengthBound,dq,mul_le_mul_of_nonneg_right d1 (Nat.cast_nonneg (α:=ℝ) K)]
+  have norm : |(K:ℝ)*(1/M)-(N:ℝ)/M/D| ≤ 1 := by
+    rw [show (K:ℝ)*(1/M)-(N:ℝ)/M/D=((K:ℝ)*D-N)/(M*D) by field_simp,
+      abs_div,abs_of_pos (mul_pos mpos dpos),div_le_one (mul_pos mpos dpos)]
+    exact near.trans (by simpa using mul_le_mul_of_nonneg_right m1 dpos.le)
+  rw [marked_cell_sum hm bp a s N]
+  change |orbitSum u v (goldenRatio*D) K-_|≤_
+  calc
+    _ ≤ |orbitSum u v (goldenRatio*D) K-K*(1/M)|+|K*(1/M)-(N:ℝ)/M/D| := abs_sub_le ..
+    _ ≤ _ := by
+      have hcost := div_le_div_of_nonneg_right cost (show (0:ℝ)≤Q+1 by positivity)
+      dsimp [cellError]
+      apply (add_le_add raw norm).trans
+      ring_nf at hcost ⊢
+      linarith only [hcost]
+
+#print axioms marked_cell_sum
+#print axioms marked_cell_error
+end Arxiv.«2211.10788».PrimeRotation
