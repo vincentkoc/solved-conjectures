@@ -15,6 +15,22 @@ open Polynomial
 noncomputable def jonesSumPolynomial (m j : ℕ) : ℤ[X] :=
   C (m : ℤ) + ∑ i ∈ Finset.range j, X^(i+1)
 
+/-- A root magnitude controls the size of the constant through the degree. -/
+lemma jones_root_power_bound {m j b : ℕ} (hj : 0 < j) (hb : 0 < b)
+    (hroot : b^(j+1)+b = m*(b+1)) : (b-1)^j ≤ m := by
+  have hprod : (b+1)*(b-1)^j ≤ b^(j+1) := by
+    obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'
+    have hsq : (b+1)*(b-1) ≤ b^2 := by
+      have := Nat.sub_add_cancel (by omega : 1 ≤ b)
+      nlinarith
+    have hpow := Nat.pow_le_pow_left (Nat.sub_le b 1) k
+    calc
+      (b+1)*(b-1)^(k+1) = ((b+1)*(b-1))*(b-1)^k := by ring
+      _ ≤ b^2*b^k := Nat.mul_le_mul hsq hpow
+      _ = b^(k+1+1) := by ring
+  exact Nat.le_of_mul_le_mul_left (show (b+1)*(b-1)^j ≤ (b+1)*m by
+    nlinarith only [hprod,hroot]) (by omega)
+
 /-- A second even root magnitude must be large modulo a power of two.
 Combined with the geometric sum, this confines its degree. -/
 private lemma alternative_root_degree (m t j b : ℕ) (hj : 0 < j)
@@ -38,19 +54,7 @@ private lemma alternative_root_degree (m t j b : ℕ) (hj : 0 < j)
     omega
   dsimp [e] at hsize
   rw [min_eq_left hlt.le] at hsize
-  have hprod : (b+1)*(b-1)^j ≤ b^(j+1) := by
-    obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'
-    have hsq : (b+1)*(b-1) ≤ b^2 := by
-      have := Nat.sub_add_cancel (by omega : 1 ≤ b)
-      nlinarith
-    have hpow := Nat.pow_le_pow_left (Nat.sub_le b 1) k
-    calc
-      (b+1)*(b-1)^(k+1) = ((b+1)*(b-1))*(b-1)^k := by ring
-      _ ≤ b^2*b^k := Nat.mul_le_mul hsq hpow
-      _ = b^(k+1+1) := by ring
-  have hlow : (b-1)^j ≤ m := by
-    exact Nat.le_of_mul_le_mul_left (show (b+1)*(b-1)^j ≤ (b+1)*m by
-      nlinarith only [hprod,hroot]) (by omega)
+  have hlow := jones_root_power_bound hj (by omega : 0 < b) hroot
   have hpow := Nat.pow_le_pow_left (by omega : 2^(j+1) ≤ b-1) j
   rw [←pow_mul,Nat.mul_comm (j+1) j] at hpow
   exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp ((hpow.trans hlow).trans_lt hmt)
@@ -111,14 +115,17 @@ private lemma root_mod_two (m j b : ℕ) (hm : Even m) (hj : Odd j)
   have hj' : (j : ZMod 2) = 1 := by rw [hv]; push_cast; rw [h2]; ring
   simp [hb',hm',show (-1:ZMod 2) = 1 by decide,hj'] at hh
 
-private lemma root_magnitude (m t j : ℕ) (ht : 3 ≤ t) (hodd : Odd t)
+/-- Integral data at every rational root, including its dyadic parity. -/
+theorem jones_rational_root_data (m t j : ℕ) (ht : 3 ≤ t) (hodd : Odd t)
     (hm : m = jonesConstant t) (hj : 0 < j) (x : ℚ)
     (hr : ((jonesSumPolynomial m j).map (Int.castRingHom ℚ)).IsRoot x) :
-    (x = -2 ∧ j = t) ∨ j*(j+1) < t := by
+    ∃ b : ℕ, x = -(b:ℚ) ∧ 0 < b ∧ 2 ∣ b ∧ Odd j ∧ b ≤ m ∧
+      b^(j+1)+b = m*(b+1) ∧ 3*m = 2*(2^t+1) := by
   have h3 : 3*m = 2*(2^t+1) := hm ▸ constant_eq t hodd
-  have ht8 : 8 ≤ 2^t := (Nat.pow_le_pow_right (by decide) ht : 2^3 ≤ 2^t)
-  have hm₁ : 1 < m := by omega
-  have hmt : m < 2^t := by omega
+  have hm₁ : 1 < m := by
+    have h := Nat.pow_le_pow_right (by decide : 0<2) ht
+    change 8 ≤ 2^t at h
+    omega
   have heval : aeval x (jonesSumPolynomial m j) = 0 := by
     rw [aeval_def,eval₂_eq_eval_map]; exact hr
   obtain ⟨z,hz,hdiv⟩ := exists_integer_of_is_root_of_monic ((jonesSumPolynomial_shape m j).2 hj) heval
@@ -145,21 +152,29 @@ private lemma root_magnitude (m t j : ℕ) (ht : 3 ≤ t) (hodd : Odd t)
   rw [pow_succ,hjodd.neg_pow] at hid
   have hroot : b^(j+1)+b = m*(b+1) := by
     zify; rw [pow_succ]; nlinarith only [hid]
+  have hconst : (jonesSumPolynomial m j).coeff 0 = m := by
+    simp [jonesSumPolynomial,finsetSum_coeff,coeff_X_pow]
+  rw [hconst,hbz,neg_dvd] at hdiv
+  refine ⟨b,?_,by omega,hb2,hjodd,Nat.le_of_dvd (by omega) (by exact_mod_cast hdiv),hroot,h3⟩
+  rw [hz]; change (z:ℚ) = -(b:ℚ); exact_mod_cast hbz
+
+#print axioms jones_rational_root_data
+#print axioms jones_root_power_bound
+
+private lemma root_magnitude (m t j : ℕ) (ht : 3 ≤ t) (hodd : Odd t)
+    (hm : m = jonesConstant t) (hj : 0 < j) (x : ℚ)
+    (hr : ((jonesSumPolynomial m j).map (Int.castRingHom ℚ)).IsRoot x) :
+    (x = -2 ∧ j = t) ∨ j*(j+1) < t := by
+  obtain ⟨b,hx,hpos,hb2,_,hbm,hroot,h3⟩ := jones_rational_root_data m t j ht hodd hm hj x hr
+  have ht8 : 8 ≤ 2^t := (Nat.pow_le_pow_right (by decide) ht : 2^3 ≤ 2^t)
+  have hmt : m < 2^t := by omega
   by_cases hb : b = 2
   · left
-    constructor
-    · rw [hz]; change (z:ℚ) = -2; exact_mod_cast (show z = -2 by omega)
-    · rw [hb] at hroot
-      have hp : 2^j = 2^t := by rw [pow_succ] at hroot; omega
-      exact (Nat.pow_right_injective (by decide : 2 ≤ 2)) hp
-  · right
-    have hb' : 2 < b := by omega
-    have hbm : b ≤ m := by
-      have hconst : (jonesSumPolynomial m j).coeff 0 = m := by
-        simp [jonesSumPolynomial,finsetSum_coeff,coeff_X_pow]
-      rw [hconst,hbz,neg_dvd] at hdiv
-      exact Nat.le_of_dvd (by omega) (by exact_mod_cast hdiv)
-    exact alternative_root_degree m t j b hj hb' hb2 h3 hmt hbm hroot
+    refine ⟨by simpa only [hb,Nat.cast_ofNat] using hx,?_⟩
+    rw [hb] at hroot
+    have hp : 2^j = 2^t := by rw [pow_succ] at hroot; omega
+    exact (Nat.pow_right_injective (by decide : 2 ≤ 2)) hp
+  · exact Or.inr (alternative_root_degree m t j b hj (by omega) hb2 h3 hmt hbm hroot)
 
 /-- Throughout this degree range, the sole rational root allowed by Jones's
 family is −2 at the prescribed degree. -/
