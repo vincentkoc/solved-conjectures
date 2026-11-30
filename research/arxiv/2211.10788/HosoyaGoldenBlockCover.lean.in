@@ -1,0 +1,74 @@
+import HosoyaGoldenCoverGrids
+import HosoyaRoundedResidueArc
+import Mathlib.Data.ZMod.Basic
+
+/-! A block of consecutive golden rotations reaches every rounded residue cell. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real CompanionPrimeTests
+
+private theorem grid_point {q p : ℕ} (qp : 0<q) (cp : q.Coprime p) (z : ℤ) :
+    ∃ t<q, ∃ l : ℤ, (t:ℤ)*p=z+(q:ℤ)*l := by
+  let _ : NeZero q := ⟨qp.ne'⟩
+  let x : ZMod q := (z:ZMod q)*(p:ZMod q)⁻¹
+  have eq : (z:ZMod q)=(((x.val:ℤ)*p:ℤ):ZMod q) := by
+    push_cast
+    rw [ZMod.natCast_zmod_val]
+    change _ = ((z:ZMod q)*(p:ZMod q)⁻¹)*p
+    rw [mul_assoc,mul_comm ((p:ZMod q)⁻¹),ZMod.coe_mul_inv_eq_one p cp.symm,mul_one]
+  obtain ⟨l,hl⟩ := ((ZMod.intCast_eq_intCast_iff ..).mp eq).dvd
+  exact ⟨x.val,x.val_lt,l,by omega⟩
+
+theorem rotation_cover {q p : ℕ} (qp : 0<q) (cp : q.Coprime p)
+    (approx : |goldenRatio*q-p| * q≤1) (target : ℝ) :
+    ∃ t<q, ∃ l : ℤ, |goldenRatio*t-target-l| ≤ 3/(2*q) := by
+  let z := round ((q:ℝ)*target)
+  obtain ⟨t,tq,l,e⟩ := grid_point qp cp z
+  refine ⟨t,tq,l,?_⟩
+  have eq : (t:ℝ)*p=(z:ℝ)+(q:ℝ)*l := by exact_mod_cast e
+  have rp : (0:ℝ)<q := by exact_mod_cast qp
+  have cap := (mul_le_mul_of_nonneg_left ((Nat.cast_le (α:=ℝ)).mpr tq.le)
+    (abs_nonneg (goldenRatio*(q:ℝ)-p))).trans approx
+  have near : |(z:ℝ)-(q:ℝ)*target|≤1/2 := by
+    rw [abs_sub_comm]
+    exact abs_sub_round _
+  have id : (q:ℝ)*(goldenRatio*t-target-l) =
+      (goldenRatio*q-p)*t+((z:ℝ)-q*target) := by linarith only [eq]
+  have bound := abs_add_le ((goldenRatio*q-p)*t) ((z:ℝ)-q*target)
+  rw [←id,abs_mul (q:ℝ) _,abs_of_pos rp,abs_mul _ (t:ℝ),abs_of_nonneg (Nat.cast_nonneg (α:=ℝ) t)] at bound
+  apply (le_div_iff₀ (by positivity : 0<2*(q:ℝ))).mpr
+  nlinarith only [bound,cap,near]
+
+theorem rounded_block {M : ℕ} (mp : 0<M) (r s K : ℕ) :
+    ∃ t<8*M, rounded (r+M*(K+t)) ≡ s [MOD M] := by
+  obtain ⟨q,p,lo,hi,cp,approx⟩ := fibonacci_grid M mp
+  have qp : 0<q := by omega
+  let target := ((s:ℝ)-goldenRatio*r)/M-goldenRatio*K
+  obtain ⟨t,tq,l,hit⟩ := rotation_cover qp cp approx target
+  refine ⟨t,tq.trans_le hi,?_⟩
+  let a := r+M*(K+t)
+  have mr : (0:ℝ)<M := by exact_mod_cast mp
+  have qr : (0:ℝ)<q := by exact_mod_cast qp
+  have delta : (M:ℝ)*(3/(2*q))<1/2 := by
+    rw [←mul_div_assoc,div_lt_iff₀ (by positivity : (0:ℝ)<2*q)]
+    have lower : 4*(M:ℝ)≤q := by exact_mod_cast lo
+    linarith
+  have id : goldenRatio*(a:ℝ)-((s:ℝ)+M*l) = (M:ℝ)*(goldenRatio*t-target-l) := by
+    dsimp [a,target]
+    push_cast
+    field_simp
+    ring
+  have err : |goldenRatio*(a:ℝ)-((s:ℝ)+M*l)| < 1/2 := by
+    rw [id,abs_mul,abs_of_pos mr]
+    exact (mul_le_mul_of_nonneg_left hit mr.le).trans_lt delta
+  have exactRound : round (goldenRatio*(a:ℝ))=(s:ℤ)+(M:ℤ)*l := by
+    apply round_eq_iff.mpr
+    push_cast
+    exact ⟨by linarith only [(abs_lt.mp err).1],by linarith only [(abs_lt.mp err).2]⟩
+  rw [rounded_eq_round] at exactRound
+  have eq := congrArg (fun z : ℤ => (z:ZMod M)) exactRound
+  apply (ZMod.natCast_eq_natCast_iff ..).mp
+  simpa using eq
+
+#print axioms rotation_cover
+#print axioms rounded_block
+end Arxiv.«2211.10788».PrimeRotation

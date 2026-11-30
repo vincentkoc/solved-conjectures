@@ -1,0 +1,51 @@
+import HosoyaRoundedResidueArc
+import HosoyaGoldenRotationSpacing
+
+/-! Two rounded golden coordinates in a fixed residue cell are quadratically spaced. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real CompanionPrimeTests
+
+theorem rounded_cell_spacing {M a b : ℕ} (ap : 0<a) (ab : a<b)
+    (first : a ≡ b [MOD M]) (second : rounded a ≡ rounded b [MOD M]) :
+    M^2 ≤ 3*(b-a) := by
+  obtain ⟨u,hu⟩ := first.dvd
+  obtain ⟨v,hv⟩ := second.dvd
+  have nz : u≠0 := by intro z; rw [z,mul_zero] at hu; omega
+  let d := (b:ℝ)-a
+  let f := (rounded b:ℝ)-rounded a
+  have hd : d=(M:ℝ)*u := by dsimp [d]; exact_mod_cast hu
+  have hf : f=(M:ℝ)*v := by dsimp [f]; exact_mod_cast hv
+  have dp : 0≤d := sub_nonneg.mpr (by exact_mod_cast ab.le)
+  have mp' : 0≤(M:ℝ) := Nat.cast_nonneg _
+  have scale (z : ℝ) : |z*d-f|=(M:ℝ)*|z*(u:ℝ)-v| := by
+    rw [hd,hf,show z*((M:ℝ)*u)-M*v=M*(z*u-v) by ring,abs_mul,abs_of_nonneg mp']
+  have norm : (M:ℝ)^2≤ |goldenRatio*d-f| * |goldenConj*d-f| := by
+    rw [scale,scale]
+    have mult := mul_le_mul_of_nonneg_left (quadratic_spacing (v:=v) nz) (sq_nonneg (M:ℝ))
+    nlinarith only [mult]
+  have main : |goldenRatio*d-f| < 1 := by
+    have eq : goldenRatio*d-f=(goldenRatio*b-rounded b)-(goldenRatio*a-rounded a) := by
+      dsimp [d,f]; ring
+    rw [eq]
+    have one := rounded_error ap
+    have two := rounded_error (ap.trans ab)
+    linarith only [abs_sub (goldenRatio*b-rounded b) (goldenRatio*a-rounded a),one,two]
+  have c : |goldenConj-goldenRatio| ≤ 3 := abs_le.mpr
+    ⟨by linarith [goldenRatio_lt_two,neg_one_lt_goldenConj],by linarith [goldenConj_neg,one_lt_goldenRatio]⟩
+  have upper : |goldenConj*d-f| < 1+3*d := by
+    have eq : goldenConj*d-f=(goldenRatio*d-f)+(goldenConj-goldenRatio)*d := by ring
+    rw [eq]
+    have extra := mul_le_mul_of_nonneg_right c dp
+    have bound := abs_add_le (goldenRatio*d-f) ((goldenConj-goldenRatio)*d)
+    rw [abs_mul,abs_of_nonneg dp] at bound
+    linarith only [main,bound,extra]
+  have cap := (mul_le_mul_of_nonneg_right main.le (abs_nonneg (goldenConj*d-f))).trans_lt
+    (by simpa only [one_mul] using upper)
+  have strict : (M:ℝ)^2<1+3*((b-a:ℕ):ℝ) := by
+    rw [Nat.cast_sub ab.le]
+    exact norm.trans_lt cap
+  have integer : M^2<1+3*(b-a) := by exact_mod_cast strict
+  omega
+
+#print axioms rounded_cell_spacing
+end Arxiv.«2211.10788».PrimeRotation

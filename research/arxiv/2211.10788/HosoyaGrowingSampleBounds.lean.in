@@ -1,0 +1,51 @@
+import HosoyaGrowingSampleLogs
+
+/-! Normalized upper bounds for any sample and primorial cutoff growing together. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open scoped Topology
+noncomputable section
+
+theorem small_log_budget {Y : ℕ→ℕ} (hy : Tendsto Y atTop atTop) {g : ℕ→ℝ}
+    {C : ℝ} (cp : 0<C) (bounds : ∀ᶠ n in atTop, 1≤g n ∧ g n≤C*Y n) :
+    Tendsto (fun n => log (g n)/Y n) atTop (𝓝 0) := by
+  have top := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp hy
+  have base := (tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp top
+  have bare : Tendsto (fun n => log (Y n)/Y n) atTop (𝓝 0) := by simpa [Function.comp_def] using base
+  have small := (top.const_div_atTop (log C)).add bare
+  rw [zero_add] at small
+  apply squeeze_zero' _ _ small
+  · filter_upwards [bounds] with n h
+    exact div_nonneg (log_nonneg h.1) (Nat.cast_nonneg _)
+  filter_upwards [bounds,hy.eventually_gt_atTop 0] with n h yp
+  have yr : (0:ℝ)<Y n := by exact_mod_cast yp
+  have cmp := log_le_log (zero_lt_one.trans_le h.1) h.2
+  rw [log_mul cp.ne' yr.ne'] at cmp
+  simpa only [add_div,Function.comp_apply] using div_le_div_of_nonneg_right cmp yr.le
+
+def upperBudget (y X : ℕ) : ℝ := log ((y:ℝ)+16)/y + log (synchronizedCount y)/y +
+  max 0 (logSize X/y - 2*(log (primorial y)/y))
+
+theorem normalized_upper {N y X : ℕ}
+    (cap : N ≤ y+11+synchronizedCount y*(3*X/(primorial y)^2+1)) :
+    logSize N/y ≤ upperBudget y X := by
+  have yp := Nat.cast_nonneg (α:=ℝ) y
+  have c := div_le_div_of_nonneg_right (upper_log cap) yp
+  simpa only [upperBudget,add_div,←max_div_div_right yp,zero_div,sub_div,mul_div_assoc] using c
+
+theorem upper_budget_limit {Y X : ℕ→ℕ} (hy : Tendsto Y atTop atTop) {L : ℝ}
+    (hx : Tendsto (fun n => logSize (X n)/Y n) atTop (𝓝 L)) :
+    Tendsto (fun n => upperBudget (Y n) (X n)) atTop (𝓝 (max 0 (L-2))) := by
+  have small := small_log_budget hy (g:=fun n => (Y n:ℝ)+16) (C:=17) (by norm_num) (by
+    filter_upwards [hy.eventually_ge_atTop 1] with n lo
+    have yr : (1:ℝ)≤Y n := by exact_mod_cast lo
+    constructor <;> linarith)
+  have a := synchronized_count_sublinear.comp hy
+  have m := log_primorial_mean.comp hy
+  have lim := (small.add a).add ((tendsto_const_nhds (x:=(0:ℝ))).max (hx.sub (m.const_mul 2)))
+  simpa only [upperBudget,Function.comp_apply,zero_add,mul_one] using lim
+
+#print axioms normalized_upper
+#print axioms upper_budget_limit
+end
+end Arxiv.«2211.10788».PrimeRotation

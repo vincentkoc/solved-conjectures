@@ -1,0 +1,40 @@
+import HosoyaRoundedCellSpacing
+
+/-! Packing rounded candidates by residue pair and a disjoint size interval. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset CompanionPrimeTests
+open scoped Classical
+
+private theorem distinct_buckets {a b w s t k : ℕ} (ab : a<b) (gap : w≤3*(b-a))
+    (ha : s+k=3*a) (hb : t+k=3*b) (rem : t<w) : False := by omega
+
+theorem candidate_packing {M X : ℕ} (mp : 0<M) (S : Finset ℕ) (P : Finset (ℕ×ℕ))
+    (valid : ∀ a∈S, 0<a ∧ a≤X ∧ (a%M,rounded a%M)∈P) :
+    S.card ≤ P.card*(3*X/M^2+1) := by
+  let code := fun a : ℕ => ((a%M,rounded a%M),3*a/M^2)
+  let grid := P ×ˢ range (3*X/M^2+1)
+  have maps : Set.MapsTo code (S:Set ℕ) grid := by
+    intro a mem
+    obtain ⟨_,ax,inside⟩ := valid a mem
+    exact mem_product.mpr ⟨inside,mem_range.mpr (Nat.lt_succ_of_le
+      (Nat.div_le_div_right (Nat.mul_le_mul_left 3 ax)))⟩
+  have separate {a b : ℕ} (ap : 0<a) (ab : a<b) (eq : code a=code b) : False := by
+    have first := congrArg (fun k : (ℕ×ℕ)×ℕ => k.1.1) eq
+    have second := congrArg (fun k : (ℕ×ℕ)×ℕ => k.1.2) eq
+    have same : 3*a/M^2=3*b/M^2 := congrArg Prod.snd eq
+    have gap := rounded_cell_spacing ap ab first second
+    have aSplit := Nat.mod_add_div (3*a) (M^2)
+    have bSplit := Nat.mod_add_div (3*b) (M^2)
+    rw [←same] at bSplit
+    have rem := Nat.mod_lt (3*b) (pow_pos mp 2)
+    exact distinct_buckets ab gap aSplit bSplit rem
+  have inj : (S:Set ℕ).InjOn code := by
+    intro a ha b hb eq
+    rcases lt_trichotomy a b with lo|same|hi
+    · exact (separate (valid a ha).1 lo eq).elim
+    · exact same
+    · exact (separate (valid b hb).1 hi eq.symm).elim
+  simpa only [grid,card_product,card_range] using card_le_card_of_injOn code maps inj
+
+#print axioms candidate_packing
+end Arxiv.«2211.10788».PrimeRotation
