@@ -1,0 +1,66 @@
+import HosoyaInertRankWindow
+import HosoyaCoindexRankTest
+import HosoyaSplitSourceTail
+
+/-! The short, middle and large conductor ranges for both signs of
+the Fibonacci rank test. -/
+namespace Arxiv.«2211.10788».HosoyaGlobalRank
+open Finset Filter Real SimultaneousPrimitiveRoots DicksonDivisors
+open scoped Classical Topology
+noncomputable section
+
+def rankPrimes (q X : ℕ) := X.primesLE.filter fun p => 11<p ∧ rankTest q p
+def largeRank (Y X : ℕ) := X.primesLE.filter fun p => 11<p ∧ ∃ q, q.Prime ∧ Y<q ∧ rankTest q p
+def shortRank (Y X : ℕ) := ((Ioc Y (grhCutoff X)).filter Nat.Prime).biUnion fun q => rankPrimes q X
+def middleRank (x : ℝ) := windowExceptions x ∪ minusWindow x
+
+theorem middle_negligible :
+    ∃ ε : ℝ → ℝ, Tendsto ε atTop (𝓝 0) ∧ ∀ᶠ x : ℝ in atTop,
+      ((middleRank x).card:ℝ) ≤ x/log x*ε x := by
+  obtain ⟨u,hu,bu⟩ := HosoyaSplitDensity.window_negligible
+  obtain ⟨v,hv,bv⟩ := minus_window_negligible
+  refine ⟨fun x => u x+v x,by simpa using hu.add hv,?_⟩
+  filter_upwards [bu,bv] with x a b
+  rw [mul_add]
+  exact (Nat.cast_le.mpr (card_union_le ..) |>.trans_eq (Nat.cast_add ..)).trans (add_le_add a b)
+
+theorem global_range_cover (Y X : ℕ) (hx : 1<X) :
+    largeRank Y X ⊆ shortRank Y X ∪ middleRank X ∪ HosoyaSplitDensity.rankFactors (smallOrderCutoff X) := by
+  intro p hp
+  obtain ⟨px,large,q,qp,lo,test⟩ := mem_filter.mp hp
+  have pr := Nat.mem_primesLE.mp px
+  let : Fact p.Prime := ⟨pr.2⟩
+  by_cases low : q≤grhCutoff X
+  · exact mem_union_left _ (mem_union_left _ (mem_biUnion.mpr
+      ⟨q,mem_filter.mpr ⟨mem_Ioc.mpr ⟨lo,low⟩,qp⟩,mem_filter.mpr ⟨px,large,test⟩⟩))
+  have pcap : p≤2*X := by omega
+  have limit : p<⌊2*(X:ℝ)⌋₊+1 := by apply Nat.lt_succ_of_le;apply Nat.le_floor;exact_mod_cast pcap
+  by_cases middle : q≤orderCutoff X
+  · have qr : q∈windowModuli X := mem_filter.mpr ⟨mem_Ioc.mpr ⟨by omega,middle⟩,qp⟩
+    apply mem_union_left
+    apply mem_union_right
+    rcases test with ⟨minus,_⟩|⟨plus,_⟩
+    · exact mem_union_left _ (mem_biUnion.mpr ⟨q,qr,mem_filter.mpr ⟨mem_range.mpr limit,pr.2,minus⟩⟩)
+    · have eq' : p ≡ q-1 [MOD q] := by
+        have id : q-1+1=q := Nat.sub_add_cancel qp.one_le
+        exact Nat.ModEq.add_right_cancel' 1 (show p+1 ≡ q-1+1 [MOD q] by simpa only [id] using plus.modEq_zero_nat.trans (dvd_refl q).modEq_zero_nat.symm)
+      exact mem_union_right _ (mem_biUnion.mpr ⟨q,qr,mem_filter.mpr ⟨mem_filter.mpr
+        ⟨mem_range.mpr limit,eq'⟩,pr.2⟩⟩)
+  apply mem_union_right
+  apply HosoyaSplitDensity.mem_rankFactors_of_small pr.2
+  have rank {m : ℕ} (mp : 0 < m) (div : q∣m) (hit : p∣Nat.fib (m/q)) :
+      fibonacciStepRank p 1 ≤ m/q :=
+    Nat.le_of_dvd (Nat.div_pos (Nat.le_of_dvd mp div) qp.pos)
+      ((fibonacciStepRank_dvd_iff p 1 _).mpr (by simpa using hit))
+  rcases test with ⟨div,hit⟩|⟨div,hit⟩
+  · exact (rank (by omega) div hit).trans (quotient_le_smallOrderCutoff (by exact_mod_cast hx)
+      (by exact_mod_cast pcap) (by omega))
+  · have cap : p+2≤2*X := by omega
+    have sm := quotient_le_smallOrderCutoff (p:=p+2) (q:=q) (x:=(X:ℝ))
+      (by exact_mod_cast hx) (by exact_mod_cast cap) (by omega)
+    exact (rank (by omega) div hit).trans (by simpa using sm)
+
+#print axioms global_range_cover
+#print axioms middle_negligible
+end
+end Arxiv.«2211.10788».HosoyaGlobalRank
