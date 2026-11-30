@@ -1,0 +1,56 @@
+import Erdos478ClippedRootProducts
+import Erdos478ReducedProgressionCrossings
+
+/-! Relative ordinary prime law for a terminal clipped-root shortfall in
+each individual reduced class. -/
+namespace Erdos478.TrimmedGaps
+open NumberField Polynomial Finset Filter Topology FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance CollisionLaw SolvableConditioning
+  GapSieve ReducedProgressions
+open scoped Classical
+noncomputable section
+
+theorem reduced_clipped_shortfall {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (f : Schedule) (T : ℕ)
+    (ord : ordered f T) (three : ∀ i<T,2<(f i).val) (obs : ∀ i<T,obstructed (f i).val)
+    {s : ℕ} (hs : 0<s) {b : ℝ} (hb : b≤floorMean s) :
+    ∃ d : ℝ,d≤Real.exp (-((floorMean s-b)^2/4)*T) ∧ Tendsto (fun X => relative X (inClass m a)
+      (fun p => clippedSum s (endpointHistory f p) T≤b*T)) atTop (𝓝 d) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let q := cyclotomic m ℤ
+  let S := window f T
+  let K := MarkedField q S
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal (markedPolynomial q S)
+  obtain ⟨side,gaps⟩ := marked_splits (cyclotomic_good hm) S
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K := K) side
+  have splits (i : ℕ) (hi : i<T) := gaps (f i) (mem_image_of_mem f (mem_range.mpr hi))
+  let χ := hζ.autToPow ℚ
+  let w (u : (ZMod m)ˣ) : ℝ := if u=a then 1 else 0
+  let J := uniform (Aut K) (fun g => if χ g=a ∧ clippedSum s (fixedHistory K f g) T≤b*T then (1:ℝ) else 0)
+  let mass : ℝ := 1/(m.totient : ℝ)
+  have pos : 0<mass := one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  have joint := residue_history_law hζ f T splits
+    (fun u x => u=(a : ZMod m) ∧ clippedSum s x T≤b*T)
+    (fun _ x y eq => and_congr_right (fun _ => by rw [clippedSum_congr eq]))
+  have bound := clipped_shortfall K χ w (fun u => by dsimp [w]; split <;> norm_num)
+    f T ord three obs splits hs hb
+  have jm : J≤mass*Real.exp (-((floorMean s-b)^2/4)*T) := by
+    have hw : uniform (Aut K) (fun g => w (χ g))=mass := by
+      unfold w mass
+      rw [←ZMod.card_units_eq_totient m]
+      convert! uniform_fiber χ (cyclotomic_surjective hζ) a using 2
+      congr!
+    rw [hw] at bound
+    refine le_trans ?_ bound
+    apply uniform_mono
+    intro g
+    dsimp only [w]
+    split_ifs <;> simp_all
+  refine ⟨J/mass,(div_le_iff₀ pos).mpr (by simpa only [mul_comm mass] using jm),?_⟩
+  unfold relative
+  apply Filter.Tendsto.div _ (reduced_class_limit hm a) pos.ne'
+  simpa only [J,χ,inClass,Units.val_inj] using joint
+
+#print axioms reduced_clipped_shortfall
+end
+end Erdos478.TrimmedGaps
