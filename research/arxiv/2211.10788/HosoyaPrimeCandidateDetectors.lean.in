@@ -1,0 +1,91 @@
+import HosoyaDetectorPowerSaving
+
+/-! A density-one assertion for prime candidates with testing moduli of order their sample's square root. -/
+namespace Arxiv.«2211.10788».HosoyaDetectorSieve
+open Finset Filter Real
+open scoped Classical Topology
+noncomputable section
+
+private theorem sqrt_grows : Tendsto Nat.sqrt atTop atTop := by
+  apply tendsto_atTop.2
+  intro b
+  exact (eventually_ge_atTop (b^2)).mono fun _ h => Nat.le_sqrt'.mpr h
+
+/-- The exceptional count in every translate is negligible even on the prime-counting scale. -/
+theorem translated_density {ε : ℝ} (pos : 0<ε) (A : ℕ → ℕ) :
+    Tendsto (fun X : ℕ => ((outliers X.sqrt X (A X) ε).card:ℝ)/X.primeCounting) atTop (𝓝 0) := by
+  have decay : Tendsto (fun x : ℝ => (log x)^3/x) atTop (𝓝 0) := by
+    convert (isLittleO_log_rpow_rpow_atTop 3 (by norm_num : (0:ℝ)<1)).tendsto_div_nhds_zero using 1
+    ext x
+    simp only [rpow_one]
+    norm_cast
+  have small := ((decay.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp sqrt_grows)).const_mul 2816).div_const (ε^2)
+  rw [mul_zero,zero_div] at small
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds small
+  · exact Eventually.of_forall fun _ => by positivity
+  filter_upwards [sqrt_grows.eventually (square_window_bound pos),prime_denominator,
+    sqrt_grows.eventually_ge_atTop 2] with X count denom large
+  let Q := X.sqrt
+  have two : 2≤Q := large
+  have qp : 0<(Q:ℝ) := by exact_mod_cast (show 0<Q by omega)
+  have lp : 0<log Q := log_pos (by exact_mod_cast (show 1<Q by omega))
+  have sl : Q^2≤X := Nat.sqrt_le' X
+  have upper : X≤4*Q^2 := by
+    have ht : X<(Q+1)^2 := Nat.lt_succ_sqrt' X
+    nlinarith only [ht,Nat.mul_le_mul_right Q (show 2≤Q by omega),two]
+  have xu : (X:ℝ) ≤ (2*(Q:ℝ))^2 := by
+    have r : (X:ℝ) ≤ 4*(Q:ℝ)^2 := by exact_mod_cast upper
+    linarith
+  have xp : 0<(X:ℝ) := by exact_mod_cast (show 0<X by nlinarith only [sl,two])
+  have lessLog : log X ≤ 4*log Q := by
+    apply (log_le_log xp xu).trans
+    rw [log_pow,log_mul (by norm_num) qp.ne']
+    have : log 2 ≤ log Q := log_le_log (by norm_num) (by exact_mod_cast two)
+    norm_num only [Nat.cast_ofNat]
+    linarith
+  have pi : 0 < (X.primeCounting:ℝ) := by
+    have z : 2≤X := by nlinarith only [sl,two]
+    exact_mod_cast (show 0<X.primeCounting from (show 0<(2:ℕ).primeCounting by decide).trans_le (Nat.monotone_primeCounting z))
+  have bound : (Q:ℝ)^2 ≤ 8*X.primeCounting*log Q := calc
+    _ ≤ (X:ℝ) := by exact_mod_cast sl
+    _ ≤ _ := denom
+    _ ≤ _ := by nlinarith only [mul_nonneg pi.le (sub_nonneg.mpr lessLog)]
+  have error := count X (A X) upper
+  change _ ≤ 2816*((log Q)^3/Q)/ε^2
+  rw [le_div_iff₀ (sq_pos_of_pos pos)]
+  rw [mul_div_assoc',le_div_iff₀ qp]
+  rw [div_mul_eq_mul_div,div_mul_eq_mul_div,div_le_iff₀ pi]
+  calc
+    _ = ((outliers Q X (A X) ε).card*ε^2)*(Q:ℝ) := by ring
+    _ ≤ (352*Q*(log Q)^2)*(Q:ℝ) := mul_le_mul_of_nonneg_right error qp.le
+    _ = (352*(log Q)^2)*(Q:ℝ)^2 := by ring
+    _ ≤ (352*(log Q)^2)*(8*X.primeCounting*log Q) := mul_le_mul_of_nonneg_left bound (by positivity)
+    _ = _ := by ring
+
+def primeOutliers (X : ℕ) (ε : ℝ) := X.primesLE.filter fun y =>
+  ε*(tests X.sqrt).card ≤ |(hits X.sqrt y:ℝ)-(tests X.sqrt).card/4|
+
+theorem prime_candidate_density {ε : ℝ} (pos : 0<ε) :
+    Tendsto (fun X : ℕ => ((primeOutliers X ε).card:ℝ)/X.primeCounting) atTop (𝓝 0) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (translated_density pos (fun _ => 1))
+  · exact Eventually.of_forall fun _ => by positivity
+  apply Eventually.of_forall
+  intro X
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  apply Nat.cast_le.mpr
+  apply card_le_card_of_injOn (fun y => y-1)
+  · intro y hy
+    obtain ⟨hx,mem⟩ := mem_filter.mp hy
+    obtain ⟨le,pr⟩ := Nat.mem_primesLE.mp hx
+    have add : 1+(y-1)=y := by have := pr.two_le; omega
+    apply mem_filter.mpr
+    exact ⟨mem_range.mpr (show y-1<X by omega),by simpa only [add] using mem⟩
+  · intro a ha b hb eq
+    have pa := (Nat.prime_of_mem_primesLE (mem_filter.mp ha).1).two_le
+    have pb := (Nat.prime_of_mem_primesLE (mem_filter.mp hb).1).two_le
+    dsimp at eq; omega
+
+#print axioms translated_density
+#print axioms prime_candidate_density
+end
+end Arxiv.«2211.10788».HosoyaDetectorSieve

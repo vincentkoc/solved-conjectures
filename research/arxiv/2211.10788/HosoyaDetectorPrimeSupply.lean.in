@@ -1,0 +1,83 @@
+import HosoyaDetectorLocalMass
+import ThetaNaturalPrimeMeans
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Ordinary prime counts in the testing band, from the fixed-progression prime number theorem. -/
+namespace Arxiv.«2211.10788».HosoyaDetectorSieve
+open Finset Filter Real
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans Arxiv.«2501.03234».ThetaDiagonalConstant
+open Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Classical Topology
+noncomputable section
+
+private theorem progression_limit : ProgressionMangoldt := by
+  intro q a hq ha hlt
+  apply (WeakPNT_AP hq ha hlt).congr'
+  apply Eventually.of_forall
+  intro N
+  simp only [selectedPsi,cumsum]
+  congr 1
+  apply sum_congr rfl
+  intro n _
+  by_cases h : n%q=a <;> simp [h]
+
+private def classCount (N : ℕ) := (primeSet (fun p => p%4=3) N).card
+
+private theorem band_card (Q : ℕ) : (tests Q).card + classCount Q = classCount (2*Q) := by
+  let a := primeSet (fun p => p%4=3) Q
+  let b := primeSet (fun p => p%4=3) (2*Q)
+  have incl : a ⊆ b := by
+    intro p hp
+    simp only [a,b,primeSet,mem_filter,Nat.mem_primesLE] at hp ⊢
+    exact ⟨⟨by omega,hp.1.2⟩,hp.2⟩
+  have eq : tests Q = b \ a := by
+    apply Finset.ext
+    intro p
+    rw [Finset.mem_sdiff]
+    simp only [b,a,primeSet,tests,mem_filter,Nat.mem_primesLE]
+    constructor
+    · rintro ⟨hp,gt,r⟩; exact ⟨⟨hp,r⟩,fun h => (not_le.mpr gt) h.1.1⟩
+    · rintro ⟨⟨hp,r⟩,h⟩; exact ⟨hp,lt_of_not_ge (fun le => h ⟨⟨le,hp.2⟩,r⟩),r⟩
+  rw [eq]
+  exact card_sdiff_add_card_eq_card incl
+
+theorem supply_limit : Tendsto (fun Q : ℕ => ((tests Q).card:ℝ)*log Q/Q) atTop (𝓝 (1/2:ℝ)) := by
+  have cnt : Tendsto (fun Q : ℕ => (classCount Q:ℝ)*log Q/Q) atTop (𝓝 (1/2:ℝ)) := by
+    simpa [classCount,show Nat.totient 4=2 by decide] using
+      prime_count_of_mangoldt (progression_limit (q:=4) (a:=3) (by decide) (by decide) (by decide))
+  have up : Tendsto (fun Q : ℕ => 2*Q) atTop atTop := by
+    apply tendsto_atTop_mono (fun Q => show Q≤2*Q by omega) tendsto_id
+  have logs := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have ratio := (tendsto_const_nhds (x:=(1:ℝ))).add (logs.const_div_atTop (log 2))
+  have scaled := (cnt.comp up).const_mul 2
+  have result := (scaled.div ratio (by norm_num)).sub cnt
+  convert result.congr' ?_ using 1
+  · norm_num
+  filter_upwards [eventually_ge_atTop 2] with Q two
+  have big : (1:ℝ)<Q := by exact_mod_cast (show 1<Q by omega)
+  have qp := zero_lt_one.trans big
+  have lg := log_pos big
+  have h := band_card Q
+  have card : ((tests Q).card:ℝ) + classCount Q = classCount (2*Q) := by exact_mod_cast h
+  change (2*((classCount (2*Q):ℝ)*log ((2*Q:ℕ):ℝ)/(2*Q:ℕ)))/(1+log 2/log Q)-
+    (classCount Q:ℝ)*log Q/Q = _
+  push_cast
+  rw [log_mul (by norm_num) qp.ne']
+  have nz : log Q+log 2 ≠ 0 := (add_pos lg (log_pos (by norm_num))).ne'
+  field_simp
+  rw [←card];ring
+
+theorem prime_denominator : ∀ᶠ N : ℕ in atTop,
+    (N:ℝ) ≤ 2*N.primeCounting*log N := by
+  have limit : Tendsto (fun N : ℕ => (N.primeCounting:ℝ)*log N/N) atTop (𝓝 1) := by
+    simpa [primeSet,Nat.mod_one,Nat.primesLE_card_eq_primeCounting] using
+      prime_count_of_mangoldt (progression_limit (q:=1) (a:=0) (by decide) (by decide) (by decide))
+  filter_upwards [(tendsto_order.mp limit).1 (1/2) (by norm_num),eventually_gt_atTop 0] with N lower big
+  have pos : 0<(N:ℝ) := by exact_mod_cast big
+  have ineq := (lt_div_iff₀ pos).mp lower
+  linarith
+
+#print axioms prime_denominator
+#print axioms supply_limit
+end
+end Arxiv.«2211.10788».HosoyaDetectorSieve
