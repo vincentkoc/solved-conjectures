@@ -1,0 +1,62 @@
+import HosoyaPolylogClassMass
+
+/-! The square-root and exceptional-set errors are uniformly negligible after rescaling. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Real
+open scoped Topology
+noncomputable section
+
+theorem log_sqrt_budget (n : ℕ) :
+    Tendsto (fun X : ℕ => (log X)^n*sqrt X/X) atTop (𝓝 0) := by
+  have little := isLittleO_log_rpow_rpow_atTop (n:ℝ) (by norm_num : (0:ℝ)<1/2)
+  have lim := little.tendsto_div_nhds_zero.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  apply lim.congr'
+  filter_upwards [eventually_ge_atTop (1:ℕ)] with X xp
+  change (log X)^(n:ℝ)/(X:ℝ)^((1:ℝ)/2)=_
+  rw [Real.rpow_natCast,←sqrt_eq_rpow]
+  have pos : 0<(X:ℝ) := by exact_mod_cast xp
+  rw [div_eq_div_iff (sqrt_pos.mpr pos).ne' pos.ne',mul_assoc,Real.mul_self_sqrt pos.le]
+
+theorem polylog_error_budget (a : ℕ) (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ in atTop,
+    ∀ M : ℕ, M≤(Nat.log 2 X+1)^a →
+    let S := sqrt X
+    let L := log X
+    ((M:ℝ)*M.totient)*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤X/65536 := by
+  have q (n : ℕ) : Tendsto (fun X : ℕ => (log X)^n/X) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using (tendsto_pow_log_div_mul_add_atTop 1 0 n one_ne_zero).comp
+      (tendsto_natCast_atTop_atTop (R:=ℝ))
+  have lim := ((((log_sqrt_budget (4*a)).const_mul K).add (log_sqrt_budget (4*a+1))).add
+    ((q (4*a+1)).const_mul 12)).add ((q (4*a+(2*a+1))).add ((q (4*a+2)).const_mul (2/log 2)))
+  simp only [mul_zero,add_zero] at lim
+  have sm := lim.eventually_lt_const (by norm_num : (0:ℝ)<1/65536)
+  filter_upwards [sm,binary_log_comparison,eventually_ge_atTop (2:ℕ)] with X small hl large
+  have xp : 0<(X:ℝ) := by exact_mod_cast (by omega : 0<X)
+  let L := log (X:ℝ)
+  have ln : 0≤L := log_nonneg (by exact_mod_cast (by omega : 1≤X))
+  let S := sqrt (X:ℝ)
+  have sn : 0≤S := sqrt_nonneg _
+  intro M ml
+  have m : (M:ℝ)≤L^(2*a) := by
+    rw [pow_mul]
+    exact (by exact_mod_cast ml : (M:ℝ)≤((Nat.log 2 X+1:ℕ):ℝ)^a).trans (by dsimp [L];gcongr)
+  have tot := (by exact_mod_cast Nat.totient_le M : (M.totient:ℝ)≤M).trans m
+  have factor : (M:ℝ)*M.totient≤L^(4*a) := by
+    rw [show 4*a=2*a+2*a by omega,pow_add]
+    exact mul_le_mul m tot (Nat.cast_nonneg _) (pow_nonneg ln _)
+  dsimp only
+  change (M:ℝ)*M.totient*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤_
+  calc
+    _ ≤ L^(4*a)*(K*S+(S+1)*L+(L^(2*a)+11+2*L/log 2)*L) := by gcongr
+    _ ≤ X/65536 := by
+      apply (div_le_div_iff_of_pos_right xp).mp
+      change L^(4*a)*(K*S+(S+1)*L+(L^(2*a)+11+2*L/log 2)*L)/(X:ℝ)≤(X/65536)/(X:ℝ)
+      rw [show (X/65536:ℝ)/X=1/65536 by field_simp]
+      apply le_of_eq_of_le _ small.le
+      change _ = K*(L^(4*a)*S/X)+L^(4*a+1)*S/X+12*(L^(4*a+1)/X)+
+        (L^(4*a+(2*a+1))/X+(2/log 2)*(L^(4*a+2)/X))
+      simp only [pow_add,pow_one]
+      ring
+
+#print axioms polylog_error_budget
+end
+end Arxiv.«2211.10788».PrimeRotation

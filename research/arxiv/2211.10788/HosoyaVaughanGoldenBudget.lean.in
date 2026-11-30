@@ -39,29 +39,32 @@ private theorem real_log_le_binary {X : ℕ} (xp : 0<X) :
   change Real.log X ≤ (L:ℝ)
   exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left two (Nat.cast_nonneg L))
 
-theorem phase_budget {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
-    ∀ᶠ X : ℕ in atTop, (Nat.log 2 X+1:ℕ) *
-      ‖mangoldtSum X (fun n => phase (angle k b M)^n)‖ ≤ 11*X := by
+def goldenCost (k M : ℕ) : ℕ :=
+  let C := M*(3*k+M)
+  2*C*(2*C)^2+C*(2*C)^4+2*C
+
+theorem phase_at_scale {k M X L : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ)
+    (xp : 2≤X) (logcap : Nat.log 2 X+1≤L) (fee : goldenCost k M*L^50≤X) :
+    (L:ℝ)*‖mangoldtSum X (fun n => phase (angle k b M)^n)‖ ≤ 11*X := by
   let C := M*(3*k+M)
   let K := 2*C*(2*C)^2+C*(2*C)^4+2*C
-  filter_upwards [absorb_logs 50 K,eventually_ge_atTop (2:ℕ)] with X fee xp
-  let L := Nat.log 2 X+1
+  change K*L^50≤X at fee
   let s := L^3
   let u := 2*C*s^4
   let f (n : ℕ) := phase (angle k b M)^n
-  have lp : 1≤L := Nat.le_add_left 1 _
+  have lp : 1≤L := (Nat.le_add_left 1 _).trans logcap
   have cp : 0<C := by dsimp [C];positivity
   have sp : 0<s := by dsimp [s];positivity
   have up : 0<u := by dsimp [u];positivity
   have sr : s^2≤u := by
     have p := Nat.pow_le_pow_right sp (show 2≤4 by decide)
     exact p.trans (Nat.le_mul_of_pos_left _ (by omega : 0<2*C))
-  have br := typeII_le hk hM b (u:=u) sp (X:=X) (by omega) (by dsimp [u,C];ring_nf;omega) sr
+  have raw := typeII_le hk hM b (u:=u) sp (X:=X) (by omega) (by dsimp [u,C];ring_nf;omega) sr
   have one := typeI_one hk hM b u X (by omega)
   have two := typeI_two hk hM b u X
   have head := head_le (angle k b M) u X
-  have lbound := real_log_le_binary (X:=X) (by omega)
-  change Real.log X≤(L:ℝ) at lbound
+  have logcapR : ((Nat.log 2 X+1:ℕ):ℝ)≤L := by exact_mod_cast logcap
+  have lbound := (real_log_le_binary (X:=X) (by omega)).trans logcapR
   have lpos : 1≤(L:ℝ) := by exact_mod_cast lp
   have pow26 : (L:ℝ)^26≤L^50 := pow_le_pow_right₀ lpos (by decide)
   have pow14 : (L:ℝ)^14≤L^50 := pow_le_pow_right₀ lpos (by decide)
@@ -84,7 +87,8 @@ theorem phase_budget {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
   have paid' := mul_le_mul_of_nonneg_left pow14 (by positivity : 0≤2*(C:ℝ))
   have short : (L:ℝ)*(‖vaughanS1 u X f‖+‖vaughanS2 u u X f‖+‖vaughanS4 u X f‖)≤X := by
     dsimp [f];nlinarith only [A,B,D,fee',paid,paid']
-  change ‖vaughanS3 u u X f‖*(s:ℝ) ≤ (L:ℝ)*(8*Real.log X*X) at br
+  have br : ‖vaughanS3 u u X f‖*(s:ℝ) ≤ (L:ℝ)*(8*Real.log X*X) :=
+    raw.trans (mul_le_mul_of_nonneg_right logcapR (by positivity))
   have cost : (L:ℝ)*‖vaughanS3 u u X f‖≤8*X := by
     have r := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left lbound (by norm_num : (0:ℝ)≤8)) (Nat.cast_nonneg X)) (Nat.cast_nonneg L)
@@ -99,5 +103,12 @@ theorem phase_budget {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
     (norm_add_le ..).trans (add_le_add ((norm_add_le ..).trans (add_le_add (norm_sub_le ..) le_rfl)) le_rfl)
   nlinarith only [mul_le_mul_of_nonneg_left triang (Nat.cast_nonneg L),short,cost,Nat.cast_nonneg (α:=ℝ) X]
 
+theorem phase_budget {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
+    ∀ᶠ X : ℕ in atTop, (Nat.log 2 X+1:ℕ) *
+      ‖mangoldtSum X (fun n => phase (angle k b M)^n)‖ ≤ 11*X := by
+  filter_upwards [absorb_logs 50 (goldenCost k M),eventually_ge_atTop (2:ℕ)] with X fee xp
+  exact phase_at_scale hk hM b xp le_rfl fee
+
+#print axioms phase_at_scale
 #print axioms phase_budget
 end Arxiv.«2211.10788».PrimeRotation

@@ -1,0 +1,64 @@
+import HosoyaCenteredPrimeArcs
+import HosoyaArcTentCoefficients
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
+
+/-! A flat polynomial majorizes the arc indicator and a tapered polynomial gives a minorant. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real Complex
+noncomputable section
+
+def arcHit (M : ℕ) (x : ℝ) : Prop := |x-round x|<1/(2*(M:ℝ))
+def flatWidth (M : ℕ) := M/8+1
+
+theorem near_phase {M i : ℕ} {x : ℝ} (mp : 0<M) (near : arcHit M x) (hi : i<flatWidth M) :
+    ‖(phase x)^i-1‖≤1/2 := by
+  let y := x-round x
+  have ir : 8*i≤M := by dsimp [flatWidth] at hi;omega
+  have paid : 8*(i:ℝ)≤M := by exact_mod_cast ir
+  have pos : (0:ℝ)<M := by exact_mod_cast mp
+  have small : |y| * (2*(M:ℝ))<1 := (lt_div_iff₀ (by positivity)).mp near
+  rw [←phase_sub_int x (round x),phase_pow]
+  change ‖cexp (Complex.I*((2*π*(y*(i:ℝ)):ℝ):ℂ))-1‖≤1/2
+  have lip := norm_exp_I_mul_ofReal_sub_one_le (x:=2*π*(y*(i:ℝ)))
+  simp only [Real.norm_eq_abs,abs_mul,abs_of_pos Real.pi_pos,abs_of_nonneg (Nat.cast_nonneg (α:=ℝ) i),
+    abs_of_pos (by norm_num : (0:ℝ)<2)] at lip
+  apply lip.trans
+  have ip := mul_le_mul_of_nonneg_left paid (abs_nonneg y)
+  have pp := mul_le_mul_of_nonneg_right Real.pi_lt_four.le (mul_nonneg (abs_nonneg y) (Nat.cast_nonneg i))
+  nlinarith only [small,ip,pp]
+
+theorem flat_majorant {M : ℕ} {x : ℝ} (mp : 0<M) (near : arcHit M x) :
+    (flatWidth M:ℝ)/2 ≤ ‖arcEval (range (flatWidth M)) (fun _ => 1) (phase x)‖ := by
+  let N := flatWidth M
+  let A := arcEval (range N) (fun _ => 1) (phase x)
+  have diff : (N:ℂ)-A=∑ i∈range N,(1-(phase x)^i) := by
+    unfold A arcEval
+    rw [sum_sub_distrib]
+    simp
+  have err : ‖(N:ℂ)-A‖ ≤ (N:ℝ)/2 := by
+    rw [diff]
+    apply (norm_sum_le _ _).trans
+    calc _ ≤ ∑ _i∈range N,(1/2:ℝ) := by
+           apply sum_le_sum;intro i h
+           rw [norm_sub_rev];exact near_phase mp near (mem_range.mp h)
+         _ = _ := by simp [nsmul_eq_mul,div_eq_mul_inv]
+  have tri := norm_add_le ((N:ℂ)-A) A
+  rw [sub_add_cancel,Complex.norm_natCast] at tri
+  change (N:ℝ)/2≤‖A‖
+  linarith
+
+theorem far_tent {M : ℕ} {x : ℝ} (mp : 0<M) (far : ¬arcHit M x) :
+    ‖arcEval (range (32*M)) (tentCoeff M) (phase x)‖^2 ≤
+      (M:ℝ)^2*‖arcEval (range (32*M+1)) (tentDiff M) (phase x)‖^2 := by
+  have pos : (0:ℝ)<M := by exact_mod_cast mp
+  have h : 1≤|x-round x| * (2*(M:ℝ)) := (div_le_iff₀ (by positivity)).mp (le_of_not_gt far)
+  have c := mul_le_mul_of_nonneg_left (chord x) pos.le
+  have one : 1≤(M:ℝ)*‖1-phase x‖ := by rw [norm_sub_rev];nlinarith only [h,c]
+  rw [←tent_eval_difference,norm_mul,mul_pow,←mul_assoc,←mul_pow]
+  exact le_mul_of_one_le_left (sq_nonneg _) (one_le_pow₀ one)
+
+#print axioms flat_majorant
+#print axioms far_tent
+end
+end Arxiv.«2211.10788».PrimeRotation
