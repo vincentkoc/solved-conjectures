@@ -1,0 +1,88 @@
+import Erdos478ReducedTrimmedDeficits
+
+/-! Proportional windows of certified prime lengths with a length-deletion
+budget growing on the same scale as the surviving factorial deficit. -/
+namespace Erdos478.TrimmedGaps
+open Filter Finset Topology GapDensity GapSieve GapBands Proportional BandWeights PrimeLengthSieve
+  StoppedGaps SolvableConditioning ReducedProgressions
+open scoped Classical
+noncomputable section
+
+theorem trimmed_proportional_band {H : ℕ → ℕ} {budget : ℕ → ℝ} {L ρ b A : ℝ} (hL : 1<L)
+    (hw : Tendsto (fun K : ℕ => (H K:ℝ)/K) atTop (𝓝 L))
+    (budgetLaw : Tendsto (fun K => budget K*Proportional.scale K) atTop (𝓝 ρ)) {s : ℕ} (hs : 0<s)
+    (slack : (b+cap s*ρ)/(L-1)<floorMean s) (pA : 0<A)
+    (hA : A<((floorMean s-(b+cap s*ρ)/(L-1))^2/4)*(L-1)) :
+    ∀ᶠ K : ℕ in atTop,∀ n : ℕ,0<n → ∀ u : (ZMod n)ˣ,∀ᶠ X : ℕ in atTop,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass n u)
+        (survives (certifiedFamily K (H K)) (budget K) ⌈b*K/Real.log K⌉₊) := by
+  let c := L-1
+  let m (K : ℕ) : ℝ := (certifiedFamily K (H K)).card
+  let w := Proportional.scale
+  let B (K : ℕ) := b+cap s*(budget K*w K)
+  have pc : 0<c := by dsimp [c];linarith
+  have count : Tendsto (fun K => m K*w K) atTop (𝓝 c) := by
+    simpa only [c,m,w,certified_family_card,Proportional.scale,mul_div_assoc,one_mul] using
+      length_asymptotic digit_certified_mass hL hw
+  have top : Tendsto B atTop (𝓝 (b+cap s*ρ)) :=
+    tendsto_const_nhds.add (tendsto_const_nhds.mul budgetLaw)
+  have ratio := top.div count pc.ne'
+  have rate := ((((tendsto_const_nhds (x:=floorMean s)).sub ratio).pow 2).div_const 4).mul count
+  filter_upwards [count.eventually_const_lt pc,ratio.eventually_lt_const slack,rate.eventually_const_lt hA,
+    eventually_ge_atTop 2] with K hmass below hrate hK
+  let S := certifiedFamily K (H K)
+  let a := B K/(m K*w K)
+  let d := (floorMean s-a)^2/4
+  have logpos : 0<Real.log K := Real.log_pos (by exact_mod_cast (show 1<K by omega))
+  have kp : 0<(K:ℝ) := by exact_mod_cast (show 0<K by omega)
+  have wp : 0<w K := div_pos logpos kp
+  have mp : 0<m K := pos_of_mul_pos_left hmass wp.le
+  have enough : b*K/Real.log K+cap s*budget K=a*S.card := by
+    change _=B K/(m K*(Real.log K/K))*m K
+    dsimp only [B,w,Proportional.scale];field_simp [mp.ne',logpos.ne',kp.ne']
+  change A<d*(m K*w K) at hrate
+  have exponent : -d*(S.card:ℝ)< -A*K/Real.log K := by
+    have h : A/w K<d*m K := (div_lt_iff₀ wp).mpr (by simpa only [mul_assoc] using hrate)
+    have inv : A/w K=A*K/Real.log K := by dsimp [w,Proportional.scale];field_simp [kp.ne',logpos.ne']
+    rw [inv] at h
+    simpa only [neg_mul,neg_div] using neg_lt_neg h
+  let bad := Real.exp (-d*(S.card:ℝ))
+  let target := Real.exp (-A*K/Real.log K)
+  have delta : 0<target-bad := sub_pos.mpr (Real.exp_lt_exp.mpr exponent)
+  have ob (i : Nat.Primes) (hi : i∈S) : obstructed i.val :=
+    digit_obstructed i.prop (certified_family_mem.mp hi).2.2
+  intro n hn u
+  have three (i : Nat.Primes) (hi : i∈S) : 2 < i.val := lt_of_le_of_lt hK (certified_family_mem.mp hi).1
+  filter_upwards [relative_trimmed_exception hn u S three ob hs enough.le below.le delta,
+    (reduced_class_limit hn u).eventually_const_lt (one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hn))] with X low pos
+  change relative X (inClass n u) (fun p => ¬survives S _ _ p)<bad+(target-bad) at low
+  rw [relative_complement _ _ _ pos] at low
+  change 1-target<_
+  linarith
+
+theorem trimmed_dyadic {s : ℕ} (hs : 0<s) {ρ b A : ℝ} (gap : b<frontier s ρ)
+    (pA : 0<A) (hA : A<(frontier s ρ-b)^2/4) :
+    ∀ᶠ K : ℕ in atTop,∀ n : ℕ,0<n → ∀ u : (ZMod n)ˣ,∀ᶠ X : ℕ in atTop,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass n u)
+        (survives (certifiedFamily K (2*K)) (ρ*K/Real.log K) ⌈b*K/Real.log K⌉₊) := by
+  apply trimmed_proportional_band (L:=2) (ρ:=ρ) (by norm_num) _ _ hs _ pA _
+  · apply (tendsto_const_nhds (x:=(2:ℝ))).congr'
+    filter_upwards [eventually_gt_atTop 0] with K hK
+    push_cast
+    field_simp
+  · apply (tendsto_const_nhds (x:=ρ)).congr'
+    filter_upwards [eventually_ge_atTop 2] with K hK
+    have hp : 0<(K:ℝ) := by exact_mod_cast (show 0<K by omega)
+    have hl := Real.log_pos (show 1<(K:ℝ) by exact_mod_cast (show 1<K by omega))
+    dsimp [Proportional.scale]
+    field_simp
+  · norm_num
+    dsimp [frontier] at gap
+    linarith
+  · simpa only [show (2:ℝ)-1=1 by norm_num,div_one,mul_one,frontier,
+      show floorMean s-(b+cap s*ρ)=floorMean s-cap s*ρ-b by ring] using hA
+
+#print axioms trimmed_proportional_band
+#print axioms trimmed_dyadic
+end
+end Erdos478.TrimmedGaps

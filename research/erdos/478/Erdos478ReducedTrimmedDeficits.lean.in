@@ -1,0 +1,34 @@
+import Erdos478RelativeClippedRows
+import Erdos478TrimmedBandWitnesses
+import Erdos478NaturalStoppedDeficits
+
+/-! Finite certified bands with an exception estimate simultaneous over
+all subsets of deleted prime gap lengths. -/
+namespace Erdos478.TrimmedGaps
+open Polynomial Finset Filter Topology BinaryGap FirstCollision FrobeniusCounts StoppedGaps
+  ConditionalGaps RootMoments SplittingDensity GapDensity GapSieve GapVariance CollisionLaw
+  GapBands SolvableConditioning ReducedProgressions
+open scoped Classical
+noncomputable section
+
+theorem relative_trimmed_exception {n : ℕ} (hn : 0<n) (u : (ZMod n)ˣ)
+    (S : Finset Nat.Primes) (three : ∀ i∈S,2 < i.val) (obs : ∀ i∈S,obstructed i.val)
+    {s : ℕ} (hs : 0<s) {budget b a : ℝ} (enough : b+cap s*budget≤a*S.card)
+    (small : a≤floorMean s) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ X : ℕ in atTop,relative X (inClass n u) (fun p => ¬survives S budget ⌈b⌉₊ p)<
+      Real.exp (-((floorMean s-a)^2/4)*S.card)+ε := by
+  let f := enumerate S
+  obtain ⟨d,bound,lim⟩ := reduced_clipped_shortfall hn u f S.card (enumerate_ordered S)
+    (fun i hi => three _ (enumerate_mem S hi)) (fun i hi => obs _ (enumerate_mem S hi)) hs small
+  obtain ⟨N,ok⟩ := clipping_implies_survival S s
+  apply relative_finite_upper degree_one_prime_ideal_theorem _ _ (fun p => clippedSum s (endpointHistory f p) S.card≤a*S.card)
+    (one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hn)) (reduced_class_limit hn u) N _ _ ep
+  · intro p hp pp _ fail
+    by_contra! h
+    exact fail (ok p hp pp budget b (enough.trans h.le))
+  · intro e he
+    exact lim.eventually_lt_const (bound.trans_lt (lt_add_of_pos_right _ he))
+
+#print axioms relative_trimmed_exception
+end
+end Erdos478.TrimmedGaps
