@@ -1,0 +1,73 @@
+import HosoyaFejerRelativeArcBound
+import HosoyaPolylogArcWeights
+
+/-! Keeping the global Mangoldt mass at the same prefix avoids any quantitative PNT error. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Filter Finset
+open scoped Topology Classical
+noncomputable section
+
+theorem raw_prefix_arc {M Q y A : ℕ} (mp : 0 < M) (mq : M ≤ Q) (ap : 0 < A)
+    (r : ℕ) (s G x E : ℝ) (xp : 0 ≤ x) (ex : 0 < E) (ea : E ≤ A) (elo : 1 ≤ E)
+    (yl : (y:ℝ) ≤ x) (global : G ≤ 2*x)
+    (cls : |(M.totient:ℝ)*weightedClass M r y*y-G| ≤ x/E)
+    (modes : ∀ k : ℕ, 0<k → k≤2*(M*A)^3 →
+      ‖average M r y (fun n => phase (angle k 0 M)^n)‖ ≤ 11/((22*Q^5*A^4:ℕ):ℝ)) :
+    |((M:ℝ)*M.totient)*progressionArc M r y s*y-G| ≤ 11*(x/E) := by
+  let D : ℝ := ((22*Q^5*A^4:ℕ):ℝ)
+  let N := 2*(M*A)^3
+  let F : ℝ := M.totient
+  let m := weightedClass M r y
+  have fn : 0≤F := Nat.cast_nonneg _
+  have qp : 0<Q := mp.trans_le mq
+  have ar : 0<(A:ℝ) := by exact_mod_cast ap
+  have dp : 0<D := by dsimp [D];positivity
+  have en : 0≤11/D := by positivity
+  have estimate := grid_mass_bound (S:=Icc 1 y) (w:=arcWeight M r y)
+    (θ:=fun n => goldenRatio/M*n-s) mp ap (fun n _ => arc_weight_nonneg M r y n) en (by
+      dsimp only
+      intro v i hi j hj
+      simp only [sub_sub]
+      exact gram_bound_of_moments en modes (s+v) i j (mem_range.mp hi).le (mem_range.mp hj).le)
+  change |(M:ℝ)*progressionArc M r y s-m|≤3*m/A+(M:ℝ)*N*(11/D) at estimate
+  have y0 := Nat.cast_nonneg (α:=ℝ) y
+  have mult := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left estimate fn) y0
+  have eq : |F*((M:ℝ)*progressionArc M r y s-m)*y|=F*|(M:ℝ)*progressionArc M r y s-m| *y := by
+    rw [abs_mul,abs_mul,abs_of_nonneg fn,abs_of_nonneg y0]
+  have tri := abs_add_le (F*((M:ℝ)*progressionArc M r y s-m)*y) (F*m*y-G)
+  rw [eq] at tri
+  have mass : F*m*y≤3*x := by
+    have e := (abs_le.mp cls).2
+    have xe : x/E≤x := div_le_self xp elo
+    change F*m*y-G≤x/E at e
+    linarith
+  have ea' := div_le_div_of_nonneg_left xp ex ea
+  have fejer : F*(3*m/A)*y≤9*(x/E) := by
+    calc _ = 3*(F*m*y)/A := by ring
+         _ ≤ 3*(3*x)/A := by gcongr
+         _ = 9*(x/A) := by ring
+         _ ≤ _ := by gcongr
+  have grid : 11*(M:ℝ)*F*N*A ≤ D := by
+    have zn : 11*M*M.totient*N*A ≤ 22*Q^5*A^4 := by
+      calc _ ≤ 11*Q*Q*(2*(Q*A)^3)*A := Nat.mul_le_mul_right A (Nat.mul_le_mul
+             (Nat.mul_le_mul (Nat.mul_le_mul_left 11 mq) ((Nat.totient_le M).trans mq))
+             (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (Nat.mul_le_mul_right A mq) 3)))
+           _ = _ := by ring
+    dsimp only [F,D]
+    exact_mod_cast zn
+  have err : F*((M:ℝ)*N*(11/D))*y≤x/E := by
+    have one : F*((M:ℝ)*N*(11/D))≤1/(A:ℝ) := by
+      apply (le_div_iff₀ ar).mpr
+      calc _ = (11*(M:ℝ)*F*N*A)/D := by ring
+           _ ≤ 1 := (div_le_one dp).mpr grid
+    calc _ ≤ (1/(A:ℝ))*x := mul_le_mul one yl y0 (by positivity)
+         _ = x/A := by ring
+         _ ≤ _ := ea'
+  rw [show ((M:ℝ)*M.totient)*progressionArc M r y s*y-G =
+    F*((M:ℝ)*progressionArc M r y s-m)*y+(F*m*y-G) by dsimp [F];ring]
+  change |F*m*y-G|≤x/E at cls
+  linarith only [tri,mult,fejer,err,cls]
+
+#print axioms raw_prefix_arc
+end
+end Arxiv.«2211.10788».PrimeRotation
