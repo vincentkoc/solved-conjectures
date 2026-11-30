@@ -8,6 +8,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Ternary powers of two.** For each $0\le c<1/3$, at most $6N^{1-\delta(c)}$ exponents in any interval of length $N$ have at most $c\log_3 N$ digits equal to 2 in the full ternary expansion of $2^n$, for some $\delta(c)>0$. [Digit multiplicity](https://github.com/vincentkoc/solved-conjectures/pull/1004)
 - **Furstenberg measures.** For a non-Haar probability measure on the circle invariant under multiplication by an integer $p\ge2$, the Fourier energy $E(N)=\sum_{|k|\le N}|\widehat\mu(k)|^2$ exceeds a positive power of $N$ at every sufficiently large cutoff. Haar measure has $E(N)=1$. [Energy criterion](https://github.com/vincentkoc/solved-conjectures/pull/989)
 - **Arctangent divisibility.** The number of indices $5\le n\le N$ for which $A_n\mid B_n$ is $o(\log N)$. Whether any such index exists remains open. [Exceptional count](https://github.com/vincentkoc/solved-conjectures/pull/992)
 - **Square-root sums.** For each fixed $k$, one polynomial-time machine exactly compares two sums when $r$ input radicands generate all input square classes and $2^r\le (L+1)^k$ for encoded length $L$. The machine takes the two lists alone. [Logarithmic square-class rank](https://github.com/vincentkoc/solved-conjectures/pull/1003)
