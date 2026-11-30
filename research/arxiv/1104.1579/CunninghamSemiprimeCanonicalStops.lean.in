@@ -31,9 +31,9 @@ theorem between_powers {h L X : ℕ} (hh : 1≤h) (up : X<(h+1)^L) : X≤2^L*h^L
   rw [←mul_pow]
   exact up.le.trans (Nat.pow_le_pow_left (by omega) L)
 
-theorem include_counted (first : Bool) {a h X : ℕ} (ha : 12≤a) (hh : 6≤h)
-    (big : 2^sampleExponent a≤h) (lo : h^sampleExponent a≤X) (up : X<(h+1)^sampleExponent a) :
-    twoFactorSeeds first (h^sampleExponent a) (cutoffAt a h) ⊆ counted first X := by
+theorem include_counted_at (first : Bool) {a L h X : ℕ} (ap : 0<a) (room : L+1≤a*7) (hh : 6≤h)
+    (big : 2^L≤h) (lo : h^L≤X) (up : X<(h+1)^L) :
+    twoFactorSeeds first (h^L) (cutoffAt a h) ⊆ counted first X := by
   intro p mem
   obtain ⟨rs,few⟩ := mem_filter.mp mem
   obtain ⟨seed,pass⟩ := mem_filter.mp rs
@@ -62,12 +62,20 @@ theorem include_counted (first : Bool) {a h X : ℕ} (ha : 12≤a) (hh : 6≤h)
   refine ⟨pr,⟨by omega,few⟩,?_,stop.2.1,stop.2.2⟩
   intro r prime div
   have cmp := between_powers (by omega : 1≤h) up
-  calc X ≤ 2^sampleExponent a*h^sampleExponent a := cmp
-       _ ≤ h*h^sampleExponent a := Nat.mul_le_mul_right _ big
-       _ = h^(sampleExponent a+1) := by rw [pow_succ,Nat.mul_comm]
-       _ ≤ h^(a*7) := Nat.pow_le_pow_right (by omega) (by unfold sampleExponent;omega)
+  calc X ≤ 2^L*h^L := cmp
+       _ ≤ h*h^L := Nat.mul_le_mul_right _ big
+       _ = h^(L+1) := by rw [pow_succ,Nat.mul_comm]
+       _ ≤ h^(a*7) := Nat.pow_le_pow_right (by omega) room
        _ ≤ r^7 := by rw [pow_mul];exact Nat.pow_le_pow_left (least r prime div) 7
 
+theorem include_counted (first : Bool) {a h X : ℕ} (ha : 12≤a) (hh : 6≤h)
+    (big : 2^sampleExponent a≤h) (lo : h^sampleExponent a≤X) (up : X<(h+1)^sampleExponent a) :
+    twoFactorSeeds first (h^sampleExponent a) (cutoffAt a h) ⊆ counted first X := by
+  apply include_counted_at first (by omega) _ hh big lo up
+  unfold sampleExponent
+  omega
+
+#print axioms include_counted_at
 #print axioms include_counted
 end
 end CunninghamChain.SemiprimeSuccessor

@@ -8,12 +8,11 @@ open Finset Filter Real LinearPrefix
 open scoped Classical
 noncomputable section
 
-private theorem main_scale {a : ℕ} (ha : 12≤a) : ∃ c : ℝ, 0<c ∧
-    ∀ᶠ h : ℕ in atTop, let x := h^sampleExponent a
+private theorem main_scale {a L : ℕ} (ap : 0<a) (al : a≤L) : ∃ c : ℝ, 0<c ∧
+    ∀ᶠ h : ℕ in atTop, let x := h^L
       c*x ≤ primeMass x*product a h*log x^2 := by
   obtain ⟨c,cp,prod⟩ := uniform_positive_product
-  have al : a ≤ sampleExponent a := by unfold sampleExponent;omega
-  have lp : 0<sampleExponent a := by omega
+  have lp : 0<L := by omega
   refine ⟨c/16,by positivity,?_⟩
   filter_upwards [(cutoff_tends (a:=a) (by omega)).eventually prod,
     (power_tendsto lp).eventually PrimeModulusSieve.prime_count_log_lower,
@@ -44,33 +43,33 @@ private theorem absorb {x L M T G B c δ : ℝ} (xp : 0<x) (lp : 0<L) (dpos : 0<
   rw [div_mul_eq_mul_div,div_le_iff₀ (mul_pos (by norm_num : (0:ℝ)<2) tp)]
   nlinarith only [m,e,rem]
 
-theorem power_scale_count {θ : ℝ} (dist : distributionAt θ) {a : ℕ} (ha : 12≤a)
-    (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
-    ∃ κ > (0:ℝ), ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^sampleExponent a
+theorem count_at_power {θ : ℝ} (dist : distributionAt θ) {a D L : ℕ}
+    (ap : 0<a) (al : a≤L) (room : (D:ℝ)<θ*L) {T G S : ℝ}
+    (tp : 0<T) (gp : 0≤G) (sp : 0≤S)
+    (input : ∃ δ>0, ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^L
+      primeMass x*product a h*δ ≤ T*(twoFactorSeeds first x (cutoffAt a h)).card +
+        G*totalError x (h^D)+S*((h^(L-1):ℕ):ℝ)) :
+    ∃ κ > (0:ℝ), ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^L
       κ*x ≤ log x^2*(twoFactorSeeds first x (cutoffAt a h)).card := by
-  obtain ⟨c,cp,main⟩ := main_scale ha
-  obtain ⟨δ,dp,mass⟩ := positive_count_mass ha
-  obtain ⟨C,_,err⟩ := distribution_saving dist ha room
-  let B := errorFactor a*C+squareFactor a
-  let T : ℝ := threshold a
-  have tp : 0<T := by
-    change (0:ℝ)<(threshold a:ℕ)
-    exact_mod_cast (show 0<threshold a by unfold threshold sampleExponent;omega)
-  have lp : 0<sampleExponent a := by unfold sampleExponent;omega
+  have lp : 0<L := ap.trans_le al
+  obtain ⟨c,cp,main⟩ := main_scale ap al
+  obtain ⟨δ,dp,mass⟩ := input
+  obtain ⟨C,_,err⟩ := distribution_saving_at dist lp room
+  let B := G*C+S
   have logtop := tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp (power_tendsto lp))
   refine ⟨c*δ/(2*T),by positivity,?_⟩
   filter_upwards [main,mass,err,square_saving lp,logtop.eventually_ge_atTop (2*B/(c*δ)),
     (power_tendsto lp).eventually_gt_atTop 1] with h m s e sq loghi hx
   intro first x
   have xp : (1:ℝ)<x := by exact_mod_cast hx
-  have saving := mul_le_mul_of_nonneg_left e (show 0≤errorFactor a by unfold errorFactor;positivity)
-  have saving' := mul_le_mul_of_nonneg_left sq (show 0 ≤ squareFactor a by unfold squareFactor;positivity)
+  have saving := mul_le_mul_of_nonneg_left e gp
+  have saving' := mul_le_mul_of_nonneg_left sq sp
   have sum := s first
   have bound : primeMass x*product a h*δ≤T*(twoFactorSeeds first x (cutoffAt a h)).card+B*(x/log x^3) := by
     change primeMass x*product a h*δ≤T*(twoFactorSeeds first x (cutoffAt a h)).card+_+_ at sum
     dsimp [B]
-    change errorFactor a*errorAt a h≤errorFactor a*(C*x/log x^3) at saving
-    change squareFactor a*((h^(sampleExponent a-1):ℕ):ℝ) ≤ squareFactor a*(x/log x^3) at saving'
+    change G*totalError x (h^D)≤G*(C*x/log x^3) at saving
+    change S*((h^(L-1):ℕ):ℝ) ≤ S*(x/log x^3) at saving'
     rw [mul_div_assoc] at saving
     nlinarith only [sum,saving,saving']
   have high := (div_le_iff₀ (mul_pos cp dp)).mp loghi
@@ -78,6 +77,18 @@ theorem power_scale_count {θ : ℝ} (dist : distributionAt θ) {a : ℕ} (ha : 
     change 2*B≤log x*(c*δ) at high
     linarith only [high])
 
+theorem power_scale_count {θ : ℝ} (dist : distributionAt θ) {a : ℕ} (ha : 12≤a)
+    (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
+    ∃ κ > (0:ℝ), ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^sampleExponent a
+      κ*x ≤ log x^2*(twoFactorSeeds first x (cutoffAt a h)).card := by
+  apply count_at_power dist (by omega) (by unfold sampleExponent; omega) room
+    (T:=(threshold a:ℝ)) (G:=errorFactor a) (S:=squareFactor a)
+  · exact_mod_cast (show 0<threshold a by unfold threshold sampleExponent; omega)
+  · unfold errorFactor; positivity
+  · unfold squareFactor; positivity
+  · exact positive_count_mass ha
+
+#print axioms count_at_power
 #print axioms power_scale_count
 end
 end CunninghamChain.SemiprimeSuccessor

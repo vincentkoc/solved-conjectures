@@ -1,0 +1,37 @@
+import CunninghamShortLevelMargin
+import CunninghamShortLevelBandEstimates
+
+/-! A positive sieve margin remains after the finite upper and lower approximation errors. -/
+namespace CunninghamChain.ShortLevel
+open Filter Finset Real ThreeFactor
+open scoped Topology
+noncomputable section
+
+def signal (ε : ℝ) := 1311*(calibration*log (569/200)/(1538/400)-ε) -
+  ∑ i∈Ico (400:ℕ) 1370, ((1370-i:ℕ):ℝ)*bandBound i ε
+
+theorem positive_signal : ∃ ε : ℝ, 0<ε ∧ 0<signal ε := by
+  have cp : 0<calibration := by unfold calibration; positivity
+  have cost : (∑ i∈Ico (400:ℕ) 1370, ((1370-i:ℕ):ℝ)*bandBound i 0) =
+      (calibration*400)*∑ i∈Ico (400:ℕ) 1370, ((1370:ℝ)-i)/(1538-i)*log (((i:ℝ)+1)/i) := by
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro i mem
+    have hi := (mem_Ico.mp mem).2
+    simp only [bandBound,add_zero,Nat.cast_sub hi.le,Nat.cast_sub (show i≤1538 by omega),Nat.cast_ofNat]
+    ring
+  have margin := mul_lt_mul_of_pos_left weight_margin (show 0<calibration*400 by positivity)
+  have pos : 0<signal 0 := by
+    unfold signal
+    rw [cost,sub_zero]
+    linarith only [margin]
+  have cont : Continuous signal := by unfold signal bandBound; fun_prop
+  have good := (tendsto_order.mp (cont.continuousAt (x:=0))).1 0 pos
+  obtain ⟨r,rp,ball⟩ := Metric.eventually_nhds_iff.mp good
+  refine ⟨r/2,by linarith,ball ?_⟩
+  rw [Real.dist_eq,sub_zero,abs_of_nonneg (by linarith : 0≤r/2)]
+  linarith
+
+#print axioms positive_signal
+end
+end CunninghamChain.ShortLevel

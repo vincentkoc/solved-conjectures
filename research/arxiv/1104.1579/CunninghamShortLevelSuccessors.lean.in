@@ -1,0 +1,44 @@
+import CunninghamShortLevelSignal
+import CunninghamSemiprimeSuccessors
+
+/-! Prime-or-semiprime Cunningham successors from distribution above 171/311. -/
+namespace CunninghamChain.ShortLevel
+open Filter Finset Real SemiprimeSuccessor ThreeFactor
+open scoped Classical
+noncomputable section
+
+/-- At the power scale, the lower sieve and the band-specific upper sieves
+    cover every successor with at least three prime factors, including multiplicities. -/
+private theorem count_mass : ∃ δ>0, ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^2799
+    primeMass x*product 400 h*δ ≤ 1311*(twoFactorSeeds first x (cutoffAt 400 h)).card +
+      (1311+∑ i∈Ico (400:ℕ) 1370,((1370-i:ℕ):ℝ))*error h +
+      1311*((Ico (400:ℕ) 1370).card:ℝ)*4*((h^(2799-1):ℕ):ℝ) := by
+  obtain ⟨ε,ep,pos⟩ := positive_signal
+  refine ⟨signal ε,pos,?_⟩
+  have bands := (eventually_all_finset (Ico (400:ℕ) 1370)).mpr (fun i hi => upper_count hi ep)
+  filter_upwards [lower_count ep,bands,eventually_ge_atTop (4:ℕ)] with h lower upper hh
+  intro first x
+  exact count_after_charges first 400 1370 2799 h hh (primeMass x*product 400 h) (error h)
+    (calibration*log (569/200)/(1538/400)-ε) (fun i => bandBound i ε) (lower first)
+    (fun i hi => upper i hi first) (fun i hi => by
+      obtain ⟨lo,up⟩ := mem_Ico.mp hi
+      exact square_count_at first (by omega) (by omega) (by omega))
+
+/-- In both upstream iterations the first successor has at most two factors,
+    each at least the seventh root of the sample cutoff, and 5 divides the composite next term. -/
+theorem natural_count {θ : ℝ} (level : 171/311<θ) (dist : distributionAt θ) :
+    ∃ c>(0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool, c*X ≤ log X^2*(counted first X).card := by
+  apply natural_count_of_power_counts (a:=400) (L:=2799) (by decide) (by decide) (by decide)
+  have room : ((1539:ℕ):ℝ)<θ*(2799:ℕ) := by push_cast; linarith only [level]
+  refine count_at_power dist (by decide) (by decide) room (T:=1311)
+    (G:=1311+∑ i∈Ico (400:ℕ) 1370,((1370-i:ℕ):ℝ)) (S:=1311*((Ico (400:ℕ) 1370).card:ℝ)*4)
+    (by norm_num) (by positivity) (by positivity) count_mass
+
+theorem at_eleven_twentieths (dist : distributionAt (11/20)) :
+    ∃ c>(0:ℝ), ∀ᶠ X : ℕ in atTop, ∀ first : Bool, c*X ≤ log X^2*(counted first X).card :=
+  natural_count (by norm_num) dist
+
+#print axioms natural_count
+#print axioms at_eleven_twentieths
+end
+end CunninghamChain.ShortLevel

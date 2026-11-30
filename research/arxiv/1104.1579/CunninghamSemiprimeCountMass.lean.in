@@ -10,6 +10,43 @@ noncomputable section
 def errorFactor (a : ℕ) : ℝ := threshold a+∑ i∈Ico a (3*a),((3*a-i:ℕ):ℝ)
 def squareFactor (a : ℕ) : ℝ := (threshold a:ℝ)*(Ico a (3*a)).card*4
 
+theorem count_after_charges (first : Bool) (a b L h : ℕ) (hh : 4≤h) (M E v : ℝ)
+    (c : ℕ → ℝ)
+    (main : M*v-E ≤ siftedCount first (h^L) (cutoffAt a h) 1)
+    (bandUp : ∀ i∈Ico a b, bandCount first (h^L) a h i ≤ M*c i+E)
+    (squares : ∀ i∈Ico a b, squareCount first (h^L) h i ≤ 4*((h^(L-1):ℕ):ℝ)) :
+    let w := fun i => ((b-i:ℕ):ℝ)
+    let T : ℝ := (3*b-L:ℕ)
+    M*(T*v-∑ i∈Ico a b,w i*c i) ≤ T*(twoFactorSeeds first (h^L) (cutoffAt a h)).card +
+      (T+∑ i∈Ico a b,w i)*E + T*(Ico a b).card*4*((h^(L-1):ℕ):ℝ) := by
+  intro w T
+  let x := h^L
+  let I := Ico a b
+  let good : ℝ := (twoFactorSeeds first x (cutoffAt a h)).card
+  let B := fun i => bandCount first x a h i
+  let S := fun i => squareCount first x h i
+  let cost := ∑ i∈I,w i*c i
+  have sum : (∑ i∈I,w i*B i) ≤ M*cost+(∑ i∈I,w i)*E := by
+    calc
+      _ ≤ ∑ i∈I,w i*(M*c i+E) :=
+        sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left (bandUp i hi) (Nat.cast_nonneg _))
+      _ = _ := by
+        unfold cost
+        rw [mul_sum,sum_mul,←sum_add_distrib]
+        exact sum_congr rfl (fun _ _ => by ring)
+  have sq : (∑ i∈I,S i)≤(I.card:ℝ)*(4*((h^(L-1):ℕ):ℝ)) := by
+    have cmp := sum_le_sum (s:=I) (fun i hi => squares i hi)
+    simpa using cmp
+  have nt : 0≤T := Nat.cast_nonneg _
+  have cv := weighted_cover_at first b L (a:=a) hh
+  change T*siftedCount first x (cutoffAt a h) 1 ≤ T*good+(∑ i∈I,w i*B i)+T*(∑ i∈I,S i) at cv
+  have low := mul_le_mul_of_nonneg_left main nt
+  change T*(M*v-E) ≤ T*siftedCount first x (cutoffAt a h) 1 at low
+  have sq' := mul_le_mul_of_nonneg_left sq nt
+  change M*(T*v-cost) ≤ T*good+(T+∑ i∈I,w i)*E+
+    (T*I.card*4)*((h^(L-1):ℕ):ℝ)
+  linarith only [low,cv,sum,sq']
+
 theorem positive_count_mass {a : ℕ} (ha : 12≤a) : ∃ δ : ℝ, 0<δ ∧
     ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^sampleExponent a
       primeMass x*product a h*δ ≤
@@ -20,38 +57,12 @@ theorem positive_count_mass {a : ℕ} (ha : 12≤a) : ∃ δ : ℝ, 0<δ ∧
   have bands := (eventually_all_finset (Ico a (3*a))).mpr (fun i hi => band_count ha hi ep)
   filter_upwards [main_count ha ep,bands,eventually_ge_atTop (4:ℕ)] with h main bandUp hh
   intro first x
-  let I := Ico a (3*a)
-  let M := primeMass x*product a h
-  let T : ℝ := threshold a
-  let E := errorAt a h
-  let w := fun i => ((3*a-i:ℕ):ℝ)
-  let good : ℝ := (twoFactorSeeds first x (cutoffAt a h)).card
-  let B := fun i => bandCount first x a h i
-  let S := fun i => squareCount first x h i
-  let c := fun i => bandBound a i ε
-  let L := calibration*log 3/4-ε
-  let cost := ∑ i∈I,w i*c i
-  have sum : (∑ i∈I,w i*B i) ≤ M*cost+(∑ i∈I,w i)*E := by
-    calc
-      _ ≤ ∑ i∈I,w i*(M*c i+E) :=
-        sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left (bandUp i hi first) (Nat.cast_nonneg _))
-      _ = _ := by
-        unfold cost
-        rw [mul_sum,sum_mul,←sum_add_distrib]
-        exact sum_congr rfl (fun _ _ => by ring)
-  have sq : (∑ i∈I,S i)≤(I.card:ℝ)*(4*((h^(sampleExponent a-1):ℕ):ℝ)) := by
-    have cmp := sum_le_sum (s:=I) (fun i hi => square_count first ha (by omega : 2≤h) hi)
-    simpa using cmp
-  have nt : 0≤T := Nat.cast_nonneg _
-  have cv := weighted_cover first (a:=a) hh
-  change T*siftedCount first x (cutoffAt a h) 1 ≤ T*good+(∑ i∈I,w i*B i)+T*(∑ i∈I,S i) at cv
-  have low := mul_le_mul_of_nonneg_left (main first) nt
-  change T*(M*L-E) ≤ T*siftedCount first x (cutoffAt a h) 1 at low
-  have sq' := mul_le_mul_of_nonneg_left sq nt
-  change M*(T*L-cost) ≤ T*good+(T+∑ i∈I,w i)*E+
-    (T*I.card*4)*((h^(sampleExponent a-1):ℕ):ℝ)
-  linarith only [low,cv,sum,sq']
+  simpa only [signal,threshold,errorFactor,squareFactor,show 3*(3*a)=9*a by ring] using
+    (count_after_charges first a (3*a) (sampleExponent a) h hh
+      (primeMass x*product a h) (errorAt a h) (calibration*log 3/4-ε) (fun i => bandBound a i ε)
+      (main first) (fun i hi => bandUp i hi first) (fun i hi => square_count first ha (by omega) hi))
 
+#print axioms count_after_charges
 #print axioms positive_count_mass
 end
 end CunninghamChain.SemiprimeSuccessor

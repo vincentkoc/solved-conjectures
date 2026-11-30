@@ -1,0 +1,91 @@
+import CunninghamSemiprimeRosserRange
+
+/-! Changing the cutoff for a marked prime preserves the normalized upper-sieve constant. -/
+namespace CunninghamChain.ShortLevel
+open Filter Finset Real Chen Chen.LinearSieve LinearPrefix SemiprimeSuccessor
+open scoped Topology Classical
+noncomputable section
+
+private theorem product_power (r h : ℕ) (hr : 2 ≤ r) :
+    product r h = primeSieveProduct 5 (h^r) := by
+  rw [product,prime_sift_product_eq]
+  have primes : (cutoffAt r h).primesLE = (h^r).primesLE := by
+    ext p
+    rw [Nat.mem_primesLE,Nat.mem_primesLE]
+    unfold cutoffAt
+    have np : ¬(h^r).Prime := Nat.Prime.not_prime_pow hr
+    constructor
+    · rintro ⟨hp,pr⟩
+      exact ⟨by omega,pr⟩
+    · rintro ⟨hp,pr⟩
+      have ne : p≠h^r := fun eq => np (eq ▸ pr)
+      exact ⟨by omega,pr⟩
+  simp only [primeSieveProduct,oddPrimesLE,primes]
+
+private theorem power_mass_limit {r : ℕ} (hr : 2 ≤ r) :
+    Tendsto (fun h : ℕ => product r h * (r:ℝ) * log h) atTop
+      (𝓝 (2*exp (-eulerMascheroniConstant)*chenConst 5)) := by
+  have lim := (primeSieveProduct_fixed_log_normalized_tendsto 5 (by decide)
+    (fun h : ℕ => h^r) (power_tendsto (by omega))).mul_const (chenConst 5)
+  have cn : chenConst 5 ≠ 0 := (twinConst_pos.trans_le (twinConst_le_chenConst 5)).ne'
+  convert lim using 1
+  funext h
+  rw [product_power r h hr,Nat.cast_pow,log_pow]
+  field_simp
+
+theorem product_ratio {a r : ℕ} (ha : 2 ≤ a) (hr : 2 ≤ r) :
+    Tendsto (fun h : ℕ => product r h / product a h) atTop (𝓝 ((a:ℝ)/r)) := by
+  let c := 2*exp (-eulerMascheroniConstant)*chenConst 5
+  have cp : 0<c := by
+    have := twinConst_pos.trans_le (twinConst_le_chenConst 5)
+    dsimp [c]; positivity
+  have limit := ((power_mass_limit hr).div (power_mass_limit ha) cp.ne').mul_const ((a:ℝ)/r)
+  rw [show (2*exp (-eulerMascheroniConstant)*chenConst 5) /
+    (2*exp (-eulerMascheroniConstant)*chenConst 5) = 1 from div_self cp.ne',one_mul] at limit
+  apply limit.congr'
+  filter_upwards [eventually_ge_atTop (2:ℕ)] with h hh
+  have lp := (log_pos (show (1:ℝ)<h by exact_mod_cast (show 1<h by omega))).ne'
+  have az : (a:ℝ)≠0 := by exact_mod_cast (show a≠0 by omega)
+  have rz : (r:ℝ)≠0 := by exact_mod_cast (show r≠0 by omega)
+  have pp := (product_pos a h).ne'
+  change (product r h*(r:ℝ)*log h)/(product a h*(a:ℝ)*log h)*((a:ℝ)/r) = _
+  field_simp
+
+theorem flexible_upper {a r j : ℕ} (ha : 2 ≤ a) (hr : 2 ≤ r)
+    (lo : r < j) (hi : j ≤ 3*r) {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ h : ℕ in atTop, weight r j true h ≤ product a h*
+      (ThreeFactor.calibration*((a:ℝ)/j)+ε) := by
+  let s : ℝ := (j:ℝ)/r
+  have rp : (0:ℝ)<r := by exact_mod_cast (show 0<r by omega)
+  have jp : (0:ℝ)<j := by exact_mod_cast (show 0<j by omega)
+  have ap : (0:ℝ)<a := by exact_mod_cast (show 0<a by omega)
+  have low : 1<s := (one_lt_div rp).mpr (by exact_mod_cast lo)
+  have high : s≤3 := (div_le_iff₀ rp).mpr (by exact_mod_cast hi)
+  let δ := ε/(2*((a:ℝ)/r))
+  have dp : 0<δ := by dsimp [δ];positivity
+  let u := ThreeFactor.calibration/s+δ
+  have up : 0<u := by dsimp [u,s,ThreeFactor.calibration]; positivity
+  have limit := (product_ratio ha hr).mul_const u
+  have gap : ((a:ℝ)/r)*u < ThreeFactor.calibration*((a:ℝ)/j)+ε := by
+    dsimp [u,s,δ]
+    field_simp [ap.ne',rp.ne',jp.ne']
+    nlinarith [mul_pos (mul_pos ep rp) jp]
+  have small := (tendsto_order.mp limit).2 _ gap
+  have ub := eventually_rosser_upper_polynomial_calibrated s s δ low le_rfl high dp
+  have top := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp (power_tendsto (show 0<j by omega))
+  filter_upwards [small,top.eventually ub,eventually_ge_atTop (2:ℕ),
+    (cutoff_tends (a:=r) (by omega)).eventually_ge_atTop 2] with h ratio bound hh hy
+  have eq := parameter hh (a:=r) (by omega) j
+  have got := bound (cutoffAt r h) hy eq.ge eq.le (smallPrimes (cutoffAt r h))
+    (fun _ mem => (Nat.mem_primesLE.mp (mem_filter.mp mem).1).2) (fun _ mem => (mem_filter.mp mem).2.1)
+  have w : weight r j true h ≤ product r h * u := by
+    simpa only [weight,product,primeSiftProduct,ThreeFactor.calibration,u,s,Function.comp_apply,eq] using got
+  apply w.trans
+  have ratio' : product r h*u / product a h ≤ ThreeFactor.calibration*((a:ℝ)/j)+ε := by
+    simpa only [div_mul_eq_mul_div] using ratio.le
+  exact (by simpa only [mul_comm (product a h)] using (div_le_iff₀ (product_pos a h)).mp ratio')
+
+#print axioms product_ratio
+#print axioms flexible_upper
+end
+end CunninghamChain.ShortLevel
