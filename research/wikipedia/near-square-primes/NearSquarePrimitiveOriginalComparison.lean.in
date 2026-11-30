@@ -1,0 +1,61 @@
+import NearSquarePrimitiveSquarefree
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Unconditional original-input counts and the remaining cofactor-one requirement. -/
+namespace PrimesAndPerfectSquares.PrimitiveFactors
+open Finset Filter SquarefreeDensity
+open scoped Topology
+
+theorem verified_split : SplitPNT := by
+  have h := WeakPNT_AP (q:=4) (a:=1) (by decide) (by decide) (by decide)
+  simpa only [SplitPNT,cumsum,splitTerm,show Nat.totient 4 = 2 by decide,Nat.cast_ofNat] using h
+
+theorem distinct_primitive_factors {K : ℕ → ℕ} (small : SmallCutoff K)
+    (lower : ∀ᶠ N in atTop, N ≤ K N) {c : ℝ} (hc : 0 ≤ c) (hc' : c<1/2) :
+    ∀ᶠ N : ℕ in atTop, ∀ A : ℕ, 2*(A+N) ≤ K N →
+      ∃ S : Finset ℕ, S ⊆ range N ∧ c*N < (S.card:ℝ) ∧
+        ∃ q : ℕ → ℕ, Set.InjOn q S ∧ ∀ i ∈ S, K N < q i ∧ IsPrimitiveAt (A+i) (q i) ∧
+          ((A+i)^2+1).factorization (q i) = 1 :=
+  primitive_window verified_split small lower hc hc'
+
+theorem distinct_squarefree_composites (D : ℕ) {c : ℝ} (hc : c<eulerDensity-1/2) :
+    ∀ᶠ N : ℕ in atTop, ∀ A : ℕ, A ≤ D*N →
+      ∃ S : Finset ℕ, S ⊆ range N ∧ c*N < (S.card:ℝ) ∧
+        ∃ q : ℕ → ℕ, Set.InjOn q S ∧ ∀ i ∈ S, cleanValue (A+i) ∧ sqrtLogCut N < q i ∧
+          IsPrimitiveAt (A+i) (q i) ∧ ((A+i)^2+1).factorization (q i) = 1 := by
+  have lo := (sqrt_log_dominates 1).mono fun N h => by simpa using h
+  have u := squarefree_primitive_window verified_split sqrt_log_small lo D hc
+  filter_upwards [u,sqrt_log_dominates (2*(D+1))] with N h le
+  intro A b
+  apply h A b
+  have e : 2*(D+1)*N=2*(D*N+N) := by ring
+  rw [e] at le
+  omega
+
+theorem seven_eighteenths : (7/18:ℝ)<eulerDensity-1/2 := by linarith [ordinary_lower]
+
+theorem original_cofactor_one : (type_of% @PrimesAndPerfectSquares.infinite_prime_sq_add_one) ↔
+    {n : ℕ | ∃ p : ℕ, IsPrimitiveAt n p ∧ (n^2+1)/p=1}.Infinite := by
+  rw [source_type,Set.infinite_iff_exists_gt,Set.infinite_iff_exists_gt]
+  constructor
+  · intro h M
+    obtain ⟨n,hn,gt⟩ := h (max M 1)
+    have n₂ : 2≤n := by omega
+    have pr : (n^2+1).Prime := Nat.prime_iff.mpr hn
+    refine ⟨n,⟨n^2+1,(primitive_iff n₂).mpr ⟨pr,dvd_rfl,?_⟩,Nat.div_self (by positivity)⟩,by omega⟩
+    nlinarith [Nat.mul_self_le_mul_self (show 1≤n-1 by omega),Nat.sub_add_cancel (show 1≤n by omega),
+      Nat.mul_le_mul_right (n-1) (show 2≤n by omega)]
+  · intro h M
+    obtain ⟨n,⟨p,hp,one⟩,lt⟩ := h M
+    have e := Nat.div_mul_cancel hp.2.1
+    rw [one,one_mul] at e
+    exact ⟨n,Nat.prime_iff.mp (e ▸ hp.1),lt⟩
+
+#print axioms WeakPNT_AP
+#print axioms PrimesAndPerfectSquares.PrimitiveFactors.verified_split
+#print axioms PrimesAndPerfectSquares.PrimitiveFactors.distinct_primitive_factors
+#print axioms PrimesAndPerfectSquares.PrimitiveFactors.distinct_squarefree_composites
+#print axioms PrimesAndPerfectSquares.PrimitiveFactors.seven_eighteenths
+#print axioms PrimesAndPerfectSquares.PrimitiveFactors.original_cofactor_one
+
+end PrimesAndPerfectSquares.PrimitiveFactors
