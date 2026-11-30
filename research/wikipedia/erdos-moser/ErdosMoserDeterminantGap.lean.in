@@ -1,0 +1,65 @@
+import ErdosMoserSharedSlope
+
+/-! # The determinant of two solution slopes -/
+
+namespace ErdosMoser.DyadicCounts
+
+theorem determinant_gap {m n k l d : ℕ} {B : ℝ} (hm : 10^9 < m) (mn : m ≤ n)
+    (sm : powerSum k m = m^k) (sn : powerSum l n = n^l)
+    (bm : shift k m < B) (bn : shift l n < B) (hk : d ∣ k) (hl : d ∣ l)
+    (ne : slope k m ≠ slope l n) : (d:ℝ)*m < 2*B*n := by
+  have hn := hm.trans_le mn
+  have mr : (10^9:ℝ) < m := by exact_mod_cast hm
+  have nr : (m:ℝ) ≤ n := by exact_mod_cast mn
+  have mp : (0:ℝ) < m := by linarith
+  have np : (0:ℝ) < n := mp.trans_le nr
+  have dm : 0 < 2*(m:ℝ)-3 := by linarith
+  have dn : 0 < 2*(n:ℝ)-3 := by linarith
+  have bp := (shift_window hm sm).1
+  have cp := (shift_window hn sn).1
+  have pos := bp.trans bm
+  let Z : ℤ := (l:ℤ)*(2*(m:ℤ)-3)-(k:ℤ)*(2*(n:ℤ)-3)
+  have castZ : (Z:ℝ) = (l:ℝ)*(2*(m:ℝ)-3)-(k:ℝ)*(2*(n:ℝ)-3) := by
+    dsimp [Z];push_cast;ring
+  have nz : Z ≠ 0 := by
+    intro hz
+    have eq := castZ
+    rw [hz,Int.cast_zero] at eq
+    apply ne
+    unfold slope
+    apply (div_eq_div_iff dm.ne' dn.ne').mpr
+    linarith only [eq]
+  have divis : (d:ℤ) ∣ Z := dvd_sub
+    (dvd_mul_of_dvd_left (by exact_mod_cast hl : (d:ℤ) ∣ l) _)
+    (dvd_mul_of_dvd_left (by exact_mod_cast hk : (d:ℤ) ∣ k) _)
+  have lb : (d:ℝ) ≤ |(Z:ℝ)| := by
+    have z := Nat.le_of_dvd (Int.natAbs_pos.mpr nz) (Int.natCast_dvd.mp divis)
+    have zz : (d:ℤ) ≤ |Z| := by rw [← Int.natCast_natAbs]; exact_mod_cast z
+    exact_mod_cast zz
+  have identity : (Z:ℝ) = shift k m*(2*(n:ℝ)-3)/m-shift l n*(2*(m:ℝ)-3)/n := by
+    rw [castZ]
+    unfold shift
+    field_simp
+    ring
+  have ua : shift k m*(2*(n:ℝ)-3)/m < 2*B*n/m := by
+    apply div_lt_div_of_pos_right _ mp
+    have h := mul_lt_mul_of_pos_right bm dn
+    nlinarith only [h,pos]
+  have ub : shift l n*(2*(m:ℝ)-3)/n < 2*B*n/m := by
+    calc
+      _ < 2*B*m/n := by
+        apply div_lt_div_of_pos_right _ np
+        have h := mul_lt_mul_of_pos_right bn dm
+        nlinarith only [h,pos]
+      _ ≤ 2*B*n/n := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left nr (by positivity)) np.le
+      _ ≤ 2*B*n/m := div_le_div_of_nonneg_left (by positivity) mp nr
+  have lowA : 0 ≤ shift k m*(2*(n:ℝ)-3)/m := by positivity
+  have lowB : 0 ≤ shift l n*(2*(m:ℝ)-3)/n := by positivity
+  have upper : |(Z:ℝ)| < 2*B*n/m := by
+    rw [identity,abs_lt]
+    constructor <;> linarith only [ua,ub,lowA,lowB]
+  exact (lt_div_iff₀ mp).mp (lb.trans_lt upper)
+
+end ErdosMoser.DyadicCounts
+
+#print axioms ErdosMoser.DyadicCounts.determinant_gap
