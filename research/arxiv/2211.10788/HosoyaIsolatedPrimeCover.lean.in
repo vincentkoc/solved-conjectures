@@ -1,0 +1,51 @@
+import HosoyaIsolatedHeightBound
+import HosoyaIsolatedIndexRanges
+import HosoyaFilteredPrimeRecurrence
+
+/-! The exceptional support is covered by a short product and a two-sided progression window. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Finset Filter Real HosoyaGlobalRank AlmostPrimeSupport SimultaneousPrimitiveRoots
+open scoped Classical Topology
+noncomputable section
+
+def isolatedPrimes (X : ℕ) := X.primesLE.filter (fun p => occurs (fun _ => True) p ∧ ¬Recurring p 1)
+
+theorem low_le_short {x : ℝ} (logx : 1≤log x) : grhCutoff x ≤ smallOrderCutoff x := by
+  apply Nat.floor_mono
+  have l : 0<log x := by linarith
+  apply (div_le_div_iff₀ (pow_pos l 4) (pow_pos l 2)).mpr
+  have ord : log x^2≤log x^4 := pow_le_pow_right₀ logx (by decide)
+  have w := mul_le_mul_of_nonneg_left ord (sqrt_nonneg x)
+  nlinarith only [w,mul_nonneg (sqrt_nonneg x) (pow_nonneg l.le 4)]
+
+theorem isolated_cover {X : ℕ} (hx : 1<X) (lx : 1≤log (X:ℝ)) :
+    isolatedPrimes X ⊆ range 12 ∪ (shortFactors (smallOrderCutoff X) ∪ middleRank X) := by
+  intro p hp
+  obtain ⟨px,⟨q,qp,_,hit⟩,iso⟩ := mem_filter.mp hp
+  have cap := Nat.mem_primesLE.mp px
+  let : Fact p.Prime := ⟨cap.2⟩
+  by_cases tiny : p≤11
+  · exact mem_union_left _ (mem_range.mpr (by omega))
+  apply mem_union_right
+  obtain ⟨_,signs,order⟩ := isolated_order_budget (by omega) qp hit iso
+  by_cases low : q≤grhCutoff X
+  · exact mem_union_left _ (mem_shortFactors cap.2 qp.pos (low.trans (low_le_short lx)) (Or.inl hit))
+  by_cases mid : q≤orderCutoff X
+  · exact mem_union_right _ (medium_hit px qp (by omega) mid signs)
+  · have hi := order.trans (large_index_order hx cap.1 (by omega))
+    have pos := traceOrder_pos (27/11:ZMod p)
+    exact mem_union_left _ (mem_shortFactors cap.2 pos hi (Or.inr (divides_targetNorm (by omega) (dvd_refl _))))
+
+theorem short_size {x : ℝ} (hx : 1<x) :
+    ((shortFactors (smallOrderCutoff x)).card:ℝ) ≤ x/log x*(56/log x^3) := by
+  have lp := log_pos hx
+  have cap : (smallOrderCutoff x:ℝ)≤2*sqrt x/log x^2 := Nat.floor_le (by positivity)
+  calc
+    _ ≤ 14*(smallOrderCutoff x:ℝ)^2 := by exact_mod_cast shortFactors_card (smallOrderCutoff x)
+    _ ≤ 14*(2*sqrt x/log x^2)^2 := by gcongr
+    _ = _ := by rw [div_pow,mul_pow,sq_sqrt (by linarith)];field_simp;ring
+
+#print axioms isolated_cover
+#print axioms short_size
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity

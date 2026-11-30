@@ -1,0 +1,49 @@
+import HosoyaPrimeIndexOrderCriterion
+import HosoyaGlobalRankRanges
+
+/-! An isolated prime index divides the torus size and controls the order of the target trace. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Finset Real AlmostPrimeSupport DicksonDivisors HosoyaGlobalRank SimultaneousPrimitiveRoots
+open scoped Classical
+noncomputable section
+
+theorem isolated_order_budget {p q : ℕ} [Fact p.Prime] (big : 11<p) (pr : q.Prime)
+    (hit : p∣lucasFibonacciSum q) (iso : ¬Recurring p 1) :
+    q*targetOrder p=fibonacciStepRank p 1 ∧ (q∣p-1 ∨ q∣p+1) ∧ targetOrder p≤(p+1)/q := by
+  have dv := (upper_occurs_iff_order_dvd (p:=p) (by omega) (by omega)).mp ⟨q,hit⟩
+  have eq := isolated_index_eq_quotient (by omega) (by omega) hit pr.isAlmostPrime_one iso
+  have prod : q*targetOrder p=fibonacciStepRank p 1 := eq ▸ Nat.div_mul_cancel dv
+  have tor := (coindex_torus_data (p:=p) (by omega) (by omega) (by omega)).1
+  let z := fibonacciStepRank p 1
+  change z∣(if z∣p-1 then p-1 else p+1) at tor
+  have signs : z∣p-1 ∨ z∣p+1 := by split_ifs at tor with h <;> tauto
+  have qz : q∣z := ⟨targetOrder p,prod.symm⟩
+  have cap : z≤p+1 := signs.elim (fun h => (Nat.le_of_dvd (by omega) h).trans (by omega)) (Nat.le_of_dvd (by omega))
+  exact ⟨prod,signs.imp (qz.trans ·) (qz.trans ·),(Nat.le_div_iff_mul_le pr.pos).mpr
+    (by rw [mul_comm,prod];exact cap)⟩
+
+theorem medium_hit {p q X : ℕ} (hp : p∈X.primesLE) (hq : q.Prime)
+    (low : grhCutoff X<q) (high : q≤orderCutoff X) (signs : q∣p-1 ∨ q∣p+1) :
+    p∈middleRank X := by
+  have px := Nat.mem_primesLE.mp hp
+  have n : p<⌊2*(X:ℝ)⌋₊+1 := Nat.lt_succ_of_le (Nat.le_floor (by exact_mod_cast (show p≤2*X by omega)))
+  have bank : q∈windowModuli X := mem_filter.mpr ⟨mem_Ioc.mpr ⟨low,high⟩,hq⟩
+  rcases signs with neg|pos
+  · exact mem_union_left _ (mem_biUnion.mpr ⟨q,bank,mem_filter.mpr ⟨mem_range.mpr n,px.2,neg⟩⟩)
+  · have shift : q-1+1=q := Nat.sub_add_cancel hq.one_le
+    have cls : p ≡ q-1 [MOD q] := Nat.ModEq.add_right_cancel' 1 (show p+1 ≡ q-1+1 [MOD q] by
+      simpa only [shift] using pos.modEq_zero_nat.trans (dvd_refl q).modEq_zero_nat.symm)
+    exact mem_union_right _ (mem_biUnion.mpr ⟨q,bank,mem_filter.mpr ⟨mem_filter.mpr ⟨mem_range.mpr n,cls⟩,px.2⟩⟩)
+
+theorem large_index_order {q p X : ℕ} (hx : 1<X) (px : p≤X) (large : orderCutoff X<q) :
+    (p+1)/q ≤ smallOrderCutoff X := by
+  have cap : p+2≤2*X := by omega
+  have est := quotient_le_smallOrderCutoff (p:=p+2) (q:=q) (x:=(X:ℝ))
+    (by exact_mod_cast hx) (by exact_mod_cast cap) (by omega)
+  simpa using est
+
+#print axioms isolated_order_budget
+#print axioms medium_hit
+#print axioms large_index_order
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity

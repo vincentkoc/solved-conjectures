@@ -1,0 +1,52 @@
+import HosoyaPrimeInputCutoff
+
+/-! Chebyshev's ordinary bound admits square-root-smooth moduli in the uniform filter theorem. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Filter Real
+open scoped Topology
+noncomputable section
+
+theorem cost_of_log_bound {Y : ℕ → ℕ} (grow : Tendsto Y atTop atTop)
+    (lim : Tendsto (fun X => (Y X:ℝ)^2/((X:ℝ)*log (Y X))) atTop (𝓝 0)) :
+    Tendsto (inputCost Y) atTop (𝓝 0) := by
+  have high := tendsto_natCast_atTop_atTop (R:=ℝ) |>.comp grow
+  have upper := high.eventually (Chebyshev.eventually_primeCounting_le (by norm_num : (0:ℝ)<1))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (show Tendsto (fun X => (2*(log 4+1))*((Y X:ℝ)^2/((X:ℝ)*log (Y X)))) atTop (𝓝 0) by
+      simpa using lim.const_mul (2*(log 4+1)))
+  · exact Eventually.of_forall fun X => by unfold inputCost;positivity
+  · filter_upwards [upper,grow.eventually_ge_atTop 3,eventually_ge_atTop 1] with X bound y x
+    have yr : (3:ℝ)≤Y X := by exact_mod_cast y
+    have ly := log_pos (by linarith : 1<(Y X:ℝ))
+    have xp : (0:ℝ)<X := by exact_mod_cast x
+    have b : ((Y X).primeCounting:ℝ) ≤ (log 4+1)*(Y X)/log (Y X) := by simpa using bound
+    unfold inputCost
+    calc
+      _ ≤ (2*(Y X:ℝ))*((log 4+1)*(Y X)/log (Y X))/X := by
+        gcongr
+        linarith
+      _ = _ := by ring
+
+theorem sqrt_cost : Tendsto (inputCost Nat.sqrt) atTop (𝓝 0) := by
+  have gr : Tendsto Nat.sqrt atTop atTop := tendsto_atTop.2 (fun m =>
+    (eventually_ge_atTop (m*m)).mono (fun _ h => Nat.le_sqrt.mpr h))
+  apply cost_of_log_bound gr
+  have logs := tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp gr)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (tendsto_inv_atTop_zero.comp logs)
+  · exact Eventually.of_forall fun X => by
+      by_cases h : X.sqrt=0
+      · simp [h]
+      have l := log_nonneg (by exact_mod_cast (show 1≤X.sqrt by omega) : (1:ℝ)≤X.sqrt)
+      positivity
+  · filter_upwards [gr.eventually_ge_atTop 2,eventually_ge_atTop 1] with X a b
+    have lp := log_pos (by exact_mod_cast (show 1<X.sqrt by omega) : (1:ℝ)<X.sqrt)
+    have xp : (0:ℝ)<X := by exact_mod_cast b
+    have cap : (X.sqrt:ℝ)^2≤X := by exact_mod_cast (show X.sqrt^2≤X by simpa [pow_two] using Nat.sqrt_le X)
+    change _ ≤ (log (X.sqrt:ℝ))⁻¹
+    apply (div_le_iff₀ (mul_pos xp lp)).mpr
+    simpa [mul_left_comm,mul_comm,mul_assoc,lp.ne'] using cap
+
+#print axioms cost_of_log_bound
+#print axioms sqrt_cost
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity
