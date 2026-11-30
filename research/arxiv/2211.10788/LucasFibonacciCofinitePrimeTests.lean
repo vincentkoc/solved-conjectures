@@ -23,7 +23,7 @@ private theorem eleven_nonzero {y : ℕ} (ha : IsSquare (5*(y:ℤ)^2+44)) : (y:Z
   apply ns v
   linear_combination -e + (k:ZMod 121)^2*zero
 
-private theorem discriminant_data (y : ℕ) (hfive : y≠5) (ha : IsSquare (5*(y:ℤ)^2+44)) :
+theorem even_discriminant_data (y : ℕ) (hfive : y≠5) (ha : IsSquare (5*(y:ℤ)^2+44)) :
     ¬IsSquare (5*(y:ℤ)^2-44).natAbs ∧ (5*(y:ℤ)^2-44).natAbs.Coprime 55 := by
   let b := 5*(y:ℤ)^2-44
   refine ⟨?_,?_⟩
@@ -54,7 +54,7 @@ private theorem even_lower_missing_mass (j : ℕ) (hfive : lowerNeighborAtAddTwo
     ∀ᶠ x : ℝ in 𝓝[>] 1, c<(x-1)*mass (missingPrimeModuli (lowerNeighborAtAddTwo (2*j))) x := by
   let y := lowerNeighborAtAddTwo (2*j)
   let b := 5*(y:ℤ)^2-44
-  obtain ⟨h₁,h₂⟩ := discriminant_data y hfive (even_lower_positive_square j)
+  obtain ⟨h₁,h₂⟩ := even_discriminant_data y hfive (even_lower_positive_square j)
   obtain ⟨P,hlim,hP⟩ := four_sign_prime_mass b h₁ h₂
   filter_upwards [hlim.eventually_const_lt hc,self_mem_nhdsWithin] with x hx h1
   apply hx.trans_le
@@ -116,6 +116,7 @@ theorem cofinite_prime_tests (y : ℕ) (T : Set ℕ) (hT : T.Finite) :
   · intro hy p hp _
     exact (prime_moduli_iff_upper_or_odd_lower y).mpr hy p hp
 
+#print axioms even_discriminant_data
 #print axioms missing_prime_mass_uniform
 #print axioms infinite_missing_prime_moduli
 #print axioms cofinite_prime_tests
