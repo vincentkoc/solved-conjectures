@@ -242,7 +242,9 @@ noncomputable def coindex (p : ℕ) [Fact p.Prime] : ℕ :=
   let z := fibonacciStepRank p 1
   (if z ∣ p-1 then p-1 else p+1) / z
 
-private lemma coindex_test {p : ℕ} [Fact p.Prime] (h5 : p≠5) (h7 : p≠7) (h11 : p≠11) :
+/-- The Fibonacci rank divides its torus order, and the full coindex supplies a source root. -/
+theorem coindex_torus_data {p : ℕ} [Fact p.Prime] (h5 : p≠5) (h7 : p≠7) (h11 : p≠11) :
+    (let z := fibonacciStepRank p 1; z ∣ (if z∣p-1 then p-1 else p+1)) ∧
     (∃ x : ZMod p, D (coindex p) x=-3) ∧
       ((∃ y : ZMod p, 11*D (coindex p) y=27) → D (fibonacciStepRank p 1) (27/11:ZMod p)=2) := by
   let K := AlgebraicClosure (ZMod p)
@@ -323,6 +325,10 @@ private lemma coindex_test {p : ℕ} [Fact p.Prime] (h5 : p≠5) (h7 : p≠7) (h
   have degree : coindex p=c := by
     change (if z∣p-1 then p-1 else p+1)/z=c
     rw [size,zval,Nat.div_div_self cdM Mpos.ne']
+  refine ⟨?_,?_⟩
+  · change z ∣ (if z∣p-1 then p-1 else p+1)
+    rw [size]
+    exact (ur _).mp ((in_torus hp.pos b hu).mpr hb)
   rw [degree]
   have fg' : (g^(k/c))^p=orient b (g^(k/c)) := by
     rw [←pow_mul,Nat.mul_comm,pow_mul,fg,orient_pow]
@@ -376,7 +382,7 @@ theorem coindex_divisor_iff {p : ℕ} [Fact p.Prime] (h5 : p≠5) (h11 : p≠11)
     simp only [D,dickson_one,eval_X]
     have h : (7:ZMod 7)=0 := by exact_mod_cast ZMod.natCast_self 7
     linear_combination 4*h
-  obtain ⟨⟨x,hx⟩,back⟩ := coindex_test h5 h7 h11
+  obtain ⟨⟨x,hx⟩,back⟩ := (coindex_torus_data h5 h7 h11).2
   exact ⟨fun ⟨n,hd⟩ => ⟨_, upper_preimage hd _ x hx⟩,
     fun hy => (upper_prime_divisor_iff h5 h11).mpr (back hy)⟩
 
@@ -396,7 +402,7 @@ theorem preimage_tests_iff (p : ℕ) [Fact p.Prime] :
       rw [bad,zero_mul] at hy
       exact False.elim ((show ¬11∣27 by decide) ((ZMod.natCast_eq_zero_iff 27 11).mp (by exact_mod_cast hy.symm)))
     apply (coindex_divisor_iff h5 h11).mpr
-    exact tests _ (coindex_test h5 h7 h11).1
+    exact tests _ (coindex_torus_data h5 h7 h11).2.1
   · rintro ⟨n,hn⟩ k ⟨x,eq⟩
     exact ⟨_,upper_preimage hn k x eq⟩
 

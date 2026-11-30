@@ -7,9 +7,11 @@ open Filter Real
 open scoped Topology
 noncomputable section
 
-theorem source_tail_small {C : ℝ} (hc : 0≤C) (bound : sourceBound C) {ε : ℝ} (hp : 0<ε) :
-    ∃ Y : ℕ, 11≤Y ∧ ∀ᶠ X : ℕ in atTop, ((largeSource Y X).card:ℝ)/X.primeCounting < ε := by
-  obtain ⟨E,lim,est⟩ := whole_bound hc bound
+theorem tail_share_small (family : ℕ → ℕ → Finset ℕ) (C : ℝ)
+    (estimate : ∃ E : ℕ → ℝ, Tendsto E atTop (𝓝 0) ∧ ∀ Y : ℕ, 11≤Y → ∀ᶠ X : ℕ in atTop,
+      ((family Y X).card:ℝ) ≤ (X/log X)*(C/Y+E X)) {ε : ℝ} (hp : 0<ε) :
+    ∃ Y : ℕ, 11≤Y ∧ ∀ᶠ X : ℕ in atTop, ((family Y X).card:ℝ)/X.primeCounting < ε := by
+  obtain ⟨E,lim,est⟩ := estimate
   let c := log 2/2
   have cp : 0<c := by dsimp [c];positivity
   have small : (0:ℝ)<ε*c/2 := by positivity
@@ -27,6 +29,10 @@ theorem source_tail_small {C : ℝ} (hc : 0≤C) (bound : sourceBound C) {ε : �
     _ < ((X:ℝ)/log X)*(ε*c) := mul_lt_mul_of_pos_left (by linarith only [yc,ec]) (by positivity)
     _ = ε*((c*X)/log X) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ((div_le_iff₀ lp).mpr base) hp.le
+
+theorem source_tail_small {C : ℝ} (hc : 0≤C) (bound : sourceBound C) {ε : ℝ} (hp : 0<ε) :
+    ∃ Y : ℕ, 11≤Y ∧ ∀ᶠ X : ℕ in atTop, ((largeSource Y X).card:ℝ)/X.primeCounting < ε :=
+  tail_share_small largeSource C (whole_bound hc bound) hp
 
 #print axioms source_tail_small
 end
