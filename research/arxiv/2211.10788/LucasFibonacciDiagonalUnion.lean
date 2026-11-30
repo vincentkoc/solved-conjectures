@@ -270,4 +270,33 @@ theorem pooled_prime_values_iff :
 #print axioms either_diagonal_iff_pell
 #print axioms both_diagonals_iff_five
 
+
+/-- The two increasing integral companion orbits on the two norm-eleven curves. -/
+theorem increasing_norm_pair_iff {a b : ℕ} (hab : a<b) :
+    (b^2=a*b+a^2+11 ∨ b^2+11=a*b+a^2) ↔
+      (∃ n, lucasFibonacciSum n=a ∧ lucasFibonacciSum (n+1)=b) ∨
+      (∃ n, lowerNeighborAtAddTwo n=a ∧ lowerNeighborAtAddTwo (n+1)=b) := by
+  constructor
+  · intro hn
+    obtain ⟨s,hs,n,ha,hb⟩ := classify_norm_pair (by omega : a≤2*b) hn
+    rcases hs with rfl|rfl
+    · exact Or.inl ⟨_,ha,hb⟩
+    · cases n with
+      | zero =>
+        change 3=a at ha
+        change 2=b at hb
+        omega
+      | succ n => exact Or.inr ⟨n,ha,hb⟩
+  · have all (s : ℕ → ℕ) (hs : diagonal s) (base : normPair (s 0) (s 1)) (n : ℕ) :
+        normPair (s n) (s (n+1)) := by
+      induction n with
+      | zero => exact base
+      | succ n ih => simpa only [Nat.succ_eq_add_one,step hs n,add_comm (s (n+1))] using
+          (norm_step_both (s n) (s (n+1))).mp ih
+    rintro (⟨n,rfl,rfl⟩|⟨n,rfl,rfl⟩)
+    · exact all _ (Or.inl rfl) (by unfold normPair; decide) n
+    · exact all _ (Or.inr rfl) (by unfold normPair; decide) (n+1)
+
+#print axioms increasing_norm_pair_iff
+
 end Arxiv.«2211.10788»

@@ -1,0 +1,55 @@
+import HosoyaDetectorPrimeSupply
+import HosoyaCompanionPassingPrimes
+import HosoyaRoundedCompanion
+
+/-! Simultaneous recognition of upper values from a fixed fraction of a logarithmic prime band. -/
+namespace Arxiv.«2211.10788».CompanionPrimeTests
+open Finset Real Filter HosoyaDetectorSieve
+open scoped Topology Classical
+
+theorem probe_supply : Tendsto (fun Q : ℕ => ((probes Q).card:ℝ)*log Q/Q) atTop (𝓝 (1/80:ℝ)) := by
+  have bands (Q : ℕ) : classBand 220 111 Q=probes Q := by ext p; simp [classBand,probes]
+  simpa only [bands,show Nat.totient 220=80 by decide,Nat.cast_ofNat] using
+    class_band_limit (q:=220) (r:=111) (by decide) (by decide) (by decide)
+
+theorem pair_recognition :
+    ∀ᶠ Q : ℕ in atTop, ∀ a b : ℕ, a<b → ∀ ρ : ℝ, 0<ρ → ρ≤1 →
+      640*log (b+4:ℕ)≤ρ*Q →
+      (ρ*(probes Q).card≤(passing Q a b).card ↔ genuine a b) := by
+  filter_upwards [(tendsto_order.mp probe_supply).1 (1/160) (by norm_num),eventually_ge_atTop (22:ℕ)] with Q s large
+  have qp : 0<(Q:ℝ) := by exact_mod_cast (show 0<Q by omega)
+  have lp : 0≤log (Q:ℝ) := log_nonneg (by exact_mod_cast (show 1≤Q by omega))
+  have low := (lt_div_iff₀ qp).mp s
+  intro a b inc ρ positive le room
+  constructor
+  · intro hits
+    by_contra miss
+    have bound := spurious_log_bound large inc miss
+    have actual := mul_le_mul_of_nonneg_right hits lp
+    have budget := mul_lt_mul_of_pos_left low positive
+    nlinarith only [room,bound,actual,budget]
+  · intro truePair
+    have eq : passing Q a b=probes Q := filter_eq_self.mpr fun p _ => genuine_hits truePair p
+    rw [eq]
+    exact (mul_le_mul_of_nonneg_right le (Nat.cast_nonneg _)).trans_eq (one_mul _)
+
+theorem rounded_recognition :
+    ∀ᶠ Q : ℕ in atTop, ∀ a : ℕ, ∀ ρ : ℝ, 0<ρ → ρ≤1 →
+      640*log (4*(a+2):ℕ)≤ρ*Q →
+      (ρ*(probes Q).card≤(passing Q a (companion a)).card ↔ ∃ n, lucasFibonacciSum n=a) := by
+  filter_upwards [pair_recognition] with Q good
+  intro a ρ pos le room
+  obtain ⟨inc,sz⟩ := companion_size a
+  have lg : log (companion a+4:ℕ)≤log (4*(a+2):ℕ) := log_le_log (by positivity)
+    (by exact_mod_cast (show companion a+4≤4*(a+2) by omega))
+  rw [good a _ inc ρ pos le ((mul_le_mul_of_nonneg_left lg (by norm_num)).trans room)]
+  constructor
+  · rintro ⟨n,h,_⟩
+    exact ⟨n,h⟩
+  · rintro ⟨n,rfl⟩
+    exact ⟨n,rfl,(companion_upper n).symm⟩
+
+#print axioms probe_supply
+#print axioms pair_recognition
+#print axioms rounded_recognition
+end Arxiv.«2211.10788».CompanionPrimeTests
