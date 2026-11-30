@@ -1,0 +1,60 @@
+import HosoyaPrecisionExceptions
+import HosoyaPrefixPhaseBudget
+import HosoyaReducedArcMass
+
+/-! The reduced class at a prefix is centered at its actual global weight. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real Filter
+open BombieriVinogradov.WeightedBombieriVinogradov
+open scoped Topology Classical
+noncomputable section
+
+theorem log_le_prefix_scale {X : ℕ} (xp : 0<X) : log (X:ℝ) ≤ ((Nat.log 2 X+1:ℕ):ℝ) := by
+  let H := Nat.log 2 X+1
+  have le : (X:ℝ) ≤ (2:ℝ)^H := by exact_mod_cast (Nat.lt_pow_succ_log_self (by decide : 1<2) X).le
+  have h := log_le_log (by exact_mod_cast xp) le
+  rw [log_pow] at h
+  have two : log 2≤1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+  change log (X:ℝ) ≤ (H:ℝ)
+  exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left two (Nat.cast_nonneg H))
+
+theorem scaled_class_prefix {X Q M r y b : ℕ} (yp : 0 < y) (yl : y ≤ X)
+    (mp : 0 < M) (mq : M ≤ Q) (cop : r.Coprime M) (good : M ∉ prefixExceptions X Q b)
+    (lp : 0 < log (X:ℝ)) :
+    |(M.totient:ℝ)*weightedClass M r y*y-psiGlobal y| ≤ X/(log X)^b := by
+  let F : ℝ := M.totient
+  let E := (log (X:ℝ))^b
+  let H := maximalWeightedDiscrepancy (X:ℝ) M
+  have ep : 0<E := pow_pos lp _
+  have fp : 0<F := by dsimp [F];exact_mod_cast Nat.totient_pos.mpr mp
+  have yr : 0<(y:ℝ) := by exact_mod_cast yp
+  have bad : (Q:ℝ)*E*H ≤ X := le_of_not_gt (fun h => good (mem_filter.mpr ⟨mem_Icc.mpr ⟨mp,mq⟩,h⟩))
+  have cls := weighted_prefix_discrepancy yl M (ZMod.unitOfCoprime r cop)
+  rw [ZMod.coe_unitOfCoprime] at cls
+  have budget : F*H ≤ X/E := by
+    apply (le_div_iff₀ ep).mpr
+    have fl : F≤Q := by dsimp only [F];exact_mod_cast (Nat.totient_le M).trans mq
+    have hn : 0≤H := maximalWeightedDiscrepancy_nonneg _ _
+    nlinarith only [bad,mul_le_mul_of_nonneg_right fl (mul_nonneg ep.le hn)]
+  rw [weighted_class_eq_progression]
+  change |F*(psiProgression y M (r:ZMod M)/y)*y-psiGlobal y|≤X/E
+  rw [show F*(psiProgression y M (r:ZMod M)/y)*y-psiGlobal y =
+    F*(psiProgression y M (r:ZMod M)-psiGlobal y/F) by field_simp]
+  rw [abs_mul,abs_of_pos fp]
+  exact (mul_le_mul_of_nonneg_left cls fp.le).trans budget
+
+theorem upper_global_large_prefix : ∀ᶠ X : ℕ in atTop,
+    ∀ y : ℕ, y≤X → X≤y^2 → psiGlobal y≤2*X := by
+  obtain ⟨N,hi⟩ := eventually_atTop.mp (global_mass_limit.eventually_lt_const (by norm_num : (1:ℝ)<2))
+  filter_upwards [eventually_ge_atTop ((N+1)^2)] with X large
+  intro y yl sq
+  have ny : N+1≤y := by nlinarith only [sq,large]
+  have yp : 0<(y:ℝ) := by exact_mod_cast (by omega : 0<y)
+  have atY := hi y (by omega)
+  change psiGlobal y/y<2 at atY
+  exact ((div_lt_iff₀ yp).mp atY).le.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr yl) (by norm_num))
+
+#print axioms scaled_class_prefix
+#print axioms upper_global_large_prefix
+end
+end Arxiv.«2211.10788».PrimeRotation
