@@ -1,0 +1,89 @@
+import Erdos478FrobeniusRootResidues
+import Erdos478IntegralRootSpecialization
+import Erdos478GaloisObservables
+import TauCeti.NumberTheory.NumberField.Ideal.IntegersRat
+import TauCeti.NumberTheory.NumberField.Frobenius
+
+/-! Individual fixed-root counts at an arithmetic Frobenius. The complete-splitting
+criterion in KitaKen1's FrobeniusRoots uses the same residue-field action. -/
+namespace Erdos478.ReducedProgressions
+open NumberField Polynomial FrobeniusCounts IsDedekindDomain
+noncomputable section
+variable {L : Type*} [Field L] [NumberField L]
+
+theorem fixed_eq_primeRoots_of_frobenius
+    (v : HeightOneSpectrum (𝓞 ℚ)) (Q : Ideal (𝓞 L)) [Q.IsPrime] [Q.LiesOver v.asIdeal]
+    {σ : Aut L} (arith : IsArithFrobAt (𝓞 ℚ) σ Q)
+    {g : ℤ[X]} (hg : g.Monic) (split : (g.map (Int.castRingHom L)).Splits)
+    (sep : (g.map (Int.castRingHom (ZMod v.asIdeal.absNorm))).Separable) :
+    fixed L g σ = primeRoots g v.asIdeal.absNorm := by
+  classical
+  let p := v.asIdeal.absNorm
+  have hp : p.Prime := by
+    dsimp [p]
+    rw [Rat.HeightOneSpectrum.absNorm_asIdeal]
+    exact Rat.HeightOneSpectrum.prime_natGenerator v
+  let : Fact p.Prime := ⟨hp⟩
+  have hpQ : (p : 𝓞 L) ∈ Q := by
+    have h := (Ideal.mem_of_liesOver Q v.asIdeal (p : 𝓞 ℚ)).mp (Ideal.absNorm_mem v.asIdeal)
+    simpa only [map_natCast] using h
+  have hQ : Q ≠ ⊥ := by
+    rintro rfl
+    rw [Ideal.mem_bot] at hpQ
+    exact hp.ne_zero (by exact_mod_cast hpQ)
+  let : Q.IsMaximal := Ideal.IsPrime.isMaximal inferInstance hQ
+  let F := 𝓞 L ⧸ Q
+  let : Field F := Ideal.Quotient.field Q
+  let mk : 𝓞 L →+* F := Ideal.Quotient.mk Q
+  let : CharP F p := (CharP.charP_iff_prime_eq_zero hp).mpr (by
+    change (p : 𝓞 L ⧸ Q) = 0
+    rw [← map_natCast (Ideal.Quotient.mk Q),Ideal.Quotient.eq_zero_iff_mem]
+    exact hpQ)
+  let i := primeCast p F
+  let t := (g.map (Int.castRingHom (𝓞 L))).roots
+  have liftExists (y : rootType L g) : ∃ z ∈ t,algebraMap (𝓞 L) L z=y.val := by
+    apply Multiset.mem_map.mp
+    rw [show t.map (algebraMap (𝓞 L) L)=_ from integral_roots_map hg]
+    exact (mem_field_roots y.val).mp y.property
+  let lift (y : rootType L g) := Classical.choose (liftExists y)
+  have spec (y : rootType L g) := Classical.choose_spec (liftExists y)
+  have redRoots : t.map mk=(g.map (Int.castRingHom F)).roots := reduced_roots_map hg split mk
+  have injOn : ∀ x ∈ t, ∀ z ∈ t, mk x=mk z → x=z := by
+    apply Multiset.inj_on_of_nodup_map
+    rw [redRoots, ← map_int_twice (g := g) i]
+    exact nodup_roots sep.map
+  let reduce (y : rootType L g) := mk (lift y)
+  apply fixed_residue_card (p := p) reduce (move := fun y => σ • y)
+  · intro y w eq
+    have h := injOn _ (spec y).1 _ (spec w).1 eq
+    exact Subtype.ext ((spec y).2.symm.trans ((congrArg (algebraMap (𝓞 L) L) h).trans (spec w).2))
+  · intro y
+    have e : lift (σ • y)=σ • lift y := by
+      apply RingOfIntegers.coe_injective
+      rw [(spec (σ • y)).2,algebraMap_smul_eq_apply,(spec y).2]
+      rfl
+    have h := arith.mk_apply (lift y)
+    have hcard : Nat.card (𝓞 ℚ ⧸ Q.under (𝓞 ℚ))=p := by
+      rw [←Q.over_def v.asIdeal,show p=v.asIdeal.absNorm from rfl,Ideal.absNorm_apply,Submodule.cardQuot_apply]
+    change mk (lift (σ • y)) = mk (lift y)^p
+    rw [e]
+    exact hcard ▸ h
+  · intro a
+    have scalar : g.eval₂ (Int.castRingHom (ZMod p)) a=0 ↔ i a ∈ t.map mk := by
+      rw [redRoots, ← map_int_twice (g := g) i, mem_roots ((hg.map _).map _).ne_zero,
+        IsRoot,eval_map_apply,map_eq_zero,eval_map]
+    rw [scalar]
+    constructor
+    · intro ha
+      obtain ⟨z,hz,he⟩ := Multiset.mem_map.mp ha
+      let y : rootType L g := ⟨algebraMap (𝓞 L) L z,(mem_field_roots _).mpr (by
+        rw [← integral_roots_map hg]
+        exact Multiset.mem_map_of_mem _ hz)⟩
+      have hy : lift y=z := RingOfIntegers.coe_injective (spec y).2
+      exact ⟨y,(congrArg mk hy).trans he⟩
+    · rintro ⟨y,hy⟩
+      exact Multiset.mem_map.mpr ⟨lift y,(spec y).1,hy⟩
+
+#print axioms fixed_eq_primeRoots_of_frobenius
+end
+end Erdos478.ReducedProgressions
