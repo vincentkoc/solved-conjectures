@@ -1,0 +1,51 @@
+import HosoyaCoindexEffectivePrimeCount
+import HosoyaGlobalRankDensity
+
+/-! From a one-sided prime ideal theorem to the ordinary density of prime divisors of the upper sequence. -/
+namespace Arxiv.«2211.10788».CoindexDiscriminants
+open Finset Filter Real OddHosoyaAction HosoyaGlobalRank HosoyaSplitDensity PrimaryObstructions
+open SimultaneousPrimitiveRoots
+open scoped Topology
+noncomputable section
+
+/-- A prime ideal estimate solely on the source fields; no rational rank counts appear here. -/
+def sourceFamilyUpper : Prop := ∀ (q : ℕ) [NeZero q], q.Prime → 11<q →
+    ∀ X : ℕ,100≤X → chebyshevUpper (coindexField q) X
+
+private theorem short_cutoff_le_sample {X : ℕ} (hX : 100≤X) : grhCutoff X≤X := by
+  have hl := sample_log_one hX
+  have hx : (1:ℝ)≤X := by exact_mod_cast (show 1≤X by omega)
+  have sq : sqrt (X:ℝ)≤X := (sqrt_le_iff).mpr ⟨by linarith,by nlinarith [sq_nonneg ((X:ℝ)-1)]⟩
+  have cut : ((grhCutoff X:ℕ):ℝ) ≤ sqrt X / log X ^ 4 := Nat.floor_le (by positivity)
+  exact_mod_cast cut.trans ((div_le_self (sqrt_nonneg _) (one_le_pow₀ hl)).trans sq)
+
+theorem uniform_rank_count_of_prime_ideal_estimate (input : sourceFamilyUpper) :
+    uniformShortBound rankPrimes 43 := by
+  filter_upwards [eventually_ge_atTop (100:ℕ)] with X hX
+  intro q qp big cut
+  let : NeZero q := ⟨qp.ne_zero⟩
+  have hx : (0:ℝ)<X := by exact_mod_cast (show 0<X by omega)
+  have lp := sample_log_one hX
+  have lpos : 0<log (X:ℝ) := by linarith
+  have pos : (0:ℝ)<q := by exact_mod_cast qp.pos
+  have pred : (0:ℝ)<q-1 := sub_pos.mpr (by exact_mod_cast qp.one_lt)
+  have degree : ((q*Nat.totient q:ℕ):ℝ)=(q:ℝ)*(q-1) := by
+    rw [Nat.totient_prime qp,Nat.cast_mul,Nat.cast_sub qp.one_le,Nat.cast_one]
+  have count := effective_conductor_count (q:=q) (qp.odd_of_ne_two (by omega)) (by omega)
+    hX (cut.trans (short_cutoff_le_sample hX)) (input q qp big X hX)
+  rw [degree] at count
+  refine count.trans (add_le_add ?_ ?_)
+  · have eq : 2*(X:ℝ)/((q*(q-1):ℝ)*log X)=(2*(X/log X))*(1/(q*(q-1))) := by field_simp
+    rw [eq]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) (by positivity)) (by positivity)
+  · exact mul_le_mul_of_nonneg_left (by nlinarith only [lp,sq_nonneg (log X-1)]) (by positivity)
+
+theorem divisor_density_of_prime_ideal_estimate (input : sourceFamilyUpper) :
+    Tendsto (share fun p => ∃ n,p∣lucasFibonacciSum n) atTop
+      (𝓝 ((1573727/1569610:ℝ)*stephens)) :=
+  lucas_fibonacci_divisor_density (by norm_num) (uniform_rank_count_of_prime_ideal_estimate input)
+
+#print axioms uniform_rank_count_of_prime_ideal_estimate
+#print axioms divisor_density_of_prime_ideal_estimate
+end
+end Arxiv.«2211.10788».CoindexDiscriminants

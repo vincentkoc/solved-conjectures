@@ -1,0 +1,70 @@
+import HosoyaCoindexDistinctPrimeIdeals
+import HosoyaGlobalRankRanges
+import HosoyaCoindexSourceTests
+
+/-! The full prime ideals contributed by coindex primes form disjoint fibres. -/
+namespace Arxiv.«2211.10788».CoindexDiscriminants
+open Ideal Finset NumberField OddHosoyaAction HosoyaGlobalRank HosoyaCoindexFibres
+open scoped NumberField Classical
+noncomputable section
+
+def primeIdealsUpTo (K : Type*) [Field K] [NumberField K] (X : ℕ) : Finset (Ideal (𝓞 K)) :=
+  (Ideal.finite_setOfPred_absNorm_le (S:=𝓞 K) X).toFinset.filter fun P => P.IsPrime ∧ P≠⊥
+
+variable {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K] {q : ℕ} [NeZero q] (L : Layer K q)
+
+theorem rank_ideal_weight (odd : Odd q) (X : ℕ) (w : ℕ → ℝ) (nonneg : ∀ n,0≤w n) :
+    (q*Nat.totient q:ℕ)*(∑ p∈rankPrimes q X,w p) ≤
+      ∑ J∈primeIdealsUpTo (sourcePair L) X,w J.absNorm := by
+  classical
+  let E := sourcePair L
+  let P := rankPrimes q X
+  have good (p : ℕ) (m : p∈P) : p≤X ∧ p.Prime ∧ 11<p ∧ rankTest q p := by
+    obtain ⟨px,big,test⟩ := mem_filter.mp m
+    exact ⟨(Nat.mem_primesLE.mp px).1,(Nat.mem_primesLE.mp px).2,big,test⟩
+  have fibres (p : ℕ) (m : p∈P) :
+      (above E p).card=q*Nat.totient q ∧ ∀ J∈above E p,J.absNorm=p := by
+    obtain ⟨_,pr,big,test⟩:=good p m
+    let : Fact p.Prime := ⟨pr⟩
+    have full := (rank_iff_full big odd.pos).mp test
+    rw [source_model_card] at full
+    exact source_prime_fibre L odd full
+  have disj : (P:Set ℕ).PairwiseDisjoint (above E) := by
+    intro p mp r mr ne
+    exact disjoint_left.mpr (fun J jp jr => ne (((fibres p mp).2 J jp).symm.trans ((fibres r mr).2 J jr)))
+  have incl : P.biUnion (above E) ⊆ primeIdealsUpTo E X := by
+    intro J hj
+    obtain ⟨p,mp,jp⟩:=mem_biUnion.mp hj
+    obtain ⟨px,pr,_,_⟩:=good p mp
+    let : Fact p.Prime := ⟨pr⟩
+    let b := span {(p:ℤ)}
+    let : b.IsMaximal := Int.ideal_span_isMaximal_of_prime p
+    have nz : b≠⊥ := by simp [b,pr.ne_zero]
+    have m := (IsDedekindDomain.mem_primesOverFinset_iff nz (𝓞 E)).mp jp
+    have norm := (fibres p mp).2 J jp
+    apply mem_filter.mpr
+    refine ⟨(Set.Finite.mem_toFinset _).mpr (norm.le.trans px),m.1,?_⟩
+    intro z
+    rw [z,absNorm_bot] at norm
+    exact pr.ne_zero norm.symm
+  have sum_eq : ∑ J∈P.biUnion (above E),w J.absNorm=
+      (q*Nat.totient q:ℕ)*(∑ p∈P,w p) := by
+    rw [sum_biUnion disj,mul_sum]
+    apply sum_congr rfl
+    intro p mp
+    calc (∑ J∈above E p,w J.absNorm) = ∑ _J∈above E p,w p :=
+           sum_congr rfl (fun J m => congrArg w ((fibres p mp).2 J m))
+         _ = _ := by rw [sum_const,(fibres p mp).1,nsmul_eq_mul]
+  exact sum_eq ▸ sum_le_sum_of_subset_of_nonneg incl (fun J _ _ => nonneg J.absNorm)
+
+theorem rank_count_le_ideal_count (odd : Odd q) (X : ℕ) :
+    (q*Nat.totient q)*(rankPrimes q X).card≤(primeIdealsUpTo (sourcePair L) X).card := by
+  have h := rank_ideal_weight L odd X (fun _ => 1) (by simp)
+  have inReal : ((q*Nat.totient q:ℕ):ℝ)*(rankPrimes q X).card≤
+      (primeIdealsUpTo (sourcePair L) X).card := by simpa using h
+  exact_mod_cast inReal
+
+#print axioms rank_ideal_weight
+#print axioms rank_count_le_ideal_count
+end
+end Arxiv.«2211.10788».CoindexDiscriminants
