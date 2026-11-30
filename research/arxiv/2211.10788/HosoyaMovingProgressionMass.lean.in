@@ -9,15 +9,17 @@ open scoped Topology
 open BombieriVinogradov.WeightedBombieriVinogradov
 noncomputable section
 
+theorem weighted_class_discrepancy (X q : ℕ) (a : (ZMod q)ˣ) :
+    |psiProgression X q (a:ZMod q)-psiGlobal X/q.totient|≤maximalWeightedDiscrepancy X q := by
+  let y : Fin (⌊(X:ℝ)⌋₊+1) := ⟨X,by simp⟩
+  unfold maximalWeightedDiscrepancy
+  apply le_ciSup_of_le (Set.finite_range _).bddAbove a
+  exact le_ciSup (f:=fun j : Fin (⌊(X:ℝ)⌋₊+1) => |psiProgression j q (a:ZMod q)-psiGlobal j/q.totient|)
+    (Set.finite_range _).bddAbove y
+
 theorem single_weighted_class {X q Q : ℕ} (qp : 0<q) (le : q≤Q) (a : (ZMod q)ˣ) :
     |psiProgression X q (a:ZMod q)-psiGlobal X/q.totient|≤averageWeightedDiscrepancy X Q := by
-  let y : Fin (⌊(X:ℝ)⌋₊+1) := ⟨X,by simp⟩
-  have ap : |psiProgression X q (a:ZMod q)-psiGlobal X/q.totient|≤maximalWeightedDiscrepancy X q := by
-    unfold maximalWeightedDiscrepancy
-    apply le_ciSup_of_le (Set.finite_range _).bddAbove a
-    exact le_ciSup (f:=fun j : Fin (⌊(X:ℝ)⌋₊+1) => |psiProgression j q (a:ZMod q)-psiGlobal j/q.totient|)
-      (Set.finite_range _).bddAbove y
-  exact ap.trans (single_le_sum (fun i _ => maximalWeightedDiscrepancy_nonneg _ i) (mem_Icc.mpr ⟨qp,le⟩))
+  exact (weighted_class_discrepancy X q a).trans (single_le_sum (fun i _ => maximalWeightedDiscrepancy_nonneg _ i) (mem_Icc.mpr ⟨qp,le⟩))
 
 theorem logarithmic_class_mass (a d : ℕ) : ∀ᶠ X : ℕ in atTop, ∀ q : ℕ,
     0<q → (q:ℝ)≤(log X)^a → ∀ u : (ZMod q)ˣ,

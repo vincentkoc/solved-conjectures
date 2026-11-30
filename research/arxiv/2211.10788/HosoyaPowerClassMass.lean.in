@@ -1,0 +1,43 @@
+import HosoyaPowerModulusExceptions
+
+/-! Outside the exceptional set all reduced input classes have mass comparable to 1/φ(q). -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open scoped Topology Classical
+open BombieriVinogradov.WeightedBombieriVinogradov
+noncomputable section
+
+theorem ordinary_class_mass : ∀ᶠ X : ℕ in atTop, ∀ Q q : ℕ, 0<q → q≤Q → q∉exceptionalModuli X Q →
+    ∀ u : (ZMod q)ˣ, 1/4≤(q.totient:ℝ)*(psiProgression X q (u:ZMod q)/X) ∧
+    (q.totient:ℝ)*(psiProgression X q (u:ZMod q)/X)≤3 := by
+  filter_upwards [global_mass_limit.eventually_const_lt (by norm_num : (1:ℝ)/2<1),
+    global_mass_limit.eventually_lt_const (by norm_num : (1:ℝ)<2),
+    eventually_ge_atTop (1:ℕ)] with X low high pos
+  intro Q q qp le good u
+  have xp : 0<(X:ℝ) := by exact_mod_cast pos
+  have tp : 0<(q.totient:ℝ) := by exact_mod_cast Nat.totient_pos.mpr qp
+  have tl : (q.totient:ℝ)≤Q := by exact_mod_cast (Nat.totient_le q).trans le
+  have ub : 4*(Q:ℝ)*maximalWeightedDiscrepancy X q≤X := le_of_not_gt fun h =>
+    good (mem_filter.mpr ⟨mem_Icc.mpr ⟨qp,le⟩,h⟩)
+  have nn := maximalWeightedDiscrepancy_nonneg (X:ℝ) q
+  have pay : (q.totient:ℝ)*maximalWeightedDiscrepancy X q≤X/4 := by
+    nlinarith only [ub,mul_le_mul_of_nonneg_right tl nn]
+  have b := weighted_class_discrepancy X q u
+  have up := mul_le_mul_of_nonneg_left (abs_le.mp b).2 tp.le
+  have dn := mul_le_mul_of_nonneg_left (abs_le.mp b).1 tp.le
+  change 1/2<psiGlobal X/X at low
+  change psiGlobal X/X<2 at high
+  have g1 := (lt_div_iff₀ xp).mp low
+  have g2 := (div_lt_iff₀ xp).mp high
+  rw [mul_sub,mul_div_cancel₀ _ tp.ne'] at up dn
+  rw [mul_neg] at dn
+  rw [mul_div_assoc']
+  constructor
+  · apply (le_div_iff₀ xp).mpr
+    linarith
+  · apply (div_le_iff₀ xp).mpr
+    linarith
+
+#print axioms ordinary_class_mass
+end
+end Arxiv.«2211.10788».PrimeRotation

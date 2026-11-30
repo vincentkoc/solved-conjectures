@@ -1,0 +1,57 @@
+import HosoyaPrimeErrorBudget
+
+/-! The passage from Mangoldt mass to ordinary primes also works on a power range. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Real
+open scoped Topology
+noncomputable section
+
+theorem power_error_budget (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ in atTop, ∀ M : ℕ, M^16≤X →
+    let S := sqrt X
+    let L := log X
+    ((M:ℝ)*M.totient)*(K*S+(S+1)*L+((M:ℝ)+11+2*L/log 2)*L)≤X/65536 := by
+  have cast := tendsto_natCast_atTop_atTop (R:=ℝ)
+  have grow := (tendsto_rpow_atTop (by norm_num : (0:ℝ)<1/16)).comp cast
+  have logs := (isLittleO_log_rpow_rpow_atTop 1 (by norm_num : (0:ℝ)<1/16)).bound (by norm_num : (0:ℝ)<1)
+  filter_upwards [grow.eventually_ge_atTop (65536*(K+20)),cast.eventually logs,
+    eventually_ge_atTop (2:ℕ)] with X large pay big
+  let E := (X:ℝ)^((1:ℝ)/16)
+  change 65536*(K+20)≤E at large
+  have eo : 1≤E := by linarith
+  have xn : 0≤(X:ℝ) := Nat.cast_nonneg _
+  have ln : 0≤log (X:ℝ) := log_nonneg (by exact_mod_cast (by omega : 1≤X))
+  have lp : log (X:ℝ)≤E := by
+    simpa [E,Real.rpow_one,Real.norm_eq_abs,abs_of_nonneg ln,abs_of_nonneg (Real.rpow_nonneg xn _)] using pay
+  have powers (n : ℕ) : E^n=(X:ℝ)^((1:ℝ)/16*n) := by
+    change ((X:ℝ)^((1:ℝ)/16))^n=_
+    rw [←Real.rpow_natCast,←Real.rpow_mul xn]
+  have endpow : E^16=(X:ℝ) := by simpa using powers 16
+  have sq : sqrt (X:ℝ)=E^8 := by rw [powers,sqrt_eq_rpow];norm_num
+  have two : 1/2≤log (2:ℝ) := by linarith [Real.log_two_gt_d9]
+  have frac : 2*log (X:ℝ)/log 2≤4*E := by
+    apply (div_le_iff₀ (by linarith : 0<log (2:ℝ))).mpr
+    nlinarith only [lp,mul_le_mul_of_nonneg_left two (by linarith : 0≤E)]
+  intro M cap
+  have ml : (M:ℝ)≤E := by
+    apply le_of_not_gt
+    intro h
+    have bad := pow_lt_pow_left₀ h (by linarith : 0≤E) (by decide : 16≠0)
+    rw [endpow] at bad
+    exact (not_lt.mpr (by exact_mod_cast cap : (M:ℝ)^16≤X)) bad
+  have tot := (by exact_mod_cast Nat.totient_le M : (M.totient:ℝ)≤M).trans ml
+  have mono (i j : ℕ) (le : i≤j) : E^i≤E^j := pow_le_pow_right₀ eo le
+  dsimp only
+  rw [sq]
+  calc
+    _ ≤ E*E*(K*E^8+(E^8+1)*E+(E+11+4*E)*E) := by gcongr
+    _ ≤ (K+20)*E^15 := by
+      nlinarith only [mul_le_mul_of_nonneg_left (mono 10 15 (by decide)) kn,
+        mono 11 15 (by decide),mono 3 15 (by decide),mono 4 15 (by decide),pow_nonneg (by linarith : 0≤E) 15]
+    _ ≤ X/65536 := by
+      apply (le_div_iff₀ (by norm_num : (0:ℝ)<65536)).mpr
+      rw [←endpow,pow_succ E 15]
+      nlinarith only [mul_le_mul_of_nonneg_right large (pow_nonneg (by linarith : 0≤E) 15)]
+
+#print axioms power_error_budget
+end
+end Arxiv.«2211.10788».PrimeRotation

@@ -48,6 +48,20 @@ theorem table_arc_sum {M : ℕ} (mp : 0<M) (T : Finset (ℕ×ℕ))
   intro n _
   by_cases h : coordinates M n∈T <;> simp [h]
 
+theorem table_mass_of_arcs {X M : ℕ} (mp : 0<M)
+    (bound : ∀ r : ℕ, r.Coprime M → ∀ s : ℝ,
+      1/8192≤((M:ℝ)*M.totient)*progressionArc M r X s ∧
+      ((M:ℝ)*M.totient)*progressionArc M r X s≤97)
+    (T : Finset (ℕ×ℕ)) (valid : ∀ i∈T,i.1<M ∧ i.2<M ∧ i.1.Coprime M) :
+    let W := selectedPsi (fun n => coordinates M n∈T) (X+1)/(X:ℝ)
+    (T.card:ℝ)/8192≤((M:ℝ)*M.totient)*W ∧ ((M:ℝ)*M.totient)*W≤97*T.card := by
+  dsimp only
+  rw [←table_arc_sum mp T (fun i hi => ⟨(valid i hi).1,(valid i hi).2.1⟩),Finset.mul_sum]
+  have one (i : ℕ×ℕ) (h : i∈T) := bound i.1 (valid i h).2.2 ((i.2:ℝ)/M)
+  constructor
+  · simpa [div_eq_mul_inv] using sum_le_sum (s:=T) (fun i hi => (one i hi).1)
+  · simpa [mul_comm] using sum_le_sum (s:=T) (fun i hi => (one i hi).2)
+
 theorem polylog_table_mass (a : ℕ) : ∀ᶠ X : ℕ in atTop,
     ∀ M : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → ∀ T : Finset (ℕ×ℕ),
     (∀ i∈T,i.1<M ∧ i.2<M ∧ i.1.Coprime M) →
@@ -55,12 +69,7 @@ theorem polylog_table_mass (a : ℕ) : ∀ᶠ X : ℕ in atTop,
     (T.card:ℝ)/8192≤((M:ℝ)*M.totient)*W ∧ ((M:ℝ)*M.totient)*W≤97*T.card := by
   filter_upwards [reduced_arc_mass a] with X bound
   intro M mp ml T valid
-  dsimp only
-  rw [←table_arc_sum mp T (fun i hi => ⟨(valid i hi).1,(valid i hi).2.1⟩),Finset.mul_sum]
-  have one (i : ℕ×ℕ) (h : i∈T) := bound M i.1 mp ml (valid i h).2.2 ((i.2:ℝ)/M)
-  constructor
-  · simpa [div_eq_mul_inv] using sum_le_sum (s:=T) (fun i hi => (one i hi).1)
-  · simpa [mul_comm] using sum_le_sum (s:=T) (fun i hi => (one i hi).2)
+  exact table_mass_of_arcs mp (fun r => bound M r mp ml) T valid
 
 #print axioms polylog_table_mass
 end

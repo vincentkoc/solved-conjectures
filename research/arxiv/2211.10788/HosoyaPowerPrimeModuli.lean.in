@@ -1,0 +1,56 @@
+import HosoyaPowerBankCounts
+
+/-! Relative density one also holds within the prime moduli of a growing admissible range. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open scoped Topology Classical
+noncomputable section
+
+def failingPrimeModuli (X Q : ℕ) := (Nat.primesLE Q).filter fun M => ¬bankProportions X M
+
+theorem prime_modulus_exception_rate (Q : ℕ→ℕ) (grow : Tendsto Q atTop atTop)
+    (cap : ∀ᶠ X : ℕ in atTop, (Q X)^111≤X) :
+    ∀ᶠ X : ℕ in atTop, ((failingPrimeModuli X (Q X)).card:ℝ)/(Q X).primeCounting ≤ 2/log X := by
+  have unit := prime_count_normalizer.eventually_const_lt (by norm_num : (1:ℝ)/2<1)
+  filter_upwards [almost_all_power_banks 2,grow.eventually unit,grow.eventually_ge_atTop 2,
+    cap,eventually_ge_atTop (2:ℕ)] with X counts dense qbig lim xbig
+  let q := Q X
+  have qp : 0<q := by dsimp [q];omega
+  have xl : 0<log (X:ℝ) := log_pos (by exact_mod_cast xbig : (1:ℝ)<X)
+  have qle : q≤X := (Nat.le_self_pow (by decide : 111≠0) q).trans lim
+  have lg := log_le_log (by exact_mod_cast qp : (0:ℝ)<q) (by exact_mod_cast qle : (q:ℝ)≤X)
+  have sub : failingPrimeModuli X q⊆((Icc 1 q).filter fun M => ¬bankProportions X M) := by
+    intro M h
+    obtain ⟨prime,no⟩ := mem_filter.mp h
+    obtain ⟨le,p⟩ := Nat.mem_primesLE.mp prime
+    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨p.pos,le⟩,no⟩
+  let F : ℝ := (failingPrimeModuli X q).card
+  let N : ℝ := q.primeCounting
+  change 1/2<N*log q/q at dense
+  have h := (lt_div_iff₀ (by exact_mod_cast qp : (0:ℝ)<q)).mp dense
+  have np : 0<N := by
+    by_contra! z
+    have nn : 0≤N := Nat.cast_nonneg _
+    have zz : N=0 := le_antisymm z nn
+    rw [zz,zero_mul] at h
+    linarith [Nat.cast_nonneg (α:=ℝ) q]
+  have b : (log X)^2*F ≤ q := (mul_le_mul_of_nonneg_left
+    (Nat.cast_le.mpr (card_le_card sub)) (sq_nonneg _)).trans (counts q qp lim)
+  have main : (log X)^2*F≤2*N*log X := by
+    nlinarith only [b,h,mul_le_mul_of_nonneg_left lg np.le]
+  change F/N≤2/log X
+  rw [div_le_div_iff₀ np xl]
+  apply le_of_mul_le_mul_right (a:=log (X:ℝ)) _ xl
+  nlinarith only [main]
+
+theorem prime_modulus_failure_density (Q : ℕ→ℕ) (grow : Tendsto Q atTop atTop)
+    (cap : ∀ᶠ X : ℕ in atTop, (Q X)^111≤X) :
+    Tendsto (fun X : ℕ => ((failingPrimeModuli X (Q X)).card:ℝ)/(Q X).primeCounting) atTop (𝓝 0) := by
+  have loglim := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  apply squeeze_zero' (Eventually.of_forall (fun X => by positivity)) (prime_modulus_exception_rate Q grow cap)
+  exact tendsto_const_nhds.div_atTop loglim
+
+#print axioms prime_modulus_exception_rate
+#print axioms prime_modulus_failure_density
+end
+end Arxiv.«2211.10788».PrimeRotation

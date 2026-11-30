@@ -1,0 +1,38 @@
+import HosoyaProgressionPhaseMoments
+
+/-! On a fixed power range the golden exponential sums pay for every required arc frequency. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Filter Finset
+open scoped Topology
+open BombieriVinogradov.VaughanIdentity
+
+def powerScale (X Q : ℕ) := max (Nat.log 2 X+1) Q
+
+theorem power_phase_budget : ∀ᶠ X : ℕ in atTop, ∀ Q : ℕ, Q^111≤X →
+    ∀ k M : ℕ, 0<k → 0<M → k≤32*Q → M≤Q → ∀ b : ℤ,
+    ((1000000*(powerScale X Q)^2:ℕ):ℝ)*‖mangoldtSum X (fun n => phase (angle k b M)^n)‖≤11*X := by
+  let C := 26624*32^10*1000000^50
+  filter_upwards [absorb_logs 111 1,binary_grows.eventually_ge_atTop C,
+    eventually_ge_atTop (2:ℕ)] with X logs big xp
+  intro Q cap k M kp mp kr mr b
+  let W := powerScale X Q
+  have ql : Q≤W := le_max_right _ _
+  have hl : Nat.log 2 X+1≤W := le_max_left _ _
+  have cp : C≤W := by omega
+  have endcap : W^111≤X := by
+    rcases le_total (Nat.log 2 X+1) Q with h|h
+    · simpa [W,powerScale,max_eq_right h] using cap
+    · simpa [W,powerScale,max_eq_left h] using (by simpa using logs : (Nat.log 2 X+1)^111≤X)
+  have cost := golden_cost_bound kp mp (R:=32*W) (by omega) (by omega)
+  apply phase_at_scale kp mp b xp
+  · change Nat.log 2 X+1≤1000000*W^2
+    exact hl.trans ((Nat.le_self_pow (by decide : 2≠0) W).trans (by omega))
+  · calc
+      _ ≤ 26624*(32*W)^10*(1000000*W^2)^50 := Nat.mul_le_mul_right _ cost
+      _ = C*W^110 := by dsimp [C];rw [mul_pow,mul_pow,←pow_mul];ring
+      _ ≤ W*W^110 := Nat.mul_le_mul_right _ cp
+      _ = W^111 := by rw [pow_succ W 110,mul_comm]
+      _ ≤ X := endcap
+
+#print axioms power_phase_budget
+end Arxiv.«2211.10788».PrimeRotation
