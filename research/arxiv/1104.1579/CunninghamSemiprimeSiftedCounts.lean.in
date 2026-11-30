@@ -1,0 +1,105 @@
+import CunninghamSemiprimePointCover
+import CunninghamSemiprimeRosserRange
+import CunninghamSemiprimeCountingSieve
+import CunninghamBandSeedWeights
+
+/-! Summing the weighted cover over prime seeds in the two terminal classes. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open LinearPrefix ThreeFactor Finset
+open scoped Classical
+noncomputable section
+
+def twoFactorSeeds (first : Bool) (x y : ℕ) :=
+  (roughSeeds first x y).filter fun p => (next first p).primeFactorsList.length≤2
+
+private theorem count_at (first : Bool) (x y q : ℕ) :
+    (∑ p∈roughSeeds first x y, if q∣next first p then (1:ℝ) else 0)=siftedCount first x y q := by
+  unfold roughSeeds siftedCount
+  rw [sum_filter]
+  apply sum_congr rfl
+  intro p _
+  split_ifs <;> simp_all
+
+theorem count_one (first : Bool) (x y : ℕ) :
+    ((roughSeeds first x y).card:ℝ)=siftedCount first x y 1 := by simpa using count_at first x y 1
+
+private theorem divisor_counts (first : Bool) (x y : ℕ) (K : Finset ℕ) :
+    (∑ p∈roughSeeds first x y,(divisorCount K (next first p):ℝ))=∑ q∈K,siftedCount first x y q := by
+  calc
+    _ = ∑ p∈roughSeeds first x y,∑ q∈K,if q∣next first p then (1:ℝ) else 0 := by
+      apply sum_congr rfl
+      intro p _
+      rw [←sum_filter]
+      simp [divisorCount]
+    _ = _ := by rw [sum_comm];exact sum_congr rfl (fun q _ => count_at ..)
+
+private theorem repeat_counts (first : Bool) (x y : ℕ) (K : Finset ℕ) :
+    (∑ p∈roughSeeds first x y,(repeatedCount K (next first p):ℝ))≤∑ q∈K,((squareSeeds first x q).card:ℝ) := by
+  calc
+    _ = ∑ p∈roughSeeds first x y,∑ q∈K,if q^2∣next first p then (1:ℝ) else 0 := by
+      apply sum_congr rfl
+      intro p _
+      rw [←sum_filter]
+      simp [repeatedCount]
+    _ ≤ _ := by
+      rw [sum_comm]
+      apply sum_le_sum
+      intro q _
+      rw [←sum_filter]
+      simp only [sum_const,nsmul_eq_mul,mul_one]
+      exact_mod_cast card_le_card (show (roughSeeds first x y).filter (fun p => q^2∣next first p) ⊆
+        squareSeeds first x q from fun p hp => mem_filter.mpr ⟨(mem_filter.mp (mem_filter.mp hp).1).1,(mem_filter.mp hp).2⟩)
+
+def bandCount (first : Bool) (x a h i : ℕ) :=
+  ∑ q∈band h i (i+1),siftedCount first x (cutoffAt a h) q
+
+def squareCount (first : Bool) (x h i : ℕ) : ℝ := ∑ q∈band h i (i+1),((squareSeeds first x q).card:ℝ)
+
+theorem weighted_cover (first : Bool) {a h : ℕ} (hh : 4≤h) :
+    let x := h^sampleExponent a
+    let y := cutoffAt a h
+    (threshold a:ℝ)*siftedCount first x y 1 ≤
+      (threshold a:ℝ)*(twoFactorSeeds first x y).card+
+      (∑ i∈Ico a (3*a),((3*a-i:ℕ):ℝ)*bandCount first x a h i)+
+      (threshold a:ℝ)*(∑ i∈Ico a (3*a),squareCount first x h i) := by
+  intro x y
+  let R := roughSeeds first x y
+  let I := Ico a (3*a)
+  let K := fun i => band h i (i+1)
+  let G := fun p => if (next first p).primeFactorsList.length≤2 then (threshold a:ℝ) else 0
+  let D := fun i p => (divisorCount (K i) (next first p):ℝ)
+  let S := fun i p => (repeatedCount (K i) (next first p):ℝ)
+  have point (p : ℕ) (mem : p∈R) : (threshold a:ℝ) ≤ G p+
+      (∑ i∈I,((3*a-i:ℕ):ℝ)*D i p)+(threshold a:ℝ)*(∑ i∈I,S i p) := by
+    obtain ⟨seed,pass⟩ := mem_filter.mp mem
+    have pr := (mem_filter.mp seed).2.1
+    have pos := pr.two_le
+    have high : p≤x := Nat.lt_succ_iff.mp (mem_range.mp (mem_filter.mp seed).1)
+    have np : 0<next first p := by
+      cases first <;> simp [next]
+      omega
+    have size : next first p≤2*h^sampleExponent a+1 := by change p≤h^sampleExponent a at high; cases first <;> simp [next] <;> omega
+    have low (q : ℕ) (hq : q∈(next first p).primeFactors) : h^a≤q := by
+      have bound := rough first pr seed pass q (Nat.prime_of_mem_primeFactors hq) (Nat.dvd_of_mem_primeFactors hq)
+      change h^a-1<q at bound
+      omega
+    have cov := (Nat.cast_le (α:=ℝ)).mpr (point_cover hh np size low)
+    push_cast at cov
+    simpa only [G,I,K,D,S,Nat.cast_ite,Nat.cast_zero] using cov
+  have agg := sum_le_sum point
+  rw [sum_add_distrib,sum_add_distrib,←mul_sum,sum_comm (s:=R) (t:=I),
+    sum_comm (s:=R) (t:=I)] at agg
+  have dg (i : ℕ) : (∑ p∈R,((3*a-i:ℕ):ℝ)*D i p)=((3*a-i:ℕ):ℝ)*bandCount first x a h i := by
+    rw [←mul_sum,show (∑ p∈R,D i p)=bandCount first x a h i from divisor_counts ..]
+  have sg (i : ℕ) : (∑ p∈R,S i p) ≤ squareCount first x h i := repeat_counts ..
+  have gg : (∑ p∈R,G p)=(threshold a:ℝ)*(twoFactorSeeds first x y).card := by
+    unfold G
+    rw [←sum_filter,sum_const,nsmul_eq_mul,mul_comm]
+    rfl
+  simp_rw [dg] at agg
+  rw [gg,sum_const,nsmul_eq_mul,mul_comm _ (threshold a:ℝ),show (R.card:ℝ)=siftedCount first x y 1 from count_one ..] at agg
+  exact agg.trans (_root_.add_le_add le_rfl (mul_le_mul_of_nonneg_left (sum_le_sum (fun i (_ : i∈I) => sg i)) (Nat.cast_nonneg (threshold a))))
+
+#print axioms weighted_cover
+end
+end CunninghamChain.SemiprimeSuccessor

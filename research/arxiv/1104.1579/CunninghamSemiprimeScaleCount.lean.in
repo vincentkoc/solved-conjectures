@@ -1,0 +1,83 @@
+import CunninghamSemiprimeDistributionLevel
+import CunninghamSemiprimeCountMass
+import CunninghamSharpProgressionCount
+
+/-! The power-scale semiprime lower count from one logarithm-cubed distribution bound. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open Finset Filter Real LinearPrefix
+open scoped Classical
+noncomputable section
+
+private theorem main_scale {a : ℕ} (ha : 12≤a) : ∃ c : ℝ, 0<c ∧
+    ∀ᶠ h : ℕ in atTop, let x := h^sampleExponent a
+      c*x ≤ primeMass x*product a h*log x^2 := by
+  obtain ⟨c,cp,prod⟩ := uniform_positive_product
+  have al : a ≤ sampleExponent a := by unfold sampleExponent;omega
+  have lp : 0<sampleExponent a := by omega
+  refine ⟨c/16,by positivity,?_⟩
+  filter_upwards [(cutoff_tends (a:=a) (by omega)).eventually prod,
+    (power_tendsto lp).eventually PrimeModulusSieve.prime_count_log_lower,
+    (cutoff_tends (a:=a) (by omega)).eventually_ge_atTop 2,eventually_ge_atTop (2:ℕ)] with h main cheb hy hh
+  intro x
+  have lo : cutoffAt a h≤x := (Nat.sub_le _ _).trans (Nat.pow_le_pow_right (by omega : 0<h) al)
+  have logs := log_le_log (by exact_mod_cast (by omega : 0<cutoffAt a h)) (Nat.cast_le.mpr lo)
+  have prodLo : c≤product a h*log x := main.trans (mul_le_mul_of_nonneg_left logs (product_pos a h).le)
+  have cheb' : (x:ℝ)≤16*primeMass x*log x := by
+    change (x:ℝ)≤4*x.primeCounting*log x at cheb
+    unfold primeMass
+    linarith only [cheb]
+  have lx : 0 ≤ log (x : ℝ) := log_nonneg (by exact_mod_cast (by omega : 1≤x))
+  have mass0 : 0 ≤ primeMass x := by unfold primeMass; positivity
+  have both := mul_le_mul cheb' prodLo cp.le (by positivity : (0:ℝ)≤16*primeMass x*log x)
+  nlinarith only [both]
+
+private theorem absorb {x L M T G B c δ : ℝ} (xp : 0<x) (lp : 0<L) (dpos : 0<δ) (tp : 0<T)
+    (main : c*x≤M*L^2) (mass : M*δ≤T*G+B*(x/L^3)) (room : 2*B≤c*δ*L) :
+    (c*δ/(2*T))*x≤L^2*G := by
+  have m := mul_le_mul_of_nonneg_right main dpos.le
+  have e := mul_le_mul_of_nonneg_right mass (sq_nonneg L)
+  have rem := mul_le_mul_of_nonneg_right room (div_pos xp lp).le
+  have id : B*(x/L^3)*L^2=B*(x/L) := by field_simp
+  have id' : c*δ*L*(x/L)=c*δ*x := by field_simp
+  rw [add_mul,id] at e
+  rw [id'] at rem
+  rw [div_mul_eq_mul_div,div_le_iff₀ (mul_pos (by norm_num : (0:ℝ)<2) tp)]
+  nlinarith only [m,e,rem]
+
+theorem power_scale_count {θ : ℝ} (dist : distributionAt θ) {a : ℕ} (ha : 12≤a)
+    (room : ((4*a+1:ℕ):ℝ)<θ*sampleExponent a) :
+    ∃ κ > (0:ℝ), ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^sampleExponent a
+      κ*x ≤ log x^2*(twoFactorSeeds first x (cutoffAt a h)).card := by
+  obtain ⟨c,cp,main⟩ := main_scale ha
+  obtain ⟨δ,dp,mass⟩ := positive_count_mass ha
+  obtain ⟨C,_,err⟩ := distribution_saving dist ha room
+  let B := errorFactor a*C+squareFactor a
+  let T : ℝ := threshold a
+  have tp : 0<T := by
+    change (0:ℝ)<(threshold a:ℕ)
+    exact_mod_cast (show 0<threshold a by unfold threshold sampleExponent;omega)
+  have lp : 0<sampleExponent a := by unfold sampleExponent;omega
+  have logtop := tendsto_log_atTop.comp ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp (power_tendsto lp))
+  refine ⟨c*δ/(2*T),by positivity,?_⟩
+  filter_upwards [main,mass,err,square_saving lp,logtop.eventually_ge_atTop (2*B/(c*δ)),
+    (power_tendsto lp).eventually_gt_atTop 1] with h m s e sq loghi hx
+  intro first x
+  have xp : (1:ℝ)<x := by exact_mod_cast hx
+  have saving := mul_le_mul_of_nonneg_left e (show 0≤errorFactor a by unfold errorFactor;positivity)
+  have saving' := mul_le_mul_of_nonneg_left sq (show 0 ≤ squareFactor a by unfold squareFactor;positivity)
+  have sum := s first
+  have bound : primeMass x*product a h*δ≤T*(twoFactorSeeds first x (cutoffAt a h)).card+B*(x/log x^3) := by
+    change primeMass x*product a h*δ≤T*(twoFactorSeeds first x (cutoffAt a h)).card+_+_ at sum
+    dsimp [B]
+    change errorFactor a*errorAt a h≤errorFactor a*(C*x/log x^3) at saving
+    change squareFactor a*((h^(sampleExponent a-1):ℕ):ℝ) ≤ squareFactor a*(x/log x^3) at saving'
+    rw [mul_div_assoc] at saving
+    nlinarith only [sum,saving,saving']
+  have high := (div_le_iff₀ (mul_pos cp dp)).mp loghi
+  exact absorb (by linarith : (0:ℝ)<x) (log_pos xp) dp tp m bound (by
+    change 2*B≤log x*(c*δ) at high
+    linarith only [high])
+
+#print axioms power_scale_count
+end
+end CunninghamChain.SemiprimeSuccessor

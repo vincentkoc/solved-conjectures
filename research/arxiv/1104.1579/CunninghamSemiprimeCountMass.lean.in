@@ -1,0 +1,57 @@
+import CunninghamSemiprimeBandCounts
+import CunninghamSemiprimeSquareCount
+
+/-! A positive prime main term after summing all marked divisor bands. -/
+namespace CunninghamChain.SemiprimeSuccessor
+open Finset Filter Real LinearPrefix ThreeFactor
+open scoped Classical
+noncomputable section
+
+def errorFactor (a : ℕ) : ℝ := threshold a+∑ i∈Ico a (3*a),((3*a-i:ℕ):ℝ)
+def squareFactor (a : ℕ) : ℝ := (threshold a:ℝ)*(Ico a (3*a)).card*4
+
+theorem positive_count_mass {a : ℕ} (ha : 12≤a) : ∃ δ : ℝ, 0<δ ∧
+    ∀ᶠ h : ℕ in atTop, ∀ first : Bool, let x := h^sampleExponent a
+      primeMass x*product a h*δ ≤
+        (threshold a:ℝ)*(twoFactorSeeds first x (cutoffAt a h)).card +
+        errorFactor a*errorAt a h+squareFactor a*((h^(sampleExponent a-1):ℕ):ℝ) := by
+  obtain ⟨ε,ep,sp⟩ := positive_signal ha
+  refine ⟨signal a ε,sp,?_⟩
+  have bands := (eventually_all_finset (Ico a (3*a))).mpr (fun i hi => band_count ha hi ep)
+  filter_upwards [main_count ha ep,bands,eventually_ge_atTop (4:ℕ)] with h main bandUp hh
+  intro first x
+  let I := Ico a (3*a)
+  let M := primeMass x*product a h
+  let T : ℝ := threshold a
+  let E := errorAt a h
+  let w := fun i => ((3*a-i:ℕ):ℝ)
+  let good : ℝ := (twoFactorSeeds first x (cutoffAt a h)).card
+  let B := fun i => bandCount first x a h i
+  let S := fun i => squareCount first x h i
+  let c := fun i => bandBound a i ε
+  let L := calibration*log 3/4-ε
+  let cost := ∑ i∈I,w i*c i
+  have sum : (∑ i∈I,w i*B i) ≤ M*cost+(∑ i∈I,w i)*E := by
+    calc
+      _ ≤ ∑ i∈I,w i*(M*c i+E) :=
+        sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left (bandUp i hi first) (Nat.cast_nonneg _))
+      _ = _ := by
+        unfold cost
+        rw [mul_sum,sum_mul,←sum_add_distrib]
+        exact sum_congr rfl (fun _ _ => by ring)
+  have sq : (∑ i∈I,S i)≤(I.card:ℝ)*(4*((h^(sampleExponent a-1):ℕ):ℝ)) := by
+    have cmp := sum_le_sum (s:=I) (fun i hi => square_count first ha (by omega : 2≤h) hi)
+    simpa using cmp
+  have nt : 0≤T := Nat.cast_nonneg _
+  have cv := weighted_cover first (a:=a) hh
+  change T*siftedCount first x (cutoffAt a h) 1 ≤ T*good+(∑ i∈I,w i*B i)+T*(∑ i∈I,S i) at cv
+  have low := mul_le_mul_of_nonneg_left (main first) nt
+  change T*(M*L-E) ≤ T*siftedCount first x (cutoffAt a h) 1 at low
+  have sq' := mul_le_mul_of_nonneg_left sq nt
+  change M*(T*L-cost) ≤ T*good+(T+∑ i∈I,w i)*E+
+    (T*I.card*4)*((h^(sampleExponent a-1):ℕ):ℝ)
+  linarith only [low,cv,sum,sq']
+
+#print axioms positive_count_mass
+end
+end CunninghamChain.SemiprimeSuccessor
