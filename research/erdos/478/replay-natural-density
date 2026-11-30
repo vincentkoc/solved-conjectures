@@ -43,6 +43,7 @@ ADAPTERS = {
     "four-fifths-bands": "Erdos478NaturalFourFifthsBands",
     "density-one-gap-bands": "Erdos478NaturalDensityOneGapBands",
     "stopped-gap-deficits": "Erdos478NaturalStoppedDeficits",
+    "solvable-progressions": "Erdos478NaturalProgressionShortfalls",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",

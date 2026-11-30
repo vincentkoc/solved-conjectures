@@ -1,0 +1,94 @@
+import Erdos478ProgressionUniformBands
+import Erdos478NaturalStoppedDeficits
+
+/-! Ordinary-prime consequences, including all positive moduli after the band
+is fixed and a modulus whose totient contains every eligible prime length. -/
+namespace Erdos478.SolvableConditioning
+open Filter Finset Topology GapSieve GapDensity GapBands PrimeLengthSieve StoppedGaps
+open scoped Classical
+noncomputable section
+
+theorem conditioned_entropy_band {H : ℕ → ℕ} {L b A : ℝ} (hL : 1<L)
+    (hw : Tendsto (fun K : ℕ => (H K:ℝ)/K) atTop (𝓝 L)) (pb : 0<b) (hb : b<L-1)
+    (pA : 0<A) (hA : A<binaryRate (b/(L-1))*(L-1)) :
+    ∀ᶠ K : ℕ in atTop, ∀ C : PrimeCondition, ∀ᶠ X : ℕ in atTop, 1-Real.exp (-A*K/Real.log K)<relative X C.accept (fun p =>
+      let D := ⌈b*K/Real.log K⌉₊
+      D≤(joined (certifiedFamily K (H K)) p).card ∧ ((Ico 1 p).image (fun n => n.factorial%p)).card+D≤p-1) := by
+  have pc : 0<L-1 := by linarith
+  have pa := div_pos pb pc
+  have ha := ((div_lt_one pc).mpr hb).le
+  exact relative_tilt_band degree_one_prime_ideal_theorem digit_certified_mass hL hw
+    (optimal_nonnegative pa ha) pA (by simpa only [optimal_rate pa ha] using hA)
+
+theorem conditioned_gaussian_band {H : ℕ → ℕ} {L b A : ℝ} (hL : 1<L)
+    (hw : Tendsto (fun K : ℕ => (H K:ℝ)/K) atTop (𝓝 L)) (hb : b<L-1)
+    (pA : 0<A) (hA : A<(L-1-b)^2/(2*(L-1))) :
+    ∀ᶠ K : ℕ in atTop, ∀ C : PrimeCondition, ∀ᶠ X : ℕ in atTop, 1-Real.exp (-A*K/Real.log K)<relative X C.accept (fun p =>
+      let D := ⌈b*K/Real.log K⌉₊
+      D≤(joined (certifiedFamily K (H K)) p).card ∧ ((Ico 1 p).image (fun n => n.factorial%p)).card+D≤p-1) := by
+  let c := L-1
+  let δ := 1-b/c
+  have pc : 0<c := by dsimp [c]; linarith
+  have pd : 0≤δ := sub_nonneg.mpr ((div_lt_one pc).mpr hb).le
+  apply relative_tilt_band degree_one_prime_ideal_theorem digit_certified_mass hL hw pd pA
+  have g := gaussian_rate δ
+  rw [show 1-δ=b/c by dsimp [δ];ring] at g
+  apply hA.trans_le
+  calc
+    (L-1-b)^2/(2*(L-1)) = δ^2/2*c := by
+      change (c-b)^2/(2*c)=(1-b/c)^2/2*c
+      field_simp [pc.ne']
+    _ ≤ _ := mul_le_mul_of_nonneg_right g pc.le
+
+theorem conditioned_dyadic_nine_tenths {A : ℝ} (pA : 0<A) (hA : A<1/200) :
+    ∀ᶠ K : ℕ in atTop, ∀ C : PrimeCondition, ∀ᶠ X : ℕ in atTop, 1-Real.exp (-A*K/Real.log K)<relative X C.accept (fun p =>
+      let D := ⌈(9/10:ℝ)*K/Real.log K⌉₊
+      D≤(joined (certifiedFamily K (2*K)) p).card ∧ ((Ico 1 p).image (fun n => n.factorial%p)).card+D≤p-1) := by
+  apply conditioned_gaussian_band (H:=fun K => 2*K) (L:=2) (by norm_num) _ (by norm_num) pA
+    (by norm_num at hA ⊢; exact hA)
+  apply (tendsto_const_nhds (x:=(2:ℝ))).congr'
+  filter_upwards [eventually_gt_atTop 0] with K hK
+  push_cast
+  field_simp
+
+theorem progressions_dyadic_nine_tenths {A : ℝ} (pA : 0<A) (hA : A<1/200) :
+    ∀ᶠ K : ℕ in atTop, ∀ m : ℕ,0<m → ∀ᶠ X : ℕ in atTop,
+      1-Real.exp (-A*K/Real.log K)<relative X (fun p => m∣p-1) (fun p =>
+        let D := ⌈(9/10:ℝ)*K/Real.log K⌉₊
+        D≤(joined (certifiedFamily K (2*K)) p).card ∧
+        ((Ico 1 p).image (fun n => n.factorial%p)).card+D≤p-1) := by
+  filter_upwards [conditioned_dyadic_nine_tenths pA hA] with K h
+  exact fun m hm => h (progression degree_one_prime_ideal_theorem m hm)
+
+theorem factorial_modulus_totient {n l : ℕ} (prime : l.Prime) (hl : l≤n) :
+    l∣(n.factorial^2).totient := by
+  have divides := Nat.totient_dvd_of_dvd (pow_dvd_pow_of_dvd (Nat.dvd_factorial prime.pos hl) 2)
+  apply dvd_trans _ divides
+  rw [Nat.totient_prime_pow (n:=2) prime (by decide)]
+  simp
+
+theorem factorial_modulus_band {A : ℝ} (pA : 0<A) (hA : A<1/200) :
+    ∀ᶠ K : ℕ in atTop, let m := (2*K).factorial^2
+      (∀ l : Nat.Primes,l.val≤2*K → l.val∣m.totient) ∧
+      ∀ᶠ X : ℕ in atTop,1-Real.exp (-A*K/Real.log K)<relative X (fun p => m∣p-1) (fun p =>
+        let D := ⌈(9/10:ℝ)*K/Real.log K⌉₊
+        D≤(joined (certifiedFamily K (2*K)) p).card ∧
+        ((Ico 1 p).image (fun n => n.factorial%p)).card+D≤p-1) := by
+  filter_upwards [progressions_dyadic_nine_tenths pA hA] with K h
+  exact ⟨fun l hl => factorial_modulus_totient l.prop hl,h _ (pow_pos (Nat.factorial_pos _) _)⟩
+
+theorem ordinary_relative_crossing (C : PrimeCondition) (f : Schedule) (T : ℕ) (ord : ordered f T)
+    (three : ∀ i<T,2<(f i).val) (obs : ∀ i<T,obstructed (f i).val) (z : Stakes)
+    (pred : predictable z) (hz : legal z) {c : ℝ} (hc : 0<c) :
+    ∃ d : ℝ,d≤1/c ∧ Tendsto (fun X => relative X C.accept (fun p => crossed c z (endpointHistory f p) T))
+      atTop (𝓝 d) := relative_crossing degree_one_prime_ideal_theorem C f T ord three obs z pred hz hc
+
+#print axioms conditioned_entropy_band
+#print axioms conditioned_gaussian_band
+#print axioms conditioned_dyadic_nine_tenths
+#print axioms progressions_dyadic_nine_tenths
+#print axioms factorial_modulus_totient
+#print axioms factorial_modulus_band
+#print axioms ordinary_relative_crossing
+end
+end Erdos478.SolvableConditioning
