@@ -1,0 +1,76 @@
+import HosoyaVaughanGoldenBudget
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+
+/-! Finite Fourier projection onto a residue class of the integer input. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Finset Filter
+open scoped Topology
+open BombieriVinogradov.VaughanIdentity
+
+theorem phase_add (x y : ℝ) : phase (x+y)=phase x*phase y := by
+  unfold phase
+  rw [←Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem phase_integer_iff (x : ℝ) : phase x=1 ↔ ∃ r : ℤ,x=r := by
+  unfold phase
+  rw [Complex.exp_eq_one_iff]
+  constructor
+  · rintro ⟨r,h⟩
+    refine ⟨r,?_⟩
+    have im := congrArg Complex.im h
+    simp [Complex.mul_im] at im
+    nlinarith only [im,Real.pi_pos,ne_of_gt Real.pi_pos]
+  · rintro ⟨r,rfl⟩
+    refine ⟨r,?_⟩
+    push_cast
+    ring
+
+theorem rational_character {M : ℕ} (hm : 0<M) (d : ℤ) :
+    phase ((d:ℝ)/M)=1 ↔ (M:ℤ)∣d := by
+  rw [phase_integer_iff]
+  constructor
+  · rintro ⟨r,eq⟩
+    refine ⟨r,?_⟩
+    have := (div_eq_iff (by positivity : (M:ℝ)≠0)).mp eq
+    exact_mod_cast (this.trans (mul_comm _ _))
+  · rintro ⟨r,hr⟩
+    refine ⟨r,(div_eq_iff (by positivity)).mpr ?_⟩
+    rw [hr,Int.cast_mul,Int.cast_natCast,mul_comm]
+
+theorem residue_sum {M : ℕ} (hm : 0<M) (n r : ℕ) :
+    (∑ l∈range M,phase (((n:ℝ)-r)/M*l))=if n ≡ r [MOD M] then (M:ℂ) else 0 := by
+  let d : ℤ := (n:ℤ)-r
+  let z := phase ((d:ℝ)/M)
+  have eq (l : ℕ) : phase (((n:ℝ)-r)/M*l)=z^l := by
+    rw [phase_pow];simp [d]
+  simp_rw [eq]
+  have spec : z=1 ↔ n ≡ r [MOD M] := by
+    change phase ((d:ℝ)/M)=1 ↔ _
+    rw [rational_character hm,←Int.natCast_modEq_iff]
+    exact ⟨fun h => (Int.modEq_of_dvd h).symm,fun h => h.symm.dvd⟩
+  by_cases hit : n ≡ r [MOD M]
+  · simp [hit,spec.mpr hit]
+  · have unity : z^M=1 := by
+      rw [phase_pow,div_mul_cancel₀ _ (by positivity),phase_integer_iff];exact ⟨d,rfl⟩
+    simp [hit,geom_sum_eq (fun h => hit (spec.mp h)),unity]
+
+theorem phase_decay {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
+    Tendsto (fun X : ℕ => mangoldtSum X (fun n => phase (angle k b M)^n)/(X:ℂ)) atTop (𝓝 0) := by
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  have diverges : Tendsto (fun X : ℕ => ((Nat.log 2 X+1:ℕ):ℝ)) atTop atTop := by
+    apply tendsto_natCast_atTop_atTop.comp
+    exact tendsto_atTop_mono (fun i => Nat.le_succ _) binary_grows
+  have lim : Tendsto (fun X : ℕ => (11:ℝ)/((Nat.log 2 X+1:ℕ):ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop diverges
+  apply squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) _ lim
+  filter_upwards [phase_budget hk hM b,eventually_ge_atTop (1:ℕ)] with X pay xp
+  rw [norm_div,Complex.norm_natCast]
+  apply (div_le_div_iff₀ (by exact_mod_cast xp) (by positivity)).mpr
+  nlinarith only [pay]
+
+#print axioms residue_sum
+#print axioms phase_decay
+end Arxiv.«2211.10788».PrimeRotation

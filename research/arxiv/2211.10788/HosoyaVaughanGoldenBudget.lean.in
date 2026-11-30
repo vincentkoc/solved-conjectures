@@ -1,0 +1,103 @@
+import HosoyaVaughanRemainders
+
+/-! A logarithmic saving for prime exponential sums at every rational shift of a golden frequency. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Real Finset
+open scoped Topology
+open BombieriVinogradov.VaughanIdentity
+
+theorem binary_grows : Tendsto (Nat.log 2) atTop atTop := by
+  apply tendsto_atTop.mpr
+  intro n
+  filter_upwards [eventually_ge_atTop (2^n),eventually_ge_atTop (1:ℕ)] with X low pos
+  exact (Nat.le_log_iff_pow_le (by decide) (by omega)).mpr low
+
+theorem absorb_logs (a C : ℕ) : ∀ᶠ X : ℕ in atTop, C*(Nat.log 2 X+1)^a≤X := by
+  have lim := (tendsto_pow_const_div_const_pow_of_one_lt a (by norm_num : (1:ℝ)<2)).const_mul ((C:ℝ)*2^a)
+  have small : ∀ᶠ j : ℕ in atTop, ((C:ℝ)*2^a)*((j:ℝ)^a/2^j)<1 := by
+    apply lim.eventually_lt_const
+    simp
+  filter_upwards [binary_grows.eventually small,binary_grows.eventually_ge_atTop 1,
+    eventually_ge_atTop (1:ℕ)] with X pay one pos
+  let m := Nat.log 2 X
+  change ((C:ℝ)*2^a)*((m:ℝ)^a/2^m)<1 at pay
+  rw [←mul_div_assoc,div_lt_iff₀ (by positivity),one_mul] at pay
+  have budget : C*2^a*m^a≤2^m := by exact_mod_cast pay.le
+  have le : m+1≤2*m := by change 1≤m at one;omega
+  calc C*(m+1)^a ≤ C*(2*m)^a := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left le _)
+       _ = C*2^a*m^a := by rw [mul_pow,Nat.mul_assoc]
+       _ ≤ 2^m := budget
+       _ ≤ X := Nat.pow_log_le_self 2 (by omega)
+
+private theorem real_log_le_binary {X : ℕ} (xp : 0<X) :
+    Real.log X ≤ (Nat.log 2 X+1:ℕ) := by
+  let L := Nat.log 2 X+1
+  have le : (X:ℝ)≤(2:ℝ)^L := by exact_mod_cast (Nat.lt_pow_succ_log_self (by decide : 1<2) X).le
+  have h := Real.log_le_log (by exact_mod_cast xp) le
+  rw [Real.log_pow] at h
+  have two : Real.log 2≤1 := by have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2);linarith
+  change Real.log X ≤ (L:ℝ)
+  exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left two (Nat.cast_nonneg L))
+
+theorem phase_budget {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) :
+    ∀ᶠ X : ℕ in atTop, (Nat.log 2 X+1:ℕ) *
+      ‖mangoldtSum X (fun n => phase (angle k b M)^n)‖ ≤ 11*X := by
+  let C := M*(3*k+M)
+  let K := 2*C*(2*C)^2+C*(2*C)^4+2*C
+  filter_upwards [absorb_logs 50 K,eventually_ge_atTop (2:ℕ)] with X fee xp
+  let L := Nat.log 2 X+1
+  let s := L^3
+  let u := 2*C*s^4
+  let f (n : ℕ) := phase (angle k b M)^n
+  have lp : 1≤L := Nat.le_add_left 1 _
+  have cp : 0<C := by dsimp [C];positivity
+  have sp : 0<s := by dsimp [s];positivity
+  have up : 0<u := by dsimp [u];positivity
+  have sr : s^2≤u := by
+    have p := Nat.pow_le_pow_right sp (show 2≤4 by decide)
+    exact p.trans (Nat.le_mul_of_pos_left _ (by omega : 0<2*C))
+  have br := typeII_le hk hM b (u:=u) sp (X:=X) (by omega) (by dsimp [u,C];ring_nf;omega) sr
+  have one := typeI_one hk hM b u X (by omega)
+  have two := typeI_two hk hM b u X
+  have head := head_le (angle k b M) u X
+  have lbound := real_log_le_binary (X:=X) (by omega)
+  change Real.log X≤(L:ℝ) at lbound
+  have lpos : 1≤(L:ℝ) := by exact_mod_cast lp
+  have pow26 : (L:ℝ)^26≤L^50 := pow_le_pow_right₀ lpos (by decide)
+  have pow14 : (L:ℝ)^14≤L^50 := pow_le_pow_right₀ lpos (by decide)
+  have quoted : (u:ℝ)=(2*C:ℕ)*(L:ℝ)^12 := by dsimp [u,s];push_cast;ring
+  have lc : ((M:ℝ)*(3*k+M))=(C:ℝ) := by dsimp [C];push_cast;rfl
+  rw [lc] at one two
+  have one' := one.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left lbound (by positivity : 0≤2*(C:ℝ))) (sq_nonneg _))
+  have two' := two.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left lbound (Nat.cast_nonneg C)) (by positivity))
+  have head' := head.trans (mul_le_mul_of_nonneg_left lbound (Nat.cast_nonneg u))
+  have A := mul_le_mul_of_nonneg_left one' (Nat.cast_nonneg L)
+  have B := mul_le_mul_of_nonneg_left two' (Nat.cast_nonneg L)
+  have D := mul_le_mul_of_nonneg_left head' (Nat.cast_nonneg L)
+  rw [quoted] at A B D
+  have fee' : (K:ℝ)*(L:ℝ)^50≤X := by exact_mod_cast fee
+  dsimp [K] at fee'
+  push_cast at fee' A B D
+  have paid := mul_le_mul_of_nonneg_left pow26 (by positivity : 0≤2*(C:ℝ)*(2*C)^2)
+  have paid' := mul_le_mul_of_nonneg_left pow14 (by positivity : 0≤2*(C:ℝ))
+  have short : (L:ℝ)*(‖vaughanS1 u X f‖+‖vaughanS2 u u X f‖+‖vaughanS4 u X f‖)≤X := by
+    dsimp [f];nlinarith only [A,B,D,fee',paid,paid']
+  change ‖vaughanS3 u u X f‖*(s:ℝ) ≤ (L:ℝ)*(8*Real.log X*X) at br
+  have cost : (L:ℝ)*‖vaughanS3 u u X f‖≤8*X := by
+    have r := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left lbound (by norm_num : (0:ℝ)≤8)) (Nat.cast_nonneg X)) (Nat.cast_nonneg L)
+    change ‖vaughanS3 u u X f‖*((L^3:ℕ):ℝ)≤_ at br
+    push_cast at br
+    apply le_of_mul_le_mul_right (a:=(L:ℝ)^2) _ (by positivity)
+    nlinarith only [br,r]
+  change (L:ℝ)*‖mangoldtSum X f‖≤_
+  rw [vaughanIdentity u u X f up up xp]
+  have triang : ‖vaughanS1 u X f-vaughanS2 u u X f+vaughanS3 u u X f+vaughanS4 u X f‖ ≤
+      ‖vaughanS1 u X f‖+‖vaughanS2 u u X f‖+‖vaughanS3 u u X f‖+‖vaughanS4 u X f‖ :=
+    (norm_add_le ..).trans (add_le_add ((norm_add_le ..).trans (add_le_add (norm_sub_le ..) le_rfl)) le_rfl)
+  nlinarith only [mul_le_mul_of_nonneg_left triang (Nat.cast_nonneg L),short,cost,Nat.cast_nonneg (α:=ℝ) X]
+
+#print axioms phase_budget
+end Arxiv.«2211.10788».PrimeRotation

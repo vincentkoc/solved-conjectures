@@ -1,0 +1,80 @@
+import HosoyaGoldenBilinearSums
+import BombieriVinogradov.Proof.VaughanIdentity.Main
+import BombieriVinogradov.Assembly.VaughanMeanValue.TypeIIBlock
+import BombieriVinogradov.Assembly.VaughanMeanValue.TypeITwo
+
+/-! Evaluate finite convolution kernels at an additive, nonmultiplicative phase. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset ArithmeticFunction
+open BombieriVinogradov.VaughanIdentity BombieriVinogradov.VaughanMeanValue
+
+theorem kernel_phase {K : ArithmeticFunction ℝ} (A B : ℕ→ℝ)
+    (eq : ∀ n, K n=∑ r∈n.divisorsAntidiagonal,A r.1*B r.2) (X : ℕ) (z : ℂ) :
+    weightedKernelSum K X (fun n => z^n) =
+      ∑ m∈Icc 1 X,(A m:ℂ)*∑ n∈Icc 1 (X/m),(B n:ℂ)*z^(n*m) := by
+  unfold weightedKernelSum
+  calc _ = ∑ n∈Icc 1 X,∑ r∈n.divisorsAntidiagonal,(A r.1:ℂ)*((B r.2:ℂ)*z^(r.2*r.1)) := by
+             apply sum_congr rfl
+             intro n _
+             rw [eq,Complex.ofReal_sum,sum_mul]
+             apply sum_congr rfl
+             intro r hr
+             rw [Nat.mul_comm r.2 r.1,(Nat.mem_divisorsAntidiagonal.mp hr).1,Complex.ofReal_mul,mul_assoc]
+       _ = _ := by
+             simpa only [mul_sum] using sum_divisorsAntidiagonal_Icc_eq_hyperbola
+               (fun m n => (A m:ℂ)*((B n:ℂ)*z^(n*m))) X
+
+theorem inner_rectangle {m X : ℕ} (mp : 0<m) (z : ℂ) (c : ℕ→ℂ) (zero : c 0=0) :
+    (∑ n∈Icc 1 (X/m),c n*z^(n*m))=∑ n∈range (X+1),column X c z m n := by
+  have eq : (∑ n∈Icc 1 (X/m),c n*z^(n*m))=∑ n∈Icc 1 (X/m),column X c z m n := by
+    apply sum_congr rfl
+    intro n hn
+    have lim := (Nat.le_div_iff_mul_le mp).mp (mem_Icc.mp hn).2
+    simp [column,Nat.mul_comm m n,lim]
+  rw [eq]
+  apply sum_subset
+  · intro n hn
+    exact mem_range.mpr (Nat.lt_succ_of_le ((mem_Icc.mp hn).2.trans (Nat.div_le_self ..)))
+  · intro n _ no
+    by_cases np : n=0
+    · simp [column,np,zero]
+    · have too : X/m<n := by simp only [mem_Icc,not_and] at no;have := no (by omega);omega
+      have cut := (Nat.div_lt_iff_lt_mul mp).mp too
+      simp [column,Nat.mul_comm m n,cut.not_ge]
+
+theorem typeII_phase (u X : ℕ) (z : ℂ) :
+    vaughanS3 u u X (fun n => z^n)=∑ m∈Icc 1 X,(typeIILeftKernelCoefficient u m:ℂ)*
+      ∑ n∈range (X+1),column X (typeIIRightCoefficient u) z m n := by
+  let R (n : ℕ) : ℝ := if n≤u then 0 else (ArithmeticFunction.moebius n:ℝ)
+  have eq (n) : (R n:ℂ)=typeIIRightCoefficient u n := by
+    by_cases h : n≤u <;> simp [R,typeIIRightCoefficient,h]
+  rw [vaughanS3,kernel_phase (typeIILeftKernelCoefficient u) R (typeIIKernel_apply_coefficients u u)]
+  simp_rw [eq]
+  apply sum_congr rfl
+  intro m hm
+  rw [inner_rectangle (mem_Icc.mp hm).1 _ _ (by simp [typeIIRightCoefficient])]
+
+theorem typeII_le {k M : ℕ} (hk : 0<k) (hM : 0<M) (b : ℤ) {u s X : ℕ} (sp : 0<s) (xp : 0<X)
+    (leftRoom : 2*(M*(3*k+M)*s^4)≤u) (rightRoom : s^2≤u) :
+    ‖vaughanS3 u u X (fun n => (phase (angle k b M))^n)‖*s ≤
+      (Nat.log 2 X+1:ℕ)*(8*Real.log X*X) := by
+  rw [typeII_phase]
+  apply bilinear_hyperbola hk hM b sp xp leftRoom rightRoom _ _ (Real.log_nonneg (by exact_mod_cast xp))
+  · intro m hm
+    apply Complex.ofReal_eq_zero.mpr
+    apply sum_eq_zero
+    intro r hr
+    have pr := (Nat.mem_divisorsAntidiagonal.mp hr).1
+    have cap := (Nat.le_mul_of_pos_right r.1 (Nat.pos_of_ne_zero (Nat.right_ne_zero_of_mem_divisorsAntidiagonal hr))).trans (pr.le.trans hm)
+    simp [cap]
+  · intro n hn
+    simp [typeIIRightCoefficient,hn]
+  · intro m hm
+    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (typeIILeftKernelCoefficient_nonneg ..)]
+    exact (typeIILeftKernelCoefficient_le_log ..).trans
+      (Real.log_le_log (by exact_mod_cast (mem_Icc.mp hm).1) (by exact_mod_cast (mem_Icc.mp hm).2))
+  · exact norm_typeIIRightCoefficient_le_one u
+
+#print axioms kernel_phase
+#print axioms typeII_le
+end Arxiv.«2211.10788».PrimeRotation

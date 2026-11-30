@@ -1,0 +1,55 @@
+import HosoyaVaughanShortKernels
+
+/-! The short product convolution and the truncated von Mangoldt term. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Finset ArithmeticFunction
+open BombieriVinogradov.VaughanIdentity BombieriVinogradov.VaughanMeanValue
+
+theorem typeI_two {k M : ℕ} (hk : 0<k) (hm : 0<M) (b : ℤ) (u X : ℕ) :
+    ‖vaughanS2 u u X (fun n => phase (angle k b M)^n)‖ ≤
+      ((M:ℝ)*(3*k+M))*Real.log X*u^4 := by
+  let z := phase (angle k b M)
+  let C := (M:ℝ)*(3*k+M)
+  have c0 : 0≤C := by dsimp [C];positivity
+  have lx := Real.log_natCast_nonneg X
+  have inner (N m : ℕ) : (∑ n∈Icc 1 N,(((ArithmeticFunction.zeta:ArithmeticFunction ℝ) n:ℝ):ℂ)*z^(n*m)) =
+      ∑ i∈Ico 1 (N+1),z^(m*i) := by
+    have same : Ico 1 (N+1)=Icc 1 N := by ext i;simp
+    rw [same]
+    apply sum_congr rfl
+    intro n hn
+    have nz : n≠0 := by have := (mem_Icc.mp hn).1;omega
+    simp [ArithmeticFunction.zeta_apply_ne nz,Nat.mul_comm]
+  rw [vaughanS2,kernel_phase _ _ (typeI2Kernel_apply_coefficients u u)]
+  change ‖∑ m∈Icc 1 X,(typeITwoKernelCoefficient u u m:ℂ)*
+    ∑ n∈Icc 1 (X/m),(((ArithmeticFunction.zeta:ArithmeticFunction ℝ) n:ℝ):ℂ)*z^(n*m)‖≤_
+  simp_rw [inner]
+  have cap := short_support X (u^2) (fun m => (typeITwoKernelCoefficient u u m:ℂ)*
+    ∑ n∈Ico 1 (X/m+1),z^(m*n)) (B:=C*Real.log X*(u^2:ℕ)) (by positivity)
+  apply (cap ?_ ?_).trans_eq
+  · push_cast;ring
+  · intro m gt
+    simp [two_support gt]
+  · intro m h le
+    rw [norm_mul,Complex.norm_real,Real.norm_eq_abs]
+    have am := (typeITwoKernelCoefficient_abs_le_log u u m).trans (log_nat_mono (mem_Icc.mp h).2)
+    have ge := golden_interval hk hm (mem_Icc.mp h).1 b 1 (X/m+1)
+    have bound := mul_le_mul am ge (norm_nonneg _) lx
+    apply bound.trans
+    change Real.log X*(C*m)≤C*Real.log X*(u^2:ℕ)
+    have capped := mul_le_mul_of_nonneg_left (by exact_mod_cast le : (m:ℝ)≤(u^2:ℕ)) (mul_nonneg c0 lx)
+    nlinarith only [capped]
+
+theorem head_le (x : ℝ) (u X : ℕ) :
+    ‖vaughanS4 u X (fun n => phase x^n)‖≤u*Real.log X := by
+  apply short_support X u _ (Real.log_natCast_nonneg _)
+  · intro m gt
+    simp [lambdaHead,gt.not_ge]
+  · intro m h le
+    simp only [lambdaHead,truncateLE_apply,if_pos le,norm_mul,Complex.norm_real,Real.norm_eq_abs,
+      abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg,norm_pow,phase_unit,one_pow,mul_one]
+    exact ArithmeticFunction.vonMangoldt_le_log.trans (log_nat_mono (mem_Icc.mp h).2)
+
+#print axioms typeI_two
+#print axioms head_le
+end Arxiv.«2211.10788».PrimeRotation

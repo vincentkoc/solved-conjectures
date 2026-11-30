@@ -1,0 +1,63 @@
+import HosoyaPrimeRotationBalls
+import HosoyaRoundedResidueArc
+import ThetaNaturalPrimeMeans
+
+/-! Joint residue distribution of a prime and its rounded golden-ratio multiple. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open MeasureTheory Filter Finset Real Metric ArithmeticFunction CompanionPrimeTests
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Topology Classical
+noncomputable section
+
+def cell (M r s a : ℕ) : Prop := a ≡ r [MOD M] ∧ rounded a ≡ s [MOD M]
+
+theorem cell_mangoldt {M r : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) (s : ℕ) :
+    Tendsto (fun X : ℕ => selectedPsi (cell M r s) (X+1)/X) atTop (𝓝 (1/((M:ℝ)*M.totient))) := by
+  have pos : 0<(M:ℝ) := by exact_mod_cast hm
+  have le : (1:ℝ)≤M := by exact_mod_cast hm
+  have lim := progression_ball hm hr lt (residueCenter M s) (h:=1/(2*(M:ℝ))) (by positivity)
+  have mass : min 1 (2*(1/(2*(M:ℝ))))=1/(M:ℝ) := by
+    rw [show 2*(1/(2*(M:ℝ)))=1/(M:ℝ) by ring,min_eq_right]
+    exact (div_le_one pos).mpr le
+  rw [mass,show 1/(M.totient:ℝ)*(1/(M:ℝ))=1/((M:ℝ)*M.totient) by ring] at lim
+  apply lim.congr
+  intro X
+  rw [atomic_set _ _ _ _ measurableSet_ball,selectedPsi]
+  congr 1
+  have incl : Icc 1 X ⊆ range (X+1) := fun n hn => mem_range.mpr (Nat.lt_succ_of_le (mem_Icc.mp hn).2)
+  calc _ = ∑ n∈Icc 1 X, if cell M r s n then vonMangoldt n else 0 := by
+              apply sum_congr rfl
+              intro n hn
+              rw [in_arc_iff hm (mem_Icc.mp hn).1]
+              by_cases hit : cell M r s n <;> simp_all only [cell]
+       _ = _ := sum_subset incl (by
+              intro n hn outside
+              have z : n=0 := by simp only [mem_range] at hn;simp only [mem_Icc,not_and] at outside;omega
+              subst n
+              simp)
+
+theorem prime_count_normalizer :
+    Tendsto (fun X : ℕ => (X.primeCounting:ℝ)*Real.log X/X) atTop (𝓝 1) := by
+  have h : Tendsto (fun X : ℕ => selectedPsi (fun _ => True) X / X) atTop (𝓝 (1:ℝ)) := by
+    simpa [selectedPsi,cumsum,Nat.mod_one] using (WeakPNT_AP (q:=1) (a:=0) (by decide) (by decide) (by decide))
+  simpa [primeSet,Nat.primesLE_card_eq_primeCounting] using prime_count_of_mangoldt h
+
+theorem cell_prime_density {M r : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) (s : ℕ) :
+    Tendsto (fun X : ℕ => ((primeSet (cell M r s) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (1/((M:ℝ)*M.totient))) := by
+  have lim := (selected_count_error (fun _ => cell M r s)).add (cell_mangoldt hm hr lt s)
+  rw [zero_add] at lim
+  have h := lim.div prime_count_normalizer one_ne_zero
+  rw [div_one] at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (1:ℕ)] with X hx
+  have pos : 0<(X:ℝ) := by positivity
+  have hl := log_pos (show (1:ℝ)<X by exact_mod_cast hx)
+  change (((_-_)/(X:ℝ)+_/(X:ℝ))/(_*Real.log X/X))=_
+  rw [←add_div,sub_add_cancel]
+  field_simp
+
+#print axioms cell_mangoldt
+#print axioms cell_prime_density
+end
+end Arxiv.«2211.10788».PrimeRotation
