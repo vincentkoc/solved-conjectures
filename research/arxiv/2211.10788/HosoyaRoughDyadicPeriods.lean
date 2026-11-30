@@ -36,11 +36,10 @@ private theorem parameters {h : ℕ} (hh : 2≤h) :
 theorem returnPeriod_pos (h : ℕ) : 0<returnPeriod h :=
   Nat.mul_pos (by decide) (pow_pos (shiftedMultiple_pos ..) 2)
 
-theorem returnPeriod_rough {h n : ℕ} (hh : 2≤h) (div : returnPeriod h ∣ n) :
-    ∀ p < cutoff h, p.Prime → ¬p ∣ lucasFibonacciSum n := by
+theorem returnPeriod_periodic {h p : ℕ} (hh : 2≤h) (lt : p<cutoff h) (hp : p.Prime) :
+    Function.Periodic (fun n => lucasFibonacciSum n%p) (returnPeriod h) := by
   obtain ⟨_,_,_,_,cover,sq⟩ := parameters hh
-  apply fun p lt hp => upper_avoids_small_primes (y:=cutoff h-1) div ?_ ?_ p
-    (Nat.mem_primesLE.mpr ⟨by omega,hp⟩)
+  apply upper_common_period (y:=cutoff h-1) ?_ ?_ (Nat.mem_primesLE.mpr ⟨by omega,hp⟩)
   · intro q mem large
     have lt := Nat.le_of_mem_primesLE mem
     apply shifted_dvd_multiple (by omega) (by omega) sq cover
@@ -49,6 +48,15 @@ theorem returnPeriod_rough {h n : ℕ} (hh : 2≤h) (div : returnPeriod h ∣ n)
     have lt := Nat.le_of_mem_primesLE mem
     have pos : 0<cutoff h := by dsimp [cutoff];positivity
     exact shifted_dvd_multiple (by omega) (by omega) sq cover (Or.inr (by simpa using Nat.prime_of_mem_primesLE mem))
+
+theorem returnPeriod_rough {h n : ℕ} (hh : 2≤h) (div : returnPeriod h ∣ n) :
+    ∀ p < cutoff h, p.Prime → ¬p ∣ lucasFibonacciSum n := by
+  intro p lt hp bad
+  obtain ⟨v,hv⟩ := div
+  have atZero := (returnPeriod_periodic hh lt hp).nat_mul v 0
+  change lucasFibonacciSum (0+v*returnPeriod h) ≡ lucasFibonacciSum 0 [MOD p] at atZero
+  rw [Nat.zero_add,Nat.mul_comm v,←hv,lucas_fibonacci_sum_zero] at atZero
+  exact hp.not_dvd_one (Nat.modEq_zero_iff_dvd.mp (atZero.symm.trans (Nat.modEq_zero_iff_dvd.mpr bad)))
 
 noncomputable def periodConstant := 1000000 * (1+averageConstant)
 
@@ -101,6 +109,7 @@ theorem returnPeriod_log {h : ℕ} (hh : 2≤h) :
   nlinarith only [h₁,bl,h₂,hzbig,W,R,mul_nonneg (Nat.cast_nonneg (α:=ℝ) Z) nonneg,
     mul_nonneg aux (Nat.cast_nonneg (α:=ℝ) Z),mul_nonneg (mul_nonneg aux (Nat.cast_nonneg (α:=ℝ) Z)) nonneg]
 
+#print axioms returnPeriod_periodic
 #print axioms returnPeriod_rough
 #print axioms returnPeriod_log
 end Arxiv.«2211.10788».RoughReturns

@@ -1,0 +1,70 @@
+import HosoyaSynchronizedExponent
+import HosoyaIndependentMassFloor
+import HosoyaPrimeBankNormBound
+
+/-! Logarithmic separation between a synchronized witness and independently witnessed local tests. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Topology Classical
+noncomputable section
+
+def independentRate (y : ℕ) := ∏ q∈y.primesLE,localRate q
+
+theorem independent_prime_density (y : ℕ) :
+    0 < independentRate y ∧ Tendsto
+      (fun X : ℕ => ((primeSet (falseCandidate y.primesLE) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (independentRate y)) :=
+  fixed_bank_product_law _ (fun _ h => Nat.prime_of_mem_primesLE h)
+
+theorem independent_log_rate (y : ℕ) : log (independentRate y) =
+    independentMass y-log (primorial y)-log (primorial y).totient := by
+  have hp (q) (h : q∈y.primesLE) := Nat.prime_of_mem_primesLE h
+  have num : 0<∏ q∈y.primesLE,(localCount q:ℝ) := prod_pos fun q h => Nat.cast_pos.mpr (localCount_pos (hp q h))
+  have base := Nat.cast_pos (α:=ℝ).mpr (primorial_pos y)
+  have phi := Nat.cast_pos (α:=ℝ).mpr (Nat.totient_pos.mpr (primorial_pos y))
+  have eq : independentRate y=(∏ q∈y.primesLE,(localCount q:ℝ))/((primorial y:ℝ)*(primorial y).totient) := by
+    rw [primorial_eq_prod_primesLE,bank_totient_product _ hp]
+    simp only [independentRate,localRate,localCount,prod_div_distrib,prod_mul_distrib,Nat.cast_prod]
+  rw [eq,log_div num.ne' (mul_pos base phi).ne',log_mul base.ne' phi.ne',log_prod (fun q h => (Nat.cast_pos.mpr (localCount_pos (hp q h))).ne')]
+  unfold independentMass
+  ring
+
+theorem logarithmic_witness_gap {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ y : ℕ in atTop, 1/2-ε ≤ log (independentRate y/localRate (synchronizedModulus y))/y := by
+  filter_upwards [independent_mass_floor (by linarith : 0<ε/2),
+    synchronized_count_sublinear.eventually (gt_mem_nhds (by linarith : (0:ℝ)<ε/2))] with y low high
+  rw [log_div (independent_prime_density y).1.ne' (synchronized_rate_pos y).ne',independent_log_rate,synchronized_log_rate]
+  have id : independentMass y-log (primorial y)-log (primorial y).totient-
+      (log (synchronizedCount y)-log (primorial y)-log (primorial y).totient)=independentMass y-log (synchronizedCount y) := by ring
+  rw [id,sub_div]
+  linarith only [low,high,ep]
+
+theorem independent_log_upper (y : ℕ) : log (independentRate y) ≤ y.primeCounting*log 4-log (primorial y) := by
+  have hp (q) (h : q∈y.primesLE) := Nat.prime_of_mem_primesLE h
+  have nn (q) (_ : q∈y.primesLE) : 0≤localRate q := div_nonneg (Nat.cast_nonneg _) (by positivity)
+  have prod := prod_le_prod nn (fun q h => local_rate_le (hp q h))
+  change independentRate y ≤ ∏ q∈y.primesLE,(4:ℝ)/q at prod
+  rw [prod_div_distrib,prod_const,Nat.primesLE_card_eq_primeCounting,←Nat.cast_prod,←primorial_eq_prod_primesLE] at prod
+  have h := log_le_log (independent_prime_density y).1 prod
+  rwa [log_div (by positivity) (Nat.cast_ne_zero.mpr (primorial_pos y).ne'),log_pow] at h
+
+theorem independent_rate_window {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ y : ℕ in atTop, -(3/2)-ε ≤ log (independentRate y)/y ∧ log (independentRate y)/y ≤ -1+ε := by
+  have upper := (prime_count_sublinear.mul_const (log 4)).sub log_primorial_mean
+  simp only [zero_mul,zero_sub] at upper
+  filter_upwards [logarithmic_witness_gap (by linarith : 0<ε/2),
+    synchronized_primorial_exponent.eventually (lt_mem_nhds (show -2-ε/2< -2 by linarith)),
+    upper.eventually (gt_mem_nhds (show -(1:ℝ)< -1+ε by linarith))] with y gap sync hi
+  rw [log_div (independent_prime_density y).1.ne' (synchronized_rate_pos y).ne',sub_div] at gap
+  constructor
+  · linarith only [gap,sync,ep]
+  · apply (div_le_div_of_nonneg_right (independent_log_upper y) (Nat.cast_nonneg _)).trans
+    rw [sub_div,←div_mul_eq_mul_div]
+    exact hi.le
+
+#print axioms independent_prime_density
+#print axioms logarithmic_witness_gap
+#print axioms independent_rate_window
+end
+end Arxiv.«2211.10788».PrimeRotation
