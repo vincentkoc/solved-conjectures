@@ -15,6 +15,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 - **Erdős 722.** Fix any Steiner pair design $S(2,5,v)$ and any group of order $v$. Under a uniform labelling, the probability that all $v$ translates have pairwise disjoint block families tends to $e^{-3/20}$ uniformly as the admissible orders grow. [Regular packings](https://github.com/vincentkoc/solved-conjectures/pull/968)
 - **Theta sum.** For every $\varepsilon>0$, the normalized sum $S(p)/p$ admits an approximation with error $o(1)$ along all primes using at most $p^{2/3+\varepsilon}$ signed rational or integer-rounded cells. The previous elementary bound used exponent $3/4$. [Pointwise approximation](https://github.com/vincentkoc/solved-conjectures/pull/979)
 - **Jones polynomials.** For every cutoff $H(t)=o((\log t)^2)$ there is a density-one set of prime degrees $q$ such that, for almost all odd $t$, the Jones polynomials of every such degree $q\le H(t)$ are irreducible over $\mathbb Q$. [Prime-degree theorem](https://github.com/vincentkoc/solved-conjectures/pull/971)
+- **Minimum modulus.** If two elements of a valid $n$-element set modulo $N$ differ by an element of additive order three, then $N\ge 3\cdot2^{n-2}$, with strict inequality for $n\ge5$. The quantitative gap satisfies $6(N/3-2^{n-2})\ge n-7$. [Order-three obstruction](https://github.com/vincentkoc/solved-conjectures/pull/984)
 
 See the [Green research queue](https://github.com/vincentkoc/solved-conjectures/issues/975) for independently replayed results awaiting a notebook merge.
 
