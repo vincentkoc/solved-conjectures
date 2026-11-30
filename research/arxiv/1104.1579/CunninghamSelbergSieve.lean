@@ -200,10 +200,40 @@ private lemma periodic_error (N M : ℕ) [NeZero M] (f : ZMod M → ℝ) (hf : �
       rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (N%M))]
       nlinarith [hbound (N%M), mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg (α := ℝ) (N%M))]
 
-private lemma crt_mean_error (N : ℕ) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Prime)
-    (v : (q : ℕ) → ZMod q → ℝ) (hv : ∀ q ∈ T, ∀ a, |v q a| ≤ 1) :
-    |(∑ n ∈ range N, ∏ q ∈ T, v q n) - (N : ℝ)* ∏ q ∈ T, residueMean q (v q)| ≤
-      2*(∏ q ∈ T, q : ℕ) := by
+private def periodBound (S : Finset ℕ) (H C : ℝ) (L : ℕ) : Prop :=
+  ∀ (m : ℕ) [NeZero m], m ≤ L → ∀ (f : ZMod m → ℝ), (∀ a, |f a| ≤ 1) →
+    |(∑ n ∈ S, f (n : ZMod m)) - H*residueMean m f| ≤ C
+
+private lemma fiber_period_bound (S : Finset ℕ) (H E : ℝ) (hE : 0 ≤ E) (L : ℕ)
+    (herr : ∀ m, 0 < m → m ≤ L → ∀ b < m,
+      |((S.filter (fun n => n % m = b)).card : ℝ) - H/m| ≤ E) :
+    periodBound S H (E*L) L := by
+  classical
+  intro m inst small f bounded
+  have mp := Nat.pos_of_ne_zero (NeZero.ne m)
+  let c (b : ℕ) : ℝ := (S.filter (fun n => n % m = b)).card
+  have grouped : (∑ b ∈ range m, c b*f b) = ∑ n ∈ S, f n := by
+    have h := sum_fiberwise_of_maps_to' (s := S) (t := range m) (g := (· % m))
+      (fun n _ => mem_range.mpr (Nat.mod_lt n mp)) (fun b => f (b : ZMod m))
+    simpa [c,nsmul_eq_mul] using h
+  have eq : (∑ n ∈ S, f n) - H*residueMean m f =
+      ∑ b ∈ range m, (c b-H/m)*f b := by
+    rw [←grouped,residueMean]
+    simp_rw [sub_mul]
+    rw [sum_sub_distrib,←mul_sum]
+    ring
+  rw [eq]
+  apply (abs_sum_le_sum_abs ..).trans
+  calc
+    _ ≤ ∑ _ ∈ range m, E := by
+      refine sum_le_sum fun b hb => ?_
+      rw [abs_mul]
+      simpa using mul_le_mul (herr m mp small b (mem_range.mp hb)) (bounded b) (abs_nonneg _) hE
+    _ ≤ _ := by simp only [sum_const,card_range,nsmul_eq_mul];rw [mul_comm];gcongr
+
+private lemma crt_mean_error (S : Finset ℕ) (H C : ℝ) (L : ℕ) (hp : periodBound S H C L) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Prime)
+    (hL : ∏ q ∈ T, q ≤ L) (v : (q : ℕ) → ZMod q → ℝ) (hv : ∀ q ∈ T, ∀ a, |v q a| ≤ 1) :
+    |(∑ n ∈ S, ∏ q ∈ T, v q n) - H * ∏ q ∈ T, residueMean q (v q)| ≤ C := by
   classical
   let M := ∏ q : T, (q : ℕ)
   have hM : 0 < M := prod_pos fun q _ => (hT q q.2).pos
@@ -229,10 +259,8 @@ private lemma crt_mean_error (N : ℕ) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Pri
     rw [residueMean, full_period_sum, hs, ← prod_coe_sort T (fun q => residueMean q (v q))]
     simp only [residueMean, full_period_sum, prod_div_distrib]
     simp [M]
-  have H := periodic_error N M V hb
-  simp_rw [hnat] at H
-  rw [hd] at H
-  simpa only [M, prod_coe_sort T (fun i => i)] using H
+  have err := hp M (by simpa only [M, prod_coe_sort T (fun i => i)] using hL) V hb
+  simpa only [hnat,hd] using err
 
 private noncomputable def twoLevel {q : ℕ} (B : Finset (ZMod q)) (c d : ℝ) (a : ZMod q) : ℝ :=
   if a ∈ B then c else d
@@ -281,12 +309,13 @@ private def component (T : Finset ℕ) (v : (q : ℕ) → ZMod q → ℝ) (n : �
   ∏ q ∈ T, v q n
 
 /-- Only equal subsets contribute to the full-period mean of the quadratic form. -/
-private lemma pair_mean_error (N : ℕ) (T U : Finset ℕ) (hQ : ∀ q ∈ T ∪ U, q.Prime)
+private lemma pair_mean_error (S : Finset ℕ) (H C : ℝ) (L : ℕ) (hp : periodBound S H C L)
+    (T U : Finset ℕ) (hQ : ∀ q ∈ T ∪ U, q.Prime) (hL : ∏ q ∈ T ∪ U, q ≤ L)
     (v : (q : ℕ) → ZMod q → ℝ) (h : ℕ → ℝ)
     (hv : ∀ q ∈ T ∪ U, (∀ a, |v q a| ≤ 1) ∧ residueMean q (v q) = 0 ∧
       residueMean q (fun a => v q a * v q a) = h q) :
-    |(∑ n ∈ range N, component T v n * component U v n) -
-      (N : ℝ) * (if T = U then ∏ q ∈ T, h q else 0)| ≤ 2 * (∏ q ∈ T ∪ U, q : ℕ) := by
+    |(∑ n ∈ S, component T v n * component U v n) -
+      H * (if T = U then ∏ q ∈ T, h q else 0)| ≤ C := by
   classical
   let w (q : ℕ) (a : ZMod q) := (if q ∈ T then v q a else 1) * (if q ∈ U then v q a else 1)
   have hw (q : ℕ) (hq : q ∈ T ∪ U) (a : ZMod q) : |w q a| ≤ 1 := by
@@ -323,7 +352,7 @@ private lemma pair_mean_error (N : ℕ) (T U : Finset ℕ) (hQ : ∀ q ∈ T ∪
       · have hu : q ∈ U := by tauto
         have hqu := mem_union_right T hu
         exact prod_eq_zero hqu (by simpa [w, ht, hu] using (hv q hqu).2.1)
-  simpa only [hcomp, hmean] using crt_mean_error N (T ∪ U) hQ w hw
+  simpa only [hcomp, hmean] using crt_mean_error S H C L hp (T ∪ U) hQ hL w hw
 
 private lemma small_card {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Prime) (y : ℕ) :
     (smallSubsets Q y).card ≤ y := by
@@ -337,15 +366,16 @@ private lemma small_card {Q : Finset ℕ} (hQ : ∀ q ∈ Q, q.Prime) (y : ℕ) 
     (fun T hT U hU he => (hc T hT).symm.trans ((congrArg Nat.primeFactors he).trans (hc U hU)))
   simpa using H
 
-/-- On every seed in `A` the truncated sum equals `G`. Its interval second moment is
-at most the diagonal contribution `N*G` plus the sum of the periodic errors. -/
-private lemma selberg_bound (N y : ℕ) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime)
+/-- On every seed in `A` the truncated sum equals `G`. Its sample second moment is
+at most the diagonal contribution `H*G` plus the sum of the periodic errors. -/
+private lemma selberg_bound (S : Finset ℕ) (H C : ℝ) (hC : 0 ≤ C) (y : ℕ)
+    (hp : periodBound S H C (y^2)) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Prime)
     (v : (q : ℕ) → ZMod q → ℝ) (h : ℕ → ℝ)
     (hv : ∀ q ∈ Q, (∀ a, |v q a| ≤ 1) ∧ residueMean q (v q) = 0 ∧
       residueMean q (fun a => v q a * v q a) = h q)
-    (A : Finset ℕ) (hA : A ⊆ range N) (hsafe : ∀ n ∈ A, ∀ q ∈ Q, v q n = h q) :
+    (A : Finset ℕ) (hA : A ⊆ S) (hsafe : ∀ n ∈ A, ∀ q ∈ Q, v q n = h q) :
     let G := ∑ T ∈ smallSubsets Q y, ∏ q ∈ T, h q
-    (A.card : ℝ)*G^2 ≤ N*G + 2*(y:ℝ)^4 := by
+    (A.card : ℝ)*G^2 ≤ H*G + C*(y:ℝ)^2 := by
   classical
   let D := smallSubsets Q y
   let W (n : ℕ) := ∑ T ∈ D, component T v n
@@ -353,17 +383,15 @@ private lemma selberg_bound (N y : ℕ) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Pr
   have sub {T : Finset ℕ} (hT : T ∈ D) : T ⊆ Q := mem_powerset.mp (mem_filter.mp hT).1
   have hval (n : ℕ) (hn : n ∈ A) : W n = G := sum_congr rfl fun T hT =>
     prod_congr rfl fun q hq => hsafe n hn q (sub hT hq)
-  have hle : A.card*G^2 ≤ ∑ n ∈ range N, (W n)^2 := by
+  have hle : A.card*G^2 ≤ ∑ n ∈ S, (W n)^2 := by
     calc
       _ = ∑ _ ∈ A, G^2 := by simp
       _ = ∑ n ∈ A, (W n)^2 := sum_congr rfl fun n hn => by rw [hval n hn]
       _ ≤ _ := sum_le_sum_of_subset_of_nonneg hA fun n _ _ => sq_nonneg _
   have hcorr (T : Finset ℕ) (hT : T ∈ D) (U : Finset ℕ) (hU : U ∈ D) :
-      (∑ n ∈ range N, component T v n * component U v n) ≤
-        N*(if T = U then ∏ q ∈ T, h q else 0) + 2*(y:ℝ)^2 := by
+      (∑ n ∈ S, component T v n * component U v n) ≤
+        H*(if T = U then ∏ q ∈ T, h q else 0) + C := by
     have hu := union_subset (sub hT) (sub hU)
-    have H := (abs_le.mp (pair_mean_error N T U (fun q hq => hQ q (hu hq)) v h
-      (fun q hq => hv q (hu hq)))).2
     have hprod : ∏ q ∈ T ∪ U, q ≤ y^2 := by
       have hpos : 1 ≤ ∏ q ∈ T ∩ U, q := prod_pos fun q hq => (hQ q (sub hT (mem_inter.mp hq).1)).pos
       have hd := prod_union_inter (s₁ := T) (s₂ := U) (f := id)
@@ -371,25 +399,27 @@ private lemma selberg_bound (N y : ℕ) (Q : Finset ℕ) (hQ : ∀ q ∈ Q, q.Pr
         _ ≤ (∏ q ∈ T ∪ U, q) * (∏ q ∈ T ∩ U, q) := Nat.le_mul_of_pos_right _ hpos
         _ = _ := hd
         _ ≤ _ := by rw [sq]; exact Nat.mul_le_mul (mem_filter.mp hT).2 (mem_filter.mp hU).2
-    linarith [show ((∏ q ∈ T ∪ U, q : ℕ) : ℝ) ≤ (y:ℝ)^2 by exact_mod_cast hprod]
-  have hexpand : ∑ n ∈ range N, (W n)^2 =
-      ∑ T ∈ D, ∑ U ∈ D, ∑ n ∈ range N, component T v n * component U v n := by
+    have err := (abs_le.mp (pair_mean_error S H C (y^2) hp T U
+      (fun q hq => hQ q (hu hq)) hprod v h (fun q hq => hv q (hu hq)))).2
+    linarith
+  have hexpand : ∑ n ∈ S, (W n)^2 =
+      ∑ T ∈ D, ∑ U ∈ D, ∑ n ∈ S, component T v n * component U v n := by
     simp only [W, sq, sum_mul_sum]
     rw [sum_comm]
     exact sum_congr rfl fun T _ => sum_comm
   rw [hexpand] at hle
   refine hle.trans ((sum_le_sum fun T hT => sum_le_sum fun U hU => hcorr T hT U hU).trans ?_)
   have hdiag (T : Finset ℕ) (ht : T ∈ D) :
-      (∑ U ∈ D, (N : ℝ)*(if T = U then ∏ q ∈ T, h q else 0)) =
-        N * ∏ q ∈ T, h q := by rw [← mul_sum]; simp [ht]
+      (∑ U ∈ D, H*(if T = U then ∏ q ∈ T, h q else 0)) =
+        H * ∏ q ∈ T, h q := by rw [← mul_sum]; simp [ht]
   have hcard : (D.card : ℝ) ≤ y := by exact_mod_cast small_card hQ y
   simp_rw [sum_add_distrib]
   rw [sum_congr rfl hdiag, ← mul_sum]
   simp only [sum_const, nsmul_eq_mul]
-  change (N:ℝ)*G + _ ≤ (N:ℝ)*G + _
+  change H*G + _ ≤ H*G + _
   refine add_le_add (le_refl _) ?_
   calc
-    _ ≤ (y : ℝ) * (y*(2*y^2)) := by gcongr
+    _ ≤ (y : ℝ) * (y*C) := by gcongr
     _ = _ := by ring
 
 private noncomputable def localShift (b : Bool) (q : ℕ) : ZMod q := if b then 1 else -1
@@ -549,13 +579,14 @@ private def cutoff (k : ℕ) := 2^k + 2*k + 2
 private noncomputable def sieveConstant (k : ℕ) : ℝ :=
   6*(∏ q ∈ (cutoff k).primesLE, eulerFactor q)^k
 
-/-- A finite sieve for arbitrary forbidden residue classes, uniform in their locations. -/
-theorem finite_residue_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (ZMod q))
-    (A : Finset ℕ) {k z N : ℕ} (hk : 0 < k) (hz : 1 < z) (hE : E ⊆ z.primesLE)
+private lemma sample_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (ZMod q))
+    (A S : Finset ℕ) {k z : ℕ} (H C : ℝ) (hC : 0 ≤ C)
+    (hk : 0 < k) (hz : 1 < z) (hE : E ⊆ z.primesLE)
     (hreg : ∀ q ∈ z.primesLE \ E, 2*k < q ∧ (R q).card=k)
-    (hA : A ⊆ range N) (hsafe : ∀ n ∈ A, ∀ q ∈ z.primesLE \ E, (n:ZMod q) ∉ R q)
-    (hy : (z^(4*k))^4 ≤ N) :
-    (A.card : ℝ)*(Real.log ((z:ℝ)+1))^k ≤ 6*(∏ q ∈ E, (1-1/(q:ℝ))⁻¹)^k*N := by
+    (hA : A ⊆ S) (hsafe : ∀ n ∈ A, ∀ q ∈ z.primesLE \ E, (n:ZMod q) ∉ R q)
+    (hp : periodBound S H (C*((z^(4*k):ℕ):ℝ)^2) ((z^(4*k))^2)) :
+    (A.card : ℝ)*(Real.log ((z:ℝ)+1))^k ≤
+      2*(∏ q ∈ E, (1-1/(q:ℝ))⁻¹)^k*(H+C*((z^(4*k):ℕ):ℝ)^4) := by
   classical
   let Q := z.primesLE \ E
   let h (q : ℕ) := (k : ℝ)/((q:ℝ)-k)
@@ -569,7 +600,7 @@ theorem finite_residue_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (Z
     have ⟨hp, hc, _⟩ := hQ hq
     let : NeZero q := ⟨hp.ne_zero⟩
     exact centered_local (R q) (hreg q hq).2 hc
-  have hs := selberg_bound N y Q (fun q hq => (hQ hq).1) v h hv A hA
+  have hs := selberg_bound S H (C*(y:ℝ)^2) (by positivity) y hp Q (fun q hq => (hQ hq).1) v h hv A hA
     (fun n hn q hq => if_neg (hsafe n hn q hq))
   have hmass := sieve_mass_lower k z E hk hz hE (fun q hq => by have := (hreg q hq).1; omega)
   have hpos (q : ℕ) (hq : q ∈ Q) : 0 ≤ h q := by
@@ -580,19 +611,49 @@ theorem finite_residue_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (Z
     have he : ∅ ∈ D := by simp [D, smallSubsets, hz0]
     simpa only [prod_empty] using (single_le_sum (s := D) (f := fun T => ∏ q ∈ T, h q)
       (fun T hT => prod_nonneg fun q hq => hpos q ((mem_powerset.mp (mem_filter.mp hT).1) hq)) he)
-  change A.card*G^2 ≤ (N:ℝ)*G + 2*(y:ℝ)^4 at hs
-  have hy' : (y:ℝ)^4 ≤ N := by exact_mod_cast hy
-  have hAG : (A.card : ℝ)*G ≤ 3*N := by
+  change A.card*G^2 ≤ H*G + C*(y:ℝ)^2*(y:ℝ)^2 at hs
+  have hAG : (A.card : ℝ)*G ≤ H + C*(y:ℝ)^4 := by
     apply le_of_mul_le_mul_right (a := G)
-    · nlinarith [mul_le_mul_of_nonneg_left hG (Nat.cast_nonneg (α := ℝ) N)]
+    · nlinarith only [hs,mul_le_mul_of_nonneg_left hG (show 0 ≤ C*(y:ℝ)^4 by positivity)]
     · linarith
   let F := (∏ q ∈ E, eulerFactor q)^k
   have hF : 0 ≤ F := pow_nonneg (prod_nonneg fun q hq => (eulerFactor_pos (Nat.prime_of_mem_primesLE (hE hq))).le) _
   change (Real.log ((z:ℝ)+1))^k ≤ 2*F*G at hmass
   simp only [one_div]
-  change (A.card : ℝ)*_ ≤ 6*F*N
+  change (A.card : ℝ)*_ ≤ 2*F*(H+C*(y:ℝ)^4)
   nlinarith only [mul_le_mul_of_nonneg_left hmass (Nat.cast_nonneg (α := ℝ) A.card),
     mul_le_mul_of_nonneg_right hAG (show 0 ≤ 2*F by positivity)]
+
+/-- A quadratic upper sieve for a finite sample with an absolute error in each residue class. -/
+theorem finite_sample_residue_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (ZMod q))
+    (A S : Finset ℕ) {k z : ℕ} (H C : ℝ) (hC : 0 ≤ C)
+    (hk : 0 < k) (hz : 1 < z) (hE : E ⊆ z.primesLE)
+    (hreg : ∀ q ∈ z.primesLE \ E, 2*k < q ∧ (R q).card=k)
+    (hA : A ⊆ S) (hsafe : ∀ n ∈ A, ∀ q ∈ z.primesLE \ E, (n:ZMod q) ∉ R q)
+    (herr : ∀ m, 0 < m → m ≤ (z^(4*k))^2 → ∀ b < m,
+      |((S.filter (fun n => n%m=b)).card : ℝ) - H/m| ≤ C) :
+    (A.card : ℝ)*(Real.log ((z:ℝ)+1))^k ≤
+      2*(∏ q ∈ E, (1-1/(q:ℝ))⁻¹)^k*(H+C*((z^(4*k):ℕ):ℝ)^4) := by
+  apply sample_sieve_bound E R A S H C hC hk hz hE hreg hA hsafe
+  simpa only [Nat.cast_pow] using fiber_period_bound S H C hC _ herr
+
+/-- A finite sieve for arbitrary forbidden residue classes, uniform in their locations. -/
+theorem finite_residue_sieve_bound (E : Finset ℕ) (R : (q : ℕ) → Finset (ZMod q))
+    (A : Finset ℕ) {k z N : ℕ} (hk : 0 < k) (hz : 1 < z) (hE : E ⊆ z.primesLE)
+    (hreg : ∀ q ∈ z.primesLE \ E, 2*k < q ∧ (R q).card=k)
+    (hA : A ⊆ range N) (hsafe : ∀ n ∈ A, ∀ q ∈ z.primesLE \ E, (n:ZMod q) ∉ R q)
+    (hy : (z^(4*k))^4 ≤ N) :
+    (A.card : ℝ)*(Real.log ((z:ℝ)+1))^k ≤ 6*(∏ q ∈ E, (1-1/(q:ℝ))⁻¹)^k*N := by
+  have hp : periodBound (range N) N (2*((z^(4*k):ℕ):ℝ)^2) ((z^(4*k))^2) := by
+    intro m inst small f hf
+    exact (periodic_error N m f hf).trans (by exact_mod_cast Nat.mul_le_mul_left 2 small)
+  have h := sample_sieve_bound E R A (range N) N 2 (by norm_num) hk hz hE hreg hA hsafe hp
+  refine h.trans ?_
+  have hn : ((z^(4*k):ℕ):ℝ)^4 ≤ N := by exact_mod_cast hy
+  have pos : 0 ≤ (∏ q ∈ E, (1-1/(q:ℝ))⁻¹)^k := by
+    apply pow_nonneg (prod_nonneg fun q hq => ?_)
+    simpa [eulerFactor,one_div] using (eulerFactor_pos (Nat.prime_of_mem_primesLE (hE hq))).le
+  nlinarith only [mul_le_mul_of_nonneg_left hn pos]
 
 /-- The finite iterate sieve on an affine progression of seeds. Primes
 dividing the step must be included among the discarded sieve primes. -/
@@ -871,6 +932,7 @@ theorem exactChainCount_one_asymptotic_primeCounting (b : Bool) :
 #print axioms primePrefixSeedCount_asymptotic_iff_exact
 #print axioms exactChainCount_one_asymptotic_primeCounting
 
+#print axioms finite_sample_residue_sieve_bound
 #print axioms sieve_sum_log_div_prime_le
 
 end CunninghamChain

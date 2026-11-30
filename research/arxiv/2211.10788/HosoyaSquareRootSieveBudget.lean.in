@@ -1,0 +1,66 @@
+import HosoyaMarkedCellFibres
+
+/-! The residue error stays below the cell's main mass throughout the subcritical sieve range. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real
+
+theorem square_root_sieve_budget {M X z : ℕ} (hm : 0<M) (hz : 1≤z)
+    (subcrit : M*z^16≤Nat.sqrt X) :
+    (((X/M+1:ℕ):ℝ)/M+cellError (X/M+1) M (Nat.sqrt X)*((z:ℝ)^4)^4)*(M:ℝ)^2≤43*X := by
+  let Q := Nat.sqrt X
+  let N := X/M+1
+  have mp : 0<(M:ℝ) := by exact_mod_cast hm
+  have one : 1≤z^16 := Nat.one_le_pow _ _ hz
+  have mq : M≤Q := (Nat.le_mul_of_pos_right _ one).trans subcrit
+  have q1 : 1≤Q := by omega
+  have qpos : 0<(Q:ℝ) := by exact_mod_cast q1
+  have up : (X:ℝ)≤((Q:ℝ)+1)^2 := by
+    exact_mod_cast ((Nat.sqrt_lt'.mp (Nat.lt_succ_self (Nat.sqrt X))).le)
+  have lo : (Q:ℝ)^2≤X := by exact_mod_cast (Nat.le_sqrt'.mp (le_refl Q))
+  have dn : (N:ℝ)*M≤X+M := by
+    exact_mod_cast (show N*M≤X+M by dsimp [N];rw [Nat.add_mul,Nat.one_mul];exact Nat.add_le_add_right (Nat.div_mul_le_self X M) M)
+  have mqr : (M:ℝ)≤Q := by exact_mod_cast mq
+  have q1r : (1:ℝ)≤Q := by exact_mod_cast q1
+  have raw : ((N:ℝ)+Q)*M ≤ 3*Q*(Q+1) := by
+    nlinarith only [dn,mqr,mul_le_mul_of_nonneg_left mqr qpos.le,up,sq_nonneg ((Q:ℝ)-1),q1r]
+  have bounded : (((N:ℝ)+Q)/(Q+1))*M≤3*Q := by
+    rw [div_mul_eq_mul_div]
+    exact (div_le_iff₀ (by positivity)).mpr raw
+  have err : cellError N M Q*M≤41*Q := by
+    dsimp [cellError]
+    have cancel : (Q:ℝ)/M*M=Q := div_mul_cancel₀ _ mp.ne'
+    calc
+      _ = 12*(((N:ℝ)+Q)/(Q+1)*M) + (Q:ℝ)/M*M + 4*M := by ring
+      _ ≤ _ := by linarith only [bounded,mqr,cancel]
+  have scale : (M:ℝ)*z^16≤Q := by exact_mod_cast subcrit
+  have product := mul_le_mul err scale (show 0≤(M:ℝ)*z^16 by positivity) (by positivity)
+  have mx : (M:ℝ)≤X := by nlinarith only [mqr,lo,mul_le_mul_of_nonneg_right q1r qpos.le]
+  change (((N:ℝ)/M+cellError N M Q*((z:ℝ)^4)^4)*(M:ℝ)^2)≤_
+  have cancel : (N:ℝ)/M*M=N := div_mul_cancel₀ _ mp.ne'
+  nlinarith only [product,lo,dn,mx,congrArg (fun u : ℝ => u*M) cancel]
+
+theorem large_prime_exceptions_budget {M X z : ℕ} (hm : 0<M) (hz : 1≤z)
+    (height : X≤2^z) (subcrit : M*z^16≤Nat.sqrt X) :
+    ((z:ℝ)+1+M.primeFactors.card)*log ((z:ℝ)+1)*(M:ℝ)^2 ≤ 3*X := by
+  have z16 : z≤z^16 := by simpa using Nat.pow_le_pow_right hz (by decide : 1≤16)
+  have mx : M≤X := ((Nat.le_mul_of_pos_right _ (Nat.one_le_pow _ _ hz)).trans subcrit).trans (Nat.sqrt_le_self _)
+  have card : M.primeFactors.card≤z := by
+    apply (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp
+    calc
+      (2:ℕ)^M.primeFactors.card = ∏ _∈M.primeFactors, 2 := by simp
+      _ ≤ ∏ p∈M.primeFactors,p := prod_le_prod' fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le
+      _ ≤ M := Nat.le_of_dvd hm (Nat.prod_primeFactors_dvd M)
+      _ ≤ 2^z := mx.trans height
+  have square := Nat.le_sqrt'.mp ((Nat.mul_le_mul_left M z16).trans subcrit)
+  have sqr : ((M:ℝ)*z)^2≤X := by exact_mod_cast square
+  have cr : (M.primeFactors.card:ℝ)≤z := by exact_mod_cast card
+  have zr : (1:ℝ)≤z := by exact_mod_cast hz
+  have lg := Real.log_le_sub_one_of_pos (show 0<(z:ℝ)+1 by positivity)
+  have exc : ((z:ℝ)+1+M.primeFactors.card)*log ((z:ℝ)+1) ≤ (3*z)*z := by
+    apply mul_le_mul (by linarith only [cr,zr]) (by linarith only [lg])
+      (log_nonneg (by linarith only [zr])) (by positivity)
+  nlinarith only [mul_le_mul_of_nonneg_right exc (sq_nonneg (M:ℝ)),sqr]
+
+#print axioms square_root_sieve_budget
+#print axioms large_prime_exceptions_budget
+end Arxiv.«2211.10788».PrimeRotation

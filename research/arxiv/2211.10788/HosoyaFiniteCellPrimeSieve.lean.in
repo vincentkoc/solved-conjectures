@@ -1,0 +1,55 @@
+import HosoyaMarkedCellFibres
+import HosoyaExcludedPrimeEulerCost
+import CunninghamSelbergSieve
+
+/-! A uniform finite prime upper bound in a prescribed pair of Fibonacci residues. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Real CompanionPrimeTests
+
+def largeCellPrimes (M a s N z : ℕ) : Finset ℕ :=
+  (cellSample M a s N).filter fun k => z<a+M*k ∧ (a+M*k).Prime
+
+theorem large_cell_prime_bound {M z Q : ℕ} (hm : 0<M) (hz : 1<z) (cut : (z^4)^2≤Q)
+    (a s N : ℕ) :
+    ((largeCellPrimes M a s N z).card:ℝ)*log ((z:ℝ)+1) ≤
+      4*((M:ℝ)/M.totient)*((N:ℝ)/M+cellError N M Q*((z:ℝ)^4)^4) := by
+  classical
+  let E := excludedPrimes z M
+  let R (q : ℕ) : Finset (ZMod q) := {-(a:ZMod q)*(M:ZMod q)⁻¹}
+  have es : E⊆z.primesLE := filter_subset ..
+  have reg (q : ℕ) (hq : q∈z.primesLE\E) : 2<q ∧ ¬q∣M := by
+    obtain ⟨pq,out⟩ := mem_sdiff.mp hq
+    have exc : ¬(q=2 ∨ q∣M) := fun h => out (mem_filter.mpr ⟨pq,h⟩)
+    have min := (Nat.prime_of_mem_primesLE pq).two_le
+    exact ⟨by rcases not_or.mp exc with ⟨h,_⟩;omega,fun h => exc (Or.inr h)⟩
+  have safe (k : ℕ) (hk : k∈largeCellPrimes M a s N z) (q : ℕ) (hq : q∈z.primesLE\E) :
+      (k:ZMod q)∉R q := by
+    obtain ⟨_,above,prime⟩ := mem_filter.mp hk
+    have pq := Nat.prime_of_mem_primesLE (mem_sdiff.mp hq).1
+    have qz := Nat.le_of_mem_primesLE (mem_sdiff.mp hq).1
+    let : Fact (Nat.Prime q) := ⟨pq⟩
+    have non : (M:ZMod q)≠0 := fun h => (reg q hq).2 ((ZMod.natCast_eq_zero_iff ..).mp h)
+    intro h
+    have root : (k:ZMod q) = -(a:ZMod q)*(M:ZMod q)⁻¹ := mem_singleton.mp h
+    have zero : ((a+M*k:ℕ):ZMod q)=0 := by
+      push_cast
+      rw [root]
+      field_simp
+      simp
+    have divisor := (ZMod.natCast_eq_zero_iff ..).mp zero
+    have same := (Nat.dvd_prime_two_le prime pq.two_le).mp divisor
+    omega
+  have err : 0≤cellError N M Q := by dsimp [cellError];positivity
+  have bound := CunninghamChain.finite_sample_residue_sieve_bound E R (largeCellPrimes M a s N z)
+    (cellSample M a s N) ((N:ℝ)/M) (cellError N M Q) err (k:=1) (by decide) hz es
+    (fun q h => ⟨by simpa using (reg q h).1,by simp [R]⟩) (filter_subset ..) safe
+    (fun d dp ds b bp => marked_cell_error hm bp (ds.trans (by simpa using cut)) a s N)
+  simp only [Nat.reduceMul,pow_one,Nat.cast_pow] at bound
+  have eu := excluded_euler_bound hm z
+  change (∏ q∈E, (1-1/(q:ℝ))⁻¹)≤2*((M:ℝ)/M.totient) at eu
+  refine bound.trans ?_
+  have pos : 0≤(N:ℝ)/M+cellError N M Q*((z:ℝ)^4)^4 := by positivity
+  nlinarith only [mul_le_mul_of_nonneg_right eu pos]
+
+#print axioms large_cell_prime_bound
+end Arxiv.«2211.10788».PrimeRotation
