@@ -1,0 +1,65 @@
+import Erdos478GapCountPoissonLimit
+import Erdos478ReducedProgressionCrossings
+
+/-! Relative ordinary densities of individual collision counts in every
+reduced prime progression, with a bound independent of the progression. -/
+namespace Erdos478.PoissonGaps
+open NumberField Polynomial Finset Filter Topology FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance CollisionLaw SolvableConditioning
+  GapSieve ReducedProgressions PrimeLengthSieve SplittingDensity MulAction
+open scoped Classical
+noncomputable section
+
+theorem progression_atom {k : Nat.Primes} (five : 5≤k.val) (full : fullGapAction k.val)
+    (ob : obstructed k.val) {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (b s : ℕ)
+    (room : b+2*s+3≤k.val) :
+    ∃ d : ℝ, |d-Real.exp (-1)/b.factorial|≤1/((b.factorial:ℝ)*(2*s+1).factorial) ∧
+      Tendsto (fun X => relative X (inClass m a) (fun p => (endpoints k.val p).card=b)) atTop (𝓝 d) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let q := cyclotomic m ℤ
+  let K := MarkedField q {k}
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal (markedPolynomial q {k})
+  obtain ⟨side,gaps⟩ := marked_splits (cyclotomic_good hm) {k}
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K:=K) side
+  let χ := hζ.autToPow ℚ
+  let w (g : Aut K) : ℝ := if χ g=a then 1 else 0
+  let S : Finset ℕ := ∅
+  let H := conditionedKernel K S χ
+  have split : ((rationalGap k.val).map (algebraMap ℚ K)).Splits := gaps k (mem_singleton_self _)
+  have alt := alternating_conditioned_gaps K S k.property five full ob (by simp [S]) (by
+    intro i hi
+    have eq : i=k.val := by simpa [S] using hi
+    exact eq ▸ split) χ
+  have mass : uniform (Aut K) w=1/(m.totient:ℝ) := by
+    rw [←ZMod.card_units_eq_totient m]
+    convert! uniform_fiber χ (cyclotomic_surjective hζ) a using 2
+    congr!
+  have pos : 0<uniform (Aut K) w := mass ▸ one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  let f : Schedule := fun _ => k
+  let P (z : ZMod m) (x : History) := z=(a:ZMod m) ∧ x 0=b
+  let J := uniform (Aut K) (fun g => w g*atomWeight (fixedCount (GapRoots K k.val)) b g)
+  have tilt : |J/uniform (Aut K) w-Real.exp (-1)/b.factorial|≤1/((b.factorial:ℝ)*(2*s+1).factorial) := by
+    refine weighted_atom_error H alt w (fun g => by dsimp [w];split <;> norm_num) ?_ pos b s ?_
+    · intro n g
+      have hn : χ n.val=1 := n.property.2
+      simp [w,map_mul,hn]
+    · simpa [gap_card K k.property split] using room
+  refine ⟨J/uniform (Aut K) w,tilt,?_⟩
+  have joint := residue_history_law hζ f 1 (fun _ _ => split) P (fun _ _ _ h =>
+    and_congr_right (fun _ => by rw [h 0 (by decide)]))
+  have Jid : uniform (Aut K) (fun g => if P ((χ g):ZMod m) (fixedHistory K f g) then (1:ℝ) else 0)=J := by
+    unfold J
+    congr 1
+    funext g
+    simp only [P,w,atomWeight,fixedHistory,f,fixedGap,Units.val_inj]
+    split_ifs <;> simp_all
+  change Tendsto (fun X => fraction X _/fraction X (inClass m a)) _ _
+  refine Tendsto.div ?_ (by rw [mass];exact reduced_class_limit hm a) pos.ne'
+  rw [←Jid]
+  convert! joint using 2
+  congr!
+
+#print axioms progression_atom
+end
+end Erdos478.PoissonGaps

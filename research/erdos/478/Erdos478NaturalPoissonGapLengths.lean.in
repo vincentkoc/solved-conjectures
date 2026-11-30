@@ -1,0 +1,130 @@
+import Erdos478RelativePoissonPointMass
+import Erdos478SparseProjectiveDegrees
+import Erdos478NaturalDensityOneGapBands
+import Erdos478SepticSwapCertificate
+
+/-! For almost all prime lengths, in every reduced progression, the
+relative prime density of exactly b collisions is close to the Poisson(1)
+atom. The prime-degree classification input is explicit. The quadratic
+and septic joint law has an independent unconditional certificate. -/
+namespace Erdos478.PoissonGaps
+open NumberField Polynomial Finset Filter Topology Equiv FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance CollisionLaw SolvableConditioning
+  GapSieve ReducedProgressions PrimeLengthSieve SplittingDensity GapDensity BandWeights LowGapAction
+open scoped Classical
+noncomputable section
+
+def atomInEveryClass (k b : ℕ) (ε : ℝ) : Prop :=
+  ∀ m : ℕ,0<m → ∀ a : (ZMod m)ˣ,∃ d : ℝ,|d-Real.exp (-1)/b.factorial|<ε ∧
+    Tendsto (fun X => relative X (inClass m a) (fun p => (endpoints k p).card=b)) atTop (𝓝 d)
+
+def hitInEveryClass (k : ℕ) (ε : ℝ) : Prop :=
+  ∀ m : ℕ,0<m → ∀ a : (ZMod m)ˣ,∃ d : ℝ,|d-(1-Real.exp (-1))|<ε ∧
+    Tendsto (fun X => relative X (inClass m a) (fun p => (endpoints k p).Nonempty)) atTop (𝓝 d)
+
+theorem length_density_of_cover {P : ℕ → Prop} {B : ℕ}
+    (useful : ∀ k : ℕ,k.Prime → B≤k → digitCertified k → ¬exceptionalDegree k → P k) :
+    Tendsto (fun N : ℕ => ((N.primesLE.filter P).card:ℝ)/N.primeCounting) atTop (𝓝 1) := by
+  let a (Q : ℕ → Prop) (N : ℕ) : ℝ := ((N.primesLE.filter Q).card:ℝ)/N.primeCounting
+  have main : Tendsto (a digitCertified) atTop (𝓝 1) := digit_certified_prime_density
+  have bad : Tendsto (a exceptionalDegree) atTop (𝓝 0) :=
+    exceptional_prime_fraction (full_prime_count_scale (total_mass_of_classes finite_residue_class_mass))
+  have short : Tendsto (fun N : ℕ => (B:ℝ)/N.primeCounting) atTop (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat (B:ℝ)).comp Nat.tendsto_primeCounting
+  have lower := (main.sub bad).sub short
+  simp only [sub_zero] at lower
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lower tendsto_const_nhds
+  · apply Eventually.of_forall
+    intro N
+    have sub : N.primesLE.filter digitCertified ⊆ (N.primesLE.filter P ∪ N.primesLE.filter exceptionalDegree) ∪ range B := by
+      intro k h
+      obtain ⟨pr,ok⟩ := mem_filter.mp h
+      by_cases small : k<B
+      · exact mem_union_right _ (mem_range.mpr small)
+      by_cases ex : exceptionalDegree k
+      · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨pr,ex⟩))
+      exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨pr,useful k (Nat.prime_of_mem_primesLE pr) (by omega) ok ex⟩))
+    have cnt := (card_le_card sub).trans ((card_union_le ..).trans
+      (Nat.add_le_add_right (card_union_le ..) _))
+    simp only [card_range] at cnt
+    have scaled := div_le_div_of_nonneg_right (show ((N.primesLE.filter digitCertified).card:ℝ)≤
+      (N.primesLE.filter P).card+(N.primesLE.filter exceptionalDegree).card+B by exact_mod_cast cnt) (Nat.cast_nonneg N.primeCounting)
+    simp only [add_div] at scaled
+    change a digitCertified N-a exceptionalDegree N-(B:ℝ)/N.primeCounting≤a P N
+    dsimp [a]
+    linarith
+  · filter_upwards [Nat.tendsto_primeCounting.eventually_gt_atTop 0] with N pos
+    apply (div_le_one (by exact_mod_cast pos : 0<(N.primeCounting:ℝ))).mpr
+    exact_mod_cast (card_filter_le N.primesLE P).trans_eq (Nat.primesLE_card_eq_primeCounting N)
+
+theorem full_action_length_density (classification : primeDegreeClassification) :
+    Tendsto (fun N : ℕ => ((N.primesLE.filter fullGapAction).card:ℝ)/N.primeCounting)
+      atTop (𝓝 1) := by
+  apply length_density_of_cover (B:=0)
+  intro k prime _ digit exclude
+  exact full_of_obstructed classification prime exclude (digit_obstructed prime digit)
+
+theorem poisson_length_density (classification : primeDegreeClassification) (b : ℕ) {ε : ℝ} (pe : 0<ε) :
+    Tendsto (fun N : ℕ => ((N.primesLE.filter (fun k => atomInEveryClass k b ε)).card:ℝ)/N.primeCounting)
+      atTop (𝓝 1) := by
+  obtain ⟨s,small⟩ := factorial_error_small b pe
+  apply length_density_of_cover (B:=b+2*s+5)
+  intro k prime size digit exclude m hm a
+  have ob := digit_obstructed prime digit
+  obtain ⟨d,err,lim⟩ := progression_atom (k:=⟨k,prime⟩) (by simp;omega)
+    (full_of_obstructed classification prime exclude ob) ob hm a b s (by simp;omega)
+  exact ⟨d,err.trans_lt small,lim⟩
+
+theorem hit_of_zero {k : ℕ} {ε : ℝ} (zero : atomInEveryClass k 0 ε) : hitInEveryClass k ε := by
+  intro m hm a
+  obtain ⟨d,err,lim⟩ := zero m hm a
+  refine ⟨1-d,?_,?_⟩
+  · simpa only [Nat.factorial_zero,Nat.cast_one,div_one,sub_sub_sub_cancel_left,abs_sub_comm] using err
+  · apply ((tendsto_const_nhds (x:=(1:ℝ))).sub lim).congr'
+    have pos := (reduced_class_limit hm a).eventually_const_lt
+      (one_div_pos.mpr (show 0<(m.totient:ℝ) by exact_mod_cast Nat.totient_pos.mpr hm))
+    filter_upwards [pos] with X hX
+    rw [←relative_complement X (inClass m a) (fun p => (endpoints k p).card=0) hX]
+    congr 1
+    funext p
+    exact propext Finset.card_ne_zero
+
+theorem witnessed_length_density (classification : primeDegreeClassification) {ε : ℝ} (pe : 0<ε) :
+    Tendsto (fun N : ℕ => ((N.primesLE.filter (fun k => hitInEveryClass k ε)).card:ℝ)/N.primeCounting)
+      atTop (𝓝 1) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (poisson_length_density classification 0 pe) tendsto_const_nhds
+  · exact Eventually.of_forall fun N => div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card
+      (fun k hk => mem_filter.mpr ⟨(mem_filter.mp hk).1,hit_of_zero (mem_filter.mp hk).2⟩))) (Nat.cast_nonneg _)
+  · filter_upwards [Nat.tendsto_primeCounting.eventually_gt_atTop 0] with N pos
+    apply (div_le_one (by exact_mod_cast pos : 0<(N.primeCounting:ℝ))).mpr
+    exact_mod_cast (card_filter_le N.primesLE _).trans_eq (Nat.primesLE_card_eq_primeCounting N)
+
+theorem ordinary_septic_pair (E : ℕ → Prop) (F : ℕ → Bool) :
+    Tendsto (fun X => fraction X (fun p => E (endpoints 2 p).card ∧ F (endpoints 7 p).card))
+      atTop (𝓝 (density {2} (fun a => E (a ⟨2,by simp⟩)) *
+        uniform (Perm (Fin 7)) (fun z => if F (pointCount z) then 1 else 0))) :=
+  Septic.septic_quadratic_law degree_one_prime_ideal_theorem E F
+theorem ordinary_septic_zero (E : ℕ → Prop) :
+    Tendsto (fun X => fraction X (fun p => E (endpoints 2 p).card ∧ (endpoints 7 p).card=0))
+      atTop (𝓝 (density {2} (fun a => E (a ⟨2,by simp⟩)) * (103/280))) := by
+  have h := ordinary_septic_pair E (fun n => decide (n=0))
+  simpa only [decide_eq_true_eq,Septic.septic_zero] using h
+theorem ordinary_septic_hit :
+    Tendsto (fun X => fraction X (fun p => (endpoints 7 p).Nonempty)) atTop (𝓝 (177/280)) := by
+  have h := ordinary_septic_pair (fun _ => True) (fun n => decide (0<n))
+  have mass : uniform (Perm (Fin 7)) (fun g => if 0<pointCount g then (1:ℝ) else 0)=177/280 := by
+    have eq : (fun g : Perm (Fin 7) => if 0<pointCount g then (1:ℝ) else 0)=
+        (fun _ => (1:ℝ))-(fun g => if pointCount g=0 then (1:ℝ) else 0) := by
+      ext g
+      by_cases z : pointCount g=0 <;> simp [z,Nat.pos_iff_ne_zero]
+    rw [eq,map_sub,uniform_one,Septic.septic_zero]
+    norm_num
+  simpa only [true_and,decide_eq_true_eq,Finset.card_pos,density,if_true,uniform_one,one_mul,mass] using h
+#print axioms ordinary_septic_hit
+#print axioms ordinary_septic_zero
+#print axioms full_action_length_density
+#print axioms poisson_length_density
+#print axioms witnessed_length_density
+#print axioms ordinary_septic_pair
+end
+end Erdos478.PoissonGaps
