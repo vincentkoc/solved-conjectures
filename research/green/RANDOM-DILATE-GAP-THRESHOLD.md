@@ -1,0 +1,31 @@
+# Largest gaps in dilates of a random square-root-sized set
+
+Let $p$ tend to infinity through primes, put $k=\lfloor\sqrt p\rfloor$, and draw $A$ uniformly from the $k$-subsets of $\mathbb Z/p\mathbb Z$. The largest number of consecutive residues missed by any unit dilate of $A$, divided by $\sqrt p\log p$, converges in probability to $3/2$. In particular, the proportion of samples satisfying the exact gap conclusion of Green 32 tends to one. Green asks for that conclusion for **every** sample at all sufficiently large primes. [All-direction threshold and canonical frequency](Green32LargeGapFrequency.lean), [normalization](Green32SquareRootDilates.lean), [pinned Green 32](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/32.lean)
+
+For any prescribed nonempty menu $I$ of $M$ nonzero progression steps, the leading threshold is $(p/k)\log(kM)$. For fixed $0<c<1$, an empty progression of length $\lfloor c(p/k)\log(kM)\rfloor$ exists in one of these directions with probability tending to one. For $c>1$ the probability tends to zero. Both bounds are uniform over all menus at each prime, including singletons. The set $I$ is prescribed before sampling, and the successful direction and starting point can depend on $A$. A step $d$ corresponds to the unit dilation by $d^{-1}$. These estimates determine the leading coefficient and leave the critical-window distribution open. [Uniform menu theorem](Green32DirectionMenuLaw.lean), [dilation correspondence](Green32DilateGapArcs.lean)
+
+## A finite estimate on the uniform slice
+
+For windows of length $L$, choose natural numbers $s,D$ with $2s^2<p$ and $D<p$. Exclude slopes with a representation $v/u$ by integers of absolute value at most $D$. There are at most $(2D+1)^2$ such slopes. A congruence line in an integer square of side $s$ lies on an ordinary line, since every determinant of three points is divisible by $p$ and has absolute value at most $2s^2$. On that line either the horizontal or the vertical projection records each pair's largest coordinate difference. Outside the exceptional slopes these projected coordinates are more than $D$ apart. Tiling the window square by cells bounds a translated intersection by
+\[
+H=\big(\lfloor L/(s+1)\rfloor+1\big)^2\big(\lfloor s/(D+1)\rfloor+1\big).
+\]
+[Determinant](Green32ModularShortLines.lean), [cell packing](Green32GapWindowCells.lean), [short ratios](Green32ShortRatioCatalogue.lean), [window overlap](Green32AffineWindowOverlap.lean)
+
+A greedy choice retains at least $M/((2D+1)^2+1)$ directions for which this bound applies between distinct directions. Within each chosen direction, $\lfloor p/L\rfloor$ tiles of length $L$ are disjoint. Write $Q(t)=\binom{p-t}{k}/\binom pk$ for the probability of missing $t$ sites. If $P$ denotes the probability of any empty window in the original menu, then for $L>0$ and $L+k\le p$ the finite second-moment bound gives
+\[
+1\le P\left(\frac{(2D+1)^2+1}{M\lfloor p/L\rfloor Q(L)}+\frac{Q((2L-H)_+)}{Q(L)^2}\right).
+\]
+For the upper bound, a gap of length $L+K$ contains a gap of length $L$ starting at one of at most $\lfloor p/K\rfloor+2$ test positions per direction. Thus the upper probability is at most $M(\lfloor p/K\rfloor+2)Q(L)$. Both estimates count samples of exactly $k$ points. [Direction selection](Green32GreedyGapDirections.lean), [tiles](Green32DisjointArcTiling.lean), [second moment](Green32WindowSliceVariance.lean), [lower certificate](Green32DilateMaxGapCertificate.lean), [upper certificate](Green32ArcEntranceCounting.lean)
+
+The lower bound uses $s=\lfloor k/2\rfloor$ and $D=\lceil\log(kM)\rceil^4$. The loss in the number of available tests is polynomial in $\log(kM)$, while the overlap is $o(k)$. The upper bound uses $K=k$. With all $p-1$ directions, $\log(k(p-1))/\log p\to3/2$. [Finite exponent bounds](Green32GapScaleErrors.lean), [logarithmic cost](Green32PolynomialGapCosts.lean), [uniform schedules](Green32UniformGapSchedules.lean), [binomial avoidance estimates](Green39SpacingAvoidanceSandwich.lean)
+
+## Related results
+
+Wittcop's Theorem 5.1 proves a largest-gap asymptotic of $(p/d)\log p$ for a uniform $d$-subset when $\log p=o(d)$ and $d=p^{o(1)}$. The theorem here takes $d=\lfloor\sqrt p\rfloor$ and allows an arbitrary prescribed direction menu. Benjamini, Yadin and Zeitouni study maximal modular progressions in a uniformly random binary word. Zhao and Zhang study Bernoulli sampling, including a regime where the probability of inclusion in the progression-bearing set tends to zero. Here that set is the complement of an exact-size sparse sample. Earlier work in this notebook minimizes the largest gap over directions when studying translate covers. [Wittcop, Theorem 5.1](https://www.academia.edu/181370028/Long_Gaps_in_Dilates_of_Random_Sets_and_the_Minrank_of_Affine_Difference_Digraphs), [Benjamini–Yadin–Zeitouni](https://arxiv.org/abs/0707.3888), [Zhao–Zhang](https://arxiv.org/abs/1204.1149), [minimum over directions](ADAPTIVE-PROGRESSION-WINDOW.md)
+
+The source issue tracks the deterministic question. The OMA reduction rewrites its square-root cutoffs using natural square roots. The Shkredov variants give deterministic lower bounds with coefficient two. [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/1588), [integer cutoffs](https://github.com/lefttosolve2/open-math-agents/pull/115553), [rounding bridge](https://github.com/lefttosolve2/open-math-agents/pull/117531), [Shkredov square-root bound](https://github.com/lefttosolve2/open-math-agents/pull/2011)
+
+## Verification
+
+Lean 4.33.1 independently rebuilt and kernel-replayed all 23 notebook modules. The 21 new modules supplied 92 named axiom reports and the two earlier dependencies supplied six. All 98 reports matched on the development objects, independent objects and pinned host comparison. They used only axioms among `propext`, `Classical.choice` and `Quot.sound`. The comparison checked the pinned gap, dilate and conjecture predicates, the fraction of exact-size sets, both threshold bounds and the almost-all conclusion at the canonical length. It covered 282 upstream sources and 1,410 object components. Finite checks covered 2,865 samples, 123 direction menus, 800 lower estimates, 5,002 upper estimates and 653,002 overlap cells.
