@@ -21,7 +21,7 @@ private theorem height_le_log {b t : ℕ} (tp : 0 < t) (budget : 14*(b+2)≤Nat.
        _ ≤ (2:ℕ)^(Nat.log 2 t) := Nat.pow_le_pow_right (by decide) (by omega)
        _ ≤ t := Nat.pow_log_le_self _ tp.ne'
 
-private theorem promote_parameter_density {P Q : ℕ→Prop}
+theorem promote_parameter_density {P Q : ℕ→Prop}
     (h : Tendsto (fun T : ℕ => (((oddParameters T).filter P).card:ℝ)/(oddParameters T).card) atTop (𝓝 1))
     (promote : ∀ᶠ t : ℕ in atTop,P t → Q t) :
     Tendsto (fun T : ℕ => (((oddParameters T).filter Q).card:ℝ)/(oddParameters T).card) atTop (𝓝 1) := by
