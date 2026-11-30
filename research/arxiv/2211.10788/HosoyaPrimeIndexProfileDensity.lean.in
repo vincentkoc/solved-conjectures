@@ -1,0 +1,84 @@
+import HosoyaDivisorIndexProfiles
+import ThetaNaturalPrimeMeans
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Natural frequencies of all prescribed hit and miss patterns at prime parameters. -/
+namespace Arxiv.«2211.10788».AlmostPrimeSupport
+open Finset Filter Topology
+open Arxiv.«2501.03234» ThetaNaturalPrimeMeans ThetaConditionalRows ThetaPrimeDensity
+open scoped Classical
+noncomputable section
+
+private theorem progression_input : ProgressionMangoldt := by
+  intro q a hq ha hlt
+  apply (WeakPNT_AP hq ha hlt).congr'
+  apply Filter.Eventually.of_forall
+  intro N
+  simp only [selectedPsi,cumsum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro n _
+  by_cases h : n%q=a <;> simp [h]
+
+def profileShare (S A : Finset Test) (X : ℕ) : ℝ :=
+  ((X.primesLE.filter (fun n => profile S n=A)).card:ℝ)/X.primeCounting
+
+/-- The ordinary proportion among all primes through X is the explicit reduced-class
+count divided by the totient of the joint rank period. -/
+theorem profile_density (S A : Finset Test) : Tendsto (profileShare S A) atTop
+    (𝓝 (((reducedCells S A).card:ℝ)/(jointPeriod S).totient)) := by
+  let L := jointPeriod S
+  let : NeZero L := ⟨(jointPeriod_pos S).ne'⟩
+  let f := fun n => if profile S n=A then (1:ℝ) else 0
+  have per : ThetaPeriodMeans.OnMod L f := by
+    intro n
+    simp only [f,profile_eq_of_class S (Nat.mod_modEq n L)]
+  have h := periodic_prime_mean progression_input per
+  have norm : unitMean L f = ((reducedCells S A).card:ℝ)/(jointPeriod S).totient := by
+    unfold unitMean
+    rw [ThetaReciprocalFibers.unit_sum_nat (n:=L) f]
+    simp [reducedCells,L,f]
+  rw [norm] at h
+  apply h.congr
+  intro X
+  simp [primeMean,profileShare,f]
+
+theorem joint_full_iff (S : Finset Test) (n : ℕ) : profile S n=S ↔ Joint S n := by
+  classical
+  exact filter_eq_self
+
+theorem full_cells_at_hit {S : Finset Test} {s : ℕ} (hs : Joint S s) :
+    reducedCells S S = if s.Coprime (jointPeriod S) then {s%(jointPeriod S)} else ∅ := by
+  let L := jointPeriod S
+  have lp := jointPeriod_pos S
+  ext n
+  simp only [reducedCells,mem_filter,mem_range,joint_full_iff,joint_class hs]
+  by_cases cop : s.Coprime (jointPeriod S)
+  · rw [if_pos cop,mem_singleton]
+    constructor
+    · rintro ⟨⟨lt,_⟩,cls⟩
+      simpa only [Nat.ModEq,Nat.mod_eq_of_lt lt] using cls
+    · rintro rfl
+      have cls := Nat.mod_modEq s (jointPeriod S)
+      exact ⟨⟨Nat.mod_lt _ lp,cls.gcd_eq.trans cop⟩,cls⟩
+  · simp only [if_neg cop,notMem_empty,iff_false]
+    rintro ⟨⟨_,unit⟩,cls⟩
+    exact cop (cls.gcd_eq.symm.trans unit)
+
+theorem joint_prime_density {S : Finset Test} {s : ℕ} (hs : Joint S s) :
+    Tendsto (profileShare S S) atTop
+      (𝓝 (if s.Coprime (jointPeriod S) then 1/((jointPeriod S).totient:ℝ) else 0)) := by
+  have h := profile_density S S
+  rw [full_cells_at_hit hs] at h
+  by_cases hc : s.Coprime (jointPeriod S)
+  · rw [if_pos hc] at h ⊢
+    simpa only [card_singleton,Nat.cast_one] using h
+  · rw [if_neg hc] at h ⊢
+    simpa only [card_empty,Nat.cast_zero,zero_div] using h
+
+#print axioms profile_density
+#print axioms joint_full_iff
+#print axioms full_cells_at_hit
+#print axioms joint_prime_density
+end
+end Arxiv.«2211.10788».AlmostPrimeSupport
