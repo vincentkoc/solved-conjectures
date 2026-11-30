@@ -10,6 +10,8 @@ For every r ≥ 2, a family containing zero fills its linear span in r summands 
 
 Suppose a vector first appears as a sum of k ≥ 3 members. Its shortest representation defines a map from the k-cube by selecting a subset of the k summands. For each translate of A, the set of selections that land in it has Hamming diameter at most two. If two selections differed in three or more positions, their two values in the translate would replace those positions by two summands and shorten the original representation. A diameter-two subset of the k-cube has at most k+1 members. Double-counting the selections over all translates gives `2^k |A| ≤ (k+1)|G|`.
 
+Vsevolod Lev determined the exact maximum density of a generating set in a binary space with a given minimum diameter. His theorem gives the general threshold above, including the equality examples. [Lev, *Generating binary spaces* (2003)](https://www.sciencedirect.com/science/article/pii/S0097316503000189)
+
 The shortest-word argument is related to Pudlák’s proof of the spanning-diameter bound in Jukna’s Theorem 17.13. The sharp fibre estimate is the diameter-two case of Kleitman’s isodiametric theorem. Klopsch and Lev study the corresponding extremal diameter problem for finite abelian groups. [Jukna, §17.5](https://web.vu.lt/mif/s.jukna/EC_Book_2nd/draft.pdf) · [Kleitman, 1966](https://www.sciencedirect.com/science/article/pii/S0021980066800273) · [Klopsch and Lev](https://arxiv.org/abs/0911.2908)
 
 ## Replay
