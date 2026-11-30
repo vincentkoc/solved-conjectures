@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_PATH = ROOT / "index.json"
 README_PATH = ROOT / "README.md"
+NOTEBOOK_PATH = ROOT / "research" / "README.md"
 
 STATUSES = ("merged", "open", "superseded", "closed", "dead-end-note")
 KINDS = ("proof", "reduction", "note", "statement")
@@ -197,6 +198,14 @@ def problem_cell(entry: dict) -> str:
     return md_link(f"`{label}`", href)
 
 
+def notebook_milestones(text: str) -> str:
+    """Read the shared milestone section without copying the full notebook table."""
+    section = re.search(r"^## Notebook milestones\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    if section is None or not section.group(1).strip():
+        raise ValueError("research/README.md is missing its notebook milestones")
+    return section.group().rstrip()
+
+
 def render_readme(data: dict) -> str:
     entries = list(data.get("entries", []))
     entries.sort(key=lambda e: (e.get("date_utc") or e.get("date") or "", e["id"]), reverse=True)
@@ -209,6 +218,10 @@ def render_readme(data: dict) -> str:
         "and [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).",
         "AI-assisted; proofs are kernel-checked. Notes are computational evidence, not proofs.",
         "See the [DeepMind proof notebook](research/README.md) for local results and replay instructions.",
+        "",
+        notebook_milestones(NOTEBOOK_PATH.read_text(encoding="utf-8")),
+        "",
+        "## External contributions",
         "",
         "| Project | Problem/step | Status | PR |",
         "| --- | --- | --- | --- |",
@@ -353,7 +366,7 @@ def check() -> int:
     actual = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
     if actual != expected:
         errors.append("README.md is out of date; run scripts/add-entry --render")
-    errors.extend(research_table_errors((ROOT / "research/README.md").read_text(encoding="utf-8")))
+    errors.extend(research_table_errors(NOTEBOOK_PATH.read_text(encoding="utf-8")))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

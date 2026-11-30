@@ -6,6 +6,20 @@ and [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 AI-assisted; proofs are kernel-checked. Notes are computational evidence, not proofs.
 See the [DeepMind proof notebook](research/README.md) for local results and replay instructions.
 
+## Notebook milestones
+
+- **Green 54.** Following Hua, Song and Tudose, the Lean proof establishes the positive Gaussian convexity declaration. For a balanced compact set of Gaussian mass at least 0.99, its tenfold sum contains a compact convex set of mass at least 0.01. [Proof](https://github.com/vincentkoc/solved-conjectures/pull/89)
+- **Green 51.** Let a uniform $s$-point subset of the binary cube satisfy $s^2/(2\cdot 2^n)\to\lambda>0$ as $n,s\to\infty$. Deleting $h$ points costs $(e^{-\lambda}+o_{\Pr}(1))hs$ sums uniformly over all deletions of at most $H$ points exactly when $H=o(s)$. [Deletion radius](https://github.com/vincentkoc/solved-conjectures/pull/974)
+- **Green 39.** Sample a uniform $k$-point set $A$ modulo a prime $p$, where $k=\lfloor\sqrt p\rfloor$. If a fixed set $T$ of size at most $k(\log k+c)$ covers the group by $A+T$ with probability at least $\rho>0$, then $O_{c,\rho}(k)$ edits turn $T$ into a union of $O_{c,\rho}(1)$ intervals with a common step. The unrestricted covering question remains open. [Fixed-template theorem](https://github.com/vincentkoc/solved-conjectures/pull/978)
+- **Erdős 478.** For all large $K$ and then sufficiently large $X$ depending on $K$, more than $1-321\log K/K$ of primes $p\le X$ miss at least $\lceil3K/(4\log K)\rceil$ nonzero residues among $1!,\ldots,(p-1)!$ modulo $p$. [Factorial residues](https://github.com/vincentkoc/solved-conjectures/pull/976)
+- **Erdős 722.** Fix any Steiner pair design $S(2,5,v)$ and any group of order $v$. Under a uniform labelling, the probability that all $v$ translates have pairwise disjoint block families tends to $e^{-3/20}$ uniformly as the admissible orders grow. [Regular packings](https://github.com/vincentkoc/solved-conjectures/pull/968)
+- **Theta sum.** For every $\varepsilon>0$, the normalized sum $S(p)/p$ admits an approximation with error $o(1)$ along all primes using at most $p^{2/3+\varepsilon}$ signed rational or integer-rounded cells. The previous elementary bound used exponent $3/4$. [Pointwise approximation](https://github.com/vincentkoc/solved-conjectures/pull/979)
+- **Jones polynomials.** For every cutoff $H(t)=o((\log t)^2)$ there is a density-one set of prime degrees $q$ such that, for almost all odd $t$, the Jones polynomials of every such degree $q\le H(t)$ are irreducible over $\mathbb Q$. [Prime-degree theorem](https://github.com/vincentkoc/solved-conjectures/pull/971)
+
+See the [Green research queue](https://github.com/vincentkoc/solved-conjectures/issues/975) for independently replayed results awaiting a notebook merge.
+
+## External contributions
+
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdos338 triangular`](proofs/open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean) | <img alt="merged" src="https://img.shields.io/badge/merged-238636"> | [#7628](https://github.com/lefttosolve2/open-math-agents/pull/7628) |
