@@ -1,0 +1,76 @@
+import Green15PublishedReachability
+
+/-! A new integer readout of the six states in the Kohlmeyer–Kruer substitution.
+The imported finite reachability predicate is the published OMA proof. -/
+
+namespace Green15SmallGapReadout
+
+open OMA.Green15Proof
+
+def tag (a : Fin 6) : ℤ := ![0, 1, 1, 9, 9, 10] a
+
+def value (n : ℕ) : ℤ := 3 * G n + tag (u n)
+
+def jumps : Finset ℤ := {-8, -7, -6, -4, -3, 0, 3, 4, 6, 7, 8}
+
+def outer (a : Fin 6) : Bool := decide (a = 0 ∨ a = 5)
+
+theorem outer_at (n : ℕ) : outer (u n) = decide (n % 2 = 0) := by
+  rw [u_div]
+  have h : ∀ (a : Fin 6) (r : Fin 4), outer (H a r) = decide (r.val % 2 = 0) := by decide
+  rw [h]
+  have eq : (digit n).val % 2 = n % 2 := by change n % 4 % 2 = n % 2; omega
+  rw [eq]
+
+theorem consecutive (n : ℕ) : outer (u n) ≠ outer (u (n + 1)) := by
+  rw [outer_at, outer_at]
+  by_cases hn : n % 2 = 0
+  · simp [hn, show (n + 1) % 2 ≠ 0 by omega]
+  · simp [hn, show (n + 1) % 2 = 0 by omega]
+
+theorem step_mem (n : ℕ) : value (n + 1) - value n ∈ jumps := by
+  have table : ∀ a b : Fin 6, outer a ≠ outer b →
+      3 * (w a - 3) + tag b - tag a ∈ jumps := by decide
+  have h := table _ _ (consecutive n)
+  have eq : value (n + 1) - value n = 3 * (w (u n) - 3) + tag (u (n + 1)) - tag (u n) := by
+    unfold value
+    linarith [G_step n]
+  simpa [eq] using h
+
+theorem exclusions (a b c : Fin 6) (d : Fin 15) :
+    R a b c 0 ((d.val : ℤ) - 7) true = true →
+    3 * ((d.val : ℤ) - 7) + tag a - 2 * tag b + tag c ≠ 0 := by
+  have tab : ∀ (a b c : Fin 6) (d : Fin 15),
+      R a b c 0 ((d.val : ℤ) - 7) true = true →
+      3 * ((d.val : ℤ) - 7) + tag a - 2 * tag b + tag c ≠ 0 := by
+    apply of_decide_eq_true
+    exact eagerReduce (Eq.refl true)
+  exact tab a b c d
+
+theorem midpoint {i j k : ℕ} (hi : i + k = j + j)
+    (hv : value i + value k = value j + value j) : i = j := by
+  by_contra ne
+  have ha : A i j k = 0 := by unfold A; omega
+  have hsum : 3 * D i j k + tag (u i) - 2 * tag (u j) + tag (u k) = 0 := by
+    unfold value at hv; unfold D; linarith
+  have tb : ∀ a : Fin 6, 0 ≤ tag a ∧ tag a ≤ 10 := by decide
+  have hd : -7 ≤ D i j k ∧ D i j k ≤ 7 := by
+    have := tb (u i); have := tb (u j); have := tb (u k); omega
+  have r := reachable i j k (by omega) (by omega)
+  have ht : dist3 i j k = true := by simp [dist3, ne]
+  rw [ha, ht] at r
+  let b : Fin 15 := ⟨(D i j k + 7).toNat, by omega⟩
+  have eb : (b.val : ℤ) - 7 = D i j k := by change ((D i j k + 7).toNat : ℤ) - 7 = _; omega
+  exact exclusions (u i) (u j) (u k) b (by simpa [eb] using r) (by simpa [eb] using hsum)
+
+end Green15SmallGapReadout
+
+#print axioms Green15SmallGapReadout.tag
+#print axioms Green15SmallGapReadout.value
+#print axioms Green15SmallGapReadout.jumps
+#print axioms Green15SmallGapReadout.outer
+#print axioms Green15SmallGapReadout.outer_at
+#print axioms Green15SmallGapReadout.consecutive
+#print axioms Green15SmallGapReadout.step_mem
+#print axioms Green15SmallGapReadout.exclusions
+#print axioms Green15SmallGapReadout.midpoint
