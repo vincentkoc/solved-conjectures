@@ -1,0 +1,65 @@
+import HosoyaCoindexSourceTests
+import Erdos478NaturalDensity
+
+/-! Ordinary density of the source and target tests at fixed odd coindex divisors. -/
+namespace Arxiv.«2211.10788».HosoyaCoindexFibres
+open Finset Filter Topology DicksonModels HosoyaGlobalRank PrimaryObstructions OddHosoyaAction
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.RootMoments
+open scoped Classical
+noncomputable section
+
+theorem ordinary_density {n : ℕ} (odd : Odd n) (joint : Bool) :
+    Tendsto (share (coindexEvent n joint)) atTop
+      (𝓝 (if joint then 1/((n:ℝ)^2*n.totient) else 1/((n:ℝ)*n.totient))) := by
+  let : NeZero n := ⟨odd.pos.ne'⟩
+  let A := GapDensity.countingAverage GapDensity.degree_one_prime_ideal_theorem
+  have base := root_count_mean A odd (statistic n joint)
+  rw [affine_probability] at base
+  have lim : Tendsto (fun X => A.avg X (fun p => if coindexEvent n joint p then (1:ℝ) else 0))
+      atTop (𝓝 (if joint then 1/((n:ℝ)^2*n.totient) else 1/((n:ℝ)*n.totient))) := by
+    apply CollisionLaw.mean_of_change A (b:=fun p => statistic n joint (fun b => primeRoots (model ℤ n b) p)) 11 _ base
+    intro p large pr
+    let : Fact p.Prime := ⟨pr⟩
+    exact event_weight (by omega) odd.pos joint
+  apply lim.congr
+  intro X
+  change (X.primeCounting:ℝ)⁻¹*(∑ p∈X.primesLE,if coindexEvent n joint p then (1:ℝ) else 0)=_
+  rw [←sum_filter]
+  simp [share,div_eq_inv_mul]
+
+theorem target_fraction {n : ℕ} (odd : Odd n) :
+    Tendsto (fun X => share (coindexEvent n true) X/share (coindexEvent n false) X)
+      atTop (𝓝 (1/(n:ℝ))) := by
+  have s := ordinary_density odd false
+  have t := ordinary_density odd true
+  simp only [Bool.false_eq_true,if_false,if_true] at s t
+  have hn : (0:ℝ)<n := by exact_mod_cast odd.pos
+  have ht : (0:ℝ)<n.totient := by exact_mod_cast Nat.totient_pos.mpr odd.pos
+  have eq : (1/((n:ℝ)^2*n.totient))/(1/((n:ℝ)*n.totient))=1/(n:ℝ) := by field_simp
+  rw [←eq]
+  exact t.div s (by positivity)
+
+def sourceDivisor (n p : ℕ) : Prop :=
+  11<p ∧ rankTest n p ∧ ∃ i,p∣lucasFibonacciSum i
+
+theorem conditional_divisor_upper {n : ℕ} (odd : Odd n) {ε : ℝ} (pos : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, share (sourceDivisor n) X/share (coindexEvent n false) X < 1/(n:ℝ)+ε := by
+  filter_upwards [(target_fraction odd).eventually_lt_const (show 1/(n:ℝ)<1/(n:ℝ)+ε by linarith)]
+    with X bound
+  apply lt_of_le_of_lt _ bound
+  have nonneg (P : ℕ → Prop) : 0 ≤ share P X := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  apply div_le_div_of_nonneg_right _ (nonneg _)
+  unfold share
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  apply Nat.cast_le.mpr
+  apply card_le_card
+  intro p hp
+  obtain ⟨px,large,src,term⟩ := mem_filter.mp hp
+  let : Fact p.Prime := ⟨Nat.prime_of_mem_primesLE px⟩
+  exact mem_filter.mpr ⟨px,divisor_passes large odd.pos src term⟩
+
+#print axioms ordinary_density
+#print axioms target_fraction
+#print axioms conditional_divisor_upper
+end
+end Arxiv.«2211.10788».HosoyaCoindexFibres
