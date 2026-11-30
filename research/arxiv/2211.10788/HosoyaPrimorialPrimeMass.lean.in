@@ -1,0 +1,75 @@
+import HosoyaPrimeBankProduct
+import Mathlib.NumberTheory.Chebyshev
+
+/-! The primorial and its totient both have logarithm asymptotic to the prime cutoff. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open scoped Topology Classical
+noncomputable section
+
+theorem log_primorial_mean : Tendsto (fun y : ℕ => log (primorial y)/y) atTop (𝓝 1) := by
+  have cast := tendsto_natCast_atTop_atTop (R:=ℝ)
+  obtain ⟨C,hC⟩ := Chebyshev.primeCounting_sub_theta_div_log_isBigO.bound
+  have diff : Tendsto (fun y : ℕ => ((y.primeCounting:ℝ)*log y-Chebyshev.theta y)/y)
+      atTop (𝓝 0) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      ((tendsto_log_atTop.comp cast).const_div_atTop C)
+    · exact Eventually.of_forall fun y => div_nonneg (sub_nonneg.mpr (Chebyshev.theta_le_pi_mul_log y)) (Nat.cast_nonneg _)
+    · filter_upwards [eventually_gt_atTop (1:ℕ),cast.eventually hC] with y big h
+      have yl : 1<(y:ℝ) := by exact_mod_cast big
+      have yp := zero_lt_one.trans yl
+      have lp := log_pos yl
+      simp only [Nat.floor_natCast,Real.norm_eq_abs] at h
+      rw [abs_of_nonneg (div_nonneg yp.le (sq_nonneg _))] at h
+      calc _ = ((y.primeCounting:ℝ)-Chebyshev.theta y/log y)*log y/y := by field_simp
+           _ ≤ (C*((y:ℝ)/log y^2))*log y/y := by gcongr;exact (le_abs_self _).trans h
+           _ = C/log y := by field_simp
+  have h := prime_count_normalizer.sub diff
+  rw [sub_zero] at h
+  apply h.congr
+  intro y
+  rw [←sub_div,sub_sub_cancel,Chebyshev.theta_eq_log_primorial,Nat.floor_natCast]
+
+theorem log_primorial_totient (y : ℕ) : log (primorial y) ≤
+    log (primorial y).totient+y.primeCounting*log 2 := by
+  have hp (q) (mem : q∈y.primesLE) := Nat.prime_of_mem_primesLE mem
+  have h (q) (mem : q∈y.primesLE) : q≤2*q.totient := by
+    rw [Nat.totient_prime (hp q mem)]
+    have := (hp q mem).two_le
+    omega
+  have bound : primorial y ≤ 2^y.primeCounting*(primorial y).totient := by
+    rw [primorial_eq_prod_primesLE,bank_totient_product _ hp]
+    simpa only [prod_mul_distrib,prod_const,Nat.primesLE_card_eq_primeCounting] using
+      (prod_le_prod' (s:=y.primesLE) h)
+  have pos := primorial_pos y
+  have phi : 0<(((primorial y).totient:ℕ):ℝ) := by exact_mod_cast Nat.totient_pos.mpr pos
+  have L := log_le_log (Nat.cast_pos.mpr pos) (show (primorial y:ℝ) ≤ 2^y.primeCounting*(primorial y).totient by exact_mod_cast bound)
+  rw [log_mul (by positivity) phi.ne',log_pow] at L
+  linarith only [L]
+
+theorem prime_count_sublinear : Tendsto (fun y : ℕ => (y.primeCounting:ℝ)/y) atTop (𝓝 0) := by
+  have count := prime_count_normalizer.div_atTop (tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ)))
+  apply count.congr'
+  filter_upwards [eventually_gt_atTop (1:ℕ)] with y big
+  have lp := log_pos (show (1:ℝ)<y by exact_mod_cast big)
+  change (_*log y/y)/log y=_;field_simp
+
+theorem log_totient_primorial_mean :
+    Tendsto (fun y : ℕ => log (primorial y).totient/y) atTop (𝓝 1) := by
+  have lower := log_primorial_mean.sub (prime_count_sublinear.mul_const (log 2))
+  simp only [zero_mul,sub_zero] at lower
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le lower log_primorial_mean
+  · intro y
+    change log (primorial y)/y-(y.primeCounting:ℝ)/y*log 2 ≤ log (primorial y).totient/y
+    rw [div_mul_eq_mul_div,←sub_div]
+    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+    linarith only [log_primorial_totient y]
+  · intro y
+    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+    exact log_le_log (Nat.cast_pos.mpr (Nat.totient_pos.mpr (primorial_pos y)))
+      (by exact_mod_cast Nat.totient_le (primorial y))
+
+#print axioms log_primorial_mean
+#print axioms log_totient_primorial_mean
+end
+end Arxiv.«2211.10788».PrimeRotation

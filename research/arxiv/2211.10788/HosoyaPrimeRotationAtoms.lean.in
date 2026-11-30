@@ -1,0 +1,87 @@
+import HosoyaCircleFourierCriterion
+import HosoyaProgressionPhaseMoments
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Normalize von Mangoldt atoms on a golden rotation in a reduced progression. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open MeasureTheory Filter Finset Real ArithmeticFunction
+open scoped Topology NNReal
+noncomputable section
+
+def orbitPoint (M n : ℕ) : Torus := ((goldenRatio/M*n:ℝ):Torus)
+
+def atomWeight (M r X n : ℕ) : ℝ≥0 :=
+  if n ≡ r [MOD M] then ⟨vonMangoldt n/X,div_nonneg vonMangoldt_nonneg (Nat.cast_nonneg _)⟩ else 0
+
+def diracPoint (t : Torus) : FiniteMeasure Torus := ⟨Measure.dirac t,inferInstance⟩
+
+def atomic (M r X : ℕ) : FiniteMeasure Torus :=
+  ∑ n∈Icc 1 X,atomWeight M r X n • diracPoint (orbitPoint M n)
+
+theorem atomic_integral (M r X : ℕ) (f : C(Torus,ℂ)) :
+    (∫ t,f t ∂(atomic M r X:Measure Torus))=average M r X (fun n => f (orbitPoint M n)) := by
+  unfold atomic average
+  rw [FiniteMeasure.toMeasure_sum,integral_finsetSum_measure]
+  · rw [sum_div]
+    apply sum_congr rfl
+    intro n _
+    rw [FiniteMeasure.toMeasure_smul,integral_smul_nnreal_measure]
+    change (atomWeight M r X n:ℝ) • (∫ t,f t ∂Measure.dirac (orbitPoint M n))=_
+    rw [integral_dirac,Complex.real_smul]
+    by_cases h : n ≡ r [MOD M]
+    · have w : (atomWeight M r X n:ℝ)=vonMangoldt n/X := by
+        simp [atomWeight,h]
+        rfl
+      rw [if_pos h,w,Complex.ofReal_div,Complex.ofReal_natCast,div_mul_eq_mul_div]
+    · simp [atomWeight,h]
+  · intro n _
+    exact f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
+theorem atomic_normalized (M r X : ℕ) (f : C(Torus,ℂ)) :
+    ((atomic M r X).mass:ℂ)*sampleIntegral (atomic M r X).normalize f =
+      average M r X (fun n => f (orbitPoint M n)) := by
+  rw [←atomic_integral]
+  let μ := atomic M r X
+  have eq := congrArg (fun v : FiniteMeasure Torus => (v:Measure Torus)) μ.self_eq_mass_smul_normalize
+  change (μ:Measure Torus)=μ.mass • (μ.normalize:Measure Torus) at eq
+  change _=∫ x,f x ∂(μ:Measure Torus)
+  rw [eq,integral_smul_nnreal_measure]
+  change _=(μ.mass:ℝ) • (∫ x,f x ∂(μ.normalize:Measure Torus))
+  rw [Complex.real_smul]
+  rfl
+
+theorem atomic_mass {M r : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) :
+    Tendsto (fun X => ((atomic M r X).mass:ℝ)) atTop (𝓝 (1/(M.totient:ℝ))) := by
+  have ap := (WeakPNT_AP hm hr lt).comp (tendsto_add_atTop_nat 1)
+  have ratio : Tendsto (fun X : ℕ => 1+1/(X:ℝ)) atTop (𝓝 1) := by
+    simpa using tendsto_const_nhds.add (tendsto_const_div_atTop_nhds_zero_nat (1:ℝ))
+  have lim := ap.mul ratio
+  rw [mul_one] at lim
+  apply lim.congr'
+  filter_upwards [eventually_ge_atTop (1:ℕ)] with X xp
+  have mass := atomic_normalized M r X (1:C(Torus,ℂ))
+  change _*(∫ _:Torus,(1:ℂ) ∂((atomic M r X).normalize:Measure Torus))=_ at mass
+  rw [integral_const,probReal_univ,one_smul,mul_one] at mass
+  have eq : (((atomic M r X).mass:ℝ):ℂ)=
+      ((cumsum (fun n => if n%M=r then vonMangoldt n else 0) (X+1)/(X:ℝ):ℝ):ℂ) := by
+    rw [mass,average,Complex.ofReal_div,cumsum,Complex.ofReal_sum]
+    congr 1
+    have subset : Icc 1 X ⊆ range (X+1) := fun n h => mem_range.mpr (Nat.lt_succ_of_le (mem_Icc.mp h).2)
+    calc _ = ∑ n∈Icc 1 X, ((if n%M=r then vonMangoldt n else 0:ℝ):ℂ) := by
+               apply sum_congr rfl
+               intro n _
+               by_cases h : n%M=r <;> simp [Nat.ModEq,Nat.mod_eq_of_lt lt,h]
+         _ = _ := sum_subset subset (by
+              intro n hn outside
+              have : n=0 := by simp only [mem_range] at hn;simp only [mem_Icc,not_and] at outside;omega
+              simp [this])
+  have realEq := Complex.ofReal_injective eq
+  rw [realEq]
+  change (cumsum _ (X+1)/((X+1:ℕ):ℝ))*(1+1/(X:ℝ))=_
+  push_cast
+  field_simp
+
+#print axioms atomic_integral
+#print axioms atomic_mass
+end
+end Arxiv.«2211.10788».PrimeRotation

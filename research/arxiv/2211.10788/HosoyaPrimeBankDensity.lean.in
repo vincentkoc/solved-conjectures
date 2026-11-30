@@ -1,0 +1,80 @@
+import HosoyaPrimeResidueTables
+import HosoyaPrimeSparseValues
+
+/-! Exact proportion of false prime candidates for any fixed finite collection of pair tests. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset CompanionPrimeTests
+open Arxiv.«2501.03234».ThetaPrimeDensity
+open scoped Topology Classical
+noncomputable section
+
+def patterns (B : Finset ℕ) (M : ℕ) := ((range M) ×ˢ (range M)).filter
+  (fun i : ℕ×ℕ => i.1.Coprime M ∧ ∀ q∈B, hit q i.1 i.2)
+
+def falseCandidate (B : Finset ℕ) (a : ℕ) : Prop :=
+  (∀ q∈B, hit q a (companion a)) ∧ ¬∃ n, lucasFibonacciSum n=a
+
+theorem hit_congr {q a b c d : ℕ} (ha : a ≡ c [MOD q]) (hb : b ≡ d [MOD q]) :
+    hit q a b ↔ hit q c d := by
+  unfold hit
+  rw [(ZMod.natCast_eq_natCast_iff _ _ _).mpr ha,(ZMod.natCast_eq_natCast_iff _ _ _).mpr hb]
+
+theorem patterns_iff {M : ℕ} (hm : 0<M) (B : Finset ℕ) (div : ∀ q∈B, q∣M) (a b : ℕ) :
+    (a%M,b%M)∈patterns B M ↔ a.Coprime M ∧ ∀ q∈B,hit q a b := by
+  simp only [patterns,mem_filter,mem_product,mem_range,Nat.mod_lt _ hm,true_and,ZMod.coprime_mod_iff_coprime]
+  apply and_congr_right
+  intro _
+  apply forall_congr'
+  intro q
+  apply forall_congr'
+  intro hq
+  exact hit_congr ((Nat.mod_modEq a M).of_dvd (div q hq)) ((Nat.mod_modEq b M).of_dvd (div q hq))
+
+theorem bank_density {M : ℕ} (hm : 0<M) (B : Finset ℕ) (div : ∀ q∈B, q∣M) :
+    Tendsto (fun X : ℕ => ((primeSet (falseCandidate B) X).card:ℝ)/X.primeCounting)
+      atTop (𝓝 (((patterns B M).card:ℝ)/((M:ℝ)*M.totient))) := by
+  apply transfer_density M (P:=fun a => coordinates M a∈patterns B M)
+  · intro X a hp hx exc
+    have above : M+10≤a := by
+      by_contra! bad
+      exact exc (mem_union_left _ (mem_range.mpr bad))
+    have unit : a.Coprime M := hp.coprime_iff_not_dvd.mpr (fun d => by have := Nat.le_of_dvd hm d;omega)
+    have round : companion a=rounded a := by
+      unfold companion
+      repeat rw [if_neg (by omega)]
+    have fake : ¬∃ n, lucasFibonacciSum n=a := by
+      rintro ⟨n,rfl⟩
+      exact exc (upper_mem_exceptions M hx)
+    change (a%M,rounded a%M)∈patterns B M ↔ _
+    rw [patterns_iff hm B div,falseCandidate,round]
+    exact ⟨fun h => ⟨h.2,fake⟩,fun h => ⟨unit,h.1⟩⟩
+  · apply cells_prime_density hm
+    intro i hi
+    obtain ⟨lookup,hc,_⟩ := mem_filter.mp hi
+    exact ⟨mem_range.mp (mem_product.mp lookup).1,mem_range.mp (mem_product.mp lookup).2,hc⟩
+
+theorem patterns_pos {M : ℕ} (hm : 0<M) (B : Finset ℕ) (div : ∀ q∈B,q∣M) :
+    0<(patterns B M).card := by
+  apply card_pos.mpr
+  refine ⟨(1%M,4%M),(patterns_iff hm B div 1 4).mpr ⟨Nat.coprime_one_left _,?_⟩⟩
+  intro q _
+  exact ⟨0,rfl,rfl⟩
+
+theorem fixed_bank_false_positive_density (B : Finset ℕ) (hp : ∀ q∈B, q.Prime) :
+    let M := ∏ q∈B,q
+    0<((patterns B M).card:ℝ)/((M:ℝ)*M.totient) ∧
+      Tendsto (fun X : ℕ => ((primeSet (falseCandidate B) X).card:ℝ)/X.primeCounting)
+        atTop (𝓝 (((patterns B M).card:ℝ)/((M:ℝ)*M.totient))) := by
+  dsimp only
+  let M := ∏ q∈B,q
+  have hm : 0<M := prod_pos fun q h => (hp q h).pos
+  have div (q : ℕ) (hq : q∈B) : q∣M := dvd_prod_of_mem (fun q : ℕ => q) hq
+  exact ⟨div_pos (by exact_mod_cast patterns_pos hm B div) (mul_pos (by exact_mod_cast hm)
+    (by exact_mod_cast Nat.totient_pos.mpr hm)),bank_density hm B div⟩
+
+#print axioms patterns_iff
+#print axioms bank_density
+#print axioms fixed_bank_false_positive_density
+
+end
+end Arxiv.«2211.10788».PrimeRotation

@@ -1,0 +1,65 @@
+import HosoyaPrimeRotationAtoms
+
+/-! Equidistribution of a golden rotation on prime-weighted residue classes. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open MeasureTheory Filter Real
+open scoped Topology ComplexConjugate
+noncomputable section
+
+def circleLaw : ProbabilityMeasure Torus := ⟨AddCircle.haarAddCircle,inferInstance⟩
+
+theorem circle_mode (j : ℤ) : sampleIntegral circleLaw (fourier j)=if j=0 then 1 else 0 := by
+  have h := congrFun (fourierCoeff_fourier (T:=(1:ℝ)) j) 0
+  simpa [sampleIntegral,circleLaw,fourierCoeff,fourier_zero,Pi.single_apply,eq_comm] using h
+
+theorem orbit_mode (M k n : ℕ) : fourier (k:ℤ) (orbitPoint M n)=phase (angle k 0 M)^n := by
+  unfold orbitPoint
+  rw [fourier_coe_apply,phase_pow]
+  unfold phase angle
+  congr 1
+  push_cast
+  ring
+
+theorem nonzero_mode {M r k : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) (hk : 0<k) :
+    Tendsto (fun X => sampleIntegral (atomic M r X).normalize (fourier (k:ℤ))) atTop (𝓝 0) := by
+  have mass := atomic_mass hm hr lt
+  have pos : (0:ℝ)<1/(M.totient:ℝ) := by have := Nat.totient_pos.mpr hm;positivity
+  have mc := Complex.continuous_ofReal.continuousAt.tendsto.comp mass
+  have nz : ((1/(M.totient:ℝ):ℝ):ℂ)≠0 := by exact_mod_cast pos.ne'
+  have lim := (progression_moment hm hk r).div mc nz
+  rw [zero_div] at lim
+  apply lim.congr'
+  filter_upwards [mass.eventually (lt_mem_nhds pos)] with X hx
+  have eq := atomic_normalized M r X (fourier (k:ℤ))
+  simp_rw [orbit_mode] at eq
+  change average M r X _/(((atomic M r X).mass:ℝ):ℂ)=_
+  rw [←eq,mul_div_cancel_left₀ _ (by exact_mod_cast hx.ne')]
+
+theorem golden_progression_law {M r : ℕ} (hm : 0<M) (hr : r.Coprime M) (lt : r<M) :
+    Tendsto (fun X => (atomic M r X).normalize) atTop (𝓝 circleLaw) := by
+  apply circle_weak
+  intro j
+  rw [circle_mode]
+  cases j with
+  | ofNat j =>
+    cases j with
+    | zero =>
+      change Tendsto (fun X => ∫ x,fourier (0:ℤ) x ∂((atomic M r X).normalize:Measure Torus)) atTop (𝓝 (1:ℂ))
+      simp only [fourier_zero,integral_const,probReal_univ,one_smul]
+      exact tendsto_const_nhds
+    | succ j =>
+      have ne : Int.ofNat (j+1)≠0 := by change ((j+1:ℕ):ℤ)≠0;positivity
+      rw [if_neg ne]
+      exact nonzero_mode hm hr lt (Nat.zero_lt_succ j)
+  | negSucc j =>
+    simp only [Int.negSucc_ne_zero,if_false]
+    have pos := nonzero_mode hm hr lt (Nat.zero_lt_succ j)
+    have conjugate := Complex.continuous_conj.continuousAt.tendsto.comp pos
+    simpa only [map_zero] using (conjugate.congr (fun X => by
+      change conj (∫ x,fourier ((j+1:ℕ):ℤ) x ∂((atomic M r X).normalize:Measure Torus))=
+        ∫ x,fourier (-((j+1:ℕ):ℤ)) x ∂((atomic M r X).normalize:Measure Torus)
+      simp only [fourier_neg,integral_conj]))
+
+#print axioms golden_progression_law
+end
+end Arxiv.«2211.10788».PrimeRotation
