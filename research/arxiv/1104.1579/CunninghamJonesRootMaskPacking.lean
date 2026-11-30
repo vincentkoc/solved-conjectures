@@ -36,13 +36,14 @@ private theorem gap_in_box {j t u : ℕ} (tp : 0<t) (lt : t<u) (band : Nat.log 2
   have sum : width j*u=width j*t+width j*(u-t) := by rw [← Nat.mul_add];congr 1;omega
   omega
 
-theorem root_mask_count {j e : ℕ} (hj : 0<j) (good : ¬(2:ℤ)^e∣limitDiscriminant j) (T : ℕ) :
-    (exceptional j T).card ≤ initial j e+(Nat.log 2 T+1)*(8*(j+1))*(j+2)*2^(j+1) := by
+theorem mask_family_count {j e : ℕ} (hj : 0<j) (good : ¬(2:ℤ)^e∣limitDiscriminant j) (T : ℕ)
+    (family : Finset (Finset Dyadic)) (covers : ∀ t (p : FactorPair t j),p.mask e∈family) :
+    (exceptional j T).card ≤ initial j e+(Nat.log 2 T+1)*(8*(j+1))*(j+2)*family.card := by
   let cut := initial j e
   let late := (exceptional j T).filter (cut≤·)
   let key (t : ℕ) := ((Nat.log 2 t,box j t),labelAt j e t)
   let target := ((range (Nat.log 2 T+1)) ×ˢ range (2*width j)) ×ˢ
-    (range (j+2) ×ˢ (model j).roots.toFinset.powerset)
+    (range (j+2) ×ˢ family)
   have mem {t : ℕ} (h : t∈late) : (t≤T ∧ bad t j) ∧ cut≤t := by
     simpa only [late,exceptional,mem_filter,mem_range,Nat.lt_succ_iff] using h
   have maps : Set.MapsTo key ↑late ↑target := by
@@ -56,7 +57,7 @@ theorem root_mask_count {j e : ℕ} (hj : 0<j) (good : ¬(2:ℤ)^e∣limitDiscri
     have size := p.total_degree
     rw [p.left_monic.natDegree_mul p.right_monic] at size
     exact mem_product.mpr ⟨mem_range.mpr (show p.left.natDegree < j+2 by omega),
-      mem_powerset.mpr (filter_subset ..)⟩
+      covers t p⟩
   have exclude {t u : ℕ} (ht : t∈late) (hu : u∈late) (lt : t<u) (same : key t=key u) : False := by
     obtain ⟨⟨_,a⟩,early⟩ := mem ht
     obtain ⟨⟨_,b⟩,_⟩ := mem hu
@@ -81,14 +82,21 @@ theorem root_mask_count {j e : ℕ} (hj : 0<j) (good : ¬(2:ℤ)^e∣limitDiscri
     · exact mem_union_right _ (mem_filter.mpr ⟨h,by omega⟩)
   have count := (card_le_card union).trans (card_union_le ..)
   rw [card_range] at count
+  have tar : target.card=(Nat.log 2 T+1)*(8*(j+1))*(j+2)*family.card := by
+    simp only [target,card_product,card_range,width]
+    ring
+  exact count.trans (Nat.add_le_add_left (lateBound.trans_eq tar) cut)
+
+theorem root_mask_count {j e : ℕ} (hj : 0<j) (good : ¬(2:ℤ)^e∣limitDiscriminant j) (T : ℕ) :
+    (exceptional j T).card ≤ initial j e+(Nat.log 2 T+1)*(8*(j+1))*(j+2)*2^(j+1) := by
+  have h := mask_family_count hj good T (model j).roots.toFinset.powerset
+    (fun _ p => mem_powerset.mpr (filter_subset ..))
   have card : (model j).roots.toFinset.card≤j+1 := by
     apply le_trans (Multiset.toFinset_card_le ..)
     exact Polynomial.card_roots' _ |>.trans (model_shape hj).1.le
-  have tar : target.card≤(Nat.log 2 T+1)*(8*(j+1))*(j+2)*2^(j+1) := by
-    simp only [target,card_product,card_range,card_powerset]
-    rw [show 2*width j=8*(j+1) by dsimp [width];ring,← Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) card)
-  exact count.trans (Nat.add_le_add_left (lateBound.trans tar) cut)
+  rw [card_powerset] at h
+  exact h.trans (by gcongr; decide)
 
+#print axioms mask_family_count
 #print axioms root_mask_count
 end CunninghamChain.JonesFactorCounting
