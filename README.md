@@ -8,6 +8,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Maxwell equilibria.** For $N\ge1$ distinct collinear point charges of the same strict sign, the Coulomb potential has exactly $N-1$ equilibria, one in each adjacent gap. The proof formalizes the classical collinear count of Huang and Nguyen and gives explicit bounds for each position. [Collinear equilibria](https://github.com/vincentkoc/solved-conjectures/pull/1012)
 - **Curling numbers.** From every starting time, a width-$W$ suffix underestimates the true curling number within $W+(W+2)(W+1)^W$ steps. Any orbit avoiding one must repeatedly need arbitrarily long individual maximizing blocks. General termination remains open. [Bounded-suffix witnesses](https://github.com/vincentkoc/solved-conjectures/pull/1011)
 - **Grimm’s conjecture.** For every $0<c<1/\sqrt{2}$, a density-one set of starts up to $X$ admits distinct prime divisors simultaneously for all interval lengths through $\exp(c\sqrt{\log X\log\log X})$. The conjecture for every all-composite interval remains open. [Growing intervals](https://github.com/vincentkoc/solved-conjectures/pull/1010)
 - **Wieferich primes across bases.** In every translated interval of $N$ positive bases, the number of Wieferich prime witnesses through $N^{1/4}$ has normal order $\log\log N$. This extends Murata’s initial-interval formulation to arbitrary translations. Infinitude at each fixed nontrivial base remains open. [Uniform normal order](https://github.com/vincentkoc/solved-conjectures/pull/1009)
