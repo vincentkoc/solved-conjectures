@@ -21,7 +21,7 @@ private lemma factors_le_of_dvd {a n : ℕ} (hn : n≠0) (h : a∣n) : Ω a≤Ω
   rw [cardFactors_mul (left_ne_zero_of_mul hn) (right_ne_zero_of_mul hn)]
   omega
 
-private lemma factors_lt_of_proper_dvd {a n : ℕ} (hn : n≠0) (h : a∣n) (lt : a<n) : Ω a<Ω n := by
+lemma factors_lt_of_proper_dvd {a n : ℕ} (hn : n≠0) (h : a∣n) (lt : a<n) : Ω a<Ω n := by
   obtain ⟨b,rfl⟩ := h
   have ap := left_ne_zero_of_mul hn
   have bp := right_ne_zero_of_mul hn
@@ -81,6 +81,7 @@ theorem large_almost_prime_congruent {w : ℤ} {k : ℕ} (nz : w≠0) (budget : 
       dsimp [sign]; split <;> simp_all [abs_of_nonneg,abs_of_neg]
     simpa only [n,Nat.cast_mul,Nat.cast_pow,one_pow,mul_one,val] using congr
 
+#print axioms factors_lt_of_proper_dvd
 #print axioms fewer_factors_of_class
 #print axioms large_almost_prime_congruent
 
