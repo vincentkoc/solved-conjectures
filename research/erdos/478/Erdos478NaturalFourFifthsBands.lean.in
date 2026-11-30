@@ -1,0 +1,82 @@
+import Erdos478FourFifthsLengths
+import Erdos478NaturalProportionalCollisions
+
+/-! Ordinary-prime concentration for the four-fifths family. The
+degree-one prime ideal theorem and the prime-class estimates come from
+the pinned analytic port used by the earlier proportional-window law. -/
+
+namespace Erdos478.PrimeLengthSieve
+open Filter Finset BandWeights BinaryGap GapDensity GapSieve GapBands Proportional
+open scoped Topology Classical
+noncomputable section
+
+private theorem insert_residue_mass (q a : ℕ) (s : Finset ℕ) (fresh : a ∉ s) (N : ℕ) :
+    mass (fun n => n % q ∈ insert a s) N =
+      mass (fun n => n % q = a) N + mass (fun n => n % q ∈ s) N := by
+  unfold mass
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
+  intro n _
+  by_cases eq : n % q = a
+  · simp [eq, fresh]
+  · simp [eq]
+
+theorem finite_residue_class_mass {q : ℕ} [NeZero q] (s : Finset ℕ)
+    (valid : ∀ r ∈ s, r < q ∧ r.Coprime q) :
+    countingInput (fun n => n % q ∈ s) (s.card * (1 / (q.totient : ℝ))) := by
+  induction s using Finset.induction_on with
+  | empty => simp [countingInput, mass]
+  | insert a s fresh ih =>
+    have ar := valid a (mem_insert_self _ _)
+    have step := residue_mass (q := q) ar.1 ar.2
+    have rest := ih (fun r hr => valid r (mem_insert_of_mem hr))
+    rw [card_insert_of_notMem fresh, Nat.cast_add, Nat.cast_one, add_mul, one_mul, add_comm]
+    refine (step.add rest).congr' (Eventually.of_forall ?_)
+    intro N
+    change mass (fun n => n % q = a) N / N + mass (fun n => n % q ∈ s) N / N =
+      mass (fun n => n % q ∈ insert a s) N / N
+    rw [insert_residue_mass q a s fresh, add_div]
+
+theorem four_fifths_prime_length_mass : countingInput admitted (4/5) := by
+  have input := finite_residue_class_mass (q := 39060) primeLengthResidues (fun _ h => residue_bounds h)
+  rw [prime_length_residue_census, sieve_totient] at input
+  norm_num at input ⊢
+  exact input
+
+theorem four_fifths_ordinary_rate {H : ℕ → ℕ} {L η A : ℝ} (hL : 1 < L)
+    (h : Tendsto (fun K : ℕ => (H K : ℝ) / K) atTop (𝓝 L)) (hη : 0 < η)
+    (hA : (4/5) * (L - 1) / η ^ 2 < A) :
+    ∀ᶠ K : ℕ in atTop, ∀ᶠ X : ℕ in atTop, 1 - A * Proportional.scale K <
+      fraction X (family_good K (primeFamily K (H K)) ((4/5) * (L - 1)) η) :=
+  four_fifths_rate_of_inputs degree_one_prime_ideal_theorem four_fifths_prime_length_mass hL h hη hA
+
+theorem four_fifths_ordinary_deficit {H : ℕ → ℕ} {L b A : ℝ} (hL : 1 < L)
+    (h : Tendsto (fun K : ℕ => (H K : ℝ) / K) atTop (𝓝 L)) (hb : b < (4/5) * (L - 1))
+    (hA : (4/5) * (L - 1) / ((4/5) * (L - 1) - b) ^ 2 < A) :
+    ∀ᶠ K : ℕ in atTop, ∀ᶠ X : ℕ in atTop, 1 - A * Proportional.scale K < fraction X (fun p =>
+      let D := ⌈b * K / Real.log K⌉₊
+      D ≤ (joined (primeFamily K (H K)) p).card ∧
+        ((Ico 1 p).image (fun n => n.factorial % p)).card + D ≤ p - 1) := by
+  filter_upwards [four_fifths_ordinary_rate hL h (sub_pos.mpr hb) hA, eventually_gt_atTop 1] with K hk hK
+  filter_upwards [hk] with X hx
+  exact hx.trans_le (family_deficit_fraction _ hK)
+
+theorem dyadic_three_quarters :
+    ∀ᶠ K : ℕ in atTop, ∀ᶠ X : ℕ in atTop, 1 - 321 * Proportional.scale K < fraction X (fun p =>
+      let D := ⌈(3/4 : ℝ) * K / Real.log K⌉₊
+      D ≤ (joined (primeFamily K (2 * K)) p).card ∧
+        ((Ico 1 p).image (fun n => n.factorial % p)).card + D ≤ p - 1) := by
+  apply four_fifths_ordinary_deficit (H := fun K => 2 * K) (L := 2) (by norm_num) _
+    (by norm_num) (by norm_num)
+  apply (tendsto_const_nhds (x := (2 : ℝ))).congr'
+  filter_upwards [eventually_gt_atTop 0] with K hK
+  push_cast
+  field_simp
+
+#print axioms finite_residue_class_mass
+#print axioms four_fifths_prime_length_mass
+#print axioms four_fifths_ordinary_rate
+#print axioms four_fifths_ordinary_deficit
+#print axioms dyadic_three_quarters
+end
+end Erdos478.PrimeLengthSieve
