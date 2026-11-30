@@ -1,0 +1,93 @@
+import HosoyaAllCoindexDensities
+import HosoyaGlobalRankTail
+
+/-! The single global rank-tail hypothesis concentrates the full coindex on divisors of a fixed integer. -/
+namespace Arxiv.«2211.10788».ProgressionDensities
+open Finset Filter Topology DicksonDivisors HosoyaCoindexFibres HosoyaGlobalRank HosoyaSplitDensity
+open PrimaryObstructions
+open scoped Classical
+noncomputable section
+
+def escapes (K p : ℕ) : Prop := ∃ h : Fact p.Prime, 11<p ∧ ¬@coindex p h ∣ K
+
+theorem factor_escape {I : ℕ} (pos : 0<I) (Y k : ℕ) (miss : ¬I∣Y.factorial^k) :
+    (∃ q, q.Prime ∧ Y<q ∧ q∣I) ∨ ∃ q∈Y.primesLE, q^(k+1)∣I := by
+  by_contra! no
+  apply miss
+  apply (Nat.factorization_le_iff_dvd pos.ne' (pow_ne_zero _ (Nat.factorial_ne_zero _))).mp
+  intro q
+  by_cases zero : I.factorization q=0
+  · simp [zero]
+  have pr : q.Prime := by
+    by_contra h
+    exact zero (Nat.factorization_eq_zero_of_not_prime I h)
+  have div := (pr.dvd_iff_one_le_factorization pos.ne').mpr (Nat.pos_of_ne_zero zero)
+  have low : q≤Y := le_of_not_gt fun above => no.1 q pr above div
+  have shallow := no.2 q (Nat.mem_primesLE.mpr ⟨low,pr⟩)
+  have depth : I.factorization q≤k := by
+    by_contra! large
+    exact shallow ((pr.pow_dvd_iff_le_factorization pos.ne').mpr large)
+  have fac := Nat.dvd_factorial pr.pos low
+  have pow := pow_dvd_pow_of_dvd fac k
+  exact depth.trans ((pr.pow_dvd_iff_le_factorization (pow_ne_zero _ (Nat.factorial_ne_zero _))).mp pow)
+
+private def mass (m : ℕ) : ℝ := (sourceFactor m:ℝ)/((m:ℝ)*m.totient)
+
+private theorem mass_zero {q : ℕ} (pr : q.Prime) :
+    Tendsto (fun k : ℕ => mass (q^(k+1))) atTop (𝓝 0) := by
+  have grow := (tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast pr.one_lt : (1:ℝ)<q)).comp (tendsto_add_atTop_nat 1)
+  have top := (tendsto_const_nhds (x:=(2:ℝ))).div_atTop grow
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds top
+  · exact Eventually.of_forall fun _ => by unfold mass; positivity
+  · filter_upwards with k
+    let m := q^(k+1)
+    have mp : 0 < m := pow_pos pr.pos _
+    have phi : (1:ℝ) ≤ m.totient := by exact_mod_cast Nat.totient_pos.mpr mp
+    have mr : 0<(m:ℝ) := by exact_mod_cast mp
+    have cap : (sourceFactor m:ℝ)≤2 := by unfold sourceFactor; split <;> norm_num
+    change mass m≤2/(q:ℝ)^(k+1)
+    rw [←Nat.cast_pow]
+    apply (div_le_div_iff₀ (mul_pos mr (by linarith : 0<(m.totient:ℝ))) mr).mpr
+    nlinarith [mul_le_mul_of_nonneg_right cap mr.le,mul_le_mul_of_nonneg_left phi mr.le]
+
+
+private theorem depth_cover (Y k X : ℕ) :
+    share (escapes (Y.factorial^k)) X ≤ ((largeRank Y X).card:ℝ)/X.primeCounting+
+      ∑ q∈Y.primesLE,share (coindexEvent (q^(k+1)) false) X := by
+  let deep (q : ℕ) := X.primesLE.filter (coindexEvent (q^(k+1)) false)
+  have cover : X.primesLE.filter (escapes (Y.factorial^k)) ⊆ largeRank Y X ∪ Y.primesLE.biUnion deep := by
+    intro p hp
+    obtain ⟨px,⟨pr,big,miss⟩⟩ := mem_filter.mp hp
+    let := pr
+    rcases factor_escape (coindex_positive big) Y k miss with ⟨q,qp,above,dv⟩|⟨q,mem,dv⟩
+    · exact mem_union_left _ (mem_filter.mpr ⟨px,big,q,qp,above,(coindex_factor_iff big _).mp dv⟩)
+    · exact mem_union_right _ (mem_biUnion.mpr ⟨q,mem,mem_filter.mpr
+        ⟨px,big,(coindex_factor_iff big _).mp dv,by simp⟩⟩)
+  have count := (card_le_card cover).trans ((card_union_le ..).trans (Nat.add_le_add_left card_biUnion_le _))
+  unfold share
+  rw [←sum_div,←add_div]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  exact_mod_cast count
+
+theorem coindex_tight {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) {ε : ℝ} (ep : 0<ε) :
+    ∃ K : ℕ, 0<K ∧ ∀ᶠ X in atTop, share (escapes K) X < ε := by
+  obtain ⟨Y,_,tail⟩ := tail_share_small largeRank C (rank_tail_bound hc short) (show 0<ε/3 by positivity)
+  have sm : Tendsto (fun k : ℕ => ∑ q∈Y.primesLE,mass (q^(k+1))) atTop (𝓝 0) := by
+    simpa only [sum_const_zero] using tendsto_finsetSum Y.primesLE
+      (fun q mem => mass_zero (Nat.prime_of_mem_primesLE mem))
+  obtain ⟨k,low⟩ := (sm.eventually_lt_const (show 0<ε/3 by positivity)).exists
+  have lim : Tendsto (fun X : ℕ => ∑ q∈Y.primesLE,share (coindexEvent (q^(k+1)) false) X)
+      atTop (𝓝 (∑ q∈Y.primesLE,mass (q^(k+1)))) := by
+    exact tendsto_finsetSum Y.primesLE fun q mem => by
+      simpa only [Bool.false_eq_true,if_false,mass] using
+        ordinary_all (pow_pos (Nat.prime_of_mem_primesLE mem).pos (k+1)) false
+  refine ⟨Y.factorial^k,pow_pos (Nat.factorial_pos _) _,?_⟩
+  filter_upwards [tail,lim.eventually_lt_const (show (∑ q∈Y.primesLE,mass (q^(k+1)))<2*ε/3 by linarith)] with X hi lo
+  linarith [depth_cover Y k X]
+
+#print axioms coindex_tight
+
+#print axioms factor_escape
+
+end
+end Arxiv.«2211.10788».ProgressionDensities

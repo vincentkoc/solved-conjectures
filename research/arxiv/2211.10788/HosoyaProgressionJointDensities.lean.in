@@ -1,0 +1,54 @@
+import HosoyaCoindexTightness
+import HosoyaProgressionProfileAgreement
+import HosoyaProgressionDensityTransfer
+
+/-! Joint ordinary densities for prime divisors of actual decimated Lucas–Fibonacci sequences. -/
+namespace Arxiv.«2211.10788».ProgressionDensities
+open Finset Filter Topology PrimaryObstructions HosoyaGlobalRank HosoyaSplitDensity DicksonDivisors
+open scoped Classical
+noncomputable section
+variable {ι : Type*} [Fintype ι]
+
+def threshold (r : ι → ℕ) := 11+∑ j,lucasFibonacciSum (r j)
+
+theorem profile_error (r d : ι → ℕ) (pos : ∀ j, 0<d j) (B : (ι → Prop) → Prop)
+    {K : ℕ} (kp : 0<K) (X : ℕ) :
+    dist (share (fun p => B (actualProfile r d p)) X) (share (finiteEvent K r d B) X) ≤
+      ((threshold r+1:ℕ):ℝ)/X.primeCounting+share (escapes K) X := by
+  apply share_distance
+  intro p pr high outside
+  let : Fact p.Prime := ⟨pr⟩
+  have large : 11<p := by unfold threshold at high; omega
+  have inside : coindex p∣K := by by_contra h; exact outside ⟨inferInstance,large,h⟩
+  apply Iff.symm
+  apply Iff.of_eq
+  apply congrArg B
+  funext j
+  have le := single_le_sum (f:=fun k => lucasFibonacciSum (r k)) (fun _ _ => Nat.zero_le _) (mem_univ j)
+  have term : 0<lucasFibonacciSum (r j) := by
+    unfold lucasFibonacciSum
+    have := Nat.fib_pos.mpr (show 0<r j+2 by omega)
+    omega
+  apply propext
+  exact profile_exact large kp inside r d pos j (Nat.not_dvd_of_pos_of_lt term (by unfold threshold at high; omega))
+
+theorem actual_progression_density (r d : ι → ℕ) (pos : ∀ j,0<d j) (B : (ι → Prop) → Prop)
+    {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) :
+    ∃ δ : ℝ, Tendsto (share (fun p => B (fun j => ∃ k, p∣lucasFibonacciSum (r j+d j*k)))) atTop (𝓝 δ) := by
+  apply density_of_approximations
+  intro ε ep
+  obtain ⟨K,kp,tight⟩ := coindex_tight hc short (show 0<ε/4 by positivity)
+  obtain ⟨c,model⟩ := finite_density K r d pos B
+  have small : Tendsto (fun X : ℕ => ((threshold r+1:ℕ):ℝ)/X.primeCounting) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp Nat.tendsto_primeCounting)
+  refine ⟨c,?_⟩
+  filter_upwards [tight,small.eventually_lt_const (show 0<ε/4 by positivity),
+    (Metric.tendsto_nhds.mp model) (ε/4) (by positivity)] with X rare tiny near
+  change dist (share (fun p => B (actualProfile r d p)) X) c < ε
+  linarith [profile_error r d pos B kp X,dist_triangle (share (fun p => B (actualProfile r d p)) X)
+    (share (finiteEvent K r d B) X) c]
+
+#print axioms profile_error
+#print axioms actual_progression_density
+end
+end Arxiv.«2211.10788».ProgressionDensities
