@@ -1,0 +1,80 @@
+import HosoyaSparseOrderCover
+
+/-! Density-zero input sets contribute negligibly whenever the index times the target order is at most p+1. -/
+namespace Arxiv.«2211.10788».SparseIndexOrders
+open Finset Filter Real IsolatedPrimeDensity
+open scoped Classical Topology
+noncomputable section
+
+theorem split_share_bound {L : ℕ} (lp : 0<L) (S : ℕ → Prop) {M : ℕ} (mp : 0<M) :
+    ∀ᶠ X : ℕ in atTop, freq (shortOrderPrimes L S) X≤freq smallOutputs X+
+      224*((L*M:ℕ):ℝ)^2*inputShare S (L*M*radius X)+224/(M:ℝ)^2 := by
+  filter_upwards [bank_prime_share,eventually_ge_atTop 1] with X bank xp
+  let r := radius X
+  let I := inputs S (L*M*r)
+  let J := Icc 1 (r/M)
+  have rp : 0<(r:ℝ) := by exact_mod_cast Nat.succ_pos X.sqrt
+  have ll : 0<(L:ℝ) := by exact_mod_cast lp
+  have mm : 0<(M:ℝ) := by exact_mod_cast mp
+  have xx : 0<(X:ℝ) := by exact_mod_cast xp
+  have size : (r:ℝ)^2/X≤4 := (div_le_iff₀ xx).mpr (radius_square xp)
+  have small := bank (L*M*r) I (filter_subset _ _)
+  have large := bank (r/M) J (Subset.refl _)
+  have jcard : J.card=r/M := by simp [J,Nat.card_Icc]
+  have lowbound : ((highBank X I).card:ℝ)/X.primeCounting≤224*((L*M:ℕ):ℝ)^2*inputShare S (L*M*r) := by
+    apply small.trans
+    calc
+      _ = 56*((L*M:ℕ):ℝ)^2*(((r:ℝ)^2)/X)*inputShare S (L*M*r) := by
+        unfold inputShare I
+        push_cast
+        field_simp
+      _ ≤ 56*((L*M:ℕ):ℝ)^2*4*inputShare S (L*M*r) := by
+        have v : 0 ≤ inputShare S (L*M*r) := by unfold inputShare;positivity
+        gcongr
+      _ = _ := by ring
+  have upbound : ((highBank X J).card:ℝ)/X.primeCounting≤224/(M:ℝ)^2 := by
+    apply large.trans
+    rw [jcard]
+    calc
+      _ = 56*((r/M:ℕ):ℝ)^2/X := by ring
+      _ ≤ 56*((r:ℝ)/M)^2/X := by
+        gcongr
+        exact Nat.cast_div_le
+      _ = 56*((r:ℝ)^2/X)/(M:ℝ)^2 := by ring
+      _ ≤ 56*4/(M:ℝ)^2 := by gcongr
+      _ = _ := by norm_num
+  have cap : (shortOrderPrimes L S X).card≤(smallOutputs X).card+((highBank X I).card+(highBank X J).card) :=
+    (card_le_card (sparse_cover lp S mp X)).trans ((card_union_le ..).trans (Nat.add_le_add_left (card_union_le ..) _))
+  have count := div_le_div_of_nonneg_right (Nat.cast_le (α:=ℝ).mpr cap) (show 0≤(X.primeCounting:ℝ) by positivity)
+  simp only [Nat.cast_add,add_div] at count
+  unfold freq
+  linarith only [count,lowbound,upbound]
+
+theorem sparse_short_order_density {L : ℕ} (lp : 0<L) {S : ℕ → Prop} (sparse : Tendsto (inputShare S) atTop (𝓝 0)) :
+    Tendsto (freq (shortOrderPrimes L S)) atTop (𝓝 0) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε pos
+  obtain ⟨M,cap⟩ := exists_nat_gt (448/ε+1)
+  have mm : 1<(M:ℝ) := by linarith [div_pos (by norm_num : (0:ℝ)<448) pos]
+  have mp : 0<M := by exact_mod_cast (show (0:ℝ)<M by linarith)
+  have tail : 224/(M:ℝ)^2<ε/2 := by
+    have v := (div_lt_iff₀ pos).mp (show 448/ε<(M:ℝ) by linarith)
+    apply (div_lt_iff₀ (by positivity)).mpr
+    nlinarith [mul_le_mul_of_nonneg_left (show (M:ℝ)≤(M:ℝ)^2 by nlinarith [sq_nonneg ((M:ℝ)-1)]) pos.le]
+  have grow : Tendsto (fun X : ℕ => L*M*radius X) atTop atTop := by
+    apply tendsto_atTop.mpr
+    intro k
+    filter_upwards [eventually_ge_atTop (k*k)] with X hx
+    have h := Nat.le_sqrt.mpr hx
+    exact h.trans ((Nat.le_succ _).trans (Nat.le_mul_of_pos_left _ (Nat.mul_pos lp mp)))
+  have small : Tendsto (fun X => freq smallOutputs X+224*((L*M:ℕ):ℝ)^2*inputShare S (L*M*radius X)) atTop (𝓝 0) := by
+    simpa only [Function.comp_apply,Pi.add_apply,mul_zero,add_zero] using
+      small_output_negligible.add ((sparse.comp grow).const_mul (224*((L*M:ℕ):ℝ)^2))
+  filter_upwards [small.eventually (gt_mem_nhds (by linarith : (0:ℝ)<ε/2)),split_share_bound lp S mp] with X hx h
+  rw [Real.dist_eq,sub_zero,abs_of_nonneg (by unfold freq;positivity)]
+  linarith
+
+#print axioms split_share_bound
+#print axioms sparse_short_order_density
+end
+end Arxiv.«2211.10788».SparseIndexOrders
