@@ -36,6 +36,7 @@ ADAPTERS = {
     "affine-box-erasures": "Erdos478NaturalAffineBoxErasures",
     "small-doubling-erasures": "Erdos478NaturalSmallDoublingErasures",
     "mixed-doubling-erasures": "Erdos478NaturalMixedDoublingErasures",
+    "polynomial-erasures": "Erdos478NaturalPolynomialErasures",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
