@@ -1,0 +1,30 @@
+# Adaptive affine centres for a random cyclic covering set
+
+Let \(p\) run through the primes, put \(k=\lfloor\sqrt p\rfloor\), and choose \(A\) uniformly from the \(k\)-subsets of \(\mathbb Z/p\). Fix a positive integer \(c\). After observing \(A\), choose \(c\) affine maps \(u_i(x)=d_i x+b_i\), where \(d_i\ne0\), and use the points of \(T=\bigcup_i u_i(A)\) as translate centres. The minimum uncovered fraction
+\[
+  \min_{(u_1,\ldots,u_c)}\frac{|(\mathbb Z/p)\setminus(A+T)|}{p}
+\]
+converges in probability to \(e^{-c}\). The maps attaining the upper bound can all have slope \(-1\). [Prime-limit theorem](Green39PrimeAffineThreshold.lean) · [Uniform finite-size statement](Green39SharpAffineHoles.lean)
+
+More precisely, for every \(\varepsilon>0\), the following two events hold jointly with probability tending to one.
+
+- For every choice of the maps and **every** additional set \(D\) of centres, the uncovered count after adding \(D\), plus \(k|D|\), exceeds \((e^{-c}-\varepsilon)p\). Thus \(o(k)\) arbitrary repairs leave the same limiting lower bound. The lower estimate also holds along composite cyclic orders when each slope is a unit.
+- Some \(b_1,\ldots,b_c\) give a union \(\bigcup_i(A-A+b_i)\) with uncovered count at most \((e^{-c}+\varepsilon)p\).
+
+In particular, the probability of covering with centres drawn from 100 affine images tends to zero. Green 39 permits **any** \(100k\) centres. The formal comparison identifies the exact uniform sample, prime filter, square-root convention and unrestricted witness predicate. It proves inclusion of the affine event in the upstream event. The unrestricted limit remains open. [Exact event comparison](Green39PrimeAffineThreshold.lean) · [Pinned Green 39](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/39.lean) · [Green, Problem 39](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.39)
+
+## Why the lower and upper constants agree
+
+For the lower bound, fix a target \(x\) and \(c\) permutations \(F_i\) of a finite abelian group of order \(N\). Missing \(x\) means that the sampled set contains no pair \(a,b\) with \(a+F_i(b)=x\), including \(a=b\). The associated undirected graph has degree at most \(2c\). Its loop counts sum to at most \(cN\) across all targets. Counting successful one-element extensions on the uniform slice and averaging over \(x\) give expected uncovered fraction at least \(e^{-c}-o(1)\), uniformly in the permutations and in \(N\ge k^2\). [Extension count](Green39ForbiddenPairExtensions.lean) · [Uniform mean](Green39SampledCentreMeanLimit.lean)
+
+Exchanging one sample point changes the uncovered count by at most \(2ck\), including the changes in the centres themselves. Burntgogi’s finite-slice concentration theorem then shows that a catalogue of \(L\) permutation lists has probability at most \(L\exp(-\varepsilon^2 k/(32c^2))\) of achieving uncovered fraction at most \(e^{-c}-\varepsilon\), for all sufficiently large \(k\). This covers any catalogue with \(\log L=o(k)\). There are at most \(p^{2c}\) affine lists. Each extra centre covers at most \(k\) additional targets. [Exchange bound](Green39SampledExchange.lean) · [Catalogue estimate](Green39UniformCatalogue.lean) · [Repairs](Green39AdaptiveAffineHoles.lean)
+
+For the upper bound, fix \(x\ne0\) in a prime cyclic group. In the order \(0,x,2x,\ldots,(p-1)x\), a set missing the difference \(x\) has no consecutive occupied sites. Dropping the wrap-around adjacency gives at most \(\binom{p+1-k}{k}\) choices. Dividing by \(\binom pk\) bounds the probability by \(\exp(-k(k-1)/p)\). Concentration bounds the uncovered fraction for \(A-A\) by \(e^{-1}+o(1)\) with high probability. If a fixed set has uncovered fraction \(q\), averaging shifts successively produces \(c\) shifts with uncovered fraction at most \(q^c\). [Gap count](Green39DifferencePath.lean) · [Difference-set concentration](Green39TypicalDifferenceSet.lean) · [Reflected centres](Green39ReflectedCentres.lean)
+
+## Sources and verification
+
+Hemmady, Lott and Miller derive the corresponding critical difference-set density \(1-e^{-t^2}\) for independent inclusion with probability \(t/\sqrt p\), in their proof of Theorem 1.1(2), equation (2.11). Here the cardinality is fixed and the conclusion optimizes over a sample-dependent family of affine maps. Miller and Vissuet also describe cyclic difference avoidance by forbidding consecutive sites. [Hemmady–Lott–Miller, *Integers* 17 (2017), A54](https://math.colgate.edu/~integers/r54/r54.pdf) · [Miller–Vissuet, Lemma 3.3](https://web.williams.edu/Mathematics/sjmiller/public_html/math/papers/MillerVissuet_CANT2011_MSTDFiniteGroups_FinalVersion.pdf)
+
+Burntgogi proved the separate unrestricted \(1.01k\) variant has covering probability tending to zero. The finite-slice concentration input here is an attributed Apache-2.0 excerpt of that Lean proof, through the lower-tail inequality, with its own namespace and mathlib import. The critical-density argument above uses this input for moving centres. Searches of DeepMind, Open Math Agents and Left to Solve found the one-percent result and a separate unrestricted reduction. This entry claims a formal partial result for the affine family. [Concentration excerpt](Green39BurntgogiSlice.lean) · [License](separators/LICENSE-OMA.txt) · [Burntgogi’s proof](https://github.com/lefttosolve2/open-math-agents/pull/13768) · [Unrestricted reduction](https://github.com/lefttosolve2/open-math-agents/pull/116387) · [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/1595)
+
+Independent Lean 4.33.1 replay checked all 23 notebook modules and 48 named axiom reports. Nine additional reports accompanied the direct comparison with the pinned declarations. Finite checks covered 153 interval counts, 69 nonzero cyclic differences, 26,972 successive-shift certificates and all two-map optima in 201 small samples. The finite mean checks separately covered 360 target probabilities and 33,690 sample/map-list pairs. Codex assisted with formalization and verification. [Replay](../README.md#replay)
