@@ -1,4 +1,5 @@
 import HosoyaPrimeFourierProjection
+import HosoyaUniformGoldenMoments
 
 /-! Fourier moments for the golden rotation restricted to any input progression. -/
 namespace Arxiv.«2211.10788».PrimeRotation
@@ -32,6 +33,30 @@ private theorem expand_projection {M : ℕ} (hm : 0<M) (k r X : ℕ) :
   simp_rw [terms]
   rw [←sum_mul,residue_sum hm]
   split_ifs <;> simp
+
+theorem uniform_progression_moments (a d : ℕ) : ∀ᶠ X : ℕ in atTop,
+    ∀ k M : ℕ, 0<k → 0<M → k≤(Nat.log 2 X+1)^a → M≤(Nat.log 2 X+1)^a →
+    ∀ r : ℕ, ‖average M r X (fun n => phase (angle k 0 M)^n)‖ ≤
+      11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
+  filter_upwards [uniform_phase_moments a d,eventually_ge_atTop (1:ℕ)] with X budget xp
+  intro k M kp mp kr mr r
+  let D : ℝ := ((Nat.log 2 X+1:ℕ):ℝ)^d
+  have dp : 0<D := by dsimp [D];positivity
+  have modpos : (0:ℝ)<M := by exact_mod_cast mp
+  have xPos : (0:ℝ)<X := by exact_mod_cast xp
+  have one (l : ℕ) : ‖phase (-(r:ℝ)*l/M)*(mangoldtSum X (fun n => phase (angle k (l:ℤ) M)^n)/(X:ℂ))‖ ≤ 11/D := by
+    rw [norm_mul,phase_unit,one_mul,norm_div,Complex.norm_natCast,div_le_div_iff₀ xPos dp]
+    simpa only [D,mul_comm] using budget k M kp mp kr mr (l:ℤ)
+  have q := expand_projection mp k r X
+  apply le_of_mul_le_mul_left (a:=(M:ℝ)) _ modpos
+  calc (M:ℝ)*_ = ‖(M:ℂ)*average M r X (fun n => phase (angle k 0 M)^n)‖ := by
+         rw [norm_mul,Complex.norm_natCast]
+       _ ≤ ∑ _l∈range M,11/D := by
+         rw [q]
+         exact (norm_sum_le _ _).trans (sum_le_sum (fun l _ => one l))
+       _ = _ := by simp [nsmul_eq_mul,D]
+
+#print axioms uniform_progression_moments
 
 theorem progression_moment {M k : ℕ} (hm : 0<M) (hk : 0<k) (r : ℕ) :
     Tendsto (fun X => average M r X (fun n => phase (angle k 0 M)^n)) atTop (𝓝 0) := by

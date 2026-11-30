@@ -1,0 +1,86 @@
+import HosoyaProgressionPhaseMoments
+import HosoyaArcEnergyExpansion
+
+/-! Centered golden phases in a residue class have uniformly small off-diagonal moments. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Filter Real Complex ArithmeticFunction
+open scoped ComplexConjugate Topology
+noncomputable section
+
+def arcWeight (M r X n : ℕ) : ℝ :=
+  if n ≡ r [MOD M] then vonMangoldt n/(X:ℝ) else 0
+
+def weightedClass (M r X : ℕ) : ℝ := ∑ n∈Icc 1 X,arcWeight M r X n
+
+def centeredPoint (M : ℕ) (s : ℝ) (n : ℕ) : ℂ := phase (goldenRatio/M*n-s)
+
+theorem arc_weight_nonneg (M r X n : ℕ) : 0≤arcWeight M r X n := by
+  unfold arcWeight
+  split_ifs <;> positivity
+
+theorem centered_mode (M r k X : ℕ) (s : ℝ) :
+    ∑ n∈Icc 1 X,(arcWeight M r X n:ℂ)*centeredPoint M s n^k =
+    phase (-s*k)*average M r X (fun n => phase (angle k 0 M)^n) := by
+  have split (n : ℕ) : centeredPoint M s n^k=phase (-s*k)*phase (angle k 0 M)^n := by
+    unfold centeredPoint
+    simp only [phase_pow,←phase_add,angle,Int.cast_zero,add_zero]
+    congr 1
+    ring
+  unfold average
+  rw [←mul_div_assoc,mul_sum,Finset.sum_div]
+  apply sum_congr rfl
+  intro n _
+  unfold arcWeight
+  split_ifs <;> simp [split,mul_div_assoc,mul_comm,mul_assoc]
+
+theorem centered_gram_add (M r X i k : ℕ) (s : ℝ) :
+    arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) (k+i) i =
+    phase (-s*k)*average M r X (fun n => phase (angle k 0 M)^n) := by
+  rw [←centered_mode]
+  apply sum_congr rfl
+  intro n _
+  have unit : ‖centeredPoint M s n‖=1 := phase_unit _
+  rw [pow_add,mul_assoc,Complex.mul_conj',norm_pow,unit]
+  simp
+
+theorem gram_swap (S : Finset ℕ) (w : ℕ→ℝ) (z : ℕ→ℂ) (i j : ℕ) :
+    arcGram S w z j i=conj (arcGram S w z i j) := by
+  unfold arcGram
+  rw [map_sum]
+  apply sum_congr rfl
+  intro n _
+  simp [mul_comm]
+
+theorem prime_arc_modes (a d : ℕ) : ∀ᶠ X : ℕ in atTop,
+    ∀ M r : ℕ, 0<M → M≤(Nat.log 2 X+1)^a → ∀ s : ℝ,∀ i j : ℕ,
+    i≤(Nat.log 2 X+1)^a → j≤(Nat.log 2 X+1)^a →
+    ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) i j -
+      (if i=j then (weightedClass M r X:ℂ) else 0)‖≤11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
+  filter_upwards [uniform_progression_moments a d] with X ready
+  intro M r mp ml s i j il jl
+  have up {u v : ℕ} (h : u<v) (vl : v≤(Nat.log 2 X+1)^a) :
+      ‖arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) v u‖≤11/((Nat.log 2 X+1:ℕ):ℝ)^d := by
+    let k := v-u
+    have kp : 0<k := by dsimp [k];omega
+    have le : k≤(Nat.log 2 X+1)^a := (Nat.sub_le _ _).trans vl
+    rw [show v=k+u by dsimp [k];omega,centered_gram_add,norm_mul,phase_unit,one_mul]
+    exact ready k M kp mp le ml r
+  rcases lt_trichotomy i j with h|eq|h
+  · rw [if_neg h.ne,sub_zero,gram_swap,Complex.norm_conj];exact up h jl
+  · subst j
+    rw [if_pos rfl]
+    have diag : arcGram (Icc 1 X) (arcWeight M r X) (centeredPoint M s) i i=(weightedClass M r X:ℂ) := by
+      unfold arcGram weightedClass
+      push_cast
+      apply sum_congr rfl
+      intro n _
+      have u : ‖centeredPoint M s n‖=1 := phase_unit _
+      rw [Complex.mul_conj',norm_pow,u]
+      simp
+    rw [diag,sub_self,norm_zero]
+    positivity
+  · rw [if_neg h.ne',sub_zero];exact up h il
+
+#print axioms prime_arc_modes
+end
+end Arxiv.«2211.10788».PrimeRotation

@@ -1,0 +1,51 @@
+import HosoyaArcMassBounds
+import HosoyaCenteredPrimeArcs
+
+/-! Quantitative energy bounds for the three prime-arc test polynomials. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset
+open scoped Classical
+noncomputable section
+
+def kernelEnergy (S I : Finset ℕ) (w : ℕ→ℝ) (z : ℕ→ℂ) (c : ℕ→ℝ) :=
+  ∑ n∈S,w n*‖arcEval I c (z n)‖^2
+
+def modesThrough (S : Finset ℕ) (w : ℕ→ℝ) (z : ℕ→ℂ) (B : ℕ) (m e : ℝ) :=
+  ∀ i<B,∀ j<B,‖arcGram S w z i j-(if i=j then (m:ℂ) else 0)‖≤e
+
+theorem flat_energy_upper {S : Finset ℕ} {w : ℕ→ℝ} {z : ℕ→ℂ} {B N : ℕ} {m e : ℝ}
+    (ok : modesThrough S w z B m e) (le : N≤B) :
+    kernelEnergy S (range N) w z (fun _ => 1) ≤ m*N+e*(N:ℝ)^2 := by
+  have h := arc_energy_error (c:=fun _ => 1) (I:=range N)
+    (fun i hi j hj => ok i ((mem_range.mp hi).trans_le le) j ((mem_range.mp hj).trans_le le))
+  simp only [one_pow,sum_const,card_range,nsmul_eq_mul,mul_one,abs_one] at h
+  change _≤m*N+e*(N:ℝ)^2
+  unfold kernelEnergy
+  linarith only [(abs_le.mp h).2]
+
+theorem tent_energy_lower {S : Finset ℕ} {w : ℕ→ℝ} {z : ℕ→ℂ} {M : ℕ} {m e : ℝ}
+    (ok : modesThrough S w z (32*M+1) m e) (mp : 0≤m) (ep : 0≤e) :
+    m*(512*(M:ℝ)^3) ≤ kernelEnergy S (range (32*M)) w z (tentCoeff M)+e*(512*(M:ℝ)^2)^2 := by
+  have h := arc_energy_error (c:=tentCoeff M) (I:=range (32*M))
+    (fun i hi j hj => ok i (by have := mem_range.mp hi;omega) j (by have := mem_range.mp hj;omega))
+  have l := mul_le_mul_of_nonneg_left (tent_square_mass M) mp
+  have fee := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sum_nonneg fun i _ => abs_nonneg _)
+    (tent_abs_mass M) 2) ep
+  unfold kernelEnergy
+  linarith only [l,fee,(abs_le.mp h).1]
+
+theorem diff_energy_upper {S : Finset ℕ} {w : ℕ→ℝ} {z : ℕ→ℂ} {M : ℕ} {m e : ℝ}
+    (ok : modesThrough S w z (32*M+1) m e) (pos : 0<M) (mp : 0≤m) (ep : 0≤e) :
+    kernelEnergy S (range (32*M+1)) w z (tentDiff M)≤m*(33*M)+e*(33*(M:ℝ))^2 := by
+  have h := arc_energy_error (c:=tentDiff M) (I:=range (32*M+1))
+    (fun i hi j hj => ok i (mem_range.mp hi) j (mem_range.mp hj))
+  have l := mul_le_mul_of_nonneg_left (diff_square_mass pos) mp
+  have fee := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sum_nonneg fun i _ => abs_nonneg _)
+    (diff_abs_mass pos) 2) ep
+  unfold kernelEnergy
+  linarith only [l,fee,(abs_le.mp h).2]
+
+#print axioms tent_energy_lower
+#print axioms diff_energy_upper
+end
+end Arxiv.«2211.10788».PrimeRotation

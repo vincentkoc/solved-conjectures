@@ -1,0 +1,49 @@
+import BombieriVinogradov.Assembly.WeightedBombieriVinogradov.Eventual
+import BombieriVinogradov.Proof.WeightedBombieriVinogradov.EndpointMonotonicity
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-! Ordinary weighted Bombieri--Vinogradov gives uniform class masses at logarithmic moduli. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Filter Real
+open scoped Topology
+open BombieriVinogradov.WeightedBombieriVinogradov
+noncomputable section
+
+theorem single_weighted_class {X q Q : ℕ} (qp : 0<q) (le : q≤Q) (a : (ZMod q)ˣ) :
+    |psiProgression X q (a:ZMod q)-psiGlobal X/q.totient|≤averageWeightedDiscrepancy X Q := by
+  let y : Fin (⌊(X:ℝ)⌋₊+1) := ⟨X,by simp⟩
+  have ap : |psiProgression X q (a:ZMod q)-psiGlobal X/q.totient|≤maximalWeightedDiscrepancy X q := by
+    unfold maximalWeightedDiscrepancy
+    apply le_ciSup_of_le (Set.finite_range _).bddAbove a
+    exact le_ciSup (f:=fun j : Fin (⌊(X:ℝ)⌋₊+1) => |psiProgression j q (a:ZMod q)-psiGlobal j/q.totient|)
+      (Set.finite_range _).bddAbove y
+  exact ap.trans (single_le_sum (fun i _ => maximalWeightedDiscrepancy_nonneg _ i) (mem_Icc.mpr ⟨qp,le⟩))
+
+theorem logarithmic_class_mass (a d : ℕ) : ∀ᶠ X : ℕ in atTop, ∀ q : ℕ,
+    0<q → (q:ℝ)≤(log X)^a → ∀ u : (ZMod q)ˣ,
+    |psiProgression X q (u:ZMod q)-psiGlobal X/q.totient|≤X/(log X)^d := by
+  have htheta : (1:ℝ)/4<1/2 := by norm_num
+  obtain ⟨C,cp,base⟩ := eventually_weighted_bombieri_vinogradov (1/4) htheta (d+1) (by linarith only [Nat.cast_nonneg (α:=ℝ) d])
+  have logPay := (isLittleO_log_rpow_rpow_atTop (a:ℝ) (by norm_num : (0:ℝ)<1/4)).bound (by norm_num : (0:ℝ)<1)
+  have cast := tendsto_natCast_atTop_atTop (R:=ℝ)
+  filter_upwards [cast.eventually base,cast.eventually logPay,
+    (Real.tendsto_log_atTop.comp cast).eventually_ge_atTop C,eventually_ge_atTop (2:ℕ)] with X h pay large big
+  change C≤Real.log (X:ℝ) at large
+  intro q qp small u
+  have xp : 1<(X:ℝ) := by exact_mod_cast (show 1<X by omega)
+  have lp := log_pos xp
+  have modle : q≤⌊(X:ℝ)^((1:ℝ)/4)⌋₊ := by
+    apply Nat.le_floor
+    apply small.trans
+    simpa [Real.rpow_natCast,Real.norm_eq_abs,abs_of_pos (rpow_pos_of_pos (by positivity : (0:ℝ)<X) _),
+      abs_of_pos lp,abs_of_nonneg (pow_nonneg lp.le a)] using pay
+  have b := (single_weighted_class qp modle u).trans h
+  apply b.trans
+  rw [Real.rpow_add lp,Real.rpow_natCast,Real.rpow_one]
+  apply (le_div_iff₀ (pow_pos lp d)).2
+  calc C*((X:ℝ)/((log X)^d*log X))*(log X)^d = C*(X:ℝ)/log X := by field_simp
+       _ ≤ X := (div_le_iff₀ lp).2 (by simpa [mul_comm] using mul_le_mul_of_nonneg_right large (Nat.cast_nonneg X))
+
+#print axioms logarithmic_class_mass
+end
+end Arxiv.«2211.10788».PrimeRotation
