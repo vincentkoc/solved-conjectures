@@ -1,0 +1,55 @@
+import HosoyaPrefixClassCenter
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-! Square-root and finitely many exceptional terms are negligible at every logarithmic precision. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Real
+open scoped Topology
+
+theorem prefix_power_savings (b : ℕ) (K : ℝ) (kn : 0≤K) : ∀ᶠ X : ℕ in atTop,
+    1≤log (X:ℝ) ∧ ∀ Q : ℕ, Q^16≤X →
+    ((Q:ℝ)+1)^3*(K+1)*(sqrt X+1)*(1+log X) ≤ X/(log X)^b := by
+  obtain ⟨c,hc⟩ := exists_nat_ge (32*(K+1))
+  have grow := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  filter_upwards [absorb_logs ((b+1)*16) (c^16),grow.eventually_ge_atTop 1,eventually_ge_atTop (1:ℕ)]
+    with X costs lp xp
+  change 1≤log (X:ℝ) at lp
+  let U := (X:ℝ)^((1:ℝ)/16)
+  let H := Nat.log 2 X+1
+  have xn : 0≤(X:ℝ) := Nat.cast_nonneg _
+  have uo : 1≤U := Real.one_le_rpow (by exact_mod_cast xp) (by norm_num)
+  have un : 0≤U := by linarith
+  have pows (n : ℕ) : U^n=(X:ℝ)^((1:ℝ)/16*n) := by
+    rw [←Real.rpow_natCast,←Real.rpow_mul xn]
+  have endpow : U^16=(X:ℝ) := by simpa using pows 16
+  have sr : sqrt (X:ℝ)=U^8 := by rw [pows,sqrt_eq_rpow];norm_num
+  have absorb : (c:ℝ)*(H:ℝ)^(b+1)≤U := by
+    by_contra! h
+    have bad := pow_lt_pow_left₀ h un (by decide : 16≠0)
+    rw [endpow,mul_pow,←pow_mul] at bad
+    exact bad.not_ge (by exact_mod_cast costs)
+  have lx : log (X:ℝ)≤(H:ℝ) := log_le_prefix_scale xp
+  have fee : 32*(K+1)*(log X)^(b+1)≤U :=
+    (mul_le_mul hc (pow_le_pow_left₀ (by linarith) lx _) (by positivity) (Nat.cast_nonneg _)).trans absorb
+  refine ⟨lp,?_⟩
+  intro Q qcap
+  have ql : (Q:ℝ)≤U := by
+    by_contra! bad
+    have fail := pow_lt_pow_left₀ bad un (by decide : 16≠0)
+    rw [endpow] at fail
+    exact fail.not_ge (by exact_mod_cast qcap)
+  have one8 := one_le_pow₀ uo (n:=8)
+  have qbd : (Q:ℝ)+1≤2*U := by linarith
+  have sbd : sqrt (X:ℝ)+1≤2*U^8 := by linarith only [sr,one8]
+  have lbd : 1+log (X:ℝ)≤2*log X := by linarith
+  have logpos : 0<log (X:ℝ) := by linarith
+  apply (le_div_iff₀ (pow_pos logpos b)).mpr
+  calc _ ≤ (2*U)^3*(K+1)*(2*U^8)*(2*log X)*(log X)^b := by gcongr
+       _ = U^11*(32*(K+1)*(log X)^(b+1)) := by rw [pow_succ (log (X:ℝ)) b];ring
+       _ ≤ U^11*U := mul_le_mul_of_nonneg_left fee (pow_nonneg un _)
+       _ = U^12 := by rw [pow_succ U 11]
+       _ ≤ U^16 := pow_le_pow_right₀ uo (by decide)
+       _ = _ := endpow
+
+#print axioms prefix_power_savings
+end Arxiv.«2211.10788».PrimeRotation

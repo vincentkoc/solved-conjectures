@@ -1,0 +1,60 @@
+import HosoyaRawPrefixArc
+import HosoyaPrefixClassCenter
+import HosoyaPolylogTableMass
+
+/-! Simultaneous high-precision Mangoldt errors for all reduced-coordinate tables. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Filter Real CompanionPrimeTests
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+open BombieriVinogradov.WeightedBombieriVinogradov
+open scoped Classical Topology
+noncomputable section
+
+theorem large_prefix_arcs (b : ℕ) : ∀ᶠ X : ℕ in atTop, ∀ Q M y r : ℕ,
+    0 < M → M ≤ Q → Q^562 ≤ X → y ≤ X → X ≤ y^2 → M ∉ prefixExceptions X Q b →
+    r.Coprime M → ∀ s : ℝ,
+    |((M:ℝ)*M.totient)*progressionArc M r y s*y-psiGlobal y| ≤ 11*((X:ℝ)/(log X)^b) := by
+  have logs := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
+  filter_upwards [prefix_phase_budget b,upper_global_large_prefix,logs.eventually_ge_atTop 1,
+    eventually_ge_atTop (1:ℕ)] with X fees upper logbig xp
+  change 1≤log (X:ℝ) at logbig
+  intro Q M y r mp mq cap yl sq good cop s
+  have yp : 0<y := by nlinarith only [sq,xp]
+  let A := prefixAccuracy X b
+  let E := (log (X:ℝ))^b
+  have ep : 0<E := pow_pos (by linarith) _
+  have high : E≤(A:ℝ) := by
+    have h := pow_le_pow_left₀ (by linarith : 0≤log (X:ℝ)) (log_le_prefix_scale xp) b
+    exact h.trans (by exact_mod_cast Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.le_succ b) :
+      (((Nat.log 2 X+1:ℕ):ℝ)^b)≤(A:ℝ))
+  have cls := scaled_class_prefix yp yl mp mq cop good (by linarith)
+  apply raw_prefix_arc mp mq (prefix_accuracy_pos X b) r s _ _ E (Nat.cast_nonneg _) ep high
+    (one_le_pow₀ logbig) (Nat.cast_le.mpr yl) (upper y yl sq) cls
+  intro k kp kr
+  have qpos := mp.trans_le mq
+  have ap : 0 < A := prefix_accuracy_pos X b
+  apply progression_moment_bound mp yp (by exact_mod_cast (by positivity : 0<22*Q^5*A^4))
+  exact fees Q y qpos cap yl sq k M kp mp mq kr
+
+theorem large_prefix_tables (b : ℕ) : ∀ᶠ X : ℕ in atTop, ∀ Q M y : ℕ,
+    0 < M → M ≤ Q → Q^562 ≤ X → y ≤ X → X ≤ y^2 → M ∉ prefixExceptions X Q b →
+    ∀ T : Finset (ℕ×ℕ), (∀ i∈T,i.1<M ∧ i.2<M ∧ i.1.Coprime M) →
+    |((M:ℝ)*M.totient)*selectedPsi (fun n => coordinates M n∈T) (y+1)-T.card*psiGlobal y| ≤
+      T.card*(11*((X:ℝ)/(log X)^b)) := by
+  filter_upwards [large_prefix_arcs b,eventually_ge_atTop (1:ℕ)] with X arcs xp
+  intro Q M y mp mq cap yl sq good T valid
+  have yp : y≠0 := by rintro rfl;simp at sq;omega
+  let D := (M:ℝ)*M.totient
+  let cell := fun i : ℕ×ℕ => progressionArc M i.1 y ((i.2:ℝ)/M)
+  have est := (abs_sum_le_sum_abs (fun i => D*cell i*y-psiGlobal y) T).trans
+    (sum_le_sum (fun i hi => arcs Q M y i.1 mp mq cap yl sq good (valid i hi).2.2 ((i.2:ℝ)/M)))
+  simp only [sum_sub_distrib,←sum_mul,←mul_sum,sum_const,nsmul_eq_mul] at est
+  have same : ∑ i∈T,cell i=selectedPsi (fun n => coordinates M n∈T) (y+1)/y :=
+    table_arc_sum mp T (fun i hi => ⟨(valid i hi).1,(valid i hi).2.1⟩) y
+  rw [same, mul_assoc,div_mul_cancel₀ _ (by exact_mod_cast yp : (y:ℝ)≠0)] at est
+  simpa only [D,mul_assoc] using est
+
+#print axioms large_prefix_arcs
+#print axioms large_prefix_tables
+end
+end Arxiv.«2211.10788».PrimeRotation

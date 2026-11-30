@@ -1,0 +1,63 @@
+import HosoyaProgressionPhaseMoments
+
+/-! A fixed power range pays for the Fejér frequencies and arbitrary logarithmic precision. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Real Filter Finset
+open BombieriVinogradov.VaughanIdentity
+open scoped Topology
+
+def prefixAccuracy (X b : ℕ) := (Nat.log 2 X+1)^(b+1)
+
+theorem prefix_accuracy_pos (X b : ℕ) : 0 < prefixAccuracy X b := by
+  dsimp [prefixAccuracy]
+  positivity
+
+set_option exponentiation.threshold 600 in
+theorem prefix_phase_budget (b : ℕ) : ∀ᶠ X : ℕ in atTop, ∀ Q y : ℕ,
+    0<Q → Q^562≤X → y≤X → X≤y^2 → ∀ k M : ℕ, 0<k → 0<M → M≤Q →
+    k≤2*(M*prefixAccuracy X b)^3 → ∀ r : ℤ,
+    ((22*Q^5*(prefixAccuracy X b)^4:ℕ):ℝ)*‖mangoldtSum y (fun n => phase (angle k r M)^n)‖≤11*y := by
+  let C : ℕ := 26624*2^10*22^50
+  filter_upwards [absorb_logs (((b+1)*230)*562) (C^562),eventually_ge_atTop (4:ℕ)] with X logs big
+  intro Q y qp cap yl sq k M kp mp ml kl r
+  let A := prefixAccuracy X b
+  let W := max Q (C*A^230)
+  have ap : 0<A := prefix_accuracy_pos X b
+  have cpos : 0<C := by dsimp [C];positivity
+  have ql : Q≤W := le_max_left _ _
+  have front : C*A^230≤W := le_max_right _ _
+  have wl : W^562≤X := by
+    rcases le_total Q (C*A^230) with le|ge
+    · rw [show W=C*A^230 from max_eq_right le,mul_pow]
+      simpa only [A,prefixAccuracy,←pow_mul] using logs
+    · rwa [show W=Q from max_eq_left ge]
+  have weight : 1≤Q^5 := Nat.pow_pos qp
+  have mh : M≤Q*A := ml.trans (Nat.le_mul_of_pos_right Q ap)
+  have maxR : M≤2*(Q*A)^3 := by
+    have p := Nat.le_self_pow (by decide : 3≠0) (Q*A)
+    omega
+  have kr : k≤2*(Q*A)^3 := kl.trans (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (Nat.mul_le_mul_right A ml) 3))
+  have fee := Nat.mul_le_mul_right ((22*Q^5*A^4)^50) (golden_cost_bound kp mp kr maxR)
+  have fee2 : goldenCost k M*(22*Q^5*A^4)^50≤W^281 := by
+    apply fee.trans
+    calc _ = Q^280*(C*A^230) := by dsimp [C];ring
+         _ ≤ W^280*W := Nat.mul_le_mul (Nat.pow_le_pow_left ql 280) front
+         _ = W^281 := by rw [pow_succ W 280]
+  have sqcost : W^281≤y := by
+    by_contra! bad
+    have h := Nat.pow_lt_pow_left bad (by decide : 2≠0)
+    rw [←pow_mul] at h
+    change y^2<W^562 at h
+    omega
+  have hl : Nat.log 2 y+1≤A := (Nat.succ_le_succ (Nat.log_mono_right yl)).trans
+    (Nat.le_self_pow (by omega : b+1≠0) _)
+  have powA := Nat.le_self_pow (by decide : 4≠0) A
+  have size : A^4≤Q^5*A^4 := Nat.le_mul_of_pos_left _ weight
+  apply phase_at_scale kp mp r (by nlinarith)
+  · change Nat.log 2 y+1≤22*Q^5*A^4
+    rw [Nat.mul_assoc]
+    exact hl.trans (powA.trans (size.trans (Nat.le_mul_of_pos_left _ (by decide))))
+  · exact fee2.trans sqcost
+
+#print axioms prefix_phase_budget
+end Arxiv.«2211.10788».PrimeRotation
