@@ -1,0 +1,95 @@
+import ErdosMoserMultiplicativeGap
+
+/-! # Counting the original Erdős–Moser solution bases -/
+
+open Finset
+namespace ErdosMoser.DyadicCounts
+
+noncomputable def solutionBases (X : ℕ) : Finset ℕ := by
+  classical
+  exact (Icc 1 X).filter fun m ↦ ∃ k : ℕ, 0 < k ∧ powerSum k m = m^k
+
+theorem mem_solutionBases {X m : ℕ} : m ∈ solutionBases X ↔
+    0 < m ∧ m ≤ X ∧ ∃ k : ℕ, 0 < k ∧ powerSum k m = m^k := by
+  classical
+  simp only [solutionBases, mem_filter,mem_Icc]
+  tauto
+
+/-- There is eventually at most one original solution base in every closed
+multiplicative interval from X through 185 X. -/
+theorem interval_count : ∃ M : ℕ, ∀ X ≥ M,
+    ((solutionBases (185*X)).filter (X ≤ ·)).card ≤ 1 := by
+  classical
+  obtain ⟨M,sep⟩ := gcd_gap
+  refine ⟨M,?_⟩
+  intro X high
+  rw [card_le_one]
+  intro m hm n hn
+  have ordered : ∀ ⦃a b : ℕ⦄, a ∈ solutionBases (185*X) → X ≤ a →
+      b ∈ solutionBases (185*X) → X ≤ b → ¬ a < b := by
+    intro a b ha xa hb _ ab
+    obtain ⟨_,_,k,kp,sm⟩ := mem_solutionBases.mp ha
+    obtain ⟨_,ub,l,_,sn⟩ := mem_solutionBases.mp hb
+    have p := Nat.gcd_pos_of_pos_left l kp
+    have lb := sep (high.trans xa) ab sm sn
+    have cmp : 185*X ≤ 185*(k.gcd l)*a := by
+      have := Nat.mul_le_mul (Nat.mul_le_mul_left 185 (show 1 ≤ k.gcd l from p)) xa
+      simpa only [Nat.mul_one] using this
+    omega
+  obtain ⟨ma,xm⟩ := mem_filter.mp hm
+  obtain ⟨na,xn⟩ := mem_filter.mp hn
+  exact le_antisymm (le_of_not_gt (ordered na xn ma xm)) (le_of_not_gt (ordered ma xm na xn))
+
+/-- Gallot, Moree and Zudilin's logarithmic order, with an explicit
+logarithm base in the count and an absolute additive constant. -/
+theorem logarithmic_count : ∃ M : ℕ, ∀ X : ℕ,
+    (solutionBases X).card ≤ M + Nat.log 185 X + 1 := by
+  classical
+  obtain ⟨M,sep⟩ := gcd_gap
+  refine ⟨M,?_⟩
+  intro X
+  let S := solutionBases X
+  let small := S.filter (· < M)
+  let big := S.filter (M ≤ ·)
+  have hs : small.card ≤ M := by
+    simpa using card_le_card (show small ⊆ range M from
+      fun x h ↦ mem_range.mpr (mem_filter.mp h).2)
+  have hb : big.card ≤ Nat.log 185 X + 1 := by
+    rw [←card_range (Nat.log 185 X+1)]
+    apply card_le_card_of_injOn (Nat.log 185)
+    · intro m h
+      obtain ⟨inS,_⟩ := mem_filter.mp h
+      have ub := (mem_solutionBases.mp inS).2.1
+      exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_monotone ub))
+    · intro m hm n hn same
+      have ordered : ∀ ⦃a b : ℕ⦄, a ∈ big → b ∈ big → a < b →
+          Nat.log 185 a = Nat.log 185 b → False := by
+        intro a b ha hb ab eq
+        obtain ⟨inA,high⟩ := mem_filter.mp ha
+        obtain ⟨inB,_⟩ := mem_filter.mp hb
+        obtain ⟨ap,_,k,kp,sm⟩ := mem_solutionBases.mp inA
+        obtain ⟨_,_,l,_,sn⟩ := mem_solutionBases.mp inB
+        have gap := sep high ab sm sn
+        have gp := Nat.gcd_pos_of_pos_left l kp
+        have cmp := Nat.mul_le_mul_right a (Nat.mul_le_mul_left 185 (show 1 ≤ k.gcd l from gp))
+        have till := Nat.lt_pow_succ_log_self (b:=185) (x:=b) (by decide)
+        rw [←eq,pow_succ] at till
+        have cap := Nat.mul_le_mul_right 185 (Nat.pow_log_le_self 185 ap.ne')
+        simp only [Nat.mul_one] at cmp
+        omega
+      exact le_antisymm (le_of_not_gt (fun gt ↦ ordered hn hm gt same.symm))
+        (le_of_not_gt (fun lt ↦ ordered hm hn lt same))
+  have cover : S ⊆ small ∪ big := by
+    intro m hm
+    rcases lt_or_ge m M with h | h
+    · exact mem_union_left _ (mem_filter.mpr ⟨hm,h⟩)
+    · exact mem_union_right _ (mem_filter.mpr ⟨hm,h⟩)
+  have total := (card_le_card cover).trans (card_union_le ..)
+  change S.card ≤ _
+  omega
+
+end ErdosMoser.DyadicCounts
+
+#print axioms ErdosMoser.DyadicCounts.mem_solutionBases
+#print axioms ErdosMoser.DyadicCounts.interval_count
+#print axioms ErdosMoser.DyadicCounts.logarithmic_count

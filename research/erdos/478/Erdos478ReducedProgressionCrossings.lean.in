@@ -1,0 +1,98 @@
+import Erdos478ConjugacyClassObservations
+import Erdos478CyclotomicClassFilters
+import Erdos478ProgressionEndpointHistories
+import Erdos478RelativePrimeShortfalls
+import TauCeti.NumberTheory.Chebotarev.PrimeCounting.FrobeniusPrimeCount
+
+/-! Ordinary joint residue-class and prefix laws from the finite Galois
+Chebotarev theorem, with exact relative normalization. -/
+namespace Erdos478.ReducedProgressions
+open NumberField Polynomial Finset Filter Topology FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance CollisionLaw SolvableConditioning
+  GapSieve NumberField.Chebotarev
+open scoped Classical
+noncomputable section
+
+theorem residue_history_law {K : Type*} [Field K] [NumberField K] [Normal ℚ K]
+    {m : ℕ} [NeZero m] {ζ : K} (hζ : IsPrimitiveRoot ζ m) (f : Schedule) (T : ℕ)
+    (split : ∀ i<T,((rationalGap (f i).val).map (algebraMap ℚ K)).Splits)
+    (P : ZMod m → History → Prop)
+    (past : ∀ a x y,(∀ i<T,x i=y i) → (P a x ↔ P a y)) :
+    Tendsto (fun X => fraction X (fun p => P (p : ZMod m) (endpointHistory f p))) atTop
+      (𝓝 (uniform (Aut K) (fun g => if P (hζ.autToPow ℚ g : ZMod m) (fixedHistory K f g) then 1 else 0))) := by
+  let : IsGalois ℚ K := ⟨⟩
+  apply fraction_of_class_law (frobeniusPrimeSet ℚ K) (pairwise_disjoint_frobeniusPrimeSet ℚ K)
+    (finite_compl_iUnion_frobeniusPrimeSet ℚ K) (hasNaturalDensity_frobeniusPrimeSet ℚ K)
+  filter_upwards [history_at_frobenius f T split,eventually_gt_atTop m] with p hh hp v he g hg
+  obtain ⟨Q,hQ⟩ := exists_isArithFrobAt_of_mem_frobeniusPrimeSet_mk hg
+  subst p
+  rw [cyclotomic_frobenius hζ v hp Q.val hQ]
+  exact past _ _ _ (hh v rfl Q.val g hQ)
+
+def inClass (m : ℕ) (a : (ZMod m)ˣ) (p : ℕ) : Prop := (p : ZMod m)=(a : ZMod m)
+
+theorem reduced_class_limit {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) :
+    Tendsto (fun X => fraction X (inClass m a)) atTop (𝓝 (1/(m.totient : ℝ))) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let q := cyclotomic m ℤ
+  let K := MarkedField q ∅
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal (markedPolynomial q ∅)
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K := K) (marked_splits (cyclotomic_good hm) ∅).1
+  let f : Schedule := fun _ => ⟨2,Nat.prime_two⟩
+  have h := residue_history_law hζ f 0 (by simp) (fun b _ => b=(a : ZMod m))
+    (by intros; rfl)
+  simp only [Units.val_inj] at h
+  have mass := uniform_fiber (hζ.autToPow ℚ) (cyclotomic_surjective hζ) a
+  rw [ZMod.card_units_eq_totient] at mass
+  convert! h using 2
+  convert! mass.symm using 2
+  congr!
+
+theorem reduced_crossing {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (f : Schedule) (T : ℕ)
+    (ord : ordered f T) (three : ∀ i<T,2<(f i).val) (obs : ∀ i<T,obstructed (f i).val)
+    (z : Stakes) (pred : predictable z) (hz : legal z) {c : ℝ} (hc : 0<c) :
+    ∃ d : ℝ,d≤1/c ∧ Tendsto (fun X => relative X (inClass m a)
+      (fun p => crossed c z (endpointHistory f p) T)) atTop (𝓝 d) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let q := cyclotomic m ℤ
+  let s := window f T
+  let K := MarkedField q s
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal (markedPolynomial q s)
+  obtain ⟨side,gaps⟩ := marked_splits (cyclotomic_good hm) s
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K := K) side
+  have splits (i : ℕ) (hi : i<T) := gaps (f i) (mem_image_of_mem f (mem_range.mpr hi))
+  let χ := hζ.autToPow ℚ
+  let w (u : (ZMod m)ˣ) : ℝ := if u=a then 1 else 0
+  let J := uniform (Aut K) (fun g => if χ g=a ∧ crossed c z (fixedHistory K f g) T then (1:ℝ) else 0)
+  let mass : ℝ := 1/(m.totient : ℝ)
+  have pos : 0<mass := one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  have joint := residue_history_law hζ f T splits
+    (fun b x => b=(a : ZMod m) ∧ crossed c z x T)
+    (fun _ x y eq => and_congr_right (fun _ => crossed_congr pred c x y T eq))
+  have bound := conditioned_crossing K χ w (fun u => by dsimp [w]; split <;> norm_num)
+    f T ord three obs splits (fun _ => z) (fun _ => pred) (fun _ => hz) hc
+  have jm : J≤mass/c := by
+    have hw : uniform (Aut K) (fun g => w (χ g))=mass := by
+      unfold w mass
+      rw [←ZMod.card_units_eq_totient m]
+      convert! uniform_fiber χ (cyclotomic_surjective hζ) a using 2
+      congr!
+    rw [hw] at bound
+    refine le_trans ?_ bound
+    apply uniform_mono
+    intro g
+    dsimp only [w]
+    split_ifs <;> simp_all
+  refine ⟨J/mass,(div_le_iff₀ pos).mpr (by simpa only [one_div,div_eq_inv_mul,mul_one] using jm),?_⟩
+  unfold relative
+  apply Filter.Tendsto.div _ (reduced_class_limit hm a) pos.ne'
+  simpa only [J,χ,inClass,Units.val_inj] using joint
+
+#print axioms residue_history_law
+#print axioms inClass
+#print axioms reduced_class_limit
+#print axioms reduced_crossing
+end
+end Erdos478.ReducedProgressions

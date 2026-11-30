@@ -1,0 +1,58 @@
+import Erdos478ReducedProgressionCrossings
+import Erdos478NaturalStoppedDeficits
+
+/-! A simultaneous shortfall bound at all prefixes within an arbitrary reduced
+residue class. The relative denominator is the number of primes in the class. -/
+namespace Erdos478.ReducedProgressions
+open Polynomial Finset Filter Topology BinaryGap FirstCollision FrobeniusCounts StoppedGaps
+  ConditionalGaps RootMoments SplittingDensity GapDensity GapSieve GapVariance CollisionLaw
+  GapBands SolvableConditioning
+open scoped Classical
+noncomputable section
+
+theorem reduced_prefix_tail {n : ℕ} (hn : 0<n) (u : (ZMod n)ˣ)
+    (f : Schedule) (T : ℕ) (ord : ordered f T) (three : ∀ i<T,2<(f i).val)
+    (obs : ∀ i<T,obstructed (f i).val) (q : Selection) (pred : selectedOnPast q) {a t d : ℝ}
+    (ht : 0≤t) (hd : 0≤d) (rate : d≤tiltRate a t) (m : ℕ) {ε : ℝ} (he : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, relative X (inClass n u) (prefixFailure f q a m T)<Real.exp (-d*m)+ε := by
+  let B := Real.exp (tiltRate a t*m)
+  let z := selectedStake q t
+  obtain ⟨v,bv,lim⟩ := reduced_crossing hn u f T ord three obs z (selected_predictable pred t)
+    (selected_legal q ht) (c:=B) (Real.exp_pos _)
+  have cost : 1/B≤Real.exp (-d*m) := by
+    rw [one_div,show B=Real.exp (tiltRate a t*m) from rfl,← Real.exp_neg,Real.exp_le_exp]
+    nlinarith [mul_le_mul_of_nonneg_right rate (Nat.cast_nonneg (α:=ℝ) m)]
+  obtain ⟨N,exactCount⟩ := every_prefix_exact f T ord
+  apply relative_finite_upper degree_one_prime_ideal_theorem _ _ (fun p => crossed B z (endpointHistory f p) T) (one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hn)) (reduced_class_limit hn u) N _ _ he
+  · intro p hp pp _ hit
+    apply shortfall_crosses q ht (hd.trans rate)
+    obtain ⟨n,hn,large,low⟩ := hit
+    have eq := (exactCount p hp pp q n hn).1
+    refine ⟨n,hn,large,?_⟩
+    rcases low with low|low
+    · simpa only [eq] using low
+    · apply le_trans _ low
+      exact_mod_cast eq ▸ endpoints_le_missing (chosenLengths f q (endpointHistory f p) n) p
+  · intro e ep
+    exact lim.eventually_lt_const ((bv.trans cost).trans_lt (lt_add_of_pos_right _ ep))
+
+theorem reduced_finite_band {n : ℕ} (hn : 0<n) (u : (ZMod n)ˣ)
+    (s : Finset Nat.Primes) (three : ∀ i∈s,2 < i.val) (obs : ∀ i∈s,obstructed i.val)
+    {a t d : ℝ} (ht : 0≤t) (hd : 0≤d) (rate : d≤tiltRate a t) {ε : ℝ} (he : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, relative X (inClass n u) (fun p => ((joined s p).card:ℝ)<a*s.card) <
+      Real.exp (-d*s.card)+ε := by
+  let f := enumerate s
+  have pred : selectedOnPast takeAll := fun _ _ _ _ => rfl
+  have step := reduced_prefix_tail hn u f s.card (enumerate_ordered s)
+    (fun i hi => three _ (enumerate_mem s hi)) (fun i hi => obs _ (enumerate_mem s hi))
+    takeAll pred ht hd rate s.card he
+  filter_upwards [step] with X hX
+  refine lt_of_le_of_lt (relative_mono_on X (inClass n u) ?_) hX
+  intro p _ _ low
+  refine ⟨s.card,le_rfl,(takeAll_number _ _).ge,Or.inl ?_⟩
+  simpa only [takeAll_lengths,f,enumerate_window,takeAll_number] using low.le
+
+#print axioms reduced_prefix_tail
+#print axioms reduced_finite_band
+end
+end Erdos478.ReducedProgressions
