@@ -1,0 +1,47 @@
+import Green57PrimeOrderWitness
+import Green57ArchivedCertificate
+
+/-! The published three-point certificate extends along every inclusion of a
+cyclic group of order three, even when it is not a direct summand. -/
+
+namespace Green57ThreePointSeparators
+
+open Green57 Green57PrimeOrderWitness Green57SubgroupSupportTransfer
+
+def weights : ZMod 3 → ℂ := ![(-1 : ℂ), -3, 3]
+
+theorem original :
+    supportFn (ZMod 3) weights (Φ' (ZMod 3)) ≤ 183095 / 30000 ∧
+    183095 / 30000 < supportFn (ZMod 3) weights (Φ (ZMod 3)) :=
+  ⟨Green57ArchivedCertificate.supportFn_Φ'_le_5, Green57ArchivedCertificate.supportFn_Φ_gt_5⟩
+
+variable {G : Type*} [AddCommGroup G] [Fintype G]
+
+theorem prescribed (H : AddSubgroup G) [Fintype H] (e : ZMod 3 ≃+ H) :
+    let b := zeroExtend H (weights ∘ e.symm)
+    (∀ i : ZMod 3, b (e i) = weights i) ∧ (∀ x ∉ H, b x = 0) ∧
+    supportFn G b (Φ' G) ≤ 183095 / 30000 ∧ 183095 / 30000 < supportFn G b (Φ G) := by
+  dsimp only
+  obtain ⟨small,large⟩ := values H e weights
+  rw [small,large]
+  exact ⟨fun i => by simp [zeroExtend], fun x hx => by simp [zeroExtend,hx], original⟩
+
+theorem sparse_separator (h : 3 ∣ Fintype.card G) :
+    ∃ (H : AddSubgroup G) (e : ZMod 3 ≃+ H) (b : G → ℂ),
+      (∀ i : ZMod 3, b (e i) = weights i) ∧ (∀ x ∉ H, b x = 0) ∧
+      supportFn G b (Φ' G) ≤ 183095 / 30000 ∧ 183095 / 30000 < supportFn G b (Φ G) := by
+  classical
+  obtain ⟨H,⟨e⟩⟩ := prime_copy 3 h
+  let _ := Fintype.ofFinite H
+  exact ⟨H,e,_,prescribed H e⟩
+
+theorem different (h : 3 ∣ Fintype.card G) : Φ G ≠ Φ' G :=
+  gap_of_prime 3 h weights (lt_of_le_of_lt original.1 original.2)
+
+end Green57ThreePointSeparators
+
+#print axioms Green57ThreePointSeparators.weights
+#print axioms Green57ThreePointSeparators.original
+#print axioms Green57ThreePointSeparators.prescribed
+#print axioms Green57ThreePointSeparators.sparse_separator
+#print axioms Green57ThreePointSeparators.different
