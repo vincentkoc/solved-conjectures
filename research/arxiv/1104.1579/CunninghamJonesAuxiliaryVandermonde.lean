@@ -30,31 +30,39 @@ private theorem pair_split {d k : ℕ} (x : Fin d → ℂ) (y : Fin k → ℂ) :
     if_true,ba,if_false,prod_const_one,prod_mul_distrib]
   ring
 
-theorem appended_bound {d k : ℕ} (x : Fin d → ℂ) (y : Fin k → ℂ)
-    {R : ℝ} (hR : 1≤R) (hx : ∀ i,‖x i‖≤R) (hy : ∀ j,‖y j‖≤1) :
+theorem appended_row_bound {d k : ℕ} (x : Fin d → ℂ) (y : Fin k → ℂ)
+    {R : Fin d → ℝ} (hR : ∀ i, 1≤R i) (hx : ∀ i,‖x i‖≤R i) (hy : ∀ j,‖y j‖≤1) :
     separation x*separation y*(∏ i,∏ j,‖y j-x i‖) ≤
-      ((d+k).factorial:ℝ)*R^((d+k)*d) := by
+      ((d+k).factorial:ℝ)*(∏ i,R i)^(d+k) := by
   classical
   rw [←pair_split,separation_eq_det,Matrix.det_apply]
   refine (norm_sum_le _ _).trans ?_
   have each (σ : Equiv.Perm (Fin (d+k))) :
-      ‖Equiv.Perm.sign σ • ∏ i, (vandermonde (Fin.append x y)) (σ i) i‖ ≤ R^((d+k)*d) := by
+      ‖Equiv.Perm.sign σ • ∏ i, (vandermonde (Fin.append x y)) (σ i) i‖ ≤ (∏ i,R i)^(d+k) := by
     rw [norm_units_zsmul,norm_prod]
     simp only [vandermonde_apply,norm_pow]
     have term (i : Fin (d+k)) : ‖Fin.append x y (σ i)‖^i.val ≤
-        (Fin.append (fun _ : Fin d => R^(d+k)) (fun _ : Fin k => (1:ℝ)) (σ i)) := by
+        (Fin.append (fun j : Fin d => R j^(d+k)) (fun _ : Fin k => (1:ℝ)) (σ i)) := by
       generalize σ i = a
       refine Fin.addCases (fun j => ?_) (fun j => ?_) a
       · simp only [Fin.append_left]
-        exact (pow_le_pow_left₀ (norm_nonneg _) (hx j) _).trans (pow_le_pow_right₀ hR i.isLt.le)
+        exact (pow_le_pow_left₀ (norm_nonneg _) (hx j) _).trans (pow_le_pow_right₀ (hR j) i.isLt.le)
       · simp only [Fin.append_right]
         exact pow_le_one₀ (norm_nonneg _) (hy j)
     refine (prod_le_prod (fun _ _ => by positivity) (fun i _ => term i)).trans_eq ?_
     rw [Equiv.prod_comp σ,Fin.prod_univ_add]
-    simp [←pow_mul]
+    simp [Finset.prod_pow]
   calc
-    _ ≤ ∑ _σ : Equiv.Perm (Fin (d+k)),R^((d+k)*d) := sum_le_sum fun σ _ => each σ
+    _ ≤ ∑ _σ : Equiv.Perm (Fin (d+k)),(∏ i,R i)^(d+k) := sum_le_sum fun σ _ => each σ
     _ = _ := by simp [Fintype.card_perm]
 
+theorem appended_bound {d k : ℕ} (x : Fin d → ℂ) (y : Fin k → ℂ)
+    {R : ℝ} (hR : 1≤R) (hx : ∀ i,‖x i‖≤R) (hy : ∀ j,‖y j‖≤1) :
+    separation x*separation y*(∏ i,∏ j,‖y j-x i‖) ≤
+      ((d+k).factorial:ℝ)*R^((d+k)*d) := by
+  simpa [←pow_mul,mul_comm d (d+k)] using
+    (appended_row_bound x y (R:=fun _ => R) (fun _ => hR) hx hy)
+
+#print axioms appended_row_bound
 #print axioms appended_bound
 end CunninghamChain.JonesDiscriminant
