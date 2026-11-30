@@ -1,0 +1,60 @@
+import HosoyaPrimeInputCutoff
+
+/-! A finite bank of short index or order witnesses bounds large output primes by total logarithmic height. -/
+namespace Arxiv.«2211.10788».SparseIndexOrders
+open Finset Real Filter IsolatedPrimeDensity
+open scoped Classical Topology
+noncomputable section
+
+def highFactors (X n : ℕ) := (witness n).primeFactors.filter fun p : ℕ => (X:ℝ)<(p:ℝ)^2
+def highBank (X : ℕ) (I : Finset ℕ) := I.biUnion (highFactors X)
+def inputs (S : ℕ → Prop) (R : ℕ) := (Icc 1 R).filter S
+def inputShare (S : ℕ → Prop) (R : ℕ) : ℝ := ((inputs S R).card:ℝ)/R
+
+theorem high_weight {X n : ℕ} (xp : 0<X) (np : 0<n) :
+    ((highFactors X n).card:ℝ)*log X≤28*(n:ℝ)*log 2 := by
+  let A := highFactors X n
+  have pr (p : ℕ) (h : p∈A) := Nat.prime_of_mem_primeFactors (mem_filter.mp h).1
+  have bound : ∏ p∈A,p ≤ 2^(14*n) := (Nat.le_of_dvd (witness_pos np)
+    ((prod_dvd_prod_of_subset A _ id (filter_subset _ _)).trans (Nat.prod_primeFactors_dvd _))).trans (witness_height np)
+  have total := log_le_log (Nat.cast_pos (α:=ℝ).mpr (prod_pos (fun p h => (pr p h).pos))) (Nat.cast_le (α:=ℝ).mpr bound)
+  simp only [Nat.cast_prod,Nat.cast_pow,Nat.cast_ofNat,log_prod (fun p h => Nat.cast_ne_zero.mpr (pr p h).ne_zero),
+    log_pow,Nat.cast_mul] at total
+  have each (p : ℕ) (h : p∈A) : log X≤2*log p := by
+    have est := log_le_log (Nat.cast_pos.mpr xp) ((mem_filter.mp h).2.le)
+    rwa [log_pow,Nat.cast_ofNat] at est
+  have add := sum_le_sum each
+  simp only [sum_const,nsmul_eq_mul,←mul_sum] at add
+  change (A.card:ℝ)*log X≤_
+  linarith only [add,total]
+
+theorem bank_weight {X R : ℕ} (xp : 0<X) (I : Finset ℕ) (inc : I⊆Icc 1 R) :
+    ((highBank X I).card:ℝ)*log X≤28*(R:ℝ)*I.card*log 2 := by
+  have one (q : ℕ) (h : q∈I) : ((highFactors X q).card:ℝ)*log X≤28*(R:ℝ)*log 2 := by
+    obtain ⟨pos,le⟩ := mem_Icc.mp (inc h)
+    have := high_weight xp pos
+    exact this.trans (by gcongr)
+  have sum := sum_le_sum one
+  simp only [←sum_mul,sum_const,nsmul_eq_mul] at sum
+  have cap : ((highBank X I).card:ℝ)≤∑ q∈I,((highFactors X q).card:ℝ) := by exact_mod_cast card_biUnion_le
+  have lp := log_nonneg (by exact_mod_cast xp : 1≤(X:ℝ))
+  exact (mul_le_mul_of_nonneg_right cap lp).trans (sum.trans_eq (by ring))
+
+theorem bank_prime_share : ∀ᶠ X : ℕ in atTop, ∀ (R : ℕ) (I : Finset ℕ), I⊆Icc 1 R →
+    ((highBank X I).card:ℝ)/X.primeCounting≤56*(R:ℝ)*I.card/X := by
+  filter_upwards [Erdos478.MaximalWindows.chebyshev_denominator,eventually_ge_atTop 2] with X den hi
+  intro R I inc
+  have xp : 0<(X:ℝ) := by exact_mod_cast (show 0<X by omega)
+  have lp : 0<log (X:ℝ) := log_pos (by exact_mod_cast (show 1<X by omega))
+  have l2 : 0<log 2 := log_pos (by norm_num)
+  have cp : 0<(X.primeCounting:ℝ) := pos_of_mul_pos_left ((mul_pos (by positivity : 0<log 2/2) xp).trans_le den) lp.le
+  have wt := bank_weight (by omega : 0<X) I inc
+  apply (div_le_div_iff₀ cp xp).mpr
+  apply le_of_mul_le_mul_right (a:=log (X:ℝ)) _ lp
+  nlinarith only [mul_le_mul_of_nonneg_right den (by positivity : 0≤56*(R:ℝ)*I.card),
+    mul_le_mul_of_nonneg_right wt (by positivity : 0≤(X:ℝ))]
+
+#print axioms high_weight
+#print axioms bank_prime_share
+end
+end Arxiv.«2211.10788».SparseIndexOrders
