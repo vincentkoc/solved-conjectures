@@ -1,0 +1,167 @@
+import Erdos478NaturalJointPoissonCounts
+import Erdos478FiniteScheduleCertificates
+import Erdos478CertifiedEndpointTotals
+import Erdos478ExactRencontresFrequencies
+
+/-! Concrete factorial-gap distributions at every prime length from 23 to 79.
+The modular certificates discharge the full-action input for each length. -/
+namespace Erdos478.FrobeniusCertificates
+open Finset Filter Topology MeasureTheory ProbabilityTheory FrobeniusCounts StoppedGaps
+  SolvableConditioning ReducedProgressions SplittingDensity GapDensity PoissonGaps GapBands JointPoisson
+open scoped Classical
+noncomputable section
+
+theorem interval_atom {k : ℕ} (prime : k.Prime) (lo : 23≤k) (hi : k≤79) (b : ℕ) (hb : b≤k) :
+    Tendsto (fun X ↦ GapSieve.fraction X (fun p ↦ (endpoints k p).card=b)) atTop
+      (𝓝 (((k.choose b*numDerangements (k-b):ℕ):ℝ)/k.factorial)) :=
+  exact_atom degree_one_prime_ideal_theorem prime (certified_interval prime lo hi) b hb
+
+/-- One observation cutoff controls all events in the joint counts for the chosen schedule and class. -/
+theorem interval_vector (f : Schedule) (T : ℕ) (ord : ordered f T)
+    (bounds : ∀ i<T,23≤(f i).val ∧ (f i).val≤79) {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, ∀ E : Set (JointPoisson.Counts T),
+      |relative X (inClass m a) (fun p ↦ endpointVector f T p∈E)-(productLaw T).real E|<4/(10:ℝ)^12 :=
+  uniform_from_twenty_three f T ord (fun i hi ↦ ⟨(bounds i hi).1,full_of_certificate (f i).property
+    (certified_interval (f i).property (bounds i hi).1 (bounds i hi).2)⟩) hm a
+
+theorem full_interval (i : ℕ) (hi : i<14) : fullGapAction (intervalSchedule i).val :=
+  full_of_certificate (intervalSchedule i).property
+    (certified_interval (intervalSchedule i).property (interval_bounds i hi).1 (interval_bounds i hi).2)
+
+/-- The zero event says that none of the fourteen lengths produces a repeated factorial index. -/
+theorem interval_zero {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∃ d : ℝ, |d-Real.exp (-14)|<4/(10:ℝ)^12 ∧ Tendsto
+      (fun X ↦ relative X (inClass m a) (fun p ↦ ∀ j,¬repeatedIndex p j)) atTop (𝓝 d) := by
+  obtain ⟨d,hd,lim⟩ := progression_total intervalSchedule 14 20 interval_ordered
+    (fun i hi ↦ (by decide : 5≤23).trans (interval_bounds i hi).1)
+    (fun i hi ↦ (interval_bounds i hi).1) full_interval hm a {0}
+  refine ⟨d,?_,?_⟩
+  · simpa [poissonMeasure_real_singleton] using hd.trans_lt cutoff_twenty
+  · simpa only [Set.mem_singleton_iff,no_interval_collision] using lim
+
+/-- Simultaneous lower bounds for all thresholds in the canonical image deficit. -/
+theorem interval_deficit {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, ∀ D : ℕ, (poissonMeasure 14).real {b | D≤b}-4/(10:ℝ)^12 <
+      relative X (inClass m a) (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1) := by
+  have h := host_thresholds intervalSchedule 14 20 interval_ordered
+    (fun i hi ↦ (by decide : 5≤23).trans (interval_bounds i hi).1)
+    (fun i hi ↦ (interval_bounds i hi).1) full_interval hm a (sub_pos.mpr cutoff_twenty)
+  filter_upwards [h] with X hx
+  intro D
+  linarith [hx D]
+
+theorem poisson_fourteen_tail : (98577:ℝ)/100000 <
+    (poissonMeasure 14).real {b : ℕ | 7≤b}-4/(10:ℝ)^12 := by
+  have low : (1202550:ℝ)<Real.exp 14 := by
+    calc
+      (1202550:ℝ) < (2.71828:ℝ)^14 := by norm_num
+      _ ≤ (Real.exp 1)^14 := by gcongr; linarith [Real.exp_one_gt_d9]
+      _ = Real.exp 14 := by rw [←Real.exp_nat_mul]; norm_num
+  have small : Real.exp (-14)<1/1202550 := by
+    rw [Real.exp_neg,inv_eq_one_div]
+    exact one_div_lt_one_div_of_lt (by norm_num) low
+  have tail : (poissonMeasure 14).real {b : ℕ | 7≤b} =
+      1-(Real.exp (-14))*(153995/9) := by
+    rw [show {b : ℕ | 7≤b}=(↑(range 7) : Set ℕ)ᶜ by ext b;simp,
+      probReal_compl_eq_one_sub MeasurableSet.of_discrete,←sum_measureReal_singleton]
+    simp_rw [poissonMeasure_real_singleton]
+    norm_num [sum_range_succ,Nat.factorial]
+    ring
+  rw [tail]
+  linarith
+
+/-- Counts of distinct upper endpoints use one observation cutoff for all subsets of ℕ. -/
+theorem interval_totals {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, ∀ E : Set ℕ, |relative X (inClass m a)
+      (fun p ↦ (joined (window intervalSchedule 14) p).card∈E)-(poissonMeasure 14).real E|<4/(10:ℝ)^12 := by
+  have h := progression_total_uniform intervalSchedule 14 20 interval_ordered
+    (fun i hi ↦ (by decide : 5≤23).trans (interval_bounds i hi).1)
+    (fun i hi ↦ (interval_bounds i hi).1) full_interval hm a (sub_pos.mpr cutoff_twenty)
+  simpa only [Nat.cast_ofNat,add_sub_cancel] using h
+
+/-- At least seven different upper endpoints occur using only the fourteen certified gaps. -/
+theorem seven_endpoints {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, (98577:ℝ)/100000 < relative X (inClass m a)
+      (fun p ↦ 7≤(joined (window intervalSchedule 14) p).card) := by
+  filter_upwards [interval_totals hm a] with X hx
+  have h := (abs_lt.mp (hx {b | 7≤b})).1
+  change -(4/(10:ℝ)^12)<relative X (inClass m a)
+    (fun p ↦ 7≤(joined (window intervalSchedule 14) p).card)-(poissonMeasure 14).real {b | 7≤b} at h
+  linarith [poisson_fourteen_tail]
+
+/-- In every reduced class, eventually more than 98.577 percent of the
+observation primes have at least seven missing values in the canonical image. -/
+theorem seven_missing {m : ℕ} (hm : 0 < m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, (98577:ℝ)/100000 <
+      relative X (inClass m a) (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+7≤p-1) := by
+  filter_upwards [interval_deficit hm a] with X hx
+  exact poisson_fourteen_tail.trans (hx 7)
+
+set_option maxRecDepth 10000 in
+/-- At this finite observation prime, eight gap pairs have just seven upper endpoints. -/
+theorem overlap_at_131 : Nat.Prime 131 ∧ joined (window intervalSchedule 14) 131 = {40,59,75,76,83,99,118} ∧
+    (∑ k ∈ window intervalSchedule 14,(endpoints k.val 131).card)=8 ∧
+    83∈endpoints 71 131 ∧ 83∈endpoints 73 131 := by decide +kernel
+
+/-- Every prescribed prime length in the interval occurs at the same observation prime. -/
+theorem all_certified_lengths {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, (1626:ℝ)/1000000 < relative X (inClass m a)
+      (fun p ↦ ∀ k : ℕ, k.Prime → 23≤k → k≤79 → (endpoints k p).Nonempty) := by
+  let E : Set (JointPoisson.Counts 14) := {v | ∀ i, 0<v i}
+  have box : E=Set.univ.pi (fun _ : Fin 14 ↦ ({0}ᶜ : Set ℕ)) := by
+    ext v
+    simp [E,Set.mem_pi,Nat.pos_iff_ne_zero]
+  have law : (productLaw 14).real E=(1-Real.exp (-1))^14 := by
+    rw [box,productLaw,Measure.real_def,Measure.pi_pi]
+    simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin,ENNReal.toReal_pow]
+    change ((poissonMeasure 1).real ({0}ᶜ : Set ℕ))^14=_
+    rw [probReal_compl_eq_one_sub (MeasurableSet.singleton _),poissonMeasure_real_singleton]
+    norm_num
+  have events : (fun p ↦ endpointVector intervalSchedule 14 p∈E)=
+      (fun p ↦ ∀ k : ℕ, k.Prime → 23≤k → k≤79 → (endpoints k p).Nonempty) := by
+    funext p
+    apply propext
+    change (∀ i : Fin 14,0<(endpoints (intervalSchedule i.val).val p).card) ↔ _
+    constructor
+    · intro hp k hk lo hi
+      obtain ⟨i,ilt,rfl⟩ := (interval_covers k).2 ⟨hk,lo,hi⟩
+      exact Finset.card_pos.mp (hp ⟨i,ilt⟩)
+    · intro hp i
+      exact Finset.card_pos.mpr (hp _ (intervalSchedule i.val).property
+        (interval_bounds _ i.isLt).1 (interval_bounds _ i.isLt).2)
+  have ex : (2.71828:ℝ)<Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have inv := one_div_lt_one_div_of_lt (by norm_num : (0:ℝ)<2.71828) ex
+  have power : (1-1/(2.71828:ℝ))^14 ≤ (1-Real.exp (-1))^14 := by
+    rw [Real.exp_neg,inv_eq_one_div]
+    exact pow_le_pow_left₀ (by norm_num) (by linarith) 14
+  have num : (1626:ℝ)/1000000 < (1-1/(2.71828:ℝ))^14-4/10^12 := by norm_num
+  filter_upwards [interval_vector intervalSchedule 14 interval_ordered interval_bounds hm a] with X hx
+  have h := (abs_lt.mp (hx E)).1
+  rw [events, law] at h
+  linarith
+
+set_option maxRecDepth 20000 in
+/-- An explicit prime realizes each of the fourteen differences. -/
+theorem simultaneous_at_2521 : Nat.Prime 2521 ∧ ∀ k : ℕ, k.Prime → 23≤k → k≤79 →
+    ∃ j : ℕ, k+1≤j ∧ j<2521 ∧ (j-k).factorial%2521=j.factorial%2521 := by
+  let witness : Fin 14 → ℕ := ![362,302,1200,678,730,1440,131,213,864,2063,495,2005,2493,785]
+  have h : ∀ i : Fin 14, let k := (intervalTable i).val; let j := witness i
+      k+1≤j ∧ j<2521 ∧ (j-k).factorial%2521=j.factorial%2521 := by
+    dsimp only [witness]
+    decide +kernel
+  refine ⟨by decide, ?_⟩
+  intro k hk lo hi
+  obtain ⟨i,ilt,rfl⟩ := (interval_covers k).2 ⟨hk,lo,hi⟩
+  exact ⟨witness ⟨i,ilt⟩,by simpa only [interval_at ilt] using h ⟨i,ilt⟩⟩
+
+#print axioms simultaneous_at_2521
+#print axioms all_certified_lengths
+#print axioms overlap_at_131
+#print axioms seven_endpoints
+#print axioms seven_missing
+#print axioms interval_atom
+#print axioms interval_vector
+#print axioms interval_zero
+#print axioms interval_deficit
+end
+end Erdos478.FrobeniusCertificates

@@ -49,6 +49,7 @@ ADAPTERS = {
     "trimmed-bands": "Erdos478NaturalTrimmedProgressions",
     "poisson-gap-lengths": "Erdos478NaturalPoissonGapLengths",
     "joint-poisson-counts": "Erdos478NaturalJointPoissonCounts",
+    "certified-poisson-schedule": "Erdos478NaturalCertifiedPoissonSchedule",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
@@ -116,6 +117,7 @@ def collect(archive, src, target):
         ADAPTERS["trimmed-bands"]: CHEBOTAREV_DIGEST,
         ADAPTERS["poisson-gap-lengths"]: CHEBOTAREV_DIGEST,
         ADAPTERS["joint-poisson-counts"]: CHEBOTAREV_DIGEST,
+        ADAPTERS["certified-poisson-schedule"]: CHEBOTAREV_DIGEST,
     }.get(target, DIGEST)
     if digest.hexdigest() != expected:
         raise ValueError("the external source closure differs from the audited pin")
