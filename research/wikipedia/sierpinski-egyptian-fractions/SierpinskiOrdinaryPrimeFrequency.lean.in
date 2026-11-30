@@ -1,0 +1,25 @@
+import SierpinskiLeastDenominatorFrequency
+import Solution
+
+/-! # Ordinary prime counts from the replayed Bombieri–Vinogradov theorem -/
+
+namespace SierpinskiEgyptianFractionConjecture.FixedFirst
+open Filter Real CunninghamChain.PrivateFactors
+open scoped Topology
+
+theorem ordinary_bound (c : ℝ) (cn : 0 ≤ c) (cl : c < log 3) :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ X : ℕ in atTop,
+      ((below X c).card:ℝ) ≤ 3+C*X.primeCounting/loglogN X :=
+  below_bound (CunninghamChain.PrimeSeedSieve.of_real_prime_counting
+    BombieriVinogradov.bombieriVinogradov) c cn cl
+
+theorem ordinary_density (c : ℝ) (cn : 0 ≤ c) (cl : c < log 3) :
+    Tendsto (fun X : ℕ ↦ ((below X c).card:ℝ)/X.primeCounting) atTop (𝓝 0) :=
+  below_density (CunninghamChain.PrimeSeedSieve.of_real_prime_counting
+    BombieriVinogradov.bombieriVinogradov) c cn cl
+
+end SierpinskiEgyptianFractionConjecture.FixedFirst
+
+#print axioms BombieriVinogradov.bombieriVinogradov
+#print axioms SierpinskiEgyptianFractionConjecture.FixedFirst.ordinary_bound
+#print axioms SierpinskiEgyptianFractionConjecture.FixedFirst.ordinary_density

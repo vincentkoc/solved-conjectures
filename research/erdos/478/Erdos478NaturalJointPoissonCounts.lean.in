@@ -1,0 +1,105 @@
+import Erdos478ProgressionCountVectors
+import Erdos478NaturalPoissonGapLengths
+import Mathlib.Analysis.Complex.ExponentialBounds
+
+/-! Total variation for simultaneous factorial-collision counts and for the
+union of their actual upper endpoints, with explicit host deficit bounds. -/
+
+namespace Erdos478.JointPoisson
+open Polynomial Finset Filter Topology MeasureTheory ProbabilityTheory FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance CollisionLaw SolvableConditioning
+  GapSieve ReducedProgressions PrimeLengthSieve SplittingDensity GapDensity PoissonGaps GapBands
+open scoped Classical
+noncomputable section
+
+theorem progression_total (f : Schedule) (T r : ℕ) (ord : ordered f T)
+    (five : ∀ i<T,5≤(f i).val) (tail : ∀ i<T,r+3≤(f i).val)
+    (full : ∀ i<T,fullGapAction (f i).val) {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (E : Set ℕ) :
+    ∃ d : ℝ, |d-(poissonMeasure T).real E|≤horizonCost r ∧ Tendsto
+      (fun X ↦ relative X (inClass m a) (fun p ↦ (joined (window f T) p).card∈E)) atTop (𝓝 d) := by
+  obtain ⟨d,hd,lim⟩ := progression_vector f T r ord five tail full hm a {v | total v∈E}
+  rw [total_event] at hd
+  obtain ⟨M,hM⟩ := eventual_distinct_total f T ord
+  refine ⟨d,hd,transfer_relative degree_one_prime_ideal_theorem _ _ _ ?_ (reduced_class_limit hm a) lim M ?_⟩
+  · exact one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  · intro p hp pp
+    exact (hM p hp pp) ▸ Iff.rfl
+
+theorem progression_total_uniform (f : Schedule) (T r : ℕ) (ord : ordered f T)
+    (five : ∀ i<T,5≤(f i).val) (tail : ∀ i<T,r+3≤(f i).val) (full : ∀ i<T,fullGapAction (f i).val)
+    {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) {ε : ℝ} (pos : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, ∀ E : Set ℕ, |relative X (inClass m a)
+      (fun p ↦ (joined (window f T) p).card∈E)-(poissonMeasure T).real E|<horizonCost r+ε :=
+  uniform_joined_cutoff f T ord _ _ (progression_total f T r ord five tail full hm a) pos
+
+/-- One prime cutoff controls every threshold in the same canonical interval.
+The lower bound uses the upper tail of a Poisson variable of mean T. -/
+theorem host_thresholds (f : Schedule) (T r : ℕ) (ord : ordered f T)
+    (five : ∀ i<T,5≤(f i).val) (tail : ∀ i<T,r+3≤(f i).val) (full : ∀ i<T,fullGapAction (f i).val)
+    {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) {ε : ℝ} (pos : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, ∀ D : ℕ, (poissonMeasure T).real {b | D≤b}-horizonCost r-ε <
+      relative X (inClass m a) (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1) := by
+  filter_upwards [progression_total_uniform f T r ord five tail full hm a pos] with X hx
+  intro D
+  have h := (abs_lt.mp (hx {b | D≤b})).1
+  have incl := relative_mono_on X (inClass m a) (P:=fun p ↦ D≤(joined (window f T) p).card)
+    (Q:=fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1)
+    (fun p _ _ hd ↦ (Nat.add_le_add_left hd _).trans (joined_deficit (window f T) p))
+  change -(horizonCost r+ε)<relative X (inClass m a) (fun p ↦ D≤(joined (window f T) p).card)-
+    (poissonMeasure T).real {b | D≤b} at h
+  linarith
+
+/-- For each tolerance a single lower length cutoff works for every finite
+horizon, every increasing full-action schedule, and every reduced class.
+The subsequent observation-prime cutoff can depend on the schedule and class. -/
+theorem all_horizons {ε : ℝ} (pos : 0<ε) :
+    ∃ K : ℕ, ∀ (f : Schedule) (T : ℕ), ordered f T →
+      (∀ i<T,K≤(f i).val ∧ fullGapAction (f i).val) →
+      ∀ (m : ℕ), 0<m → ∀ a : (ZMod m)ˣ, ∀ᶠ X : ℕ in atTop, ∀ E : Set (Counts T),
+        |relative X (inClass m a) (fun p ↦ endpointVector f T p∈E)-(productLaw T).real E|<ε := by
+  obtain ⟨r,hr⟩ := eventually_atTop.mp (horizon_cost_zero.eventually_lt_const (half_pos pos))
+  refine ⟨max 5 (r+3), fun f T ord cert m hm a ↦ ?_⟩
+  have h := progression_uniform f T r ord (fun i hi ↦ (le_max_left ..).trans (cert i hi).1)
+    (fun i hi ↦ (le_max_right ..).trans (cert i hi).1) (fun i hi ↦ (cert i hi).2) hm a (half_pos pos)
+  filter_upwards [h] with X hx
+  exact fun E ↦ (hx E).trans (by linarith [hr r (le_refl _)])
+
+/-- The finite group classification appears only in the assertion that the
+usable set of prime lengths has relative density one. -/
+theorem density_one_joint_laws (cls : primeDegreeClassification) :
+    ∃ P : ℕ → Prop, Tendsto (fun N : ℕ ↦ ((N.primesLE.filter P).card:ℝ)/N.primeCounting) atTop (𝓝 1) ∧
+      ∀ ε : ℝ, 0<ε → ∃ K : ℕ, ∀ (f : Schedule) (T : ℕ), ordered f T →
+        (∀ i<T,K≤(f i).val ∧ P (f i).val) →
+        ∀ (m : ℕ), 0<m → ∀ a : (ZMod m)ˣ, ∀ᶠ X : ℕ in atTop, ∀ E : Set (Counts T),
+          |relative X (inClass m a) (fun p ↦ endpointVector f T p∈E)-(productLaw T).real E|<ε :=
+  ⟨fullGapAction,full_action_length_density cls,fun _ he ↦ all_horizons he⟩
+
+theorem cutoff_twenty : horizonCost 20 < 4/(10:ℝ)^12 := by
+  have h : Real.exp 2 < 9 := by
+    rw [show (2:ℝ)=1+1 by norm_num,Real.exp_add]
+    nlinarith [Real.exp_one_lt_three,Real.exp_pos 1,
+      mul_pos (sub_pos.mpr Real.exp_one_lt_three) (show 0<3+Real.exp 1 by positivity)]
+  unfold horizonCost cost
+  norm_num [Nat.factorial] at *
+  linarith
+
+/-- Starting at degree 23, one eventual bound below four trillionths
+applies simultaneously to all tests, for every full-action schedule length. -/
+theorem uniform_from_twenty_three (f : Schedule) (T : ℕ) (ord : ordered f T)
+    (ok : ∀ i<T,23≤(f i).val ∧ fullGapAction (f i).val)
+    {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) :
+    ∀ᶠ X : ℕ in atTop, ∀ E : Set (Counts T),
+      |relative X (inClass m a) (fun p ↦ endpointVector f T p∈E)-(productLaw T).real E|<4/(10:ℝ)^12 := by
+  have h := progression_uniform f T 20 ord (fun i hi ↦ (by decide : 5≤23).trans (ok i hi).1)
+    (fun i hi ↦ (ok i hi).1) (fun i hi ↦ (ok i hi).2) hm a (sub_pos.mpr cutoff_twenty)
+  simpa only [add_sub_cancel] using h
+
+#print axioms uniform_from_twenty_three
+
+#print axioms progression_total
+#print axioms progression_total_uniform
+#print axioms host_thresholds
+#print axioms all_horizons
+#print axioms density_one_joint_laws
+end
+end Erdos478.JointPoisson
