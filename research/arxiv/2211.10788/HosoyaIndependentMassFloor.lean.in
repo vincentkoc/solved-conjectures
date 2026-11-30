@@ -1,0 +1,62 @@
+import HosoyaSmallOrbitMass
+import Mathlib.Data.Nat.Sqrt
+
+/-! A positive proportion of logarithmic prime mass must come from long local pair tables. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Finset Filter Real
+open scoped Classical Topology
+noncomputable section
+
+theorem scaled_mass_bound {y d : ℕ} (dp : 0<d) (large : d^2≤y) :
+    log (primorial y)/y ≤ 40/(d:ℝ)^2+(2*log d)*((y.primeCounting:ℝ)/y)+2*(independentMass y/y) := by
+  let s := y.sqrt
+  let k := s/d+1
+  have ds : d ≤ s := Nat.le_sqrt.mpr (by simpa [sq] using large)
+  have kp : 0<k := Nat.succ_pos _
+  have pay : d*k≤2*s := by
+    have le := Nat.div_mul_le_self s d
+    dsimp [k];rw [Nat.mul_add,Nat.mul_one,Nat.mul_comm d (s/d)];omega
+  have above : s+1≤d*k := by
+    have eq := Nat.div_add_mod s d
+    have lt := Nat.mod_lt s dp
+    dsimp [k];rw [Nat.mul_add,Nat.mul_one];omega
+  have cover : y≤(d*k)^2 := (Nat.lt_succ_sqrt' y).le.trans (Nat.pow_le_pow_left above 2)
+  have small : d^2*((2*k)*(2*k+3))≤40*y := by
+    have a := Nat.pow_le_pow_left pay 2
+    have b := Nat.sqrt_le' y
+    have h := Nat.mul_le_mul_left (2*k*d^2) (show 2*k+3≤5*k by omega)
+    change s^2≤y at b
+    nlinarith only [a,b,h]
+  have dpos : 0<(d:ℝ) := Nat.cast_pos.mpr dp
+  have ypos : 0<(y:ℝ) := by exact_mod_cast (show 0<y from (pow_pos dp 2).trans_le large)
+  have cost : ((2*k:ℕ):ℝ)*(2*k+3:ℕ)*log 2 ≤ 40*(y:ℝ)/d^2 := by
+    have nat : (d:ℝ)^2*(((2*k:ℕ):ℝ)*(2*k+3:ℕ)) ≤ 40*y := by exact_mod_cast small
+    apply (mul_le_of_le_one_right (by positivity) (show log 2≤1 by linarith only [Real.log_two_lt_d9])).trans
+    apply (le_div_iff₀ (sq_pos_of_pos dpos)).mpr
+    simpa only [mul_comm ((d:ℝ)^2)] using nat
+  have all := independent_mass_cover y k d dp cover
+  apply (div_le_iff₀ ypos).mpr
+  calc log (primorial y) ≤ 40*(y:ℝ)/d^2 + 2*y.primeCounting*log d + 2*independentMass y := by linarith only [all,cost]
+       _ = _ := by field_simp
+
+theorem independent_mass_floor {ε : ℝ} (ep : 0<ε) :
+    ∀ᶠ y : ℕ in atTop, 1/2-ε ≤ independentMass y/y := by
+  obtain ⟨d,big⟩ := exists_nat_gt (max 1 (80/ε))
+  have dpR : (1:ℝ)<d := (le_max_left _ _).trans_lt big
+  have dp : 0<d := by exact_mod_cast zero_lt_one.trans dpR
+  have less : (80:ℝ)<d*ε := (div_lt_iff₀ ep).mp ((le_max_right _ _).trans_lt big)
+  have fee : 40/(d:ℝ)^2<ε/2 := by
+    rw [div_lt_iff₀ (by positivity)]
+    have cmp := mul_le_mul_of_nonneg_right (le_of_lt dpR) (show 0≤(d:ℝ)*ε by positivity)
+    nlinarith only [cmp,less]
+  have van := prime_count_sublinear.const_mul (2*log d)
+  rw [mul_zero] at van
+  filter_upwards [log_primorial_mean.eventually (lt_mem_nhds (show (1:ℝ)-ε/2<1 by linarith)),
+    van.eventually (gt_mem_nhds (show (0:ℝ)<ε/2 by linarith)),eventually_ge_atTop (d^2)] with y main negligible wide
+  have b := scaled_mass_bound dp wide
+  linarith only [b,main,negligible,fee,ep]
+
+#print axioms scaled_mass_bound
+#print axioms independent_mass_floor
+end
+end Arxiv.«2211.10788».PrimeRotation

@@ -12,7 +12,7 @@ private theorem fresh_prime_coprime {B : Finset ℕ} {q : ℕ} (hq : q.Prime) (f
     (hp : ∀ p∈B,p.Prime) : q.Coprime (∏ p∈B,p) :=
   Nat.coprime_prod_right_iff.mpr fun p h => (Nat.coprime_primes hq (hp p h)).mpr (fun eq => fresh (eq ▸ h))
 
-private theorem combine {a b : ℕ} (B : Finset ℕ) (hp : ∀ q∈B,q.Prime)
+theorem combine_bank_congruences {a b : ℕ} (B : Finset ℕ) (hp : ∀ q∈B,q.Prime)
     (eq : ∀ q∈B, a ≡ b [MOD q]) : a ≡ b [MOD ∏ q∈B,q] := by
   induction B using Finset.induction_on with
   | empty => simp [Nat.ModEq,Nat.mod_one]
@@ -33,7 +33,7 @@ private theorem reductions_bijective (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
   · intro a b eq
     apply Fin.ext
     apply Nat.ModEq.eq_of_lt_of_lt _ a.isLt b.isLt
-    apply combine B hp
+    apply combine_bank_congruences B hp
     intro q h
     exact congrArg Fin.val (congrFun eq ⟨q,h⟩)
   · simp only [Fintype.card_fin,Fintype.card_pi]
@@ -65,9 +65,9 @@ theorem pattern_product (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
       apply Subtype.ext
       apply Prod.ext
       · apply Nat.ModEq.eq_of_lt_of_lt _ ia ja
-        exact combine B hp fun q h => congrArg (fun z : ↥(patterns {q} q) => z.val.1) (congrFun eq ⟨q,h⟩)
+        exact combine_bank_congruences B hp fun q h => congrArg (fun z : ↥(patterns {q} q) => z.val.1) (congrFun eq ⟨q,h⟩)
       · apply Nat.ModEq.eq_of_lt_of_lt _ ib jb
-        exact combine B hp fun q h => congrArg (fun z : ↥(patterns {q} q) => z.val.2) (congrFun eq ⟨q,h⟩)
+        exact combine_bank_congruences B hp fun q h => congrArg (fun z : ↥(patterns {q} q) => z.val.2) (congrFun eq ⟨q,h⟩)
     · intro f
       have value (q : B) := (pattern_mem_iff {q.val} q.val _ _).mp (f q).property
       obtain ⟨a,ea⟩ := (reductions_bijective B hp).surjective (fun q => ⟨(f q).val.1,(value q).1⟩)
@@ -87,7 +87,7 @@ theorem pattern_product (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
   simp only [A,F,M,Fintype.card_coe,Fintype.card_pi] at size
   exact size.trans (Finset.prod_coe_sort B (fun q : ℕ => (patterns {q} q).card))
 
-private theorem totient_product (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
+theorem bank_totient_product (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
     (∏ q∈B,q).totient = ∏ q∈B,q.totient := by
   induction B using Finset.induction_on with
   | empty => simp
@@ -104,7 +104,7 @@ theorem fixed_bank_product_law (B : Finset ℕ) (hp : ∀ q∈B,q.Prime) :
       atTop (𝓝 (∏ q∈B,localRate q)) := by
   have h := fixed_bank_false_positive_density B hp
   dsimp only at h
-  rw [pattern_product B hp,totient_product B hp] at h
+  rw [pattern_product B hp,bank_totient_product B hp] at h
   simpa only [localRate,prod_div_distrib,prod_mul_distrib,Nat.cast_prod] using h
 
 #print axioms pattern_product
