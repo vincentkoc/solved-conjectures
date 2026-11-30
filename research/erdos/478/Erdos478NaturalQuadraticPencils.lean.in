@@ -1,0 +1,43 @@
+import Erdos478QuadraticPencilSurvival
+import Erdos478PencilCarrierBudgets
+import Erdos478NaturalDensity
+import Erdos478GrowingDoublingBudgets
+
+/-! Relative natural prime density under adversarial quadratic pullbacks with arbitrary
+finite-field coefficients. A single growing budget controls size, doubling, count and deficit. -/
+namespace Erdos478.QuadraticPencils
+open Finset Filter Topology PrimeSpacing GapDensity DoublingErasures
+open scoped Classical Pointwise
+noncomputable section
+
+theorem fixed_pencil_erasures (K m b D : ℕ) :
+    Tendsto (fun X => primeFraction X (PencilSurvival K m b D)) atTop (𝓝 1) :=
+  fixed_pencil_density degree_one_prime_ideal_theorem K m b D
+
+theorem growing_pencil_erasures :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun X => primeFraction X (fun p => PencilSurvival (L p) (L p) (L p) (L p) p)) atTop (𝓝 1) := by
+  have nest {i j : ℕ} (le : i≤j) (p : ℕ) (prime : p.Prime) (good : PencilSurvival j j j j p) :
+      PencilSurvival i i i i p := by
+    intro J half W few holes
+    apply (Nat.add_le_add_left le _).trans (good J half W (few.trans le) ?_)
+    exact fun w hw => pencil_carrier_mono prime.pos le w (holes w hw)
+  exact prime_diagonal (fun k p => PencilSurvival k k k k p) nest (fun k => fixed_pencil_erasures k k k k)
+
+/-- Expanded form with all coefficients chosen separately for each erased subset. -/
+theorem arbitrary_quadratic_pullback_deficit :
+    ∃ L : ℕ → ℕ,Monotone L ∧ Tendsto L atTop atTop ∧
+      Tendsto (fun X => primeFraction X (fun p =>
+        ∀ J∈({Ico 1 (p/2),Ioo (p/2) p} : Finset (Finset ℕ)),
+          ∀ W : Finset (Finset ℕ),W.card≤L p → (∀ w∈W,∃ (u v c : ZMod p) (C : Finset (ZMod p)),
+            (u≠0 ∨ v≠0) ∧ (C+C).card≤L p*C.card ∧ C.card^(2*L p+1)≤p^(L p) ∧
+            ∀ i∈w,u*(i:ZMod p)^2+v*i+c∈C) →
+            let S := J \ W.biUnion id
+            (S.image (fun i => i.factorial%p)).card+L p≤S.card)) atTop (𝓝 1) :=
+  growing_pencil_erasures
+
+#print axioms fixed_pencil_erasures
+#print axioms growing_pencil_erasures
+#print axioms arbitrary_quadratic_pullback_deficit
+end
+end Erdos478.QuadraticPencils
