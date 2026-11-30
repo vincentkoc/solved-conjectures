@@ -1,0 +1,20 @@
+import HosoyaOddRankReaderLaw
+import HosoyaOddEulerValues
+import Erdos478NaturalDensity
+
+/-! Ordinary prime density of a family that reads composite odd-index classes. -/
+namespace Arxiv.«2211.10788».OddIndexReaders
+open Filter Topology OddHosoyaAction PrimaryObstructions Erdos478 Erdos478.GapDensity
+open scoped Classical
+noncomputable section
+
+theorem reader_prime_share {m : ℕ} (odd : Odd m) :
+    Tendsto (share (readerEvent m (55*m))) atTop (𝓝 (m.totient/(2*((55*m).totient:ℝ)*m))) := by
+  let : NeZero m := ⟨odd.pos.ne'⟩
+  apply share_of_mean degree_one_prime_ideal_theorem
+  exact reader_mean (countingAverage degree_one_prime_ideal_theorem) ((by decide : Odd 55).mul odd)
+    ((by decide : 5∣55).trans (dvd_mul_right ..)) (dvd_mul_left ..)
+
+#print axioms reader_prime_share
+end
+end Arxiv.«2211.10788».OddIndexReaders
