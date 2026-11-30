@@ -1,0 +1,52 @@
+import Green25PublishedKelleyMeka
+import Green25KelleyMekaTransfer
+
+/-! # An explicit answer to the lower-bound question in Green 25
+
+The external input is the Kelley–Meka theorem, in the unmodified Lean proof
+from Open Math Agents pull request 3227. The sumset transfer is local. -/
+
+open Filter Asymptotics Real Finset
+open scoped Classical Topology
+
+namespace Green25ExplicitLowerBound
+
+theorem roth_input : ∃ c > (0 : ℝ), (fun N => (Erdos3.r 3 N : ℝ)) =O[atTop]
+    fun N : ℕ => (N : ℝ) * exp (-c * log N ^ (1/12 : ℝ)) := by
+  obtain ⟨c,hc,hr⟩ := Erdos3KM.pg
+  refine ⟨c,hc,IsBigO.of_bound 1 ?_⟩
+  filter_upwards [hr] with N hN
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _),
+    Real.norm_of_nonneg (show 0 ≤ (N : ℝ) * exp (-c * log N ^ (1/12 : ℝ)) by positivity),
+    one_mul]
+  exact hN
+
+theorem every_exponent {b : ℝ} (hb : 0 < b) (hba : b < 1/12) :
+    Green25KelleyMekaTransfer.LowerAnswer (Green25LowerGrowthWitness.budget b) := by
+  obtain ⟨c,hc,hr⟩ := roth_input
+  exact Green25KelleyMekaTransfer.answer hb (hba.trans (by norm_num)) hba hc hr
+
+/-- Green 25's lower-bound declaration with its answer slot filled. -/
+theorem resolved :
+    let w : ℕ → ℝ := fun N => exp (log N ^ (1/13 : ℝ))
+    (Green25.bestLower =o[atTop] w) ∧
+    (∀ᶠ N in atTop, 1 ≤ w N ∧ w N ≤ N) ∧
+    ∀ k : ℕ → ℕ, (∀ᶠ N in atTop, 1 ≤ k N ∧ k N ≤ N) ∧
+      ((fun N => (k N : ℝ)) ≪ w) → ∀ᶠ N in atTop, Green25.Property25 (k N) N :=
+  every_exponent (by norm_num) (by norm_num)
+
+theorem almost_all : ∃ c > (0 : ℝ), ∀ t < c,
+    ∀ P : ∀ N : ℕ, Finpartition (Icc 1 N),
+    (fun N => (#(P N).parts : ℝ)) =O[atTop] (fun N => exp (t * log N ^ (1/12 : ℝ))) →
+    (fun N => (#(Green25MissingDoubles.missing (Icc 1 N)
+      ((P N).parts.biUnion restrictedSumset)) : ℝ)) =o[atTop] (fun N : ℕ => (N : ℝ)) := by
+  obtain ⟨c,hc,hr⟩ := roth_input
+  exact ⟨c,hc, fun _ ht P hk =>
+    Green25KelleyMekaTransfer.almost_all (by norm_num) ht hr P hk⟩
+
+end Green25ExplicitLowerBound
+
+#print axioms Green25ExplicitLowerBound.roth_input
+#print axioms Green25ExplicitLowerBound.every_exponent
+#print axioms Green25ExplicitLowerBound.resolved
+#print axioms Green25ExplicitLowerBound.almost_all
