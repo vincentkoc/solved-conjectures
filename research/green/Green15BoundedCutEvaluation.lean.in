@@ -1,0 +1,72 @@
+import Green15PublishedReachability
+
+/-! A bounded radix-four calculation of the published state and height at a cut. -/
+
+namespace Green15BoundedCutEvaluation
+
+open OMA.Green15Proof
+
+def readCut : ℕ → ℕ → Fin 6 × ℤ
+  | 0, _ => (5, 0)
+  | d + 1, n =>
+    let p := readCut d (n / 4)
+    (H p.1 (digit n), 3 * p.2 + B p.1 (digit n))
+
+theorem readCut_eq (d n : ℕ) (hn : n < 4 ^ d) : readCut d n = (u n, G n) := by
+  induction d generalizing n with
+  | zero =>
+    have : n = 0 := by simpa using hn
+    subst n
+    simp [readCut, u, G]
+  | succ d ih =>
+    have sm : n / 4 < 4 ^ d := by rw [pow_succ] at hn; omega
+    rw [readCut, ih _ sm, u_div n, G_div n]
+
+def readout (t h : ℤ) (v : Fin 6 → ℤ) (n : ℕ) : ℤ :=
+  t * G n + h * n + v (u n)
+
+theorem step (t h : ℤ) (v : Fin 6 → ℤ) (n : ℕ) :
+    readout t h v (n + 1) - readout t h v n =
+      h + t * (w (u n) - 3) + v (u (n + 1)) - v (u n) := by
+  have eq := congrArg (t * ·) (G_step n)
+  unfold readout
+  push_cast
+  linear_combination eq
+
+theorem edge_limits {t h : ℤ} {v : Fin 6 → ℤ}
+    {l : ℤ} (small : ∀ n, l ≤ readout t h v (n + 1) - readout t h v n ∧
+      readout t h v (n + 1) - readout t h v n ≤ l + 15) :
+    -2 ≤ t ∧ t ≤ 2 ∧ -15 ≤ v 5 - v 0 - 3*t ∧ v 5 - v 0 - 3*t ≤ 15 := by
+  have edge (a b : Fin 6) (n : Fin 84)
+      (ha : (readCut 4 n).1 = a) (hb : (readCut 4 (n.val + 1)).1 = b) :
+      l ≤ h + t * (w a - 3) + v b - v a ∧ h + t * (w a - 3) + v b - v a ≤ l + 15 := by
+    have x := small n
+    rw [step] at x
+    rw [readCut_eq 4 n (by omega)] at ha
+    rw [readCut_eq 4 (n.val + 1) (by omega)] at hb
+    change u n = a at ha
+    change u (n.val + 1) = b at hb
+    simpa only [ha, hb] using x
+  have ha := edge 0 1 58 (by decide) (by decide)
+  have hb := edge 1 0 83 (by decide) (by decide)
+  have hc := edge 5 4 0 (by decide) (by decide)
+  have hd := edge 4 5 1 (by decide) (by decide)
+  have he := edge 1 5 23 (by decide) (by decide)
+  have hf := edge 5 1 22 (by decide) (by decide)
+  have w0 : w 0 = 0 := by decide
+  have w1 : w 1 = 1 := by decide
+  have w4 : w 4 = 5 := by decide
+  have w5 : w 5 = 6 := by decide
+  norm_num [w0, w1, w4, w5] at ha hb hc hd he hf
+  have ht : -3 ≤ t ∧ t ≤ 3 := by omega
+  have hp : t ≠ 3 := by rintro rfl; omega
+  have hn : t ≠ -3 := by rintro rfl; omega
+  omega
+
+end Green15BoundedCutEvaluation
+
+#print axioms Green15BoundedCutEvaluation.readCut
+#print axioms Green15BoundedCutEvaluation.readCut_eq
+#print axioms Green15BoundedCutEvaluation.readout
+#print axioms Green15BoundedCutEvaluation.step
+#print axioms Green15BoundedCutEvaluation.edge_limits
