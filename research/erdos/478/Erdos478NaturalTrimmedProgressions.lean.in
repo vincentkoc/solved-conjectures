@@ -1,0 +1,100 @@
+import Erdos478NaturalTrimmedCollisionBands
+import Erdos478ExtremalTrimmingLaws
+
+/-! Simultaneous progression estimates, and an observed-family deletion
+budget that takes the exact size of the certified band as its denominator. -/
+namespace Erdos478.TrimmedGaps
+open Finset Filter Topology GapBands GapSieve Proportional BandWeights PrimeLengthSieve
+  ReducedProgressions SolvableConditioning
+open scoped Classical
+noncomputable section
+
+theorem dyadic_scale : Tendsto (fun K : ℕ => ((2*K:ℕ):ℝ)/K) atTop (𝓝 2) := by
+  apply (tendsto_const_nhds (x:=(2:ℝ))).congr'
+  filter_upwards [eventually_gt_atTop 0] with K hK
+  push_cast
+  field_simp
+
+theorem exact_fraction_dyadic {s : ℕ} (hs : 0<s) {ρ b A : ℝ} (gap : b<frontier s ρ)
+    (pA : 0<A) (hA : A<(frontier s ρ-b)^2/4) :
+    ∀ᶠ K : ℕ in atTop,∀ n : ℕ,0<n → ∀ u : (ZMod n)ˣ,∀ᶠ X : ℕ in atTop,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass n u)
+        (survives (certifiedFamily K (2*K)) (ρ*(certifiedFamily K (2*K)).card) ⌈b*K/Real.log K⌉₊) := by
+  apply trimmed_proportional_band (L:=2) (ρ:=ρ) (by norm_num) dyadic_scale _ hs _ pA _
+  · have law : Tendsto (fun K : ℕ => ((certifiedFamily K (2*K)).card:ℝ)*Proportional.scale K)
+        atTop (𝓝 (2-1)) := by
+      simpa only [certified_family_card,Proportional.scale,mul_div_assoc,one_mul] using
+        length_asymptotic digit_certified_mass (by norm_num : (1:ℝ)<2) dyadic_scale
+    simpa only [show (2:ℝ)-1=1 by norm_num,mul_one,mul_assoc] using
+      (tendsto_const_nhds (x:=ρ)).mul law
+  · norm_num
+    dsimp [frontier] at gap
+    linarith
+  · simpa only [show (2:ℝ)-1=1 by norm_num,div_one,mul_one,frontier,
+      show floorMean s-(b+cap s*ρ)=floorMean s-cap s*ρ-b by ring] using hA
+
+theorem simultaneous_fractional_trimming {s : ℕ} (hs : 0<s) {ρ b A : ℝ} (gap : b<frontier s ρ)
+    (pA : 0<A) (hA : A<(frontier s ρ-b)^2/4) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a)
+        (survives (certifiedFamily K (2*K)) (ρ*(certifiedFamily K (2*K)).card) ⌈b*K/Real.log K⌉₊) := by
+  filter_upwards [exact_fraction_dyadic hs gap pA hA] with K h
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pos : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pos.ne'⟩
+  exact Filter.eventually_all.mpr (h m pos)
+
+theorem quarter_band_trimming {A : ℝ} (pA : 0<A) (hA : A<1/2304) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a)
+        (survives (certifiedFamily K (2*K)) ((1/4:ℝ)*(certifiedFamily K (2*K)).card)
+          ⌈(1/3:ℝ)*K/Real.log K⌉₊) := by
+  apply simultaneous_fractional_trimming (s:=2) (by decide) _ pA _
+  · norm_num [frontier,floorMean,cap]
+  · norm_num [frontier,floorMean,cap] at hA ⊢
+    exact hA
+
+theorem any_subhalf_trimming {ρ : ℝ} (hr : ρ<1/2) :
+    ∃ b A : ℝ,0<b ∧ 0<A ∧ ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,
+      ∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,1-Real.exp (-A*K/Real.log K)<relative X (inClass m a)
+        (survives (certifiedFamily K (2*K)) (ρ*(certifiedFamily K (2*K)).card) ⌈b*K/Real.log K⌉₊) := by
+  let t := frontier 2 ρ
+  have pt : 0<t := by dsimp [t,frontier,floorMean,cap];norm_num;linarith
+  have small : t/2<t := by linarith
+  have sq : 0<(t-t/2)^2 := sq_pos_of_pos (by linarith)
+  exact ⟨t/2,(t-t/2)^2/8,by positivity,by positivity,
+    simultaneous_fractional_trimming (s:=2) (by decide) small (by positivity) (by dsimp [t] at *;linarith)⟩
+
+/-- The deletion budget counts all primes in the dyadic band. The witnesses come from certified lengths. -/
+theorem quarter_all_prime_lengths {A : ℝ} (pA : 0<A) (hA : A<1/2304) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a)
+        (survives (certifiedFamily K (2*K))
+          ((1/4:ℝ)*((Ioc K (2*K)).filter Nat.Prime).card) ⌈(1/3:ℝ)*K/Real.log K⌉₊) := by
+  let B (K : ℕ) : ℝ := (1/4:ℝ)*((Ioc K (2*K)).filter Nat.Prime).card
+  have law : Tendsto (fun K : ℕ ↦ ((Ioc K (2*K)).filter Nat.Prime).card*Proportional.scale K)
+      atTop (𝓝 (1:ℝ)) := by
+    simpa [lengths,Proportional.scale,mul_div_assoc,show (2:ℝ)-1=1 by norm_num] using
+      length_asymptotic (total_mass_of_classes finite_residue_class_mass) (by norm_num : (1:ℝ)<2) dyadic_scale
+  have budget : Tendsto (fun K ↦ B K*Proportional.scale K) atTop (𝓝 (1/4:ℝ)) := by
+    simpa only [B,mul_assoc,mul_one] using (tendsto_const_nhds (x:=(1/4:ℝ))).mul law
+  have unif := trimmed_proportional_band (H:=fun K ↦ 2*K) (L:=2) (ρ:=1/4) (b:=1/3)
+    (budget:=B) (s:=2) (by norm_num) dyadic_scale budget (by decide)
+    (by norm_num [floorMean,cap]) pA (by norm_num [floorMean,cap] at hA ⊢;exact hA)
+  filter_upwards [unif] with K h
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pos : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pos.ne'⟩
+  exact Filter.eventually_all.mpr (h m pos)
+
+#print axioms quarter_all_prime_lengths
+#print axioms dyadic_scale
+#print axioms simultaneous_fractional_trimming
+#print axioms quarter_band_trimming
+#print axioms any_subhalf_trimming
+end
+end Erdos478.TrimmedGaps
