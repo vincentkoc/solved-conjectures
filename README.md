@@ -8,6 +8,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Mahler Z-numbers.** For $B\ge0$ and $X\ge1$, at most $\tfrac92(1+3X/2)^{\log_2(3/2)}$ Z-numbers lie in $[B,B+X)$. The exponent is Flatto’s. Each translated block of $2^k$ consecutive nonnegative strips admits between $(3/2)^k$ and $3(3/2)^k-2$ finite-depth survivors. Existence of a Z-number remains open. [Translated interval bound](https://github.com/vincentkoc/solved-conjectures/pull/1027)
 - **Pittel’s stable-matching hyperbola.** At tolerance $\varepsilon=1/1000$, the probability of the hyperbola event is eventually at most $4{,}800{,}000/n$ uniformly for $0\le p\le 14/(5n)$. The sharp threshold remains open. [Sparse probability bound](https://github.com/vincentkoc/solved-conjectures/pull/1025)
 - **Gowers–Long triples.** The bound $F(n)\le n^{3/2}$ is equivalent to $2H(P)\le\sum_{j=0}^2H(P_j)$ for every probability law on an ordered two-increasing sequence. A law violating the inequality would force growth faster than $n^{3/2}$ on all sufficiently large grids. Whether such a law exists remains open. [Entropy criterion](https://github.com/vincentkoc/solved-conjectures/pull/1023)
 - **Proth primes.** The count through $X$ is $O(\sqrt X/\log X)$, giving the upper order in Sun’s conjecture. Under Ordowski’s exponent-row conjecture, it is eventually at least $c\sqrt X/\log X$ for every $0<c<1/2$. An unconditional matching lower bound remains open. [Cumulative and row counts](https://github.com/vincentkoc/solved-conjectures/pull/1020)
