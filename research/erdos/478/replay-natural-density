@@ -41,6 +41,7 @@ ADAPTERS = {
     "projective-erasures": "Erdos478NaturalProjectiveErasures",
     "sparse-coordinates": "Erdos478NaturalSparseCoordinates",
     "four-fifths-bands": "Erdos478NaturalFourFifthsBands",
+    "density-one-gap-bands": "Erdos478NaturalDensityOneGapBands",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
