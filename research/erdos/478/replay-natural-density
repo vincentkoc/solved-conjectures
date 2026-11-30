@@ -39,6 +39,7 @@ ADAPTERS = {
     "polynomial-erasures": "Erdos478NaturalPolynomialErasures",
     "quadratic-pencils": "Erdos478NaturalQuadraticPencils",
     "projective-erasures": "Erdos478NaturalProjectiveErasures",
+    "sparse-coordinates": "Erdos478NaturalSparseCoordinates",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
