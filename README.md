@@ -8,6 +8,7 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Ramanujan tau.** For every $d>0$, let $b$ be the product of primes $p$ with $\tau(p)=0$ and odd valuation in $d$. The count of nonzero $\tau(dn)$ through $X$ equals the undilated count through $\lfloor X/b\rfloor$, giving density $D/b$ from the classical Serre–Rouse–Thorner Euler product $D$. [Exact dilation counts](https://github.com/vincentkoc/solved-conjectures/pull/1013)
 - **Maxwell equilibria.** For $N\ge1$ distinct collinear point charges of the same strict sign, the Coulomb potential has exactly $N-1$ equilibria, one in each adjacent gap. The proof formalizes the classical collinear count of Huang and Nguyen and gives explicit bounds for each position. [Collinear equilibria](https://github.com/vincentkoc/solved-conjectures/pull/1012)
 - **Curling numbers.** From every starting time, a width-$W$ suffix underestimates the true curling number within $W+(W+2)(W+1)^W$ steps. Any orbit avoiding one must repeatedly need arbitrarily long individual maximizing blocks. General termination remains open. [Bounded-suffix witnesses](https://github.com/vincentkoc/solved-conjectures/pull/1011)
 - **Grimm’s conjecture.** For every $0<c<1/\sqrt{2}$, a density-one set of starts up to $X$ admits distinct prime divisors simultaneously for all interval lengths through $\exp(c\sqrt{\log X\log\log X})$. The conjecture for every all-composite interval remains open. [Growing intervals](https://github.com/vincentkoc/solved-conjectures/pull/1010)
