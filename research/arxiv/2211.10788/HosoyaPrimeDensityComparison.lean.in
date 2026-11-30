@@ -1,0 +1,47 @@
+import HosoyaIsolatedPrimeNegligibility
+
+/-! Zero relative density of the disagreement set transfers ordinary prime densities. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Finset Filter
+open scoped Classical Topology
+noncomputable section
+
+def primeShare (P : ℕ → Prop) := freq (fun X => X.primesLE.filter P)
+
+theorem difference_of_disagreement (P Q : ℕ → Prop)
+    (zero : Tendsto (primeShare (fun p => ¬(P p ↔ Q p))) atTop (𝓝 0)) :
+    Tendsto (fun X => primeShare P X-primeShare Q X) atTop (𝓝 0) := by
+  let e := primeShare (fun p => ¬(P p ↔ Q p))
+  have upper (A B D : ℕ → Prop) (agree : ∀ p, A p → ¬B p → D p) (X : ℕ) :
+      primeShare A X ≤ primeShare B X+primeShare D X := by
+    have inc : X.primesLE.filter A ⊆ X.primesLE.filter B ∪ X.primesLE.filter D := by
+      intro p hp
+      obtain ⟨px,a⟩ := mem_filter.mp hp
+      by_cases b : B p
+      · exact mem_union_left _ (mem_filter.mpr ⟨px,b⟩)
+      · exact mem_union_right _ (mem_filter.mpr ⟨px,agree p a b⟩)
+    unfold primeShare freq
+    rw [←add_div]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast (card_le_card inc).trans (card_union_le ..)) (by positivity)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    (show Tendsto (fun X => -e X) atTop (𝓝 0) by simpa using zero.neg) zero
+  · filter_upwards [] with X
+    dsimp only [e]
+    linarith only [upper Q P (fun p => ¬(P p ↔ Q p)) (by tauto) X]
+  · filter_upwards [] with X
+    linarith only [upper P Q (fun p => ¬(P p ↔ Q p)) (by tauto) X]
+
+theorem density_iff_of_disagreement (P Q : ℕ → Prop)
+    (zero : Tendsto (primeShare (fun p => ¬(P p ↔ Q p))) atTop (𝓝 0)) (v : ℝ) :
+    Tendsto (primeShare P) atTop (𝓝 v) ↔ Tendsto (primeShare Q) atTop (𝓝 v) := by
+  have diff := difference_of_disagreement P Q zero
+  constructor
+  · intro h
+    simpa only [Pi.sub_apply,sub_sub_cancel,sub_zero] using h.sub diff
+  · intro h
+    simpa only [Pi.add_apply,sub_add_cancel,zero_add] using diff.add h
+
+#print axioms difference_of_disagreement
+#print axioms density_iff_of_disagreement
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity

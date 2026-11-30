@@ -1,0 +1,69 @@
+import HosoyaIsolatedPrimeCover
+import Erdos478IntegralMeanCalibration
+
+/-! The relative natural density of isolated prime-index divisors is zero. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Finset Filter Real HosoyaGlobalRank SimultaneousPrimitiveRoots
+open scoped Classical Topology
+noncomputable section
+
+def freq (A : ℕ → Finset ℕ) (X : ℕ) : ℝ := ((A X).card:ℝ)/X.primeCounting
+
+theorem relative_negligible {A : ℕ → Finset ℕ} {e : ℕ → ℝ} (lim : Tendsto e atTop (𝓝 0))
+    (bound : ∀ᶠ X : ℕ in atTop, ((A X).card:ℝ) ≤ (X:ℝ)/log X*e X) :
+    Tendsto (freq A) atTop (𝓝 0) := by
+  let c := log 2/2
+  have cp : 0<c := by dsimp [c];positivity
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (show Tendsto (fun X => e X/c) atTop (𝓝 0) by simpa using lim.div_const c)
+  · exact Eventually.of_forall fun X => by unfold freq;positivity
+  · filter_upwards [bound,Erdos478.MaximalWindows.chebyshev_denominator,eventually_ge_atTop 2] with X b base hi
+    have one : (1:ℝ)<X := by exact_mod_cast (show 1<X by omega)
+    have lp := log_pos one
+    have xp : (0:ℝ)<X := by linarith
+    have pos : (0:ℝ)<X.primeCounting := pos_of_mul_pos_left ((mul_pos cp xp).trans_le base) lp.le
+    have ec := nonneg_of_mul_nonneg_right ((Nat.cast_nonneg _).trans b) (div_pos xp lp)
+    change _ / (X.primeCounting:ℝ) ≤ _
+    rw [div_le_iff₀ pos]
+    calc
+      _ ≤ (X:ℝ)/log X*e X := b
+      _ ≤ (X.primeCounting/c)*e X := mul_le_mul_of_nonneg_right ((div_le_div_iff₀ lp cp).mpr
+        (by simpa only [mul_comm] using base)) ec
+      _ = _ := by ring
+
+theorem negligible_union {A B : ℕ → Finset ℕ} (a : Tendsto (freq A) atTop (𝓝 0))
+    (b : Tendsto (freq B) atTop (𝓝 0)) :
+    Tendsto (freq fun X => A X∪B X) atTop (𝓝 0) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (by simpa using a.add b)
+  · exact Eventually.of_forall fun X => by unfold freq;positivity
+  · exact Eventually.of_forall fun X => by
+      unfold freq
+      rw [←add_div]
+      exact div_le_div_of_nonneg_right (by exact_mod_cast card_union_le (A X) (B X)) (by positivity)
+
+theorem negligible_subset {A B : ℕ → Finset ℕ} (b : Tendsto (freq B) atTop (𝓝 0))
+    (sub : ∀ᶠ X in atTop, A X⊆B X) : Tendsto (freq A) atTop (𝓝 0) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds b
+  · exact Eventually.of_forall fun X => by unfold freq;positivity
+  · filter_upwards [sub] with X inc
+    exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card inc)) (by positivity)
+
+theorem isolated_density_zero : Tendsto (freq isolatedPrimes) atTop (𝓝 0) := by
+  have ns := tendsto_natCast_atTop_atTop (R:=ℝ)
+  have logs := tendsto_log_atTop.comp ns
+  obtain ⟨e,lim,win⟩ := middle_negligible
+  have mid : Tendsto (freq fun X : ℕ => middleRank X) atTop (𝓝 0) :=
+    relative_negligible (lim.comp ns) (ns.eventually win)
+  have small : Tendsto (freq fun X : ℕ => shortFactors (smallOrderCutoff X)) atTop (𝓝 0) :=
+    relative_negligible (tendsto_const_nhds.div_atTop ((tendsto_pow_atTop (by decide : 3≠0)).comp logs))
+      (by filter_upwards [eventually_ge_atTop 2] with X h;exact short_size (by exact_mod_cast (show 1<X by omega)))
+  have finite : Tendsto (freq fun _ => range 12) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (ns.comp Nat.tendsto_primeCounting)
+  apply negligible_subset (negligible_union finite (negligible_union small mid))
+  filter_upwards [eventually_ge_atTop 2,logs.eventually_ge_atTop 1] with X h hl
+  exact isolated_cover (by omega) hl
+
+#print axioms relative_negligible
+#print axioms isolated_density_zero
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity

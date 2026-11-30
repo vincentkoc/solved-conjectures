@@ -1,0 +1,63 @@
+import HosoyaPrimeDensityComparison
+import HosoyaUniformIndexFilterDensity
+import HosoyaSquareRootInputCost
+import HosoyaPrimeIndexDivisorObstructions
+
+/-! Distribution of all prime-index divisors agrees with that of equal torus orders up to density zero. -/
+namespace Arxiv.«2211.10788».IsolatedPrimeDensity
+open Finset Filter AlmostPrimeSupport
+open scoped Classical Topology
+noncomputable section
+
+def sameOrders (p : ℕ) := ∃ h : p.Prime, letI : Fact p.Prime := ⟨h⟩
+  targetOrder p=fibonacciStepRank p 1
+
+theorem orders_iff_recurring {p : ℕ} (pr : p.Prime) (hp : 11<p) :
+    sameOrders p ↔ recurs (fun _ => True) p := by
+  let : Fact p.Prime := ⟨pr⟩
+  have eq : sameOrders p ↔ targetOrder p=fibonacciStepRank p 1 :=
+    ⟨fun ⟨_,v⟩ => v,fun v => ⟨pr,v⟩⟩
+  rw [eq,←prime_index_recurrence_iff (by omega) (by omega)]
+  simp only [recurs,true_and]
+
+theorem order_disagreement_zero :
+    Tendsto (primeShare (fun p => ¬(primeIndexDivisor p ↔ sameOrders p))) atTop (𝓝 0) := by
+  unfold primeShare
+  have fs : Tendsto (freq (fun _ => range 12)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp Nat.tendsto_primeCounting)
+  apply negligible_subset (negligible_union fs isolated_density_zero)
+  apply Eventually.of_forall
+  intro X p h
+  obtain ⟨px,ne⟩ := (@Finset.mem_filter ℕ (fun p => ¬(primeIndexDivisor p ↔ sameOrders p))
+    (fun _ => Classical.propDecidable _) X.primesLE p).mp h
+  have pr := Nat.prime_of_mem_primesLE px
+  by_cases small : p≤11
+  · exact mem_union_left _ (mem_range.mpr (by omega))
+  apply mem_union_right
+  rw [orders_iff_recurring pr (by omega)] at ne
+  have any : primeIndexDivisor p ↔ occurs (fun _ => True) p := by simp [primeIndexDivisor,occurs]
+  have sub : recurs (fun _ => True) p → primeIndexDivisor p := by
+    intro many
+    obtain ⟨q,_,qp,_,hit⟩ := many 0
+    exact ⟨q,qp,hit⟩
+  exact mem_filter.mpr ⟨px,any.mp (by_contra fun no => ne ⟨fun h => (no h).elim,
+    fun h => (no (sub h)).elim⟩),fun h => ne ⟨fun _ => (true_recurs p).mpr h,sub⟩⟩
+
+theorem square_root_uniform_recurrence :
+    Tendsto (freq (fun X : ℕ => exceptions X.sqrt X)) atTop (𝓝 0) :=
+  uniform_filter_density sqrt_cost
+
+theorem support_minus_orders :
+    Tendsto (fun X => primeShare primeIndexDivisor X-primeShare sameOrders X) atTop (𝓝 0) :=
+  difference_of_disagreement primeIndexDivisor sameOrders order_disagreement_zero
+
+theorem support_density_iff (v : ℝ) :
+    Tendsto (primeShare primeIndexDivisor) atTop (𝓝 v) ↔ Tendsto (primeShare sameOrders) atTop (𝓝 v) :=
+  density_iff_of_disagreement primeIndexDivisor sameOrders order_disagreement_zero v
+
+#print axioms support_minus_orders
+#print axioms support_density_iff
+#print axioms order_disagreement_zero
+#print axioms square_root_uniform_recurrence
+end
+end Arxiv.«2211.10788».IsolatedPrimeDensity
