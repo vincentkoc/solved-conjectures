@@ -59,3 +59,7 @@ files. The public GitHub handle is enough. Dates are plain `YYYY-MM-DD`.
 
 Statuses: `merged`, `open`, `superseded`, `closed`, `dead-end-note`.
 Kinds: `proof`, `reduction`, `note`, `statement`.
+
+## Notebook milestones
+
+When a merged proof advances a listed milestone, update its summary at the next notebook handoff. Edit the “Notebook milestones” section in [the research notebook](../research/README.md) and run `scripts/add-entry --render`, then `scripts/add-entry --check`. Both READMEs display that section. Use full links to landed proof PRs so they work from either directory. The external contribution table still takes its statuses from `index.json` and the corresponding host events.
