@@ -42,6 +42,7 @@ ADAPTERS = {
     "sparse-coordinates": "Erdos478NaturalSparseCoordinates",
     "four-fifths-bands": "Erdos478NaturalFourFifthsBands",
     "density-one-gap-bands": "Erdos478NaturalDensityOneGapBands",
+    "stopped-gap-deficits": "Erdos478NaturalStoppedDeficits",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
