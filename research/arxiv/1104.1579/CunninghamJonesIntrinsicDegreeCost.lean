@@ -15,11 +15,15 @@ def degreeLossExponent (j : ℕ) := 18000000*(degreeOrderScale (Nat.log 2 j))^7
 def nearSquareDegree (j : ℕ) : Prop :=
   Odd j ∧ (14*(layerCost j+2))^2≤2^(degreeLossExponent j)*j
 
-theorem outside_order_exceptions {X j : ℕ} (odd : Odd j) (jx : j≤X)
+def oddOrderCertificate (j : ℕ) : Prop :=
+  ∃ B r : ℕ, j≤2^B*orderOf (2:ZMod j)^2 ∧
+    j.divisors.card≤2^r ∧ B+2*r+13≤degreeLossExponent j
+
+theorem certificate_outside_order_exceptions {X j : ℕ} (odd : Odd j) (jx : j≤X)
     (nl : 2≤Nat.log 2 X) (uLarge : 2≤degreeOrderScale (Nat.log 2 X)) (high : Nat.log 2 X/2≤Nat.log 2 j)
     (u : ℕ) (eq : u=degreeOrderScale (Nat.log 2 X))
     (small : smallPrimePart (2^(u^6)) j≤2^(u^7))
-    (outside : j∉orderExceptions X u) : nearSquareDegree j := by
+    (outside : j∉orderExceptions X u) : oddOrderCertificate j := by
   have up : 0<u := eq ▸ order_scale_pos _
   have ran := mem_Icc.mpr ⟨odd.pos,jx⟩
   have a : j∉squareMultipleCover (2^(u^6)) X := fun h => outside (mem_union_left _ (mem_union_left _ h))
@@ -49,15 +53,25 @@ theorem outside_order_exceptions {X j : ℕ} (odd : Odd j) (jx : j≤X)
     apply Nat.mul_le_mul_right
     calc _ ≤ 2^(u^7)*2^(140000*u^7) := Nat.mul_le_mul small (Nat.pow_le_pow_right (by decide) cost)
          _ = _ := by rw [←pow_add];congr 1;ring
-  have pay := cost_square_from_order odd packed d
   let v := degreeOrderScale (Nat.log 2 j)
   have uv : u≤2*v := eq ▸ order_scale_half_compare (by omega) high
   have thin : u≤u^7 := by simpa only [pow_one] using Nat.pow_le_pow_right up (by decide : 1≤7)
   have floor := Nat.pow_pos up (n:=7)
-  have bound : 140001*u^7+2*u+12≤degreeLossExponent j := by
+  have bound : 140001*u^7+2*u+13≤degreeLossExponent j := by
     change _≤18000000*v^7
     nlinarith only [thin,floor,Nat.pow_le_pow_left uv 7]
-  exact ⟨odd,pay.trans (Nat.mul_le_mul_right j (Nat.pow_le_pow_right (by decide) bound))⟩
+  exact ⟨140001*u^7,u,packed,d,bound⟩
+
+theorem outside_order_exceptions {X j : ℕ} (odd : Odd j) (jx : j≤X)
+    (nl : 2≤Nat.log 2 X) (uLarge : 2≤degreeOrderScale (Nat.log 2 X)) (high : Nat.log 2 X/2≤Nat.log 2 j)
+    (u : ℕ) (eq : u=degreeOrderScale (Nat.log 2 X))
+    (small : smallPrimePart (2^(u^6)) j≤2^(u^7))
+    (outside : j∉orderExceptions X u) : nearSquareDegree j := by
+  obtain ⟨B,r,ord,tau,loss⟩ := certificate_outside_order_exceptions odd jx nl uLarge high u eq small outside
+  exact ⟨odd,(cost_square_from_order odd ord tau).trans
+    (Nat.mul_le_mul_right j (Nat.pow_le_pow_right (by decide) (by omega)))⟩
+
+#print axioms certificate_outside_order_exceptions
 
 #print axioms outside_order_exceptions
 end
