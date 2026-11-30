@@ -1,0 +1,71 @@
+import HosoyaGrowingSampleBounds
+
+/-! Joint finite-sample exponents when the cutoff and the sample tend to infinity together. -/
+namespace Arxiv.«2211.10788».PrimeRotation
+open Filter Finset Real
+open scoped Topology
+noncomputable section
+
+private theorem log_le_size (n : ℕ) : log n≤logSize n := by
+  cases n with
+  | zero => simp [logSize]
+  | succ n =>
+    exact log_le_log (by positivity) (by linarith)
+
+private theorem exception_cost {Y X : ℕ→ℕ} (hy : Tendsto Y atTop atTop) {L : ℝ}
+    (hx : Tendsto (fun n => logSize (X n)/Y n) atTop (𝓝 L)) :
+    Tendsto (fun n => logSize (exceptions 0 (X n)).card/Y n) atTop (𝓝 0) := by
+  let K := max 0 L + 1
+  have kp : 0<K := by
+    have := le_max_left 0 L
+    dsimp [K]; linarith
+  have hk : L<K := by
+    have := le_max_right 0 L
+    dsimp [K]; linarith
+  have lp : 0<log 2 := log_pos (by norm_num)
+  apply small_log_budget hy (C:=12+2*K/log 2) (by positivity)
+  filter_upwards [(tendsto_order.mp hx).2 K hk,hy.eventually_ge_atTop 1] with n high pos
+  have yp : (1:ℝ)≤Y n := by exact_mod_cast pos
+  have room := (div_lt_iff₀ (by linarith : (0:ℝ)<Y n)).mp high
+  have compare := (log_le_size (X n)).trans room.le
+  have bound := exception_count 0 (X n)
+  simp only [Nat.cast_zero,zero_add] at bound
+  constructor
+  · have := Nat.cast_nonneg (α:=ℝ) (exceptions 0 (X n)).card; linarith
+  · have h := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left compare (by norm_num : (0:ℝ)≤2)) lp.le
+    have id : 2*(K*(Y n:ℝ))/log 2 = (2*K/log 2)*Y n := by ring
+    rw [id] at h
+    nlinarith only [bound,h,yp]
+
+theorem joint_population {Y X : ℕ→ℕ} (hy : Tendsto Y atTop atTop) {L : ℝ}
+    (hx : Tendsto (fun n => logSize (X n)/Y n) atTop (𝓝 L)) :
+    Tendsto (fun n => logSize (unitFalse (Y n) (X n)).card/Y n) atTop (𝓝 (max 0 (L-2))) ∧
+    ∀ ε>0, ∀ᶠ n : ℕ in atTop,
+      logSize (primeFalse (Y n) (X n)).card/Y n < max 0 (L-2)+ε := by
+  have up := upper_budget_limit hy hx
+  have den := log_primorial_mean.comp hy
+  have offset := (tendsto_natCast_atTop_atTop (R:=ℝ)).comp hy
+  have lc := (((hx.sub (den.const_mul 2)).sub (offset.const_div_atTop (log 16))).sub (exception_cost hy hx))
+  have low := (tendsto_const_nhds (x:=(0:ℝ))).max lc
+  simp only [mul_one,sub_zero] at low
+  constructor
+  · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' low up
+    · filter_upwards [hy.eventually_ge_atTop 2] with n yp
+      have enough : 2≤primorial (Y n) :=
+        Nat.le_of_dvd (primorial_pos _) (Nat.prime_two.dvd_primorial_iff.mpr yp)
+      have h := div_le_div_of_nonneg_right (lower_log enough (X n)) (Nat.cast_nonneg (α:=ℝ) (Y n))
+      apply max_le
+      · exact div_nonneg (logSize_nonneg _) (Nat.cast_nonneg _)
+      · simpa only [Function.comp_apply,sub_div,mul_div_assoc] using h
+    · apply Eventually.of_forall
+      intro n
+      apply normalized_upper
+      have h := unit_packing (Y n) (X n)
+      omega
+  · intro ε ep
+    filter_upwards [(tendsto_order.mp up).2 _ (by linarith : max 0 (L-2)< max 0 (L-2)+ε)] with n h
+    exact (normalized_upper (prime_packing (Y n) (X n))).trans_lt h
+
+#print axioms joint_population
+end
+end Arxiv.«2211.10788».PrimeRotation
