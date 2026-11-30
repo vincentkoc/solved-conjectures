@@ -1,0 +1,57 @@
+import HosoyaCoindexSignAverage
+import HosoyaOddQuadraticFrobenius
+import HosoyaDoubleCoindexTests
+import HosoyaCoindexOrdinaryLaw
+import HosoyaSplitCoindexShares
+
+/-! Ordinary coindex densities at twice an odd level coprime to five. -/
+namespace Arxiv.«2211.10788».HosoyaCoindexFibres
+open Finset Filter Topology DicksonModels HosoyaGlobalRank OddHosoyaAction PrimaryObstructions
+open Erdos478 Erdos478.GapDensity Erdos478.FrobeniusCounts Erdos478.RootMoments
+open scoped Classical
+noncomputable section
+
+theorem double_ordinary_density {m : ℕ} (odd : Odd m) (away : ¬5∣m) (joint : Bool) :
+    Tendsto (share (coindexEvent (2*m) joint)) atTop
+      (𝓝 (if joint then 1/(((2*m:ℕ):ℝ)^2*(2*m).totient) else 1/(((2*m:ℕ):ℝ)*(2*m).totient))) := by
+  let : NeZero m := ⟨odd.pos.ne'⟩
+  have oddN : Odd (signLevel m) := (by decide : Odd 5).mul ((by decide : Odd 11).mul odd)
+  let : NeZero (signLevel m) := ⟨oddN.pos.ne'⟩
+  let A := countingAverage degree_one_prime_ideal_theorem
+  let d := fun _ : Unit => m
+  let hd := fun _ : Unit => dvd_signLevel m
+  let w := fun c : Unit × Bool → ℕ => statistic m joint (fun b => c ((),b))
+  let W := fun M : Motion m => statistic m joint M.fixedCount
+  have ungated := divisor_root_mean A oddN d hd w
+  have low := root_count_mean A odd (statistic m joint)
+  rw [affine_probability] at low
+  have prob : uniform (Motion (signLevel m)) (fun M => W (M.reduce (dvd_signLevel m)))=
+      if joint then 1/((m:ℝ)^2*m.totient) else 1/((m:ℝ)*m.totient) :=
+    tendsto_nhds_unique ungated low
+  have gate := quadratic_flags_mean A oddN (five_dvd_signLevel m) (eleven_dvd_signLevel m) d hd (doubleGate joint) w
+  have half := double_gate_average away joint W
+  dsimp only at half
+  rw [prob] at half
+  rw [show uniform (Motion (signLevel m) × ℤˣ) _ = _ from half] at gate
+  have phi : (2*m).totient=m.totient := by
+    rw [Nat.totient_mul (Nat.coprime_two_left.mpr odd)]
+    simp
+  have value : (if joint then 1/((m:ℝ)^2*m.totient) else 1/((m:ℝ)*m.totient))/(if joint then 4 else 2)=
+      (if joint then 1/(((2*m:ℕ):ℝ)^2*(2*m).totient) else 1/(((2*m:ℕ):ℝ)*(2*m).totient)) := by
+    rw [phi]
+    cases joint <;> simp <;> ring
+  rw [value] at gate
+  apply share_of_mean degree_one_prime_ideal_theorem
+  apply CollisionLaw.mean_of_change A (b:=fun p => if doubleGate joint (decide (IsSquare (-1:ZMod p)))
+    (decide (JointExclusion.quadraticObstruction p)) then w (fun j => primeRoots (model ℤ (d j.1) j.2) p) else 0) 11 _ gate
+  intro p large pr
+  let : Fact p.Prime := ⟨pr⟩
+  dsimp only [w,d]
+  rw [←event_weight large odd.pos joint]
+  simp only [double_event large odd joint,JointExclusion.quadraticObstruction,doubleGate]
+  by_cases h : IsSquare (-1:ZMod p) <;> by_cases k : IsSquare (11:ZMod p) <;>
+    cases joint <;> simp [h,k]
+
+#print axioms double_ordinary_density
+end
+end Arxiv.«2211.10788».HosoyaCoindexFibres

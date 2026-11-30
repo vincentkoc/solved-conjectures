@@ -1,0 +1,79 @@
+import HosoyaDoubleCoindexShares
+import HosoyaCoindexConductorFactors
+
+/-! Ordinary prime densities and the conditional target fraction at every fixed level. -/
+namespace Arxiv.«2211.10788».HosoyaCoindexFibres
+open Finset Filter Topology HosoyaGlobalRank HosoyaSplitDensity PrimaryObstructions
+open scoped Classical
+noncomputable section
+
+theorem ordinary_all {n : ℕ} (pos : 0<n) (joint : Bool) :
+    Tendsto (share (coindexEvent n joint)) atTop
+      (𝓝 (if joint then (sourceFactor n:ℝ)*targetFactor n/((n:ℝ)^2*n.totient)
+        else (sourceFactor n:ℝ)/((n:ℝ)*n.totient))) := by
+  rcases Nat.even_or_odd n with even|odd
+  · by_cases level : 4∣n ∨ 5∣n
+    · obtain ⟨s,j⟩ := forced_degrees pos even level
+      have phi := Nat.totient_pos.mpr pos
+      rw [funext (forced_share level joint)]
+      cases joint with
+      | false =>
+        simpa only [Bool.false_eq_true,if_false,inverse_of_degree s (Nat.mul_pos pos phi),Nat.cast_mul] using
+          split_source_share pos
+      | true =>
+        simpa only [if_true,inverse_of_degree j (Nat.mul_pos (pow_pos pos 2) phi),Nat.cast_mul,Nat.cast_pow] using
+          split_joint_share pos
+    · have no4 : ¬4∣n := fun h => level (.inl h)
+      have no5 : ¬5∣n := fun h => level (.inr h)
+      obtain ⟨m,rfl⟩ := even.two_dvd
+      have oddm : Odd m := by
+        rcases Nat.even_or_odd m with ⟨k,hk⟩|ho
+        · exact False.elim (no4 ⟨k,by omega⟩)
+        · exact ho
+      have away : ¬5∣m := by omega
+      have c : sourceFactor (2*m)=1 := if_neg (by omega)
+      have e : targetFactor (2*m)=1 := if_neg (by omega)
+      simpa only [c,e,Nat.cast_one,one_mul] using double_ordinary_density oddm away joint
+  · obtain ⟨k,hk⟩ := odd
+    have c : sourceFactor n=1 := if_neg (by omega)
+    have e : targetFactor n=1 := if_neg (by omega)
+    simpa only [c,e,Nat.cast_one,one_mul] using ordinary_density (show Odd n from ⟨k,hk⟩) joint
+
+theorem target_fraction_all {n : ℕ} (pos : 0<n) :
+    Tendsto (fun X => share (coindexEvent n true) X/share (coindexEvent n false) X) atTop
+      (𝓝 ((targetFactor n:ℝ)/n)) := by
+  have s := ordinary_all pos false
+  have j := ordinary_all pos true
+  simp only [Bool.false_eq_true,if_false,if_true] at s j
+  have hn : (0:ℝ)<n := by exact_mod_cast pos
+  have ht : (0:ℝ)<n.totient := by exact_mod_cast Nat.totient_pos.mpr pos
+  have hs : 0 < sourceFactor n := by unfold sourceFactor;split <;> decide
+  have hc : (0:ℝ)<sourceFactor n := by exact_mod_cast hs
+  have eq : ((sourceFactor n:ℝ)*targetFactor n/((n:ℝ)^2*n.totient))/
+      ((sourceFactor n:ℝ)/((n:ℝ)*n.totient))=(targetFactor n:ℝ)/n := by
+    field_simp
+  rw [←eq]
+  exact j.div s (by positivity)
+
+theorem divisor_fraction_upper_all {n : ℕ} (hn : 0<n) {ε : ℝ} (pos : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, share (sourceDivisor n) X/share (coindexEvent n false) X <
+      (targetFactor n:ℝ)/n+ε := by
+  filter_upwards [(target_fraction_all hn).eventually_lt_const (show (targetFactor n:ℝ)/n< (targetFactor n:ℝ)/n+ε by linarith)]
+    with X bound
+  apply lt_of_le_of_lt _ bound
+  have nonneg (P : ℕ → Prop) : 0 ≤ share P X := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  apply div_le_div_of_nonneg_right _ (nonneg _)
+  unfold share
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  apply Nat.cast_le.mpr
+  apply card_le_card
+  intro p hp
+  obtain ⟨px,large,src,term⟩ := mem_filter.mp hp
+  let : Fact p.Prime := ⟨Nat.prime_of_mem_primesLE px⟩
+  exact mem_filter.mpr ⟨px,divisor_passes large hn src term⟩
+
+#print axioms ordinary_all
+#print axioms target_fraction_all
+#print axioms divisor_fraction_upper_all
+end
+end Arxiv.«2211.10788».HosoyaCoindexFibres
