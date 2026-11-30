@@ -20,7 +20,7 @@ theorem map_fieldTrace (v : rootsOfUnity (torusSize p b) K) :
     algebraMap (ZMod p) K (fieldTrace v)=tr v.val.val :=
   Classical.choose_spec (descend_trace (oriented v))
 
-private theorem lift_matching [IsAlgClosed K] {v : K} (vn : v≠0) (asym : v≠v⁻¹)
+theorem lift_matching [IsAlgClosed K] {v : K} (vn : v≠0) (asym : v≠v⁻¹)
     (hv : v^p=orient b v) {n : ℕ} {x : ZMod p} (hit : algebraMap (ZMod p) K (D n x)=tr v) :
     ∃ z : rootsOfUnity (torusSize p b) K, fieldTrace z=x ∧ z.val.val^n=v := by
   let f := algebraMap (ZMod p) K

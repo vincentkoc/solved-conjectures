@@ -1,3 +1,4 @@
+import HosoyaPrimeCandidateFilter
 import HosoyaPolylogDetectorDepth
 import HosoyaDetectorProductMass
 import HosoyaDetectorPrimeSupply
@@ -54,9 +55,6 @@ theorem polylog_survivors {B δ : ℝ} (hb : 1<B) (positive : 0<δ) (cut : δ<(B
         _ = (X:ℝ)^(1+(e-δ)) := by rw [rpow_add xp,rpow_one]
         _ = (X:ℝ)^((1-δ)+e) := by congr 1;ring
         _ = _ := rpow_add xp _ _
-
-def passing (Y X A : ℕ) := (range X).filter fun n =>
-  ∀ p ∈ Y.primesLE, ∃ j : ℕ, lucasFibonacciSum j ≡ A+n [MOD p]
 
 theorem passing_subset (Q X A : ℕ) : passing (2*Q) X A ⊆ survivors Q X A := by
   intro n hn
