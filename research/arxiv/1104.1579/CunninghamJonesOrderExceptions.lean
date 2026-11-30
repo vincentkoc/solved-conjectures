@@ -9,8 +9,10 @@ noncomputable section
 
 def oneFactors (a H : ℕ) := (Icc 1 H).biUnion fun j => (a^j-1).primeFactors
 
-def twoFactors (a b R : ℕ) := (range (R+1) ×ˢ range (R+1)).biUnion fun ij =>
+def rectangleFactors (a b R S : ℕ) := (range (R+1) ×ˢ range (S+1)).biUnion fun ij =>
   (a^ij.1*b^ij.2-1).primeFactors ∪ (Nat.dist (a^ij.1) (b^ij.2)).primeFactors
+
+def twoFactors (a b R : ℕ) := rectangleFactors a b R R
 
 theorem one_mem {a q H : ℕ} [pr : Fact q.Prime] (ha : 1 < a)
     (nz : (a:ZMod q) ≠ 0) (small : orderOf (a:ZMod q) ≤ H) : q ∈ oneFactors a H := by
@@ -22,10 +24,10 @@ theorem one_mem {a q H : ℕ} [pr : Fact q.Prime] (ha : 1 < a)
   exact mem_biUnion.mpr ⟨j,mem_Icc.mpr ⟨pos,small⟩,Nat.mem_primeFactors.mpr
     ⟨pr.out,((ZMod.natCast_eq_natCast_iff ..).mp eq).symm.dvd',by omega⟩⟩
 
-theorem two_mem {a b q R : ℕ} [pr : Fact q.Prime] (pa : a.Prime) (pb : b.Prime) (diff : a ≠ b)
+theorem rectangle_mem {a b q R S : ℕ} [pr : Fact q.Prime] (pa : a.Prime) (pb : b.Prime) (diff : a ≠ b)
     (na : (a:ZMod q) ≠ 0) (nb : (b:ZMod q) ≠ 0)
-    (small : jointOrder a b q < (R+1)^2) : q ∈ twoFactors a b R := by
-  obtain ⟨i,hi,k,hk,pos,rel⟩ := grid_relation na nb small
+    (small : jointOrder a b q < (R+1)*(S+1)) : q ∈ rectangleFactors a b R S := by
+  obtain ⟨i,hi,k,hk,pos,rel⟩ := rectangle_relation na nb small
   apply mem_biUnion.mpr
   refine ⟨(i,k),mem_product.mpr ⟨mem_range.mpr (by omega),mem_range.mpr (by omega)⟩,?_⟩
   change q ∈ (a^i*b^k-1).primeFactors ∪ (Nat.dist (a^i) (b^k)).primeFactors
@@ -50,6 +52,11 @@ theorem two_mem {a b q R : ℕ} [pr : Fact q.Prime] (pa : a.Prime) (pb : b.Prime
     refine ⟨pr.out,?_,fun h => ne (Nat.eq_of_dist_eq_zero h)⟩
     unfold Nat.dist
     exact dvd_add eq.symm.dvd' eq.dvd'
+
+theorem two_mem {a b q R : ℕ} [pr : Fact q.Prime] (pa : a.Prime) (pb : b.Prime) (diff : a ≠ b)
+    (na : (a:ZMod q) ≠ 0) (nb : (b:ZMod q) ≠ 0)
+    (small : jointOrder a b q < (R+1)^2) : q ∈ twoFactors a b R :=
+  rectangle_mem pa pb diff na nb (by simpa only [pow_two] using small)
 
 private theorem factor_count {x k : ℕ} (h : x ≤ 2^k) : x.primeFactors.card ≤ k := by
   rcases Nat.eq_zero_or_pos x with rfl|pos
@@ -103,6 +110,7 @@ theorem two_count (a b R L : ℕ) (sa : a ≤ 2^L) (sb : b ≤ 2^L) :
     _ = _ := by simp [box,pow_two]
 
 #print axioms one_mem
+#print axioms rectangle_mem
 #print axioms two_mem
 #print axioms one_count
 #print axioms two_count

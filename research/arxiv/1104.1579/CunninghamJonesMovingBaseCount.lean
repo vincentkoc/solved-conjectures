@@ -14,7 +14,7 @@ def parameters (T : ℕ) := (range (T+1)).filter fun t => 3 ≤ t ∧ Odd t
 def badBases (T X : ℕ) := X.primesLE.filter fun q => ∃ t ∈ parameters T, ∃ n : ℕ,
   ¬Irreducible ((jonesSumPolynomial (jonesConstant t) (q^n)).map (Int.castRingHom ℚ))
 
-private theorem six_base {q n : ℕ} (pr : q.Prime) (red :
+theorem six_base {q n : ℕ} (pr : q.Prime) (red :
     ¬Irreducible ((jonesSumPolynomial 6 (q^n)).map (Int.castRingHom ℚ))) : q=3 := by
   rcases n with _|n
   · exfalso
