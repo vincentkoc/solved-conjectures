@@ -1,0 +1,52 @@
+import Erdos478MarkedCountTransport
+import Erdos478CosetClassLaws
+
+/-! Exact class-relative factorial collision laws at each prime length
+from 23 through 79. -/
+namespace Erdos478.ParityResolved
+open NumberField Polynomial Equiv Finset Filter Topology Function FrobeniusCounts StoppedGaps
+  BinaryGap FirstCollision ConditionalGaps GapVariance SolvableConditioning LowGapAction
+  SplittingDensity GapSieve ReducedProgressions DiscriminantCharacters FrobeniusCertificates
+open scoped Classical
+noncomputable section
+
+abbrev Signs := Fin 14 → ℤˣ
+
+/-- A single subgroup and a surjective homomorphism describe every reduced
+class. The order of the quantifiers keeps the subgroup independent of the class
+and of the joint event. -/
+theorem natural_class_laws (m : ℕ) (hm : 0<m) :
+    ∃ W : Subgroup Signs, ∃ ψ : (ZMod m)ˣ →* Signs ⧸ W, Surjective ψ ∧
+      ∀ (a : (ZMod m)ˣ) (z : Signs), (z : Signs ⧸ W)=ψ a →
+      ∀ E : (Fin 14 → ℕ) → Prop,
+        Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ E (fun i ↦ (endpoints (lengthAt i) p).card)))
+          atTop (𝓝 (parityMean W z (fun π : (i : Fin 14) → Perm (Fin (lengthAt i)) ↦
+            if E (fun i ↦ pointCount (π i)) then 1 else 0))) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let q := cyclotomic m ℤ
+  let S := window intervalSchedule 14
+  let K := MarkedField q S
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal (markedPolynomial q S)
+  let : IsGalois ℚ K := ⟨⟩
+  obtain ⟨side,hgaps⟩ := marked_splits (cyclotomic_good hm) S
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K:=K) side
+  have sp (i : Fin 14) : ((rationalGap (lengthAt i)).map (algebraMap ℚ K)).Splits := by
+    rw [←schedule_length i]
+    exact hgaps _ (mem_image_of_mem _ (mem_range.mpr i.isLt))
+  let χ := hζ.autToPow ℚ
+  let ρ := numberedProduct K sp
+  have five (i : Fin 14) : 5≤lengthAt i := (by decide : 5≤23).trans (length_conditions i).2.1
+  obtain ⟨W,ψ,onto,laws⟩ := side_class_laws ρ χ (numberedProduct_onto K sp) (cyclotomic_surjective hζ) five
+  refine ⟨W,ψ,onto,?_⟩
+  intro a z hz E
+  let w (π : (i : Fin 14) → Perm (Fin (lengthAt i))) : ℝ :=
+    if E (fun i ↦ pointCount (π i)) then 1 else 0
+  have mean := laws a z hz w
+  have lim := relative_count_transport K sp hζ a E
+  convert! lim using 2
+  convert! mean.symm using 2 <;> congr!
+
+#print axioms natural_class_laws
+end
+end Erdos478.ParityResolved
