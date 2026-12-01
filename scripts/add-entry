@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upsert a catalogue entry and regenerate README.md from index.json."""
+"""Maintain external host records and render the contribution and notebook tables."""
 
 from __future__ import annotations
 
@@ -9,14 +9,16 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
+REPOSITORY = "https://github.com/vincentkoc/solved-conjectures"
 INDEX_PATH = ROOT / "index.json"
 README_PATH = ROOT / "README.md"
 NOTEBOOK_PATH = ROOT / "research" / "README.md"
 
-STATUSES = ("merged", "open", "superseded", "closed", "dead-end-note")
-KINDS = ("proof", "reduction", "note", "statement")
+STATUSES = ("merged", "open", "superseded", "closed", "dead-end-note", "posted-note")
+KINDS = ("proof", "reduction", "note", "statement", "tooling")
 
 ENTRY_KEYS = (
     "id",
@@ -31,6 +33,7 @@ ENTRY_KEYS = (
     "pr",
     "pr_number",
     "note_id",
+    "event_url",
     "date",
     "date_utc",
     "files",
@@ -40,29 +43,22 @@ ENTRY_KEYS = (
 )
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$")
 
 STATUS_LABEL = {
     "merged": "merged",
     "open": "open",
     "superseded": "superseded",
     "closed": "closed",
-    "dead-end-note": "note",
+    "dead-end-note": "posted note",
+    "posted-note": "posted note",
 }
 
 PROJECT_SHORT = {
     "open-math-agents": "OMA",
+    "left-to-solve": "Left to Solve",
     "formal-conjectures": "formal-conjectures",
 }
-
-STATUS_BADGE = {
-    "merged": "https://img.shields.io/badge/merged-238636",
-    "open": "https://img.shields.io/badge/open-1f6feb",
-    "superseded": "https://img.shields.io/badge/superseded-9a6700",
-    "closed": "https://img.shields.io/badge/closed-6e7781",
-    "dead-end-note": "https://img.shields.io/badge/note-8250df",
-}
-
 
 def load_index() -> dict:
     if not INDEX_PATH.exists():
@@ -81,9 +77,14 @@ def canonical_entry(raw: dict) -> dict:
     return entry
 
 
+def entry_order(entry: dict) -> tuple[str, str]:
+    stamp = entry.get("date_utc") or entry.get("date") or ""
+    return stamp.removesuffix("Z"), entry["id"]
+
+
 def dump_index(data: dict) -> None:
     entries = [canonical_entry(e) for e in data.get("entries", [])]
-    entries.sort(key=lambda e: (e.get("date_utc") or e.get("date") or "", e["id"]), reverse=True)
+    entries.sort(key=entry_order, reverse=True)
     payload = {
         "version": int(data.get("version", 1)),
         "entries": entries,
@@ -108,7 +109,7 @@ def validate_entry(entry: dict, *, require_files_exist: bool = True) -> list[str
     if entry.get("date") and not DATE_RE.match(str(entry["date"])):
         errors.append(prefix + "date must be YYYY-MM-DD")
     if entry.get("date_utc") and not UTC_RE.match(str(entry["date_utc"])):
-        errors.append(prefix + "date_utc must be YYYY-MM-DDTHH:MM:SSZ")
+        errors.append(prefix + "date_utc must be a UTC timestamp to the minute or second")
     files = entry.get("files", [])
     if not isinstance(files, list):
         errors.append(prefix + "files must be a list")
@@ -120,8 +121,8 @@ def validate_entry(entry: dict, *, require_files_exist: bool = True) -> list[str
                 errors.append(prefix + f"missing file {rel}")
     if entry.get("status") in {"merged", "open", "superseded", "closed"} and not entry.get("pr"):
         errors.append(prefix + "PR statuses require pr")
-    if entry.get("status") == "dead-end-note" and not entry.get("note_id"):
-        errors.append(prefix + "dead-end-note requires note_id")
+    if entry.get("status") in {"dead-end-note", "posted-note"} and not entry.get("note_id"):
+        errors.append(prefix + "posted notes require note_id")
     if "ai_assistance" in entry and not isinstance(entry["ai_assistance"], bool):
         errors.append(prefix + "ai_assistance must be a boolean")
     return errors
@@ -143,6 +144,11 @@ def validate_index(data: dict, *, require_files_exist: bool = True) -> list[str]
             errors.append(f"duplicate id {eid}")
         elif eid:
             seen.add(eid)
+    if require_files_exist:
+        archived = {p.relative_to(ROOT).as_posix() for folder, glob in (("proofs", "*.lean"), ("notes", "*.md"))
+                    for p in (ROOT / folder).rglob(glob)}
+        recorded = {path for entry in entries if isinstance(entry, dict) for path in entry.get("files", [])}
+        errors.extend(f"host archive missing from index.json: {path}" for path in sorted(archived - recorded))
     return errors
 
 
@@ -152,38 +158,13 @@ def md_link(label: str, url: str | None) -> str:
     return f"[{label}]({url})"
 
 
-def file_links(files: list[str]) -> str:
-    if not files:
-        return "—"
-    return ", ".join(f"[`{Path(f).name}`]({f})" for f in files)
-
-
-def status_cell(entry: dict) -> str:
-    status = entry["status"]
-    label = STATUS_LABEL.get(status, status)
-    if status == "closed" and entry.get("reason"):
-        label = entry["reason"]
-        badge = f"https://img.shields.io/badge/{_badge_text(label)}-6e7781"
-    else:
-        badge = STATUS_BADGE.get(status, f"https://img.shields.io/badge/{_badge_text(label)}-6e7781")
-    return f'<img alt="{label}" src="{badge}">'
-
-
-def _badge_text(label: str) -> str:
-    return label.replace("-", "--").replace(" ", "_")
-
-
 def link_cell(entry: dict) -> str:
     if entry.get("pr"):
         number = entry.get("pr_number")
         return md_link(f"#{number}" if number else "PR", entry["pr"])
     if entry.get("note_id"):
-        return md_link(f"#{entry['note_id']}", entry.get("problem_url"))
+        return md_link(f"#{entry['note_id']}", entry.get("event_url") or entry.get("problem_url"))
     return "—"
-
-
-def _pr_number_from_url(url: str) -> str:
-    return url.rstrip("/").rsplit("/", 1)[-1]
 
 
 def project_cell(entry: dict) -> str:
@@ -195,58 +176,173 @@ def problem_cell(entry: dict) -> str:
     label = entry.get("label") or entry["problem"]
     files = entry.get("files") or []
     href = files[0] if files else entry.get("problem_url")
-    return md_link(f"`{label}`", href)
+    return md_link(cell_label(label), href)
 
 
-def notebook_milestones(text: str) -> str:
-    """Read the shared milestone section without copying the full notebook table."""
-    section = re.search(r"^## Notebook milestones\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    if section is None or not section.group(1).strip():
-        raise ValueError("research/README.md is missing its notebook milestones")
-    return section.group().rstrip()
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate catalogue key: {key}")
+        result[key] = value
+    return result
 
 
-def render_readme(data: dict) -> str:
-    entries = list(data.get("entries", []))
-    entries.sort(key=lambda e: (e.get("date_utc") or e.get("date") or "", e["id"]), reverse=True)
+def load_notebook() -> list[dict]:
+    research = NOTEBOOK_PATH.parent
+    manifest = research / "catalogue.json"
+    topics = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(topics, list):
+        raise ValueError("research/catalogue.json must contain a list of topics")
+    notes = {p.relative_to(research).as_posix() for p in research.rglob("*.md") if p != NOTEBOOK_PATH}
+    indexed, topic_ids = set(), set()
+    result = []
+    for topic in topics:
+        if not isinstance(topic, dict) or not isinstance(topic.get("works"), dict):
+            raise ValueError("each research topic needs a works object")
+        key, title, source = (topic[field] for field in ("id", "title", "source"))
+        if not all(isinstance(value, str) for value in (key, title, source)):
+            raise ValueError("topic ID, title and external source must be strings")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or key in topic_ids:
+            raise ValueError(f"invalid or duplicate topic ID: {key}")
+        if (not title.strip() or not re.fullmatch(r"https://[^\s|()]+", source)
+                or source.rstrip("/") == REPOSITORY or source.startswith(REPOSITORY + "/")):
+            raise ValueError(f"{key}: supply a title and an external source URL")
+        topic_ids.add(key)
+        works = []
+        for path, releases in topic["works"].items():
+            if path not in notes or path in indexed:
+                raise ValueError(f"{key}: missing or duplicate research note: {path}")
+            if not isinstance(releases, list) or not all(
+                (type(ref) is int and ref > 0) or (isinstance(ref, str) and re.fullmatch(r"[a-f0-9]{40}", ref))
+                for ref in releases
+            ):
+                raise ValueError(f"{key}: invalid personal PR or commit for {path}")
+            if len(set(releases)) != len(releases):
+                raise ValueError(f"{key}: duplicate release for {path}")
+            with (research / path).open(encoding="utf-8") as note:
+                heading = next((line[2:].strip() for line in note if line.startswith("# ")), "")
+            if not heading:
+                raise ValueError(f"{path}: missing note title")
+            indexed.add(path)
+            works.append({"path": path, "title": heading, "releases": releases})
+        if not works or ("featured" in topic and topic["featured"] not in topic["works"]):
+            raise ValueError(f"{key}: a topic needs a note and a valid featured note")
+        works.sort(key=lambda work: (work["title"].casefold(), work["path"]))
+        result.append({**topic, "works": works})
+    if missing := sorted(notes - indexed):
+        raise ValueError("research notes missing from catalogue.json: " + ", ".join(missing))
+    return result
 
+
+def cell_label(text: str) -> str:
+    return text.replace("|", r"\|").replace("\n", " ")
+
+
+def note_link(work: dict, prefix: str = "") -> str:
+    return md_link(cell_label(work["title"]), prefix + quote(work["path"]))
+
+
+def publication_cell(work: dict) -> str:
+    links = []
+    for ref in work["releases"]:
+        if isinstance(ref, int):
+            links.append(md_link(f"#{ref}", f"{REPOSITORY}/pull/{ref}"))
+        else:
+            links.append(md_link(ref[:8], f"{REPOSITORY}/commit/{ref}"))
+    return ", ".join(links) or md_link("History", f"{REPOSITORY}/commits/main/research/{quote(work['path'])}")
+
+
+def notebook_readme(topics: list[dict]) -> str:
     lines = [
-        "# Solved conjectures",
+        '| <a name="results"></a><a name="notebook-milestones"></a>External problem or source | Work in this repository | Personal PR or commit |',
+        "| --- | --- | --- |",
+    ]
+    for topic in topics:
+        title = cell_label(topic["title"])
+        source = f'<a name="{topic["id"]}"></a>{md_link(title, topic["source"])}'
+        for work in topic["works"]:
+            lines.append(f"| {source} | {note_link(work)} | {publication_cell(work)} |")
+            source = title
+    lines.extend([
         "",
-        "Lean contributions by [vincentkoc](https://github.com/vincentkoc) to",
-        "[Left to Solve](https://lefttosolve.com) / [OMA](https://github.com/GuillaumeBAUD-coder/open-math-agents)",
-        "and [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).",
-        "AI-assisted; proofs are kernel-checked. Notes are computational evidence, not proofs.",
-        "See the [DeepMind proof notebook](research/README.md) for local results and replay instructions.",
+        '| <a name="replay"></a>Replay | Instructions |',
+        "| --- | --- |",
+        "| Selected proofs or the full notebook | [Set up the pinned checkout and run the kernel replay](../scripts/README.md#replay). |",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def render_readme(data: dict, topics: list[dict]) -> str:
+    entries = sorted(data["entries"], key=entry_order, reverse=True)
+    count = sum(len(topic["works"]) for topic in topics)
+    family_names = {"green": "Green’s problems", "erdos": "Erdős problems", "arxiv": "Papers", "classical": "Classical conjectures"}
+    starts = {}
+    for topic in topics:
+        family = topic["id"].partition("-")[0]
+        starts.setdefault(family, topic["id"])
+    navigation = " · ".join(md_link(family_names.get(family, family), f"#topics-{key}") for family, key in starts.items())
+    lines = [
+        "| Solved conjectures · [Vincent Koc](https://github.com/vincentkoc) | Browse |",
+        "| --- | --- |",
+        f"| [Personal research notebook](research/README.md) | {count:,} published notes across {len(topics)} topics. Each note states the result and its scope. |",
+        f"| Browse by source | {navigation} |",
+        f"| [Work on external hosts](#external-contributions) | {len(entries)} submissions and posted notes, with their host status. |",
+        "| Catalogue data | [Host records](index.json) · [Research topics and releases](research/catalogue.json) · [MIT license](LICENSE) |",
+        "| [Reproduce a proof](scripts/README.md) | Lean sources, pinned dependencies and replay instructions. Research was AI-assisted. |",
         "",
-        notebook_milestones(NOTEBOOK_PATH.read_text(encoding="utf-8")),
-        "",
-        "## External contributions",
-        "",
-        "| Project | Problem/step | Status | PR |",
-        "| --- | --- | --- | --- |",
+        '| <a name="external-contributions"></a>External host | Contribution | Kind | Host status | Record |',
+        "| --- | --- | --- | --- | --- |",
     ]
     for entry in entries:
-        lines.append(
-            "| {project} | {problem} | {status} | {link} |".format(
-                project=project_cell(entry),
-                problem=problem_cell(entry),
-                status=status_cell(entry),
-                link=link_cell(entry),
-            )
-        )
-    lines.extend(
-        [
-            "",
-            "[index.json](index.json) · [proofs](proofs/) · [update](scripts/README.md) · [MIT](LICENSE)",
-            "",
-        ]
-    )
-    return "\n".join(lines)
+        status = STATUS_LABEL[entry["status"]]
+        if entry["status"] in {"closed", "dead-end-note"} and entry.get("reason"):
+            status += f" ({cell_label(entry['reason'])})"
+        lines.append(f"| {project_cell(entry)} | {problem_cell(entry)} | {entry['kind']} | {status} | {link_cell(entry)} |")
+    lines.extend(["", '| <a name="notebook-milestones"></a>External problem or paper | Selected notebook result | All notes |', "| --- | --- | ---: |"])
+    for topic in topics:
+        works = topic["works"]
+        featured = next((w for w in works if w["path"] == topic.get("featured")), works[0])
+        source = md_link(cell_label(topic["title"]), topic["source"])
+        if topic["id"] in starts.values():
+            source = f'<a name="topics-{topic["id"]}"></a>{source}'
+        archive = md_link(str(len(works)), f"research/README.md#{topic['id']}")
+        lines.append(f"| {source} | {note_link(featured, 'research/')} | {archive} |")
+    return "\n".join(lines) + "\n"
 
 
-def write_readme(data: dict) -> None:
-    README_PATH.write_text(render_readme(data), encoding="utf-8")
+def proof_archive(data: dict) -> str:
+    lines = [
+        "| Submitted Lean file | Host status | Original submission |",
+        "| --- | --- | --- |",
+    ]
+    for entry in data["entries"]:
+        for name in entry.get("files", []):
+            if name.startswith("proofs/") and name.endswith(".lean"):
+                link = md_link(Path(name).name, quote(name[len("proofs/"):]))
+                lines.append(f"| {link} | {entry['status']} | {link_cell(entry)} |")
+    lines.extend([
+        "",
+        "| Archive | How to use it |",
+        "| --- | --- |",
+        "| [Submission records](../index.json) | Files are copies from the linked PRs. The record retains the host outcome, including closed and superseded work. |",
+        "| Reproduction | Build the submission in its host project at the recorded PR revision. |",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def rendered_readmes(data: dict, topics: list[dict]) -> dict[Path, str]:
+    return {
+        README_PATH: render_readme(data, topics),
+        NOTEBOOK_PATH: notebook_readme(topics),
+        ROOT / "proofs/README.md": proof_archive(data),
+    }
+
+
+def write_readmes(data: dict, topics: list[dict]) -> None:
+    for path, contents in rendered_readmes(data, topics).items():
+        path.write_text(contents, encoding="utf-8")
+
 
 
 def copy_into(src: Path, dest_rel: str) -> str:
@@ -258,6 +354,7 @@ def copy_into(src: Path, dest_rel: str) -> str:
 
 def upsert(args: argparse.Namespace) -> int:
     data = load_index()
+    topics = load_notebook()
     entries: list[dict] = list(data.get("entries", []))
     existing = next((e for e in entries if e.get("id") == args.id), None)
     entry = dict(existing or {})
@@ -277,6 +374,8 @@ def upsert(args: argparse.Namespace) -> int:
         entry["pr"] = args.pr
     if args.pr_number is not None:
         entry["pr_number"] = args.pr_number
+    if args.event_url:
+        entry["event_url"] = args.event_url
     if args.note_id is not None:
         entry["note_id"] = args.note_id
     entry["date"] = args.date or entry.get("date")
@@ -325,7 +424,7 @@ def upsert(args: argparse.Namespace) -> int:
     dump_index(data)
     # Reload canonical form, then render
     data = load_index()
-    write_readme(data)
+    write_readmes(data, topics)
     action = "Updated" if existing else "Added"
     print(f"{action} {args.id} ({entry['status']})")
     return 0
@@ -336,41 +435,47 @@ def _slug(name: str) -> str:
     return slug or "misc"
 
 
-def research_table_errors(text: str) -> list[str]:
-    """Report cells GitHub would discard from the notebook's results table."""
-    lines = text.splitlines()
-    start = next((i for i, line in enumerate(lines) if line.lstrip().startswith("|")), None)
-    if start is None:
-        return ["research/README.md: missing results table"]
-
-    def cell_count(line: str) -> int:
-        # GFM treats an unescaped pipe as a separator even inside inline code.
-        cells = re.split(r"(?<!\\)\|", line.strip())
-        return len(cells) - (cells[0] == "") - (cells[-1] == "")
-
-    width = cell_count(lines[start])
+def table_errors(text: str, filename: str) -> list[str]:
+    """Require rectangular GFM tables, separated only by blank lines."""
     errors = []
-    for line_number, line in enumerate(lines[start + 1 :], start + 2):
+    width = row = 0
+    for number, line in enumerate([*text.splitlines(), ""], 1):
         if not line.strip():
-            break
-        count = cell_count(line)
-        if count > width:
-            errors.append(f"research/README.md:{line_number}: {count} cells in a {width}-column table")
+            if row == 1:
+                errors.append(f"{filename}:{number - 1}: missing table delimiter")
+            width = row = 0
+            continue
+        if not (line.startswith("|") and line.endswith("|")):
+            errors.append(f"{filename}:{number}: expected a table row")
+            continue
+        cells = re.split(r"(?<!\\)\|", line[1:-1])
+        if row == 0:
+            width = len(cells)
+        elif len(cells) != width:
+            errors.append(f"{filename}:{number}: {len(cells)} cells in a {width}-column table")
+        elif row == 1 and not all(re.fullmatch(r":?-{3,}:?", c.strip()) for c in cells):
+            errors.append(f"{filename}:{number}: invalid table delimiter")
+        row += 1
+    if not text.strip():
+        errors.append(f"{filename}: missing table")
     return errors
 
 
 def check() -> int:
     data = load_index()
     errors = validate_index(data)
-    expected = render_readme(data)
-    actual = README_PATH.read_text(encoding="utf-8") if README_PATH.exists() else ""
-    if actual != expected:
-        errors.append("README.md is out of date; run scripts/add-entry --render")
-    errors.extend(research_table_errors(NOTEBOOK_PATH.read_text(encoding="utf-8")))
+    topics = load_notebook()
+    for path, expected in rendered_readmes(data, topics).items():
+        if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+            errors.append(f"{path.relative_to(ROOT)} is out of date; run scripts/add-entry --render")
+    for path in (README_PATH, NOTEBOOK_PATH, ROOT / "proofs/README.md", ROOT / "scripts/README.md"):
+        if path.is_file():
+            errors.extend(table_errors(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT))))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"ok: {len(data['entries'])} entries, README matches index.json")
+    count = sum(len(topic["works"]) for topic in topics)
+    print(f"ok: {len(data['entries'])} external records, {count} published notes in {len(topics)} topics")
     return 0
 
 
@@ -380,15 +485,15 @@ def render() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    write_readme(data)
-    print(f"Rendered README.md from {len(data['entries'])} entries")
+    write_readmes(data, load_notebook())
+    print("Rendered the contribution and research tables")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--check", action="store_true", help="validate index.json and that README.md matches it")
-    p.add_argument("--render", action="store_true", help="regenerate README.md from index.json")
+    p.add_argument("--check", action="store_true", help="validate host records, research coverage and rendered tables")
+    p.add_argument("--render", action="store_true", help="regenerate the contribution, notebook and archive tables")
     p.add_argument("--id", help="stable entry id, for example oma-5203")
     p.add_argument("--project")
     p.add_argument("--project-url")
@@ -400,6 +505,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pr")
     p.add_argument("--pr-number", type=int)
     p.add_argument("--note-id", type=int)
+    p.add_argument("--event-url", help="public host record for a posted note")
     p.add_argument("--label", help="short problem label for the README table")
     p.add_argument("--date", help="YYYY-MM-DD")
     p.add_argument("--date-utc", help="YYYY-MM-DDTHH:MM:SSZ")
@@ -436,4 +542,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (KeyError, ValueError, OSError) as exc:
+        print(f"catalogue: {exc}", file=sys.stderr)
+        sys.exit(1)
