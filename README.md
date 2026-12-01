@@ -1,6 +1,6 @@
 | Solved conjectures · [Vincent Koc](https://github.com/vincentkoc) | Browse |
 | --- | --- |
-| [Personal research notebook](research/README.md) | 1,328 published notes across 185 topics. Each note states the result and its scope. |
+| [Personal research notebook](research/README.md) | 1,329 published notes across 186 topics. Each note states the result and its scope. |
 | Browse by source | [Green’s problems](#topics-green-1) · [Erdős problems](#topics-erdos-28) · [Papers](#topics-arxiv-2607-06396) · [Classical conjectures](#topics-classical-agrawal) |
 | [Work on external hosts](#external-contributions) | 19 submissions and posted notes, with their host status. |
 | Catalogue data | [Host records](index.json) · [Research topics and releases](research/catalogue.json) · [MIT license](LICENSE) |
@@ -188,6 +188,7 @@
 | [Mahler’s 3/2 problem](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Mahler32.lean) | [Counting finite survivors of Mahler’s three-halves test](research/wikipedia/mahler-32/FINITE-SURVIVORS.md) | [1](research/README.md#classical-mahler-32) |
 | [Maximal prime gaps](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MaximalPrimeGap.lean) | [Shanks's conjecture at the jumps of the maximal prime gap](research/wikipedia/maximal-prime-gap/RECORD-JUMP-CRITERION.md) | [1](research/README.md#classical-maximal-prime-gap) |
 | [Minimal primes](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MinimalPrime.lean) | [Composite blocks among the base-17 minimal-prime candidates](research/wikipedia/minimal-prime-base-17/LARGE-FACTOR-BLOCKS.md) | [1](research/README.md#classical-minimal-prime-base-17) |
+| [Moser’s convex worm problem](https://teorth.github.io/optimizationproblems/constants/13a.html) | [Finite rational tests for Moser’s convex worm problem](research/wikipedia/moser-worm/RATIONAL-POLYGONAL-TESTS.md) | [1](research/README.md#classical-moser-worm) |
 | [Multivariable Mahler measure](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MultivariableMahlerMeasure.lean) | [A moment bound for quantitative Boyd–Lawton specialization](research/wikipedia/mahler-measure/QUANTITATIVE-SPECIALIZATION.md) | [1](research/README.md#classical-mahler-measure) |
 | [Pierpont primes](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PierpontPrime.lean) | [Prime-free blocks in the Pierpont exponent grid](research/wikipedia/pierpont-primes/FACTOR-WINDOWS.md) | [1](research/README.md#classical-pierpont-primes) |
 | [Pollock’s conjecture](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PollocksConjecture.lean) | [Two tetrahedral summands in every residue class](research/wikipedia/pollock/TWO-SUM-RESIDUES.md) | [1](research/README.md#classical-pollock) |
