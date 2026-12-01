@@ -1,0 +1,67 @@
+import Erdos478ExactScheduleIndependence
+import Erdos478RetainedEndpointSpectrum
+import Erdos478NaturalDensity
+
+/-! Ordinary-prime specializations of the joint distribution. -/
+
+namespace Erdos478.DiscriminantCharacters
+open Finset Filter Topology GapDensity GapSieve SplittingDensity
+open scoped Classical
+noncomputable section
+
+/-- Every event on the fourteen endpoint counts has its permutation probability
+as its ordinary natural density among all primes. -/
+theorem natural_joint_law (E : (Fin 14 → ℕ) → Prop) :
+    Tendsto (fun X ↦ fraction X (fun p ↦ E (fun i ↦ (endpoints (lengthAt i) p).card))) atTop
+      (𝓝 (jointMean E)) :=
+  joint_law degree_one_prime_ideal_theorem E
+
+theorem natural_joint_atoms (b : Fin 14 → ℕ) (hb : ∀ i, b i ≤ lengthAt i) :
+    Tendsto (fun X ↦ fraction X (fun p ↦ ∀ i, (endpoints (lengthAt i) p).card=b i)) atTop
+      (𝓝 (∏ i, (((lengthAt i).choose (b i)*numDerangements (lengthAt i-b i):ℕ):ℝ)/
+        (lengthAt i).factorial)) :=
+  joint_atoms degree_one_prime_ideal_theorem b hb
+
+theorem natural_simultaneous_hits :
+    Tendsto (fun X ↦ fraction X (fun p ↦ ∀ i, 0<(endpoints (lengthAt i) p).card)) atTop
+      (𝓝 (∏ i, (1-(numDerangements (lengthAt i):ℝ)/(lengthAt i).factorial))) :=
+  simultaneous_hits degree_one_prime_ideal_theorem
+
+theorem natural_retained_law (E : (Finset (Fin 14) → ℕ) → Prop) :
+    Tendsto (fun X ↦ fraction X (fun p ↦ E (fun s ↦ (upperIndices s p).card))) atTop
+      (𝓝 (jointMean (fun b ↦ E (fun s ↦ ∑ i∈s,b i)))) :=
+  retained_law degree_one_prime_ideal_theorem E
+
+theorem natural_robust_deficit (h D : ℕ) (hh : h≤14) {ε : ℝ} (pos : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, jointMean (fun b ↦ ∀ s : Finset (Fin 14),h≤s.card → D≤∑ i∈s,b i)-ε <
+      fraction X (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1) :=
+  robust_deficit degree_one_prime_ideal_theorem h D hh pos
+
+/-- For every fixed retained family the witnessed number of distinct endpoint indices
+has all positive-density values up to the sum of its gap lengths, except one below it. -/
+theorem natural_retained_spectrum (s : Finset (Fin 14)) (b : ℕ) :
+    ∃ d : ℝ,Tendsto (fun X ↦ fraction X (fun p ↦ (upperIndices s p).card=b)) atTop (𝓝 d) ∧
+      (0<d ↔ b≤∑ i∈s,lengthAt i ∧ (∑ i∈s,lengthAt i)-b≠1) :=
+  retained_spectrum degree_one_prime_ideal_theorem s b
+
+theorem natural_full_spectrum (b : ℕ) :
+    ∃ d : ℝ,Tendsto (fun X ↦ fraction X (fun p ↦ (upperIndices univ p).card=b)) atTop (𝓝 d) ∧
+      (0<d ↔ b≤712 ∨ b=714) := by
+  obtain ⟨d,lim,h⟩ := natural_retained_spectrum univ b
+  exact ⟨d,lim,h.trans (full_range_iff b)⟩
+
+theorem natural_full_density :
+    Tendsto (fun X ↦ fraction X (fun p ↦ (upperIndices univ p).card=714)) atTop
+      (𝓝 (∏ i,(1:ℝ)/(lengthAt i).factorial)) :=
+  full_density degree_one_prime_ideal_theorem
+
+#print axioms natural_retained_spectrum
+#print axioms natural_full_spectrum
+#print axioms natural_full_density
+#print axioms natural_joint_law
+#print axioms natural_joint_atoms
+#print axioms natural_simultaneous_hits
+#print axioms natural_retained_law
+#print axioms natural_robust_deficit
+end
+end Erdos478.DiscriminantCharacters
