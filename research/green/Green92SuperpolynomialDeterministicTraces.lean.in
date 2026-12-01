@@ -1,0 +1,40 @@
+import Green92DeterministicTraceComparison
+import OAI.Probability.TraceReconstruction
+
+/-! The published randomized lower bound for the deterministic Green 92 trace count. -/
+noncomputable section
+namespace Green92SuperpolynomialDeterministicTraces
+open Filter Green92QuantitativeTraceTransfer OAI.TraceReconstruction
+open scoped Topology ENNReal
+
+theorem all_lengths (c : ℝ) (hc : c ∈ Set.Ioo 0 (1/(4*Real.log 2))) :
+    ∀ᶠ n : ℕ in atTop, (n:ℝ) ^ (c*Real.log (Real.log n/8)) ≤ Green92.numTraces n := by
+  apply fixed_rate
+  exact quantitative_sample_lower_bound (9/10) c (by constructor <;> norm_num) hc id
+    (fun _ => 1/2) tendsto_id (fun _ => by constructor <;> norm_num)
+    ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num))
+
+theorem beats_every_power (A : ℝ) :
+    Tendsto (fun n : ℕ => (Green92.numTraces n : ℝ)/(n:ℝ)^A) atTop atTop := by
+  let c := 1/(8*Real.log 2)
+  have logpos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hc : c ∈ Set.Ioo 0 (1/(4*Real.log 2)) := by
+    refine ⟨by dsimp [c];positivity,?_⟩
+    dsimp [c]
+    exact one_div_lt_one_div_of_lt (by positivity) (by linarith)
+  have hn : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have exponent : Tendsto (fun n : ℕ => c*Real.log (Real.log n/8)) atTop atTop :=
+    (Real.tendsto_log_atTop.comp ((Real.tendsto_log_atTop.comp hn).atTop_div_const (by norm_num))).const_mul_atTop hc.1
+  apply tendsto_atTop_mono' atTop _ hn
+  filter_upwards [eventually_ge_atTop 2,exponent.eventually_ge_atTop (A+1),all_lengths c hc] with n ng exp lower
+  have n1 : (1:ℝ) ≤ n := by exact_mod_cast (show 1≤n by omega)
+  have pos : (0:ℝ)<n := by linarith
+  apply (le_div_iff₀ (Real.rpow_pos_of_pos pos _)).mpr
+  calc
+    (n:ℝ)*n^A = (n:ℝ)^(A+1) := by rw [Real.rpow_add pos,Real.rpow_one,mul_comm]
+    _ ≤ (n:ℝ)^(c*Real.log (Real.log n/8)) := Real.rpow_le_rpow_of_exponent_le n1 exp
+    _ ≤ _ := lower
+
+#print axioms Green92SuperpolynomialDeterministicTraces.all_lengths
+#print axioms Green92SuperpolynomialDeterministicTraces.beats_every_power
+end Green92SuperpolynomialDeterministicTraces
