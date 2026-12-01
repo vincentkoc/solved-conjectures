@@ -1,0 +1,38 @@
+import Erdos478NaturalParityResolvedCounts
+import Erdos478AdaptiveExactGapCounts
+import Erdos478NaturalDensity
+
+/-! Exact class-relative laws for the unions of the actual upper indices. -/
+namespace Erdos478.ParityResolved
+open Equiv Finset Filter Topology FrobeniusCounts LowGapAction GapSieve SplittingDensity
+  GapDensity ReducedProgressions DiscriminantCharacters SolvableConditioning
+open scoped Classical
+noncomputable section
+
+theorem change_in_class {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (P Q : ℕ → Prop)
+    (L : ℕ) (same : ∀ p,L<p → p.Prime → (P p ↔ Q p)) {d : ℝ}
+    (lim : Tendsto (fun X ↦ relative X (inClass m a) Q) atTop (𝓝 d)) :
+    Tendsto (fun X ↦ relative X (inClass m a) P) atTop (𝓝 d) := by
+  let G := inClass m a
+  have diff := finite_change_fraction degree_one_prime_ideal_theorem (fun p ↦ G p ∧ P p)
+    (fun p ↦ G p ∧ Q p) L (fun p hp pp ↦ and_congr_right (fun _ ↦ same p hp pp))
+  have pos : 0<1/(m.totient:ℝ) := one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  have h := diff.div (reduced_class_limit hm a) pos.ne'
+  rw [zero_div] at h
+  have sub : Tendsto (fun X ↦ relative X G P-relative X G Q) atTop (𝓝 0) :=
+    h.congr (fun X ↦ sub_div ..)
+  simpa only [G,sub_add_cancel,zero_add] using sub.add lim
+
+theorem retained_counts_in_class {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ)
+    (E : (Finset (Fin 14) → ℕ) → Prop) {d : ℝ}
+    (lim : Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦
+      E (fun s ↦ ∑ i∈s,(endpoints (lengthAt i) p).card))) atTop (𝓝 d)) :
+    Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ E (fun s ↦ (upperIndices s p).card))) atTop (𝓝 d) := by
+  obtain ⟨L,hL⟩ := all_retained_sums
+  exact change_in_class hm a _ _ L (fun p hp pp ↦ by
+    rw [show (fun s ↦ (upperIndices s p).card) = _ from funext (hL p hp pp)]) lim
+
+#print axioms change_in_class
+#print axioms retained_counts_in_class
+end
+end Erdos478.ParityResolved

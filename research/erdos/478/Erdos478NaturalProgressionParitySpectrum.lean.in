@@ -1,0 +1,61 @@
+import Erdos478ProgressionEndpointCeilings
+import Erdos478CyclicSignCosets
+import Erdos478RecognizingParityClasses
+
+/-! Concrete lower bounds for the host factorial deficit in every reduced
+prime class, using only the fourteen prime gap lengths between 23 and 79. -/
+namespace Erdos478.ParityResolved
+open Finset Filter Topology Function DiscriminantCharacters ReducedProgressions SolvableConditioning
+open scoped Classical
+noncomputable section
+
+def witnessesDeficit (p n : ℕ) := ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+n≤p-1
+
+theorem class_deficit_frequency (m : ℕ) (hm : 0<m) (a : (ZMod m)ˣ) :
+    ∃ D : ℕ, 686≤D ∧ (IsCyclic (ZMod m)ˣ → 712≤D) ∧ D≤714 ∧
+      ∃ d : ℝ, 0<d ∧
+        Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ (upperIndices univ p).card=D)) atTop (𝓝 d) ∧
+        Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ D<(upperIndices univ p).card)) atTop (𝓝 0) ∧
+        ∀ ε : ℝ,0<ε → ∀ᶠ X : ℕ in atTop,d-ε<relative X (inClass m a) (fun p ↦ witnessesDeficit p D) := by
+  obtain ⟨W,ψ,onto,h⟩ := natural_endpoint_ceiling m hm
+  obtain ⟨z,hz⟩ := QuotientGroup.mk_surjective (ψ a)
+  obtain ⟨zero,d,pos,freq,host⟩ := h a z hz
+  have bounds := peak_bounds W z
+  refine ⟨peak W z,bounds.1,?_,(by omega),d,pos,freq,zero,host⟩
+  intro cyclic
+  have : IsCyclic (Signs ⧸ W) := isCyclic_of_surjective ψ onto
+  have small := minOdd_cyclic W z
+  omega
+
+/-- For odd prime-power moduli the largest positive-density number of witnessed
+upper endpoints is either 712 or 714. Every such class gives a positive
+proportion of primes missing at least 712 factorial residues. -/
+theorem prime_power_deficit {ℓ : ℕ} (prime : ℓ.Prime) (odd : ℓ≠2) (e : ℕ) (a : (ZMod (ℓ^e))ˣ) :
+    ∃ D : ℕ, (D=712 ∨ D=714) ∧
+      ∃ d : ℝ,0<d ∧ Tendsto (fun X ↦ relative X (inClass (ℓ^e) a) (fun p ↦ (upperIndices univ p).card=D))
+        atTop (𝓝 d) ∧ Tendsto (fun X ↦ relative X (inClass (ℓ^e) a) (fun p ↦ D<(upperIndices univ p).card))
+        atTop (𝓝 0) ∧ ∀ᶠ X : ℕ in atTop,d/2<relative X (inClass (ℓ^e) a) (fun p ↦ witnessesDeficit p 712) := by
+  have hm : 0<ℓ^e := pow_pos prime.pos _
+  obtain ⟨W,ψ,onto,h⟩ := natural_endpoint_ceiling (ℓ^e) hm
+  obtain ⟨z,hz⟩ := QuotientGroup.mk_surjective (ψ a)
+  obtain ⟨zero,d,pos,freq,host⟩ := h a z hz
+  have : IsCyclic (ZMod (ℓ^e))ˣ := ZMod.isCyclic_units_of_prime_pow ℓ prime odd e
+  have : IsCyclic (Signs ⧸ W) := isCyclic_of_surjective ψ onto
+  have small := minOdd_cyclic W z
+  have bounds := (peak_bounds W z).2
+  refine ⟨peak W z,(by omega),d,pos,freq,zero,?_⟩
+  filter_upwards [host (d/2) (half_pos pos)] with X hX
+  have lower : 712≤peak W z := by omega
+  have incl := relative_mono_on X (inClass (ℓ^e) a) (P:=fun p ↦ witnessesDeficit p (peak W z))
+    (Q:=fun p ↦ witnessesDeficit p 712) (fun p _ _ hp ↦ (Nat.add_le_add_left lower _).trans hp)
+  have hx : d/2<relative X (inClass (ℓ^e) a) (fun p ↦ witnessesDeficit p (peak W z)) := by
+    rw [show d-d/2=d/2 by ring] at hX
+    unfold witnessesDeficit
+    convert! hX using 2
+  exact hx.trans_le incl
+
+#print axioms witnessesDeficit
+#print axioms class_deficit_frequency
+#print axioms prime_power_deficit
+end
+end Erdos478.ParityResolved

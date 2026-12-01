@@ -1,0 +1,75 @@
+import Erdos478RelativeRetainedEndpointCounts
+import Erdos478MaximumParityEndpoints
+import Erdos478RetainedEndpointSpectrum
+
+/-! The largest positive-density number of distinct witnessed endpoints in
+each reduced class, together with the corresponding host deficit. -/
+namespace Erdos478.ParityResolved
+open Equiv Finset Filter Topology Function FrobeniusCounts LowGapAction DiscriminantCharacters
+  SolvableConditioning GapSieve GapBands ReducedProgressions SplittingDensity
+open scoped Classical
+noncomputable section
+
+def peak (W : Subgroup Signs) (z : Signs) := 714-2*minOdd W z
+
+theorem peak_bounds (W : Subgroup Signs) (z : Signs) :
+    686≤peak W z ∧ peak W z+2*minOdd W z=714 := by
+  have low := minOdd_le_card W z
+  rw [Fintype.card_fin] at low
+  unfold peak
+  omega
+
+private theorem swap_limit {f : ℕ → ℝ} {u v : ℝ} (h : Tendsto f atTop (𝓝 u)) (eq : u=v) :
+    Tendsto f atTop (𝓝 v) := eq ▸ h
+
+theorem natural_endpoint_ceiling (m : ℕ) (hm : 0<m) :
+    ∃ W : Subgroup Signs, ∃ ψ : (ZMod m)ˣ →* Signs ⧸ W, Surjective ψ ∧
+      ∀ (a : (ZMod m)ˣ) (z : Signs), (z : Signs ⧸ W)=ψ a →
+      (Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ peak W z<(upperIndices univ p).card)) atTop (𝓝 0)) ∧
+      ∃ d : ℝ,0<d ∧
+        Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ (upperIndices univ p).card=peak W z)) atTop (𝓝 d) ∧
+        ∀ ε : ℝ,0<ε → ∀ᶠ X : ℕ in atTop, d-ε <
+          relative X (inClass m a) (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+peak W z≤p-1) := by
+  obtain ⟨W,ψ,onto,laws⟩ := natural_class_laws m hm
+  refine ⟨W,ψ,onto,?_⟩
+  intro a z hz
+  have two (i : Fin 14) : 2≤lengthAt i := (by decide : 2≤23).trans (length_conditions i).2.1
+  let avg (P : ℕ → Prop) := parityMean W z (fun π : RootPermutations ↦ if P (∑ i,pointCount (π i)) then 1 else 0)
+  have lim (P : ℕ → Prop) : Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ P (upperIndices univ p).card))
+      atTop (𝓝 (avg P)) := by
+    apply retained_counts_in_class hm a (fun v ↦ P (v univ))
+    exact laws a z hz (fun v ↦ P (∑ i,v i))
+  have htop := (peak_bounds W z).2
+  have total := total_degrees
+  have zero : avg (fun n ↦ peak W z<n)=0 := by
+    refine Eq.trans ?_ (parity_ceiling lengthAt two W z)
+    apply congrArg (parityMean W z)
+    funext π
+    let L := ∑ i,pointCount (π i)
+    have equiv : peak W z<L ↔ (∑ i,lengthAt i)<L+2*minOdd W z := by omega
+    by_cases h : peak W z<L
+    · rw [if_pos h,if_pos (equiv.mp h)]
+    · rw [if_neg h,if_neg (fun hh ↦ h (equiv.mpr hh))]
+  have pos : 0<avg (fun n ↦ n=peak W z) := by
+    apply lt_of_lt_of_eq (ceiling_attained two W z)
+    apply congrArg (parityMean W z)
+    funext π
+    let L := ∑ i,pointCount (π i)
+    have equiv : L+2*minOdd W z=(∑ i,lengthAt i) ↔ L=peak W z := by omega
+    by_cases h : L=peak W z
+    · rw [if_pos (equiv.mpr h),if_pos h]
+    · rw [if_neg (fun hh ↦ h (equiv.mp hh)),if_neg h]
+  have freq := lim (fun n ↦ n=peak W z)
+  refine ⟨swap_limit (lim _) zero,_,pos,freq,?_⟩
+  intro ε epos
+  filter_upwards [freq.eventually_const_lt (sub_lt_self _ epos)] with X hx
+  apply hx.trans_le (relative_mono_on X (inClass m a) _)
+  intro p _ _ eq
+  rw [←eq]
+  exact joined_deficit (univ.image primeAt) p
+
+#print axioms peak
+#print axioms peak_bounds
+#print axioms natural_endpoint_ceiling
+end
+end Erdos478.ParityResolved
