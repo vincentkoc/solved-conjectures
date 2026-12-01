@@ -1,0 +1,97 @@
+import HosoyaPairMassConvergence
+
+/-! Atomic weights of the limiting distribution on the countable space of coindex pairs. -/
+namespace Arxiv.«2211.10788».JointCoindexLaw
+open Finset Filter Topology PrimaryObstructions HosoyaSplitDensity
+open Erdos478 Erdos478.FrobeniusCounts
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+open scoped Classical
+noncomputable section
+
+def atom (a : ℕ×ℕ) := eventLimit (fun x => x=a)
+
+theorem table_tendsto (ap : ProgressionMangoldt) {C : ℝ} (bound : ShortBounds C) (B : ℕ×ℕ → Prop) :
+    Tendsto (fun m : ℕ => finiteMass m.factorial B) atTop (𝓝 (eventLimit B)) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε ep
+  exact (factorial_table_law ap bound ep).mono (fun _ h => h B)
+
+theorem mass_restrict (L : ℕ) (S : Finset (ℕ×ℕ)) (B : ℕ×ℕ → Prop) :
+    finiteMass L (fun x => x∈S ∧ B x) =
+      ∑ a∈S, if B a then finiteMass L (fun x => x=a) else 0 := by
+  let E := (rationalProduct (bank L)).SplittingField
+  let : NumberField E := ⟨⟩
+  let G := Aut E
+  let atPair (g : G) := vector (fun i => fixed E (bank L i) g)
+  let indicator (P : ℕ×ℕ → Prop) (g : G) : ℝ := if P (atPair g) then 1 else 0
+  let w (a : ℕ×ℕ) := indicator (fun x => x=a)
+  have eq : indicator (fun x => x∈S ∧ B x) =
+      ∑ a∈S, if B a then w a else 0 := by
+    funext g
+    rw [Finset.sum_apply]
+    by_cases mem : atPair g∈S
+    · rw [sum_eq_single_of_mem (atPair g) mem]
+      · by_cases h : B (atPair g) <;> simp [mem,h,w,indicator]
+      · intro a _ ne
+        by_cases h : B a <;> simp [h,w,indicator,Ne.symm ne]
+    · rw [sum_eq_zero]
+      · simp [mem,indicator]
+      · intro a ha
+        have ne : atPair g≠a := fun h => mem (h ▸ ha)
+        by_cases h : B a <;> simp [h,w,indicator,ne]
+  change uniform G (indicator (fun x => x∈S ∧ B x))=_
+  rw [eq,map_sum]
+  apply sum_congr rfl
+  intro a _
+  by_cases h : B a <;> simp [h,w,indicator,finiteMass,atPair,G,E]
+
+theorem event_restrict (ap : ProgressionMangoldt) {C : ℝ} (bound : ShortBounds C)
+    (S : Finset (ℕ×ℕ)) (B : ℕ×ℕ → Prop) :
+    eventLimit (fun x => x∈S ∧ B x)=∑ a∈S, if B a then atom a else 0 := by
+  apply tendsto_nhds_unique (table_tendsto ap bound _)
+  simp_rw [mass_restrict]
+  apply tendsto_finsetSum
+  intro a _
+  by_cases h : B a
+  · simpa only [if_pos h,atom] using table_tendsto ap bound (fun x => x=a)
+  · simpa only [if_neg h] using (tendsto_const_nhds (f:=atTop (α:=ℕ)) (x:=(0:ℝ)))
+
+theorem mass_same_on_box (K : ℕ) (B D : ℕ×ℕ → Prop) (same : ∀ x∈box K, B x ↔ D x) :
+    finiteMass K B=finiteMass K D := by
+  rw [←finite_mass_trim K B,←finite_mass_trim K D]
+  have eq : (box K).filter B=(box K).filter D := filter_congr (fun x hx => same x hx)
+  rw [eq]
+
+theorem atom_sums (ap : ProgressionMangoldt) {C : ℝ} (bound : ShortBounds C) (B : ℕ×ℕ → Prop) :
+    HasSum (fun a => if B a then atom a else 0) (eventLimit B) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε ep
+  obtain ⟨K,kp,near⟩ := near_limit ap bound (half_pos ep)
+  filter_upwards [eventually_ge_atTop (box K)] with S contains
+  rw [←event_restrict ap bound S B]
+  have eq := mass_same_on_box K (fun x => x∈S ∧ B x) B (fun x hx => and_iff_right (contains hx))
+  have a := near K kp dvd_rfl (fun x => x∈S ∧ B x)
+  rw [eq] at a
+  linarith [near K kp dvd_rfl B,dist_triangle_right (eventLimit (fun x => x∈S ∧ B x)) (eventLimit B) (finiteMass K B)]
+
+theorem probability_weights (ap : ProgressionMangoldt) {C : ℝ} (bound : ShortBounds C) :
+    (∀ a, 0≤atom a) ∧ HasSum atom 1 := by
+  constructor
+  · intro a
+    unfold atom
+    apply le_of_tendsto_of_tendsto (tendsto_const_nhds (x:=(0:ℝ))) (pair_density ap bound (fun x => x=a))
+    exact Eventually.of_forall (fun X => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+  · have h := atom_sums ap bound (fun _ => True)
+    have one (m : ℕ) : finiteMass m (fun _ => True)=1 := by
+      unfold finiteMass
+      simp only [if_true]
+      apply uniform_one
+    have lim := table_tendsto ap bound (fun _ => True)
+    simp_rw [one] at lim
+    have eq := tendsto_nhds_unique lim (tendsto_const_nhds (x:=(1:ℝ)))
+    simpa only [if_true,eq] using h
+
+#print axioms atom_sums
+#print axioms probability_weights
+end
+end Arxiv.«2211.10788».JointCoindexLaw

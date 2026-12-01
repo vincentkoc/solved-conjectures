@@ -1,0 +1,40 @@
+import HosoyaFiniteCoindexBank
+
+/-! At each fixed conductor the Frobenius table converges uniformly over every event in the pair. -/
+namespace Arxiv.«2211.10788».JointCoindexLaw
+open Finset Filter Topology PrimaryObstructions
+open scoped Classical
+noncomputable section
+
+def box (K : ℕ) := range (K+1) ×ˢ range (K+1)
+
+theorem vector_mem {K : ℕ} (v : Bank K → ℕ) : vector v∈box K := by
+  exact mem_product.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le (recover_bound v false)),
+    mem_range.mpr (Nat.lt_succ_of_le (recover_bound v true))⟩
+
+theorem finite_event_trim (K : ℕ) (B : ℕ × ℕ → Prop) :
+    finitePairEvent K (fun x => x∈(box K).filter B) = finitePairEvent K B := by
+  funext p
+  apply propext
+  exact mem_filter.trans (and_iff_right (vector_mem _))
+
+theorem finite_mass_trim (K : ℕ) (B : ℕ × ℕ → Prop) :
+    finiteMass K (fun x => x∈(box K).filter B) = finiteMass K B := by
+  have h := finite_pair_density K (fun x => x∈(box K).filter B)
+  rw [finite_event_trim] at h
+  exact tendsto_nhds_unique h (finite_pair_density K B)
+
+theorem finite_pair_uniform (K : ℕ) {ε : ℝ} (hp : 0<ε) :
+    ∀ᶠ X : ℕ in atTop, ∀ B : ℕ × ℕ → Prop,
+      dist (share (finitePairEvent K B) X) (finiteMass K B)<ε := by
+  have near (s : Finset (ℕ×ℕ)) := (Metric.tendsto_nhds.mp
+    (finite_pair_density K (fun x => x∈s))) ε hp
+  have all := ((box K).powerset.eventually_all).mpr (fun s _ => near s)
+  filter_upwards [all] with X nearX
+  intro B
+  have h := nearX ((box K).filter B) (mem_powerset.mpr (filter_subset ..))
+  rwa [finite_event_trim,finite_mass_trim] at h
+
+#print axioms finite_pair_uniform
+end
+end Arxiv.«2211.10788».JointCoindexLaw
