@@ -1,0 +1,56 @@
+import HosoyaTargetShearMotions
+import HosoyaProgressionMotionBanks
+
+/-! At every divisor level, an affine change of residues preserves every
+source count and sends progression counts to the corresponding new offsets. -/
+namespace Arxiv.«2211.10788».AffineIndexSymmetry
+open Finset OddHosoyaAction ProgressionDensities
+open scoped Classical
+noncomputable section
+
+theorem change_reduces {d n : ℕ} (h : d∣n) (u : (ZMod n)ˣ) (b : ZMod n) (M : Motion n) :
+    (changePhase u b M).reduce h=
+      changePhase (unitAt h u) (ZMod.castHom h (ZMod d) b) (M.reduce h) := by
+  apply Motion.ext
+  · rfl
+  · rfl
+  · change ZMod.castHom h (ZMod d) (u.val*M.target+b*M.source)=_
+    simp only [map_add,map_mul]
+    rfl
+
+theorem fixed_after {d : ℕ} [NeZero d] (u : (ZMod d)ˣ) (b : ZMod d) (M : Motion d) (r s : ℕ)
+    (related : (s:ZMod d)=u.val*r+b) :
+    M.offsetFixed r=(changePhase u b M).offsetFixed s := by
+  apply card_equiv u.mulLeft
+  intro i
+  simp only [mem_filter,mem_univ,true_and]
+  have e : (changePhase u b M).offsetIndex s (u.mulLeft i)=u.val*(M.offsetIndex r i) := by
+    change (s:ZMod d)*M.source-(u.val*M.target+b*M.source)+M.slope.val*(u.val*i)=
+      u.val*((r:ZMod d)*M.source-M.target+M.slope.val*i)
+    rw [related]
+    ring
+  rw [e]
+  exact u.mulLeft.injective.eq_iff.symm
+
+theorem sampler_affine {n k d : ℕ} [NeZero n] {ι : Type*} (u : (ZMod n)ˣ) (b : ZMod n)
+    (r s : ι → ℕ) (dp : 0<d) (h : k*d∣n) (rel : ∀ j,(s j:ZMod n)=u.val*r j+b) (M : Motion n) :
+    sample r dp h M=sample s dp h (changePhase u b M) := by
+  funext idx
+  cases idx with
+  | inl i => rfl
+  | inr a =>
+    obtain ⟨j,i⟩ := a
+    let div := target_level i h
+    let _ : NeZero (i.val*d) := ⟨(Nat.mul_pos (Nat.pos_of_mem_divisors i.property) dp).ne'⟩
+    let f := ZMod.castHom div (ZMod (i.val*d))
+    change (M.reduce div).offsetFixed (r j)=((changePhase u b M).reduce div).offsetFixed (s j)
+    rw [change_reduces]
+    apply fixed_after
+    change (s j:ZMod (i.val*d))= f u.val*(r j:ZMod (i.val*d))+ f b
+    have eq := congrArg f (rel j)
+    simpa only [map_add,map_mul,map_natCast] using eq
+
+#print axioms fixed_after
+#print axioms sampler_affine
+end
+end Arxiv.«2211.10788».AffineIndexSymmetry

@@ -1,0 +1,42 @@
+import HosoyaFiniteAffinePhaseLaw
+
+/-! Joint progression-divisor laws have the same limiting mass after any common
+even shift or reflection in an integral index. -/
+namespace Arxiv.«2211.10788».AffineIndexSymmetry
+open Filter Finset Topology OddHosoyaAction ProgressionDensities PrimaryObstructions
+open HosoyaSplitDensity HosoyaGlobalRank
+open scoped Classical
+noncomputable section
+
+theorem affine_integer_mass {ι : Type*} [Fintype ι] {k d : ℕ} (kp : 0<k) (dp : 0<d)
+    (r s : ι → ℕ) (e : ℤˣ) (b : ℤ) (rel : ∀ j,(s j:ℤ)=e.val*(r j:ℤ)+2*b)
+    (B : (ι → Prop) → Prop) : finiteMass k r (fun _ => d) B=finiteMass k s (fun _ => d) B := by
+  let m := 110*(k*d)
+  let n := 2*m
+  have np : 0<n := by dsimp [n,m];positivity
+  let _ : NeZero (2*m) := ⟨np.ne'⟩
+  have N : 2*m=220*(k*d) := by dsimp [m];ring
+  have level : 220∣2*m := N ▸ dvd_mul_right ..
+  have div : k*d∣2*m := N ▸ dvd_mul_left ..
+  let f := Int.castRingHom (ZMod n)
+  let u := Units.map f.toMonoidHom e
+  apply finite_affine_law level div dp r s u (f b) _ B
+  intro j
+  change (s j:ZMod n)=f e.val*(r j:ZMod n)+2*f b
+  simpa only [map_add,map_mul,map_ofNat,map_natCast] using congrArg f (rel j)
+
+theorem actual_affine_law {ι : Type*} [Fintype ι] {d : ℕ} (dp : 0<d) (r s : ι → ℕ)
+    (e : ℤˣ) (b : ℤ) (rel : ∀ j,(s j:ℤ)=e.val*(r j:ℤ)+2*b) (B : (ι → Prop) → Prop)
+    {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) :
+    ∃ δ : ℝ,Tendsto (share (fun p => B (actualProfile r (fun _ => d) p))) atTop (𝓝 δ) ∧
+      Tendsto (share (fun p => B (actualProfile s (fun _ => d) p))) atTop (𝓝 δ) := by
+  obtain ⟨δ,hr,fr⟩ := factorial_progression_law r (fun _ => d) (fun _ => dp) B hc short
+  obtain ⟨η,hs,fs⟩ := factorial_progression_law s (fun _ => d) (fun _ => dp) B hc short
+  have eq (k : ℕ) := affine_integer_mass (Nat.factorial_pos k) dp r s e b rel B
+  simp_rw [eq] at fr
+  exact ⟨δ,hr,tendsto_nhds_unique fr fs ▸ hs⟩
+
+#print axioms affine_integer_mass
+#print axioms actual_affine_law
+end
+end Arxiv.«2211.10788».AffineIndexSymmetry
