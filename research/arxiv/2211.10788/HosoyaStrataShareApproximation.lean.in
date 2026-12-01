@@ -1,0 +1,87 @@
+import HosoyaStrataConductorLimits
+import HosoyaPairedConductorApproximation
+import HosoyaPrimeIndexDensityTransfer
+
+/-! On bounded coindices the finite tests are exact. Two short conductor bounds make the exceptions uniformly negligible. -/
+namespace Arxiv.«2211.10788».PrimeIndexStrata
+open Filter Finset Topology PrimaryObstructions JointCoindexLaw ProgressionDensities HosoyaGlobalRank HosoyaSplitDensity
+open SimultaneousPrimitive AlmostPrimeSupport IsolatedPrimeDensity DicksonDivisors HosoyaCoindexFibres
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+open scoped Classical
+noncomputable section
+
+theorem coindices_equal_iff {p : ℕ} [Fact p.Prime] (big : 11<p) :
+    coindex p=targetIndex p ↔ sameOrders p := by
+  have od := (order_divisors big).1
+  have zd := (order_divisors big).2
+  have pos := (group_positive big).ne'
+  change groupSize p / fibonacciStepRank p 1=groupSize p /targetOrder p ↔ _
+  constructor
+  · intro eq
+    refine ⟨Fact.out,?_⟩
+    simpa only [Nat.div_div_self od pos,Nat.div_div_self zd pos] using
+      congrArg (fun x => groupSize p / x) eq.symm
+  · rintro ⟨_,h⟩
+    rw [h]
+
+theorem test_on_box (a : Option Bool) {p m r : ℕ} [Fact p.Prime] (big : 11<p)
+    (ds : coindex p ≤ m) (dt : targetIndex p ≤ m) (depth : m≤r) :
+    (stratum a p ∧ sameOrders p) ↔ gate a p ∧ oddTests (primeBank m) r p := by
+  rw [gate_iff big,←coindices_equal_iff big]
+  by_cases yes : stratum a p
+  · have either : ¬IsSquare (-1:ZMod p) ∨ ¬IsSquare (5:ZMod p) := by
+      cases a with
+      | none => exact Or.inl yes
+      | some h => exact Or.inr yes.1
+    rw [finite_order_test big (primeBank m) ds dt depth (fun l odd lt => mem_prime_bank.mpr ⟨lt,odd⟩) either]
+    tauto
+  · tauto
+
+theorem tail_comparison (ap : ProgressionMangoldt) {C : ℝ} (short : ShortBounds C) (a : Option Bool)
+    {ε : ℝ} (ep : 0<ε) : ∃ B : ℕ, ∀ᶠ X in atTop, ∀ m r : ℕ, B ≤ m → m≤r →
+      dist (share (fun p => stratum a p ∧ sameOrders p) X)
+        (share (fun p => gate a p ∧ oddTests (primeBank m) r p) X)<ε := by
+  obtain ⟨i,ip,src⟩ := coindex_tight short.nonneg short.source (show 0<ε/4 by positivity)
+  obtain ⟨j,jp,tgt⟩ := target_tight ap short.nonneg short.target (show 0<ε/4 by positivity)
+  have small : Tendsto (fun X : ℕ => (12:ℝ)/X.primeCounting) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop ((tendsto_natCast_atTop_atTop (R:=ℝ)).comp Nat.tendsto_primeCounting)
+  refine ⟨max i j,?_⟩
+  filter_upwards [src,tgt,small.eventually_lt_const (show 0<ε/4 by positivity)] with X is js tiny
+  intro m r cover depth
+  let E p := escapes i p ∨ missesTarget j p
+  have agree (p : ℕ) (pr : p.Prime) (big : 11<p) (ok : ¬E p) :
+      (stratum a p ∧ sameOrders p) ↔ gate a p ∧ oddTests (primeBank m) r p := by
+    let h : Fact p.Prime := ⟨pr⟩
+    have srcD : coindex p∣i := by
+      by_contra bad
+      exact ok (Or.inl ⟨h,big,bad⟩)
+    have tgtD : targetIndex p∣j := by
+      by_contra bad
+      exact ok (Or.inr ⟨h,big,bad⟩)
+    exact test_on_box a big (((Nat.le_of_dvd ip srcD).trans (le_max_left ..)).trans cover)
+      (((Nat.le_of_dvd jp tgtD).trans (le_max_right ..)).trans cover) depth
+  have d := share_distance (E:=E) 11 X agree
+  have plus := share_union (escapes i) (missesTarget j) X
+  change share E X≤_ at plus
+  change dist _ _≤(12:ℝ)/X.primeCounting+share E X at d
+  linarith
+
+theorem prime_index_transfer (a : Option Bool) (v : ℝ) :
+    Tendsto (share (fun p => stratum a p ∧ primeIndexDivisor p)) atTop (𝓝 v) ↔
+    Tendsto (share (fun p => stratum a p ∧ sameOrders p)) atTop (𝓝 v) := by
+  apply density_iff_of_disagreement
+  unfold primeShare
+  apply negligible_subset order_disagreement_zero
+  apply Eventually.of_forall
+  intro X p hp
+  have h := (@Finset.mem_filter ℕ (fun p => ¬(stratum a p ∧ primeIndexDivisor p ↔ stratum a p ∧ sameOrders p))
+    (fun _ => Classical.propDecidable _) X.primesLE p).mp hp
+  apply (@Finset.mem_filter ℕ (fun p => ¬(primeIndexDivisor p ↔ sameOrders p))
+    (fun _ => Classical.propDecidable _) X.primesLE p).mpr
+  exact ⟨h.1,fun eq => h.2 (and_congr_right (fun _ => eq))⟩
+
+#print axioms test_on_box
+#print axioms tail_comparison
+#print axioms prime_index_transfer
+end
+end Arxiv.«2211.10788».PrimeIndexStrata

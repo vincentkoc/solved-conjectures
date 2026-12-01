@@ -1,0 +1,151 @@
+import HosoyaStrataShareApproximation
+import HosoyaPrimeIndexStrataEnclosure
+import Erdos478NaturalDensity
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Conditional exact relative prime densities on the three strata with determined dyadic equality. -/
+namespace Arxiv.«2211.10788».PrimeIndexStrata
+open Filter Finset Topology PrimaryObstructions JointCoindexLaw ProgressionDensities
+open AlmostPrimeSupport SimultaneousPrimitive IsolatedPrimeDensity OddHosoyaAction OddHosoyaAction.QuadraticCRT
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.RootMoments
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+open scoped Classical
+noncomputable section
+
+private theorem share_sum (P : ℕ → Prop) (X : ℕ) :
+    share P X=(X.primeCounting:ℝ)⁻¹*(∑ p∈X.primesLE, if P p then (1:ℝ) else 0) := by
+  rw [share,div_eq_inv_mul,natCast_card_filter]
+
+theorem fixed_bank_share (a : Option Bool) {m : ℕ} (hm : 11 ≤ m) (r : ℕ) :
+    Tendsto (share (fun p => gate a p ∧ oddTests (primeBank m) (r+1) p))
+      atTop (𝓝 (bankMass a (primeBank m) (fun l => 2*truncMass l (r+1)))) := by
+  let A := GapDensity.countingAverage GapDensity.degree_one_prime_ideal_theorem
+  let s := primeBank m
+  have odds (l : Nat.Primes) (h : l∈s) := (mem_prime_bank.mp h).2
+  have h5 : five∈s := mem_prime_bank.mpr ⟨show five.val ≤ m by change 5 ≤ m;omega,by decide⟩
+  have h11 : eleven∈s := mem_prime_bank.mpr ⟨hm,by decide⟩
+  let P p := gate a p ∧ oddTests s (r+1) p
+  have lim : Tendsto (fun X => A.avg X (fun p => if P p then (1:ℝ) else 0)) atTop
+      (𝓝 (bankMass a s (fun l => 2*truncMass l (r+1)))) := by
+    cases a with
+    | none => exact odd_bank_mean A s odds h5 h11 r
+    | some half => exact inert_bank_mean A s odds h5 h11 r half
+  have adj (X : ℕ) : A.avg X (fun p => if P p then (1:ℝ) else 0)=share P X := by
+    change (X.primeCounting:ℝ)⁻¹*(∑ p∈X.primesLE,if P p then (1:ℝ) else 0)=_
+    rw [share_sum]
+    congr 1
+    apply sum_congr rfl
+    intro p _
+    by_cases yes : P p <;> simp [yes]
+  simp_rw [adj] at lim
+  exact lim
+
+private theorem progression_input : ProgressionMangoldt := by
+  intro q a hq ha hlt
+  apply (WeakPNT_AP hq ha hlt).congr'
+  apply Eventually.of_forall
+  intro N
+  simp only [selectedPsi,cumsum]
+  congr 1
+  apply sum_congr rfl
+  intro n _
+  by_cases h : n%q=a <;> simp [h]
+
+/-- Each product bounds the upper natural density without either short-range estimate. -/
+theorem stratum_upper (a : Option Bool) {c : ℝ} (hc : stratumDensity a<c) :
+    ∀ᶠ X : ℕ in atTop, share (fun p => stratum a p ∧ primeIndexDivisor p) X<c := by
+  obtain ⟨m,bm,hm⟩ := (((mass_bank_limit a).eventually_lt_const hc).and (eventually_ge_atTop 11)).exists
+  let s := primeBank m
+  obtain ⟨r,depth⟩ := ((mass_depth s a).eventually_lt_const bm).exists
+  let P p := gate a p ∧ oddTests s (r+1) p
+  let Q p := p≤exceptionCutoff s ∨ P p
+  let A := GapDensity.countingAverage GapDensity.degree_one_prime_ideal_theorem
+  have avg (S : ℕ → Prop) (X : ℕ) : share S X=A.avg X (fun p => if S p then (1:ℝ) else 0) := share_sum S X
+  have base := fixed_bank_share a hm r
+  change Tendsto (share P) _ _ at base
+  have compare := CollisionLaw.mean_of_change A (a:=fun p => @ite ℝ (Q p) (Classical.propDecidable _) 1 0)
+    (b:=fun p => @ite ℝ (P p) (Classical.propDecidable _) 1 0) (exceptionCutoff s)
+    (fun p big _ => by simp [Q,not_le.mpr big]) (base.congr (avg P))
+  filter_upwards [compare.eventually_lt_const depth] with X below
+  rw [←avg Q] at below
+  apply lt_of_le_of_lt (share_mono (Q:=Q) ?_ X) below
+  rintro p prime ⟨region,hit⟩
+  let : Fact p.Prime := ⟨prime⟩
+  by_cases big : exceptionCutoff s<p
+  · obtain ⟨q,pr,h⟩ := hit
+    have large := (beyond_cutoff big pr h).1
+    obtain ⟨sq,tests⟩ := all_prime_power_tests big ⟨q,pr,h⟩
+    exact Or.inr ⟨(gate_iff large a).mpr ⟨region,sq⟩,fun l hl e _ _ => tests l hl e⟩
+  · exact Or.inl (le_of_not_gt big)
+
+theorem stratified_density {C : ℝ} (short : ShortBounds C) (a : Option Bool) :
+    Tendsto (share (fun p => stratum a p ∧ primeIndexDivisor p)) atTop (𝓝 (stratumDensity a)) := by
+  apply (prime_index_transfer a _).mpr
+  apply Metric.tendsto_nhds.mpr
+  intro ε ep
+  have positive : 0<ε/5 := by positivity
+  obtain ⟨B,box⟩ := tail_comparison progression_input short a positive
+  obtain ⟨m,lim,bd⟩ := ((Metric.tendsto_nhds.mp (mass_bank_limit a) _ positive).and
+    (eventually_ge_atTop (max B 11))).exists
+  have mb : B ≤ m := (le_max_left ..).trans bd
+  have m11 : 11 ≤ m := (le_max_right ..).trans bd
+  obtain ⟨r,deep,rm⟩ := ((Metric.tendsto_nhds.mp (mass_depth (primeBank m) a) _ positive).and
+    (eventually_ge_atTop m)).exists
+  filter_upwards [box,Metric.tendsto_nhds.mp (fixed_bank_share a m11 r) _ positive] with X ok near
+  have tail := ok m (r+1) mb (by omega)
+  let V := share (fun p => gate a p ∧ oddTests (primeBank m) (r+1) p) X
+  let D := bankMass a (primeBank m) (fun l => 2*truncMass l (r+1))
+  let F := bankMass a (primeBank m) (fun l => 2*fullMass l)
+  change dist _ V < _ at tail
+  change dist V D < _ at near
+  change dist D F < _ at deep
+  change dist F _ < _ at lim
+  calc
+    _ ≤ dist (share (fun p => stratum a p ∧ sameOrders p) X) V + dist V (stratumDensity a) := dist_triangle _ _ _
+    _ ≤ dist (share (fun p => stratum a p ∧ sameOrders p) X) V + (dist V D + (dist D F + dist F (stratumDensity a))) := by
+      linarith [dist_triangle V D (stratumDensity a),dist_triangle D F (stratumDensity a)]
+    _ < ε := by linarith
+
+theorem covered_value : coveredDensity=(4829/12426:ℝ)*euler := by
+  unfold coveredDensity stratumDensity scale
+  ring
+
+def covered (p : ℕ) : Prop := (¬IsSquare (-1:ZMod p) ∨ ¬IsSquare (5:ZMod p)) ∧ primeIndexDivisor p
+
+theorem covered_share (X : ℕ) :
+    share covered X=share (fun p => stratum none p ∧ primeIndexDivisor p) X+
+      share (fun p => stratum (some true) p ∧ primeIndexDivisor p) X := by
+  simp only [share_sum,←mul_add,←sum_add_distrib]
+  congr 1
+  apply sum_congr rfl
+  intro p _
+  by_cases i : IsSquare (-1:ZMod p) <;> by_cases f : IsSquare (5:ZMod p) <;>
+    by_cases h : primeIndexDivisor p <;> simp [covered,stratum,i,f,h]
+
+theorem covered_density {C : ℝ} (short : ShortBounds C) :
+    Tendsto (share covered) atTop (𝓝 coveredDensity) := by
+  have h := (stratified_density short none).add (stratified_density short (some true))
+  exact h.congr (fun X => (covered_share X).symm)
+
+theorem covered_upper_density {c : ℝ} (hc : coveredDensity<c) :
+    ∀ᶠ X : ℕ in atTop, share covered X<c := by
+  have gap : stratumDensity none+stratumDensity (some true)<c := hc
+  let e := (c-(stratumDensity none+stratumDensity (some true)))/2
+  have pos : 0<e := by dsimp [e];linarith
+  filter_upwards [stratum_upper none (lt_add_of_pos_right _ pos),
+    stratum_upper (some true) (lt_add_of_pos_right _ pos)] with X u v
+  rw [covered_share]
+  dsimp [e] at u v
+  linarith
+
+theorem above_six_twenty_fifths {C : ℝ} (short : ShortBounds C) :
+    ∀ᶠ X : ℕ in atTop, (6/25:ℝ)<share primeIndexDivisor X := by
+  have h := (covered_density short).eventually_const_lt covered_enclosure.1
+  exact h.mono (fun X x => x.trans_le (share_mono (P:=covered) (fun p _ hp => hp.2) X))
+
+#print axioms covered_density
+#print axioms above_six_twenty_fifths
+#print axioms fixed_bank_share
+#print axioms stratified_density
+end
+end Arxiv.«2211.10788».PrimeIndexStrata
