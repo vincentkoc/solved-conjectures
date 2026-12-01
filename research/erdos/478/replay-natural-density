@@ -57,6 +57,7 @@ ADAPTERS = {
     "collision-run-windows": "Erdos478NaturalCollisionRuns",
     "random-index-restrictions": "Erdos478NaturalIndexRestrictions",
     "factorial-birthday-quantiles": "Erdos478NaturalBirthdayQuantiles",
+    "intrinsic-birthday-envelopes": "Erdos478NaturalIntrinsicBirthdayLaws",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
@@ -131,6 +132,7 @@ def collect(archive, src, target):
         ADAPTERS["collision-run-windows"]: CHEBOTAREV_DIGEST,
         ADAPTERS["random-index-restrictions"]: CHEBOTAREV_DIGEST,
         ADAPTERS["factorial-birthday-quantiles"]: CHEBOTAREV_DIGEST,
+        ADAPTERS["intrinsic-birthday-envelopes"]: CHEBOTAREV_DIGEST,
     }.get(target, DIGEST)
     if digest.hexdigest() != expected:
         raise ValueError("the external source closure differs from the audited pin")
