@@ -1,0 +1,48 @@
+import Erdos361OddCoreAlternatives
+
+/-! Restore distinct summands in the original set, with one odd element reserved. -/
+
+open Finset Erdos361Asymptotics
+
+namespace Erdos361Odd
+
+theorem represents_of_core {A G : Finset ℕ} {M n K a e : ℕ}
+    (hA : A ⊆ Icc 1 M) (ha : a ∈ A) (hao : Odd a) (hno : Odd n)
+    (hc : GoodCoreM (A.erase a) G (2*(3*K+2))) (hhalf : M ≤ 2*G.card+e)
+    (hbig : 16*e+100 ≤ M) (hgap : M+3*e+10 ≤ n) (hupper : n ≤ K*M) :
+    ∃ B ⊆ A, B.sum id = n := by
+  have hG : G ⊆ Icc 1 M := hc.1.trans ((erase_subset _ _).trans hA)
+  have hne : G.Nonempty := card_pos.mp (by omega)
+  let d := G.gcd id
+  have hdvd (g : ℕ) (hg : g ∈ G) : d ∣ g := gcd_dvd hg
+  have hd : 0 < d := by
+    obtain ⟨g,hg⟩ := hne
+    have hgpos := (mem_Icc.mp (hG hg)).1
+    exact Nat.pos_of_dvd_of_pos (hdvd g hg) hgpos
+  have hdG := dvd_card_bound M d G hG hd hdvd
+  have hd2 : d ≤ 2 := by
+    by_contra! h
+    have hx := Nat.mul_le_mul_right G.card (show 3 ≤ d by omega)
+    omega
+  rcases (show d=1 ∨ d=2 by omega) with he|he
+  · obtain ⟨h,hh,rep⟩ := primitive_cover hG hhalf hbig hgap hupper he
+    obtain ⟨B,hB,_,hs⟩ := goodcoreM_distinctify _ _ _ hc hh (by omega) rep
+    exact ⟨B,hB.trans (erase_subset _ _),hs⟩
+  · have haM := (mem_Icc.mp (hA ha)).2
+    let t := (n-a)/2
+    have ht : 2*t+a=n := by
+      obtain ⟨u,hu⟩ := hao
+      obtain ⟨v,hv⟩ := hno
+      dsimp [t]
+      omega
+    have hdiv (g : ℕ) (hg : g ∈ G) : 2 ∣ g := he ▸ hdvd g hg
+    obtain ⟨h,hh,rep⟩ := even_cover hG hhalf hbig (show e+2 ≤ t by omega)
+      (show t ≤ K*M by omega) hdiv
+    obtain ⟨B,hB,_,hs⟩ := goodcoreM_distinctify _ _ _ hc hh (by omega) rep
+    have hout : a ∉ B := fun h => notMem_erase _ _ (hB h)
+    exact ⟨insert a B,insert_subset ha (hB.trans (erase_subset _ _)),by
+      rw [sum_insert hout,hs,id_eq]; omega⟩
+
+end Erdos361Odd
+
+#print axioms Erdos361Odd.represents_of_core

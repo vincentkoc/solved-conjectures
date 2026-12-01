@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Replay Matijasevick's Conjecture 9.4 inside the pinned Formal Conjectures Lake environment."""
+
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+TOPIC = Path(__file__).resolve().parent
+INPUTS = ["Statement", "GoodCore", "Covering", "Freiman", "OddCoreInput"]
+PROOFS = [
+    "FourSumBounds", "CoreAlternatives", "DistinctSums", "UniformRange",
+    "ParityExtrema", "ExactMaximum", "OriginalStatement",
+]
+ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+KERNEL = """import LeanChecker
+#eval show IO Unit from do
+  let some path ← IO.getEnv "ODD_PROOF_PATH" | throw (IO.userError "missing search path")
+  let some mod ← IO.getEnv "ODD_PROOF_MODULE" | throw (IO.userError "missing module name")
+  Lean.initSearchPath (← Lean.findSysroot) (System.SearchPath.parse path)
+  replayFromImports ((mod.splitOn ".").foldl Lean.Name.str .anonymous)
+"""
+
+
+def main():
+    source = Path("FormalConjectures/ErdosProblems/361.lean")
+    if not source.is_file() or "LEAN_PATH" not in os.environ:
+        raise SystemExit("run with lake env in the pinned Formal Conjectures checkout")
+    host_blob = subprocess.check_output(["git", "hash-object", source], text=True).strip()
+    if host_blob != "db00aefe365e020cc06eaa2edebd1744d6a33df7":
+        raise SystemExit("the Erdős 361 declaration differs from the pinned source")
+
+    modules = [(TOPIC / "matijasevick", Path("Erdos361") / name) for name in INPUTS]
+    modules.extend((TOPIC, Path("Erdos361Odd" + name)) for name in PROOFS)
+    with TemporaryDirectory(prefix="odd-subset-sums-") as directory:
+        root = Path(directory)
+        env = os.environ.copy()
+        for key in ["LEAN_PATH", "LEAN_SRC_PATH"]:
+            env[key] = os.pathsep.join([directory, env[key]])
+        checker = env.copy()
+        checker["ODD_PROOF_PATH"] = checker.pop("LEAN_PATH")
+        targets = ["FormalConjectures.ErdosProblems.361"]
+        for folder, name in modules:
+            path = root / name.with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(folder / name.with_suffix(".lean.in"), path)
+            subprocess.run(["lean", "-o", path.with_suffix(".olean"), path.relative_to(root)],
+                           cwd=root, env=env, check=True)
+            targets.append(".".join(name.parts))
+        for module in targets:
+            subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, cwd=root,
+                           env=checker | {"ODD_PROOF_MODULE": module}, check=True)
+
+        fixture = root / "HostComparison.lean"
+        shutil.copyfile(TOPIC / "HostComparison.lean.in", fixture)
+        audit = subprocess.check_output(["lean", fixture.name], cwd=root, env=env, text=True)
+        names = {name for _, name in re.findall(r"^INVENTORY (\S+) (\S+)$", audit, re.M)}
+        reports = {}
+        for name, axioms in re.findall(r"^'([^\n]+)' depends on axioms: \[([^\]]*)\]$", audit, re.M):
+            reports[name] = {item.strip() for item in axioms.split(",") if item.strip()}
+        for name in re.findall(r"^'([^\n]+)' does not depend on any axioms$", audit, re.M):
+            reports[name] = set()
+        if len(names) != 80 or names != reports.keys() or any(axioms - ALLOWED for axioms in reports.values()):
+            raise SystemExit("incomplete declaration inventory or unexpected axiom")
+        print(f"Replayed {len(targets)} modules and checked {len(names)} declarations and both extrema.")
+
+
+if __name__ == "__main__":
+    main()

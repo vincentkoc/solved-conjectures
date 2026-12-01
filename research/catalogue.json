@@ -1147,6 +1147,14 @@
     }
   },
   {
+    "id": "erdos-361",
+    "title": "Erdős 361",
+    "source": "https://www.erdosproblems.com/361",
+    "works": {
+      "erdos/361/ODD-EXACT-MAXIMA.md": []
+    }
+  },
+  {
     "id": "erdos-478",
     "title": "Erdős 478",
     "source": "https://www.erdosproblems.com/478",
