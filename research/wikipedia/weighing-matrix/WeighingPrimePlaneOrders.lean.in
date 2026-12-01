@@ -1,0 +1,74 @@
+import WeighingMatrixAsymptoticInput
+import WeighingNativeWeights
+
+/-! Exact orders in the projective-plane blocks of Genbox's fixed-weight construction. -/
+
+set_option pp.fullNames true
+
+open Lean Matrix
+open scoped LinearAlgebra.Projectivization
+
+namespace WeighingMatrix.DyadicFamilies
+
+/-- Refer to a lemma of the immutable OMA input by its compiled private name. -/
+macro "weighingInput%" n:ident : term =>
+  pure (mkIdent (Lean.mkPrivateNameCore `WeighingMatrixAsymptoticInput
+    (`WeightConstruction ++ n.getId)))
+
+def SymmetricBlock (n w : ℕ) : Prop :=
+  ∃ A : Matrix (Fin n) (Fin n) ℤ, Aᵀ=A ∧ IsWeighingMatrix w A
+
+theorem prime_plane_order {p : ℕ} (hp : p.Prime) :
+    SymmetricBlock (p^2+p+1) (p^2) := by
+  classical
+  by_cases two : p=2
+  · subst p
+    change SymmetricBlock 7 4
+    let A : Matrix (Fin 7) (Fin 7) ℤ := weighingInput% sevenMatrix
+    refine ⟨A,?_,?_,?_⟩
+    · ext i j
+      change (![1,0,0,-1,0,-1,-1] (j+i) : ℤ)=_
+      rw [add_comm]
+      rfl
+    · intro i j
+      fin_cases i <;> fin_cases j <;> decide +kernel
+    · ext i j
+      fin_cases i <;> fin_cases j <;> decide +kernel
+  let _ : Fact p.Prime := ⟨hp⟩
+  let P := ℙ (ZMod p) (Fin 3 → ZMod p)
+  let _ : Fintype P := Fintype.ofFinite P
+  have size : Fintype.card P=p^2+p+1 := by
+    calc
+      Fintype.card P = ∑ i ∈ Finset.range 3, p ^ i := by
+        rw [Fintype.card_eq_nat_card]
+        simpa only [P,Nat.card_zmod] using
+          Projectivization.card_of_finrank (ZMod p) (Fin 3 → ZMod p) (n:=3) (by simp)
+      _ = _ := by norm_num [Finset.sum_range_succ];ring
+  let e := (Fintype.equivFinOfCardEq (α:=P) size).symm
+  let A : Matrix (Fin (p^2+p+1)) (Fin (p^2+p+1)) ℤ := fun i j =>
+    quadraticChar (ZMod p) ((weighingInput% dotForm) (e i).rep (e j).rep)
+  refine ⟨A,?_,?_,?_⟩
+  · ext i j
+    change quadraticChar (ZMod p) ((weighingInput% dotForm) (e j).rep (e i).rep)=_
+    rw [weighingInput% dotForm_comm]
+  · intro i j
+    rcases quadraticChar_isQuadratic (ZMod p) ((weighingInput% dotForm) (e i).rep (e j).rep) with h|h|h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr h)
+    · exact Or.inl h
+  · ext i j
+    rw [Matrix.mul_apply]
+    simp only [Matrix.transpose_apply]
+    calc
+      (∑ k, A i k*A j k) = ∑ z : P,
+          quadraticChar (ZMod p) ((weighingInput% dotForm) (e i).rep z.rep) *
+          quadraticChar (ZMod p) ((weighingInput% dotForm) (e j).rep z.rep) :=
+        Fintype.sum_equiv e _ _ (fun _ => rfl)
+      _ = _ := by
+        rw [(weighingInput% rowGram) two]
+        by_cases ij : i=j
+        · subst j;simp
+        · simp [ij,e.injective.ne ij]
+
+#print axioms WeighingMatrix.DyadicFamilies.prime_plane_order
+end WeighingMatrix.DyadicFamilies
