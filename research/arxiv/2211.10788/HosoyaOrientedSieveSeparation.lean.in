@@ -1,0 +1,26 @@
+import HosoyaOrientedDyadicReadout
+
+/-! At most one orientation passes in a half-weight layer; deeper
+binary target valuations cannot create a second orientation. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction
+open scoped Classical
+noncomputable section
+
+theorem drop_projects {n t : ℕ} [NeZero n] (dv : 2^(t+1)∣n) (M : Motion n) {i : ℕ} (lt : i<t) :
+    dropAt (affineData M) i ↔ dropAt (affineData (M.reduce dv)) i := by
+  have d : 2^i∣2^(t+1) := pow_dvd_pow 2 (by omega)
+  have s : 2^(i+1)∣2^(t+1) := pow_dvd_pow 2 (by omega)
+  simp only [dropAt,affineData,dif_pos d,dif_pos s,dif_pos (d.trans dv),dif_pos (s.trans dv),Motion.reduce_trans]
+
+theorem side_exclusive {n t : ℕ} [NeZero n] (dv : 2^(t+1)∣n) (M : Motion n) :
+    ¬(sidePass false t (affineData M) (affineOffsets M) ∧ sidePass true t (affineData M) (affineOffsets M)) := by
+  rintro ⟨⟨i,lt,io,a⟩,⟨j,jt,jo,b⟩⟩
+  have eq := drop_unique (Nat.le_succ t) (M.reduce dv) i lt j jt
+    ((drop_projects dv M lt).mp io.2) ((drop_projects dv M jt).mp jo.2)
+  subst j
+  exact not_both_fibres M ((pow_dvd_pow 2 (by omega : i+2≤t+1)).trans dv) io ⟨a,b⟩
+
+#print axioms side_exclusive
+end
+end Arxiv.«2211.10788».NormEuler

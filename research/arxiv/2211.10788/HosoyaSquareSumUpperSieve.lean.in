@@ -1,0 +1,50 @@
+import HosoyaNormShareApproximation
+
+/-! Each finite collection of order tests majorizes the actual
+bilateral share, even at primes with arbitrarily large coindices. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction NormOrderGaps JointCoindexLaw HosoyaCoindexFibres HosoyaGlobalRank AlmostPrimeSupport
+open FormIndexSupport DicksonDivisors PrimaryObstructions ProgressionDensities Finset
+open scoped Classical
+noncomputable section
+
+theorem clean_passes {p q R : ℕ} [Fact p.Prime] (big : 11<p) (hit : cleanDivisor p)
+    (pr : q.Prime) : ¬oddBad q R p := by
+  rintro (⟨e,_,_,bad⟩ | ⟨three,_,i,gap⟩)
+  · obtain ⟨n,hn⟩ := hit.1
+    exact (fails_excludes (Fact.out : p.Prime) bad).1 n hn
+  · exact hit.2 ⟨big,⟨q,pr⟩,three,inferInstance,i.1,i.2,gap⟩
+
+theorem clean_cutoff {p L R : ℕ} [Fact p.Prime] (big : 11<p) (hit : cleanDivisor p) :
+    cutoffScore L R p=if ∃ j<R+1,orderAt (primeData p) (primeOffsets p) j then 1/2 else 1 := by
+  rw [cutoffScore,prime_joint big,if_neg (by
+    rintro ⟨q,_,bad⟩
+    exact clean_passes big hit q.property bad)]
+  unfold dyadicRead
+  rw [if_neg]
+  rw [dyadic_failure big]
+  rintro ⟨e,_,_,bad⟩
+  obtain ⟨n,hn⟩ := hit.1
+  exact (fails_excludes (Fact.out : p.Prime) bad).1 n hn
+
+theorem true_below_cutoff {p : ℕ} [Fact p.Prime] (big : 11<p) (L R : ℕ) :
+    trueScore p≤cutoffScore L R p := by
+  by_cases hit : cleanDivisor p
+  · rw [trueScore,if_pos hit,clean_cutoff big hit]
+    by_cases both : doubleDivisor p
+    · rw [if_pos both]
+      obtain ⟨_,_,no⟩ := both
+      rw [if_neg (show ¬∃ j<R+1,orderAt (primeData p) (primeOffsets p) j by
+        rintro ⟨j,_,h⟩
+        exact no ((half_condition big hit.1 j).mp h).2)]
+
+    · rw [if_neg both]
+      split <;> norm_num
+  · rw [trueScore,if_neg hit]
+    rcases score_cases big (regularBank L) R with h|h|h <;>
+      change cutoffScore L R p=_ at h <;> rw [h] <;> norm_num
+
+#print axioms clean_passes
+#print axioms true_below_cutoff
+end
+end Arxiv.«2211.10788».NormEuler

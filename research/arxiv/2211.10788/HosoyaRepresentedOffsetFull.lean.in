@@ -1,0 +1,44 @@
+import HosoyaNormPrimeOffsetDepth
+import HosoyaReflectedMaskDensities
+
+/-! A genuine divisor at a signed sum-of-squares index supplies a full
+projective fibre at every divisor of the torus size. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction ProgressionDensities IndexDivisors HosoyaCoindexFibres DicksonDivisors
+open JointCoindexLaw AlmostPrimeSupport Erdos478.FrobeniusCounts FormIndexSupport
+open scoped Classical
+noncomputable section
+
+theorem full_at_progression {p d : ℕ} [Fact p.Prime] (big : 11<p) (dp : 0<d)
+    (div : d∣groupSize p) (r : ℕ) (hh : ∃ k,p∣lucasFibonacciSum (r+d*k)) :
+    projectiveCount d r p=d := by
+  have formula := upperProjectiveRootCount_ordinary (p:=p) (by omega) (by omega) r d dp
+  dsimp only at formula
+  rw [←torus_size big] at formula
+  rw [prime_dvd_lucasFibonacciSum_on_progression_iff,if_neg (by omega : p≠5)] at hh
+  have sr : fibonacciStepRank p d∣groupSize p/d := by
+    apply (fibonacciStepRank_dvd_iff ..).mpr
+    rw [Nat.mul_div_cancel' div]
+    have z := (fibonacciStepRank_dvd_iff p 1 (groupSize p)).mp (order_divisors big).2
+    simpa using z
+  obtain ⟨k,hk⟩ := sr
+  have h : p∣progressionPowerCoefficient r (groupSize p/d) := by
+    rw [hk]
+    unfold progressionPowerCoefficient at hh ⊢
+    rw [pow_mul]
+    exact hh.2.trans (im_dvd_power _ _)
+  rw [projectiveCount_eq,formula,Nat.gcd_eq_right div,if_pos ((coefficient_zero_iff ..).mpr h)]
+
+theorem reflected_implies_mask {d p : ℕ} [NeZero p] (dp : 0<d) (hit : reflectedOccurs twoSquares p) :
+    reflectedMask twoSquares d p := by
+  rw [reflectedOccurs,dif_neg (NeZero.ne p)] at hit
+  let Z := fibonacciStepRank p 1
+  have pos := Nat.mul_pos dp (SquareSumIndices.rank_bound p 1).1
+  have full := (mask_at_full_rank (reflectedLift twoSquares (d*Z)) p).mp
+    ((reflected_mask_lift twoSquares pos (dvd_mul_left Z d)).mpr hit)
+  exact (reflected_mask_lift twoSquares pos (dvd_mul_right d Z)).mp (occurs_le_mask _ d p full)
+
+#print axioms full_at_progression
+#print axioms reflected_implies_mask
+end
+end Arxiv.«2211.10788».NormEuler
