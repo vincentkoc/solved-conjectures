@@ -1,0 +1,66 @@
+import Erdos478CollisionRunsWithDeficit
+import Erdos478CollisionRunScales
+import Erdos478NaturalTrimmedProgressions
+
+/-! In every reduced prime class, long consecutive runs of occupied
+certified lengths and the absence of long empty runs hold simultaneously. -/
+namespace Erdos478.CollisionRuns
+open Finset Filter Topology StoppedGaps SolvableConditioning ReducedProgressions
+  PrimeLengthSieve Proportional BandWeights GapBands
+open scoped Classical
+noncomputable section
+
+def bandSize (K : ℕ) := (certifiedFamily K (2*K)).card
+
+theorem band_size_asymptotic : Tendsto (fun K : ℕ ↦ (bandSize K:ℝ)*Proportional.scale K) atTop (𝓝 1) := by
+  simpa only [bandSize,certified_family_card,Proportional.scale,mul_div_assoc,one_mul,show (2:ℝ)-1=1 by norm_num]
+    using length_asymptotic digit_certified_mass (by norm_num : (1:ℝ)<2) TrimmedGaps.dyadic_scale
+
+theorem band_size_grows : Tendsto bandSize atTop atTop := by
+  apply tendsto_atTop.mpr
+  intro b
+  have small := (tendsto_const_nhds (x:=(b:ℝ))).mul scale_zero
+  rw [mul_zero] at small
+  filter_upwards [band_size_asymptotic.eventually_const_lt (by norm_num : (1/2:ℝ)<1),
+    small.eventually_lt_const (by norm_num : (0:ℝ)<1/2),eventually_ge_atTop 2] with K high low large
+  by_contra! lt
+  have hl : 0≤Proportional.scale K := div_nonneg (Real.log_nonneg (by exact_mod_cast (show 1≤K by omega))) (Nat.cast_nonneg _)
+  exact (not_le_of_gt (lt_trans low high)) (mul_le_mul_of_nonneg_right (by exact_mod_cast lt.le) hl)
+
+def bandRunWitnesses (K : ℕ) := witnessedRuns (enumerate (certifiedFamily K (2*K))) (bandSize K)
+  (hitLength (bandSize K)) (missLength (bandSize K))
+
+theorem dyadic_run_density (K : ℕ) (large : 2≤K) {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) :
+    ∃ d : ℝ,1-runError (bandSize K) (hitLength (bandSize K)) (missLength (bandSize K))≤d ∧
+      Tendsto (fun X ↦ relative X (inClass m a) (bandRunWitnesses K)) atTop (𝓝 d) := by
+  let S := certifiedFamily K (2*K)
+  have three (i : ℕ) (hi : i<S.card) := lt_of_le_of_lt large (certified_family_mem.mp (enumerate_mem S hi)).1
+  have ob (i : ℕ) (hi : i<S.card) := digit_obstructed (enumerate S i).prop (certified_family_mem.mp (enumerate_mem S hi)).2.2
+  exact witnessed_run_density hm a (enumerate S) S.card _ _ (enumerate_ordered S) three ob
+
+theorem simultaneous_band_runs :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-3/((logLength (bandSize K)+1:ℕ):ℝ)<relative X (inClass m a) (bandRunWitnesses K) := by
+  filter_upwards [(hit_length_grows.comp band_size_grows).eventually_ge_atTop 1,eventually_ge_atTop 2]
+    with K hrs large
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pos : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pos.ne'⟩
+  apply Filter.eventually_all.mpr
+  intro a
+  obtain ⟨d,lb,law⟩ := dyadic_run_density K large pos a
+  have eb := reciprocal_run_error (T:=bandSize K) hrs
+  have slack : 2/((logLength (bandSize K)+1:ℕ):ℝ)<3/((logLength (bandSize K)+1:ℕ):ℝ) :=
+    div_lt_div_of_pos_right (by norm_num) (by positivity)
+  exact law.eventually_const_lt (by linarith)
+
+#print axioms bandSize
+#print axioms band_size_asymptotic
+#print axioms band_size_grows
+#print axioms bandRunWitnesses
+#print axioms dyadic_run_density
+#print axioms simultaneous_band_runs
+end
+end Erdos478.CollisionRuns
