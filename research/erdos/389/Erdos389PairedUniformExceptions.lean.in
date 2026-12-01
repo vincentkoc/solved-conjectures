@@ -1,0 +1,63 @@
+import Erdos389PairedDigitExceptions
+import Erdos389PairedDeepShifts
+
+/-! Outside a common exceptional set, all paired offsets obey the same falling-product tests. -/
+
+open Nat Finset
+namespace Erdos389.Ulas.Paired
+
+def singlePrime (p H a X : ℕ) : Finset ℕ :=
+  lowDigits p H a X ∪ (range (2*H)).biUnion (fun i => deepShift p a H i X)
+
+def exceptions (H a X : ℕ) : Finset ℕ :=
+  ((range (2*H+1)).filter Nat.Prime).biUnion (fun p => singlePrime p H a X)
+
+private theorem union_budget {ι : Type*} (S : Finset ι) (F : ι → Finset ℕ) {b c : ℕ}
+    (cap : ∀ i∈S, b*(F i).card≤c) : b*(S.biUnion F).card≤S.card*c := by
+  calc
+    _ ≤ b*(∑ i∈S, (F i).card) := Nat.mul_le_mul_left _ card_biUnion_le
+    _ = ∑ i∈S, b*(F i).card := Finset.mul_sum ..
+    _ ≤ ∑ _i∈S, c := Finset.sum_le_sum cap
+    _ = _ := by simp
+
+theorem exception_budget {H a X : ℕ} (hH : 0<H) (cap : (2*H)^(16*H*a)≤X) :
+    2^a*(exceptions H a X).card ≤ (2*H+1)*(2+6*H)*X := by
+  let P:=(range (2*H+1)).filter Nat.Prime
+  have localBound (p : ℕ) (h : p∈P) : 2^a*(singlePrime p H a X).card≤(2+6*H)*X := by
+    obtain ⟨mem,prime⟩ := Finset.mem_filter.mp h
+    have small : p≤2*H := by have := Finset.mem_range.mp mem; omega
+    have qp := (Nat.pow_le_pow_left small (16*H*a)).trans cap
+    have l := low_digit_budget prime.two_le hH qp
+    have ap : a≤16*H*a := by
+      simpa only [one_mul] using Nat.mul_le_mul_right a (show 1≤16*H by omega)
+    have two : 2^a≤X := (Nat.pow_le_pow_left prime.two_le a).trans ((Nat.pow_le_pow_right prime.pos ap).trans qp)
+    have d := union_budget (range (2*H)) (fun i => deepShift p a H i X)
+      (fun i hi => deep_shift_budget prime.two_le (Finset.mem_range.mp hi) two)
+    rw [card_range] at d
+    have bound := Nat.mul_le_mul_left (2^a) (Finset.card_union_le (lowDigits p H a X)
+      ((range (2*H)).biUnion (fun i => deepShift p a H i X)))
+    rw [Nat.mul_add] at bound
+    exact bound.trans ((Nat.add_le_add l d).trans_eq (by ring))
+  have size : P.card≤2*H+1 := by
+    have := Finset.card_le_card (Finset.filter_subset (s:=range (2*H+1)) Nat.Prime)
+    simpa only [card_range] using this
+  exact (union_budget P _ localBound).trans ((Nat.mul_le_mul_right _ size).trans_eq (by ring))
+
+theorem off_exception_regular {H a t X : ℕ} (ht : H≤t) (endpt : t<X)
+    (outside : t∉exceptions H a X) : regular H t := by
+  intro p hp small
+  have no : t∉singlePrime p H a X := by
+    intro h
+    apply outside
+    exact Finset.mem_biUnion.mpr ⟨p,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),hp⟩,h⟩
+  have good : 2*H*a≤highDigits p (16*H*a) t := by
+    by_contra! lt
+    exact no (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr endpt,lt⟩))
+  have vd := descending_valuation (N:=2*t) (m:=2*H) (a:=a) hp (by omega) (by
+    intro i hi di
+    exact no (Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+      ⟨i,Finset.mem_range.mpr hi,Finset.mem_filter.mpr ⟨Finset.mem_range.mpr endpt,ht,di⟩⟩)))
+  have v:=high_digits_valuation hp (16*H*a) 0 t
+  simpa only [pow_zero,one_mul] using vd.trans (good.trans (by simpa only [pow_zero,one_mul] using v))
+
+end Erdos389.Ulas.Paired

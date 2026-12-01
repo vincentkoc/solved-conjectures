@@ -1,0 +1,82 @@
+import Erdos389PairedUniformExceptions
+import Erdos389UlasPaperCounts
+
+/-! Compare Ulas's two families of counts at the same real cutoff. -/
+
+open Nat Finset
+namespace Erdos389.Ulas.Paired
+
+abbrev aligned (s t : ℕ) := (2*t).choose s ∣ t.centralBinom
+
+abbrev falling (r t : ℕ) := r<t ∧ t.descFactorial (r+1) ∣ t.centralBinom
+
+noncomputable def paperZ (r : ℕ) (x : ℝ) : ℕ :=
+  ((Ioc r ⌊x⌋₊).filter fun t : ℕ =>
+    (∏ i∈range (r+1), (t-i)) ∣ t.centralBinom).card
+
+theorem z_count (r : ℕ) (x : ℝ) :
+    paperZ r x = Nat.count (falling r) (⌊x⌋₊+1) := by
+  rw [paperZ,Nat.count_eq_card_filter_range]
+  apply congrArg Finset.card
+  ext t
+  simp only [mem_filter,mem_Ioc,mem_range,falling,Nat.descFactorial_eq_prod_range]
+  omega
+
+theorem shifted_count (s X : ℕ) :
+    visits s X = Nat.count (fun k => aligned s ((s+1)+k)) X := by
+  rw [visits,Nat.count_eq_card_filter_range,Nat.count_eq_card_filter_range]
+  apply congrArg Finset.card
+  exact Finset.filter_congr (fun k _ => by rw [reflection]; show _ ↔ _; simp [aligned,Nat.add_assoc,Nat.add_comm 1 k])
+
+theorem shifted_endpoints (s X : ℕ) :
+    visits s X ≤ Nat.count (aligned s) (X+1)+s ∧
+    Nat.count (aligned s) (X+1) ≤ visits s X+(s+1) := by
+  rw [shifted_count]
+  have h := Nat.count_add (aligned s) (s+1) X
+  have h' := Nat.count_add (aligned s) (X+1) s
+  rw [show s+1+X=X+1+s by omega] at h
+  have l := Nat.count_le (aligned s) (n:=s+1)
+  have r := Nat.count_le (fun k => aligned s (X+1+k)) (n:=s)
+  omega
+
+private theorem count_agreement (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q]
+    (B : Finset ℕ) (X : ℕ) (h : ∀ t<X, t∉B → (P t ↔ Q t)) :
+    Nat.count P X ≤ Nat.count Q X+B.card := by
+  rw [Nat.count_eq_card_filter_range,Nat.count_eq_card_filter_range]
+  apply le_trans _ (Finset.card_union_le _ B)
+  apply Finset.card_le_card
+  intro t ht
+  obtain ⟨hi,hp⟩ := mem_filter.mp ht
+  by_cases hb : t∈B
+  · exact mem_union_right _ hb
+  · exact mem_union_left _ (mem_filter.mpr ⟨hi,(h t (mem_range.mp hi) hb).mp hp⟩)
+
+theorem common_cutoff {H a r s : ℕ} (x : ℝ) (hr : r<H)
+    (hs : s=2*r+1 ∨ s=2*(r+1)) :
+    let e := (exceptions H a (⌊x⌋₊+1)).card + 3*H+1
+    paperCount s x ≤ paperZ r x+e ∧ paperZ r x ≤ paperCount s x+e := by
+  let X:=⌊x⌋₊
+  let E:=exceptions H a (X+1)
+  let B:=range H ∪ E
+  have bound : B.card≤H+E.card := by simpa only [card_range] using card_union_le (range H) E
+  have law (t : ℕ) (ht : t<X+1) (hb : t∉B) : aligned s t ↔ falling r t := by
+    have low : H≤t := by
+      by_contra! lt
+      exact hb (mem_union_left E (mem_range.mpr lt))
+    have out : t∉E := fun he => hb (mem_union_right _ he)
+    have pair := regular_pair low hr (off_exception_regular low ht out)
+    have inside : r<t := by omega
+    simp only [falling,inside,true_and]
+    rcases hs with h|h
+    · simpa only [h,aligned] using pair.1
+    · simpa only [h,aligned] using pair.2
+  have left := count_agreement (aligned s) (falling r) B _ law
+  have right := count_agreement (falling r) (aligned s) B _ (fun t ht hb => (law t ht hb).symm)
+  have count : paperCount s x=visits s X := (count_positive_lengths ..).symm
+  rw [count,z_count]
+  change visits s X ≤ Nat.count (falling r) (X+1)+(E.card+3*H+1) ∧
+    Nat.count (falling r) (X+1) ≤ visits s X+(E.card+3*H+1)
+  obtain ⟨l,u⟩ := shifted_endpoints s X
+  omega
+
+end Erdos389.Ulas.Paired

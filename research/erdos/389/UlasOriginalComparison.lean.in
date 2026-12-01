@@ -1,0 +1,76 @@
+import FormalConjectures.ErdosProblems.«396»
+import Erdos389PairedPowerBound
+import Erdos389PairedPaperCounts
+import Erdos389UlasBandSupply
+import Erdos389UlasUnionBudget
+import Erdos389UlasFirstDensity
+
+/-! Comparisons with Ulas's two published counting families and both pinned Erdős statements. -/
+
+set_option pp.fullNames true
+open Finset Nat Filter Erdos389.Ulas
+
+example : (type_of% @Erdos389.erdos_389) ↔
+    ∀ n≥1, ∃ k≥1, ∏ i∈range k, (n+i) ∣ ∏ i∈range k, (n+k+i) := Iff.rfl
+example (s k : ℕ) : Good s k ↔ ∏ i∈range k,(s+1+i)∣∏ i∈range k,(s+1+k+i) := Iff.rfl
+example (s : ℕ) (x : ℝ) : paperCount s x =
+    ((Icc 1 ⌊x⌋₊).filter fun k : ℕ =>
+      (∏ i∈range k, (s+1+i)) ∣ (∏ i∈range k, (s+1+k+i))).card := by
+  unfold paperCount
+  congr 1
+example {t : ℕ} (ht : 0<t) : Extra t ↔ t∣t.centralBinom ∧ Odd (t.centralBinom/t) :=
+  extra_odd ht
+example : (∀ b : ℕ, ∃ N : ℕ, ∀ X≥N, b≤gap X) ↔ {t : ℕ | Extra t}.Infinite :=
+  first_pair_iff
+example (x : ℝ) : paperCount 1 x≤paperCount 2 x := paper_counts_ordered x
+example : Tendsto (fun x : ℝ => (paperCount 2 x:ℝ)-paperCount 1 x) atTop atTop := paper_signed_limit
+example : Tendsto (fun x : ℝ => |(paperCount 2 x:ℝ)-paperCount 1 x|) atTop atTop := paper_question_first
+example : ∃ C : ℝ, 0<C ∧ ∀ᶠ x : ℝ in atTop,
+    x≤(C*((paperCount 2 x:ℝ)-paperCount 1 x)*Real.log x)^3 := paper_signed_growth
+
+open Erdos389.Ulas.Paired
+open scoped Topology
+
+example : (type_of% @Erdos396.erdos_396) ↔
+    ∀ r : ℕ, ∃ t : ℕ, (∏ i∈range (r+1), (t-i)) ∣ t.centralBinom := by
+  simp only [Nat.descFactorial_eq_prod_range]
+example (r : ℕ) (x : ℝ) : paperZ r x =
+    ((Ioc r ⌊x⌋₊).filter fun t : ℕ =>
+      (∏ i∈range (r+1),(t-i)) ∣ t.centralBinom).card := rfl
+example {H a X : ℕ} (hH : H>0) (hx : (2*H)^(16*H*a)≤X) :
+    2^a*(exceptions H a X).card≤(2*H+1)*(2+6*H)*X := exception_budget hH hx
+example {H a t X : ℕ} (ht : H≤t) (endpt : t<X) (out : t∉exceptions H a X) :
+    ∀ r<H, (((2*t).choose (2*r+1) ∣ t.centralBinom) ↔
+      (t.descFactorial (r+1) ∣ t.centralBinom)) ∧
+    (((2*t).choose (2*r+2) ∣ t.centralBinom) ↔ (t.descFactorial (r+1) ∣ t.centralBinom)) := by
+  intro r hr
+  simpa only [Nat.mul_add,Nat.mul_one] using regular_pair ht hr (off_exception_regular ht endpt out)
+example {H r s : ℕ} (hr : r<H) (hs : s=2*r+1 ∨ s=2*(r+1)) {x : ℝ} (hx : x≥1) :
+    |(paperCount s x:ℝ)-paperZ r x| ≤
+      (4*(2*(H:ℝ)+1)*(2+6*(H:ℝ))+3*(H:ℝ)+1)*
+        x^(1-Real.log 2/Real.log (((2*H)^(16*H):ℕ):ℝ)) := paper_comparison hr hs hx
+example {r s : ℕ} (hs : s=2*r+1 ∨ s=2*r+2) (d : ℝ) :
+    Tendsto (fun x : ℝ => (paperCount s x:ℝ)/x) atTop (𝓝 d) ↔
+    Tendsto (fun x : ℝ => (paperZ r x:ℝ)/x) atTop (𝓝 d) := by
+  exact paper_density_iff (by simpa only [Nat.mul_add,Nat.mul_one] using hs) d
+example {d : ℝ} (hd : 0<d)
+    (law : Tendsto (fun x : ℝ => (((Icc 1 ⌊x⌋₊).filter fun t : ℕ =>
+      t ∣ t.centralBinom).card:ℝ)/x) atTop (𝓝 d)) :
+    ∀ s∈({1,2}:Finset ℕ), Tendsto (fun x : ℝ => (paperCount s x:ℝ)/x) atTop (𝓝 d) ∧
+      Tendsto (fun x : ℝ => (paperCount s (2*x):ℝ)/(2*(paperCount s x:ℝ))) atTop (𝓝 1) :=
+  first_density_from_central hd law
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods := #[`CunninghamBatemanHorn, `research.arxiv.«1104.1579».CunninghamBatemanHorn, `CunninghamSelbergSieve, `HosoyaExcludedPrimeEulerCost, `Green39PrimeLogApproximation, `Green39ThetaSpacingInput, `Erdos389UlasDivisibility, `Erdos389UlasBinaryWeight, `Erdos389UlasCountDifference, `Erdos389UlasPrimeSlab, `Erdos389UlasDigitMass, `Erdos389UlasForcedCarries, `Erdos389UlasPrimeProgressions, `Erdos389UlasRejectedPrimes, `Erdos389UlasCyclotomicPowers, `Erdos389UlasHarmonicExponent, `Erdos389UlasSmoothMersennes, `Erdos389UlasDigitBudget, `Erdos389UlasSlabSurvivors, `Erdos389UlasUnionBudget, `Erdos389UlasBandSupply, `Erdos389UlasFirstPair, `Erdos389UlasAllCutoffs, `Erdos389UlasPaperCounts, `Erdos389PairedFactorials, `Erdos389PairedLocalTests, `Erdos389PairedTransfer, `Erdos389PairedDigitExceptions, `Erdos389PairedDeepShifts, `Erdos389PairedUniformExceptions, `Erdos389PairedPaperCounts, `Erdos389PairedPowerBound, `Erdos389UlasPairedCounts, `Erdos389UlasFirstDensity]
+  for mod in mods do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    for name in env.header.moduleData[idx.toNat]!.constNames do
+      unless env.contains name && env.getModuleIdxFor? name == some idx do
+        throwError "declaration {name} has a different module owner from {mod}"
+      unless (privateToUserName name).isInternal do
+        liftIO <| IO.println ("INVENTORY " ++ mod.toString ++ " " ++ name.toString)
+        let id := mkCIdent name
+        elabCommand (← `(command| #check $id))
+        elabCommand (← `(command| #print axioms $id))

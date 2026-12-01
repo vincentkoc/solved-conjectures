@@ -1,0 +1,52 @@
+import Erdos389PairedTransfer
+
+/-! Count a high power dividing any one term of the descending product. -/
+
+open Finset Nat
+namespace Erdos389.Ulas.Paired
+
+def deepShift (p a H i X : ℕ) : Finset ℕ :=
+  (range X).filter fun t => H≤t ∧ p^(a+1)∣2*t-i
+
+theorem deep_shift_budget {p a H i X : ℕ} (hp : 2≤p) (hi : i<2*H) (cap : 2^a≤X) :
+    2^a*(deepShift p a H i X).card≤3*X := by
+  let q:=p^(a+1)
+  have inject : (deepShift p a H i X).card ≤ (range (2*X/q+1)).card := by
+    apply Finset.card_le_card_of_injOn (fun t => (2*t-i)/q)
+    · intro t ht
+      have lt:=Finset.mem_range.mp (Finset.mem_filter.mp ht).1
+      apply Finset.mem_range.mpr
+      change (2*t-i)/q < 2*X/q+1
+      have := Nat.div_le_div_right (show 2*t-i≤2*X by omega) (c:=q)
+      omega
+    · intro t ht u hu e
+      obtain ⟨ht',dt⟩ := (Finset.mem_filter.mp ht).2
+      obtain ⟨hu',du⟩ := (Finset.mem_filter.mp hu).2
+      have eq:=congrArg (fun k : ℕ => k*q) e
+      change (2*t-i)/q*q=(2*u-i)/q*q at eq
+      rw [Nat.div_mul_cancel dt,Nat.div_mul_cancel du] at eq
+      omega
+  rw [card_range] at inject
+  have small : 2^a≤q := (Nat.pow_le_pow_left hp a).trans (Nat.pow_le_pow_right (by omega) (by omega))
+  calc
+    _ ≤ 2^a*(2*X/q+1) := Nat.mul_le_mul_left _ inject
+    _ = (2*X/q)*2^a + 2^a := by ring
+    _ ≤ (2*X/q)*q + 2^a := Nat.add_le_add_right (Nat.mul_le_mul_left _ small) _
+    _ ≤ _ := by have := Nat.div_mul_le_self (2*X) q; omega
+
+theorem descending_valuation {p N m a : ℕ} (hp : p.Prime) (hm : m≤N)
+    (good : ∀ i < m, ¬p^(a+1)∣N-i) : padicValNat p (N.descFactorial m) ≤ m*a := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have ne : N-m≠0 := by omega
+    have le : padicValNat p (N-m) ≤ a := by
+      have h := good m (by omega)
+      rw [padicValNat_dvd_iff_le ne] at h
+      omega
+    have tail := ih (by omega) (fun i hi => good i (by omega))
+    rw [descFactorial_succ,padicValNat.mul ne (descFactorial_pos.mpr (by omega)).ne',Nat.succ_mul]
+    omega
+
+end Erdos389.Ulas.Paired

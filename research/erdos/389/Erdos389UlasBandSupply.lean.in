@@ -1,0 +1,64 @@
+import Erdos389UlasSlabSurvivors
+import Green39ThetaSpacingInput
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Positive prime supply in the fixed open interval needed for the cube carry. -/
+
+open Finset Filter Nat Real Chebyshev
+open scoped Topology
+namespace Erdos389.Ulas
+
+private theorem band_floor (Q : ℕ) : primeBand Q =
+    (⌊(4/5:ℝ)*Q⌋₊).primesLE \ (⌊(3/4:ℝ)*Q⌋₊).primesLE := by
+  apply Finset.ext
+  intro v
+  rw [primeBand,Finset.mem_filter,Finset.mem_sdiff]
+  simp only [Nat.mem_primesLE]
+  have hi : v≤⌊(4/5:ℝ)*Q⌋₊ ↔ 5*v≤4*Q := by
+    rw [Nat.le_floor_iff (by positivity)]
+    constructor
+    · intro h; exact_mod_cast (show (5:ℝ)*v≤4*Q by linarith)
+    · intro h; have h' : (5:ℝ)*v≤4*Q := by exact_mod_cast h
+      linarith
+  have lo : ⌊(3/4:ℝ)*Q⌋₊<v ↔ 3*Q<4*v := by
+    rw [Nat.floor_lt (by positivity)]
+    constructor
+    · intro h; exact_mod_cast (show (3:ℝ)*Q<4*v by linarith)
+    · intro h; have h' : (3:ℝ)*Q<4*v := by exact_mod_cast h
+      linarith
+  constructor
+  · rintro ⟨⟨hQ,hp⟩,hl,hu⟩
+    exact ⟨⟨hi.mpr hu,hp⟩,fun h => (Nat.not_le.mpr (lo.mpr hl)) h.1⟩
+  · rintro ⟨⟨hu,hp⟩,hn⟩
+    have l := lo.mp (lt_of_not_ge (fun h => hn ⟨h,hp⟩))
+    have u := hi.mp hu
+    exact ⟨⟨by omega,hp⟩,l,u⟩
+
+theorem prime_band_supply : ∀ᶠ Q : ℕ in atTop,
+    (Q:ℝ)/40 ≤ ((primeBand Q).card:ℝ)*Real.log Q := by
+  have ht := Green39ThetaSpacingInput.theta_limit WeakPNT
+  have atScale (a : ℝ) (ha : 0<a) :
+      Tendsto (fun Q : ℕ => theta (a*Q)/(a*Q)) atTop (𝓝 1) :=
+    ht.comp (tendsto_natCast_atTop_atTop.const_mul_atTop ha)
+  filter_upwards [eventually_ge_atTop 1,
+    (atScale (4/5) (by norm_num)).eventually_const_lt (by norm_num : (99:ℝ)/100<1),
+    (atScale (3/4) (by norm_num)).eventually_lt_const (by norm_num : (1:ℝ)<101/100)]
+    with Q hQ hi lo
+  have pos : (0:ℝ)<Q := by exact_mod_cast hQ
+  rw [lt_div_iff₀ (by positivity)] at hi
+  rw [div_lt_iff₀ (by positivity)] at lo
+  have incl : (⌊(3/4:ℝ)*Q⌋₊).primesLE ⊆ (⌊(4/5:ℝ)*Q⌋₊).primesLE :=
+    Nat.primesLE_mono (Nat.floor_mono (by linarith))
+  have h := sum_sdiff_eq_sub (f := fun p : ℕ => Real.log (p:ℝ)) incl
+  rw [←band_floor] at h
+  rw [theta_eq_sum_primesLE] at hi lo
+  have cap : (∑ p∈primeBand Q, Real.log (p:ℝ)) ≤ ((primeBand Q).card:ℝ)*Real.log Q := by
+    calc
+      _ ≤ ∑ _p∈primeBand Q, Real.log (Q:ℝ) := by
+        apply sum_le_sum
+        intro p hp
+        obtain ⟨hle,prime⟩ := Nat.mem_primesLE.mp (mem_filter.mp hp).1
+        exact Real.log_le_log (by exact_mod_cast prime.pos) (by exact_mod_cast hle)
+      _ = _ := by simp
+  linarith
+end Erdos389.Ulas

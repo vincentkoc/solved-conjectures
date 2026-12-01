@@ -1,0 +1,80 @@
+import Erdos389PairedPaperCounts
+import Erdos389PairedPowerBound
+
+/-! Power-saving comparisons for the counting functions of Questions 2.8 and 3.7. -/
+
+open Nat Filter
+open scoped Topology
+namespace Erdos389.Ulas.Paired
+
+def constant (H : ℕ) : ℝ := 4*(2*H+1)*(2+6*H)+3*H+1
+
+theorem paper_comparison {H r s : ℕ} (hr : r<H) (hs : s=2*r+1 ∨ s=2*(r+1))
+    {x : ℝ} (hx : 1≤x) : |(paperCount s x:ℝ)-paperZ r x| ≤
+    constant H*x^(1-saving H) := by
+  let Y:=⌊x⌋₊+1
+  let a:=Nat.log (digitBase H) Y
+  let E:=exceptions H a Y
+  have hH : 0<H := by omega
+  have u:=common_cutoff (H:=H) (a:=a) x hr hs
+  have ub : |(paperCount s x:ℝ)-paperZ r x| ≤ E.card+3*(H:ℝ)+1 := by
+    have left : (paperCount s x:ℝ) ≤ (paperZ r x:ℝ)+(E.card+3*(H:ℝ)+1) := by exact_mod_cast u.1
+    have right : (paperZ r x:ℝ) ≤ (paperCount s x:ℝ)+(E.card+3*(H:ℝ)+1) := by exact_mod_cast u.2
+    exact abs_le.mpr ⟨by linarith,by linarith⟩
+  let e:=1-saving H
+  have hrange:=saving_range hH
+  have he : 0≤e := sub_nonneg.mpr hrange.2
+  have hel : e≤1 := sub_le_self _ hrange.1.le
+  have hy : (Y:ℝ)≤2*x := by
+    dsimp [Y]; push_cast
+    have f:=Nat.floor_le (by linarith : 0≤x)
+    linarith
+  have yy : (Y:ℝ)^e≤2*x^e := by
+    calc
+      _ ≤ (2*x)^e := Real.rpow_le_rpow (by positivity) hy he
+      _ = (2:ℝ)^e*x^e := Real.mul_rpow (by norm_num) (by linarith)
+      _ ≤ 2*x^e := by
+        apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg (by linarith) _)
+        simpa only [Real.rpow_one] using (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ)≤2) hel)
+  have eb := power_exception_bound hH (show 0<Y by dsimp [Y]; omega)
+  push_cast at eb
+  change (E.card:ℝ)≤2*(2*(H:ℝ)+1)*(2+6*H)*(Y:ℝ)^e at eb
+  have sh:=mul_le_mul_of_nonneg_left yy (show 0≤2*(2*(H:ℝ)+1)*(2+6*H) by positivity)
+  have add:=mul_le_mul_of_nonneg_left (Real.one_le_rpow hx he)
+    (show 0≤3*(H:ℝ)+1 by positivity)
+  change _≤constant H*x^e
+  unfold constant
+  linarith only [ub,eb,sh,add]
+
+theorem density_difference {r s : ℕ} (hs : s=2*r+1 ∨ s=2*(r+1)) :
+    Tendsto (fun x : ℝ => ((paperCount s x:ℝ)-paperZ r x)/x) atTop (𝓝 0) := by
+  let H:=r+1
+  have dpos:0<saving H := (saving_range (show 0<H by dsimp [H]; omega)).1
+  have lim : Tendsto (fun x : ℝ => constant H*x^(-saving H)) atTop (𝓝 0) := by
+    simpa using (tendsto_const_nhds (x:=constant H)).mul (tendsto_rpow_neg_atTop dpos)
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  apply squeeze_zero' (Eventually.of_forall (fun _ => norm_nonneg _)) _ lim
+  filter_upwards [eventually_ge_atTop (1:ℝ)] with x hx
+  have xp : 0<x := by linarith
+  rw [Real.norm_eq_abs,abs_div,abs_of_pos xp]
+  rw [div_le_iff₀ xp]
+  have h:=paper_comparison (H:=H) (show r<H by dsimp [H]; omega) hs hx
+  have pow : x^(1-saving H)=x^(-saving H)*x := by
+    rw [show 1-saving H=(-saving H)+1 by ring,Real.rpow_add xp,Real.rpow_one]
+  simpa only [pow,mul_assoc] using h
+
+theorem paper_density_iff {r s : ℕ} (hs : s=2*r+1 ∨ s=2*(r+1)) (d : ℝ) :
+    Tendsto (fun x : ℝ => (paperCount s x:ℝ)/x) atTop (𝓝 d) ↔
+    Tendsto (fun x : ℝ => (paperZ r x:ℝ)/x) atTop (𝓝 d) := by
+  have dif:=density_difference hs
+  constructor
+  · intro h
+    have v:=h.sub dif
+    rw [sub_zero] at v
+    exact v.congr (fun x => by ring)
+  · intro h
+    have v:=dif.add h
+    rw [zero_add] at v
+    exact v.congr (fun x => by ring)
+
+end Erdos389.Ulas.Paired

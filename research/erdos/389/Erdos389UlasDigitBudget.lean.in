@@ -1,0 +1,87 @@
+import Erdos389UlasRejectedPrimes
+
+/-! An explicit carry threshold for every prime factor of the same odd integer. -/
+
+open Nat Real Finset
+namespace Erdos389.Ulas
+
+theorem digit_decay {a e : ℕ} (he : e≤a) :
+    2^e * 5^(8*a) * 2^a ≤ 6^(8*a) := by
+  calc
+    _ ≤ 2^a*5^(8*a)*2^a := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) he))
+    _ = (4*5^8)^a := by rw [pow_mul,show 4=2*2 by decide,mul_pow,mul_pow]; ring
+    _ ≤ (6^8)^a := Nat.pow_le_pow_left (by decide) _
+    _ = _ := (pow_mul ..).symm
+
+theorem decay_tail {a : ℕ} (ha : 32≤a) : 4194304*(a+1)≤2^a := by
+  induction a,ha using Nat.le_induction with
+  | base => decide
+  | succ a ha ih => rw [pow_succ]; omega
+
+theorem count_power_budget {p a e c Q z : ℕ} (hp : p.Prime) (h3 : 3≤p)
+    (hc : p.Coprime c) (hz : 1<z) (budget : (z^4)^4≤Q/p^(8*a)+1)
+    (width : p^(8*a)≤Q) (decay : e≤a) :
+    ((rejectedPrimes p (8*a) e c Q z).card:ℝ)*Real.log ((z:ℝ)+1)*2^a ≤ 36*Q := by
+  let j:=8*a
+  let C:ℝ:=((rejectedPrimes p j e c Q z).card:ℝ)*Real.log ((z:ℝ)+1)
+  have pre : C*6^j≤18*(Q/p^j+1:ℕ)*((2:ℝ)^e*5^j*p^j) :=
+    rejected_prime_scaled hp h3 hc hz budget
+  have d : (2:ℝ)^e*5^j*2^a≤6^j := by exact_mod_cast digit_decay decay
+  have nW : (Q/p^j+1)*p^j≤2*Q := by
+    change p^j≤Q at width
+    have h:=Nat.div_mul_le_self Q (p^j)
+    rw [Nat.add_mul,one_mul]
+    omega
+  have realW : (↑(Q/p^j+1):ℝ)*p^j≤2*Q := by exact_mod_cast nW
+  change C*2^a≤36*Q
+  apply (mul_le_mul_iff_left₀ (by positivity : (0:ℝ)<6^j)).mp
+  calc
+    _ = C*6^j*2^a := by ring
+    _ ≤ (18*(Q/p^j+1:ℕ)*((2:ℝ)^e*5^j*p^j))*2^a :=
+      mul_le_mul_of_nonneg_right pre (by positivity)
+    _ = 18*((↑(Q/p^j+1):ℝ)*p^j)*((2:ℝ)^e*5^j*2^a) := by ring
+    _ ≤ 18*(2*(Q:ℝ))*(6:ℝ)^j := by gcongr
+    _ = _ := by ring
+
+theorem prime_log_cost {p e c Q z : ℕ} (hp : p.Prime) (h3 : 3≤p)
+    (hc : p.Coprime c) (hz : 1<z) (hQ : 1<Q) (he : 0<e)
+    (smooth : (p^e)^512 ≤ Q) (zcut : z^32≤Q) :
+    let j:=8*(Nat.log p Q/16)
+    4194304*((rejectedPrimes p j e c Q z).card:ℝ)*Real.log ((z:ℝ)+1)*Real.log Q ≤
+      576*Q*Real.log p := by
+  let a:=Nat.log p Q/16
+  let j:=8*a
+  let C : ℝ := ((rejectedPrimes p j e c Q z).card:ℝ)*Real.log ((z:ℝ)+1)
+  have ep : e*512 ≤ Nat.log p Q := Nat.le_log_of_pow_le hp.one_lt (by rwa [pow_mul])
+  have ha : 32≤a := by dsimp [a]; omega
+  have de : e≤a := by dsimp [a]; omega
+  have W2 : (p^j)^2≤Q := by
+    rw [←pow_mul]
+    apply Nat.pow_le_of_le_log (by omega)
+    dsimp [j,a]; omega
+  have W : p^j≤Q := (Nat.le_self_pow (by decide : 2≠0) _).trans W2
+  have zz : ((z^4)^4*p^j)^2≤Q^2 := by
+    rw [mul_pow, ←pow_mul,←pow_mul]
+    simpa only [show 4*(4*2)=32 by decide,pow_two] using Nat.mul_le_mul zcut W2
+  have cut : (z^4)^4≤Q/p^j+1 :=
+    (Nat.le_div_iff_mul_le (pow_pos hp.pos _)).mpr ((Nat.pow_le_pow_iff_left (by decide : 2≠0)).mp zz) |>.trans (Nat.le_succ _)
+  have cb : C*2^a ≤ 36*Q := count_power_budget hp h3 hc hz cut W de
+  have hc0 : 0≤C := mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg z)))
+  have tail : (4194304:ℝ)*((a:ℝ)+1)≤2^a := by exact_mod_cast decay_tail ha
+  have window : Q < p^(16*(a+1)) :=
+    Nat.lt_pow_of_log_lt hp.one_lt (by dsimp [a]; omega)
+  have hlog := Real.log_le_log (by exact_mod_cast (show 0<Q by omega))
+    (show (Q:ℝ)≤(p:ℝ)^(16*(a+1)) by exact_mod_cast window.le)
+  rw [Real.log_pow] at hlog
+  push_cast at hlog
+  have lp : 0≤Real.log (p:ℝ) := Real.log_nonneg (by exact_mod_cast hp.one_le)
+  change 4194304*((rejectedPrimes p j e c Q z).card:ℝ)*_ * _ ≤ _
+  calc
+    _ = 4194304*C*Real.log Q := by dsimp only [C]; ring
+    _ ≤ 4194304*C*(16*((a:ℝ)+1)*Real.log p) := by gcongr
+    _ = 16*(C*(4194304*((a:ℝ)+1)))*Real.log p := by ring
+    _ ≤ 16*(C*2^a)*Real.log p := by gcongr
+    _ ≤ 16*(36*(Q:ℝ))*Real.log p := by gcongr
+    _ = _ := by ring
+
+end Erdos389.Ulas
