@@ -1,0 +1,66 @@
+import HosoyaNormPrimeBankTests
+import HosoyaNormDepthError
+
+/-! Outside three explicit exceptional sets, the finite bank returns
+the true order weight of an ordinary prime. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction NormOrderGaps JointCoindexLaw HosoyaCoindexFibres HosoyaGlobalRank AlmostPrimeSupport
+open FormIndexSupport DicksonDivisors PrimaryObstructions ProgressionDensities Finset
+open scoped Classical
+noncomputable section
+
+def exceptional (K L R p : ℕ) := escapes K p ∨ largeSquare L p ∨ longTorus L R p
+def cutoffScore (L R p : ℕ) := jointRead (regularBank L) R (primeData p) (primeOffsets p)
+def trueScore (p : ℕ) : ℝ := if cleanDivisor p then (if doubleDivisor p then 1 else 1/2) else 0
+
+theorem agreement {p K L R : ℕ} [pr : Fact p.Prime] (big : 11<p) (kp : 0<K)
+    (kl : K≤L) (lp : 11≤L) (ok : ¬exceptional K L R p) : cutoffScore L R p=trueScore p := by
+  have small : ¬largeSquare L p := fun h => ok (Or.inr (Or.inl h))
+  have sh {q : ℕ} (qp : q.Prime) (le : q≤L) :=
+    shallow_target big (fun h => ok (Or.inr (Or.inr h))) qp le
+  have div : coindex p∣K := by
+    by_contra no
+    exact ok (Or.inl ⟨pr,big,no⟩)
+  let t := R+1
+  let s := regularBank L
+  rw [cutoffScore,prime_joint big]
+  by_cases hit : ∃ n,p∣lucasFibonacciSum n
+  · have failFree {q r : ℕ} : ¬trunc q r p := by
+      rintro ⟨e,_,_,bad⟩
+      obtain ⟨n,hn⟩ := hit
+      exact (fails_excludes pr.out bad).1 n hn
+    have eq : (∃ q∈oddSet s,oddBad q.val t p) ↔ obstructed p := by
+      constructor
+      · rintro ⟨q,qm,bad⟩
+        obtain bad|⟨mod,box⟩ := bad
+        · exact (failFree bad).elim
+        · exact ⟨big,q,mod,(box_iff_gap (sh q.property ((odd_mem lp q).mp qm).1)).mp box⟩
+      · intro ob
+        obtain ⟨i,gap⟩ := (bank_agrees big small).mp ob
+        obtain ⟨le,mod⟩ := bank_mem.mp i.property
+        refine ⟨i.val,(odd_mem lp _).mpr ⟨le,by omega⟩,Or.inr ⟨mod,?_⟩⟩
+        exact (box_iff_gap (sh i.val.property le)).mpr gap
+    have dy := dyadic_on_hit big hit (sh Nat.prime_two (by omega))
+    have dbl : doubleDivisor p ↔ cleanDivisor p ∧ ¬4∣targetOrder p :=
+      ⟨fun ⟨h,_,no⟩ => ⟨h,no⟩,fun ⟨h,no⟩ => ⟨h,pr,no⟩⟩
+    change (if ∃ q∈oddSet s,oddBad q.val t p then _ else _)=_
+    simp only [eq,dy,trueScore,dbl,cleanDivisor,hit,true_and]
+    by_cases obs : obstructed p <;> by_cases four : 4∣targetOrder p <;> simp [obs,four]
+  · have absent : ¬cleanDivisor p := fun h => hit h.1
+    rw [trueScore,if_neg absent]
+    obtain ⟨q,le,less⟩ := witnessed_miss big kp div hit
+    have inside := le.trans kl
+    have cut := sh q.property inside
+    by_cases two : q.val=2
+    · rw [two] at less cut
+      have bad : trunc 2 t p := (truncated_failure big Nat.prime_two _).mpr ⟨cut,less⟩
+      split
+      · rfl
+      · exact dyadic_on_failure big bad
+    · have someBad : ∃ q∈oddSet s,oddBad q.val t p :=
+        ⟨q,(odd_mem lp q).mpr ⟨inside,two⟩,Or.inl ((truncated_failure big q.property _).mpr ⟨by omega,less⟩)⟩
+      exact if_pos someBad
+
+#print axioms agreement
+end
+end Arxiv.«2211.10788».NormEuler

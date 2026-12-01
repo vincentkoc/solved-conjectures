@@ -1,0 +1,63 @@
+import HosoyaNormCutoffAgreement
+import Erdos478NaturalDensity
+
+/-! The finite prime average and the actual half-weighted count differ
+only on the exceptional prime sets. Both use all primes in the denominator. -/
+namespace Arxiv.«2211.10788».NormEuler
+open FormIndexSupport PrimaryObstructions ProgressionDensities NormOrderGaps Finset Filter Topology
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.RootMoments
+open scoped Classical
+noncomputable section
+
+def yesAt (L R p : ℕ) := 0<cutoffScore L R p
+def fullAt (L R p : ℕ) := cutoffScore L R p=1
+def finiteShare (L R X : ℕ) := (share (yesAt L R) X+share (fullAt L R) X)/2
+def flag (P : ℕ → Prop) (p : ℕ) : ℝ := if P p then 1 else 0
+abbrev ordinary := GapDensity.countingAverage GapDensity.degree_one_prime_ideal_theorem
+
+theorem flag_average (P : ℕ → Prop) (X : ℕ) : ordinary.avg X (flag P)=share P X := by
+  change (X.primeCounting:ℝ)⁻¹*(∑ p∈X.primesLE,if P p then (1:ℝ) else 0)=_
+  rw [share,div_eq_inv_mul,natCast_card_filter]
+
+theorem finite_share_limit (L R : ℕ) :
+    Tendsto (finiteShare L R) atTop (𝓝 (bankMass (regularBank L) R)) := by
+  let v := (1/2:ℝ) • (flag (yesAt L R)+flag (fullAt L R))
+  have law := bank_mean (regularBank L) (bank_regular L) R ordinary
+  have agree (p : ℕ) (big : 11<p) (pr : p.Prime) : v p=cutoffScore L R p := by
+    let : Fact p.Prime := ⟨pr⟩
+    have h := score_cases big (regularBank L) R
+    change cutoffScore L R p=0 ∨ cutoffScore L R p=1/2 ∨ cutoffScore L R p=1 at h
+    rcases h with h|h|h <;> norm_num [v,Pi.smul_apply,smul_eq_mul,flag,yesAt,fullAt,h]
+  have close := CollisionLaw.mean_of_change ordinary (a:=v) (b:=cutoffScore L R) 11 agree law
+  apply close.congr
+  intro X
+  simp only [v,map_smul,map_add,flag_average,smul_eq_mul,finiteShare]
+  ring
+
+theorem finite_distance {K L : ℕ} (kp : 0<K) (kl : K≤L) (lp : 11≤L) (R X : ℕ) :
+    dist (finiteShare L R X) (orderWeight X) ≤
+      12/X.primeCounting+share (escapes K) X+share (largeSquare L) X+depthUnion L R X := by
+  have eq (p : ℕ) (pr : p.Prime) (big : 11<p) (clear : ¬exceptional K L R p) :=
+    @agreement p K L R ⟨pr⟩ big kp kl lp clear
+  have a := share_distance (A:=yesAt L R) (B:=cleanDivisor) (E:=exceptional K L R) 11 X (by
+    intro p pr big clear
+    rw [yesAt,eq p pr big clear,trueScore]
+    by_cases hit : cleanDivisor p <;> by_cases both : doubleDivisor p <;> norm_num [hit,both])
+  have b := share_distance (A:=fullAt L R) (B:=doubleDivisor) (E:=exceptional K L R) 11 X (by
+    intro p pr big clear
+    rw [fullAt,eq p pr big clear,trueScore]
+    by_cases both : doubleDivisor p
+    · simp [both,both.1]
+    · by_cases hit : cleanDivisor p <;> norm_num [hit,both])
+  have u := share_or (escapes K) (fun p => largeSquare L p ∨ longTorus L R p) X
+  have w := share_or (largeSquare L) (longTorus L R) X
+  change share (exceptional K L R) X≤_ at u
+  rw [Real.dist_eq,abs_le] at a b
+  rw [Real.dist_eq,finiteShare,orderWeight,abs_le]
+  norm_num only [Nat.cast_ofNat,Nat.reduceAdd] at a b
+  constructor <;> linarith only [a.1,a.2,b.1,b.2,u,w,long_cover L R X]
+
+#print axioms finite_share_limit
+#print axioms finite_distance
+end
+end Arxiv.«2211.10788».NormEuler

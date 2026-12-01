@@ -1,0 +1,70 @@
+import HosoyaNormRamifiedCorrection
+import HosoyaInertGapEulerProduct
+
+/-! The ordinary cutoff Euler products converge over primes other than
+two, five and eleven. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction NormOrderGaps Finset Filter Topology
+open scoped Classical
+noncomputable section
+
+def regularPrime (q : Nat.Primes) := q.val≠2 ∧ q.val≠5 ∧ q.val≠11
+instance (q : Nat.Primes) : Decidable (regularPrime q) := by unfold regularPrime;infer_instance
+abbrev RegularPrime := {q : Nat.Primes // regularPrime q}
+def regularBank (L : ℕ) : Finset Nat.Primes := (L.primesLE.subtype Nat.Prime).filter regularPrime
+theorem regular_mem {L : ℕ} {q : Nat.Primes} : q∈regularBank L ↔ q.val≤L ∧ regularPrime q := by
+  change (⟨q.val,q.property⟩ : {p : ℕ // Nat.Prime p})∈(L.primesLE.subtype Nat.Prime).filter (fun q => q.val≠2 ∧ q.val≠5 ∧ q.val≠11) ↔ _
+  rw [mem_filter,mem_subtype,Nat.mem_primesLE];simp [q.property,regularPrime]
+theorem bank_regular (L : ℕ) : regular (regularBank L) := fun _ h => (regular_mem.mp h).2
+
+def eulerDensity : ℝ := correction * ∏' q : RegularPrime,beta q.val.val
+
+theorem beta_bounds {q : ℕ} (pr : q.Prime) : 0≤beta q ∧ beta q≤1 := by
+  let x : ℝ := q
+  have big : 2≤x := by dsimp [x];exact_mod_cast pr.two_le
+  let u := x-2
+  have up : 0≤u := by dsimp [u];linarith
+  have eq : x=u+2 := by dsimp [u];ring
+  have den : 0<x^3-1 := by rw [eq];ring_nf;positivity
+  have d4 : 0<x^4-1 := by rw [eq];ring_nf;positivity
+  have f : 0≤fullMass q := div_nonneg (by positivity) den.le
+  have h : fullMass q≤1/2 := by
+    change x/(x^3-1)≤1/2
+    rw [div_le_iff₀ den,eq];nlinarith only [up,pow_nonneg up 2,pow_nonneg up 3]
+  have gf : gapMass q≤fullMass q := by
+    change (x-1)*x^3/((x^3-1)*(x^4-1))≤x/(x^3-1)
+    rw [div_le_div_iff₀ (mul_pos den d4) den]
+    have bound : (x-1)*x^3≤x*(x^4-1) := by
+      rw [eq];nlinarith only [up,pow_nonneg up 2,pow_nonneg up 3,pow_nonneg up 4,pow_nonneg up 5]
+    calc (x-1)*x^3*(x^3-1) ≤ (x*(x^4-1))*(x^3-1) := mul_le_mul_of_nonneg_right bound den.le
+         _ = _ := by ring
+  have g := (mass_bounds pr).1
+  by_cases b : q%4=3 <;> simp [beta,b] <;> constructor <;> linarith
+
+theorem beta_product : HasProd (fun q : RegularPrime => beta q.val.val) (∏' q : RegularPrime,beta q.val.val) := by
+  let f := fun s : Finset RegularPrime => ∏ q∈s,beta q.val.val
+  have anti : Antitone f := fun s t sub => prod_le_prod_of_subset_of_le_one sub
+    (fun q _ => (beta_bounds q.val.property).1) (fun q _ _ => (beta_bounds q.val.property).2)
+  have bh : BddBelow (Set.range f) := ⟨0,fun _ ⟨s,h⟩ => h ▸ prod_nonneg (fun q _ => (beta_bounds q.val.property).1)⟩
+  have lim : HasProd (fun q : RegularPrime => beta q.val.val) (⨅ s,f s) := tendsto_atTop_ciInf anti bh
+  rw [lim.tprod_eq];exact lim
+
+theorem bank_width : Tendsto (fun L => limitBank (regularBank L)) atTop (𝓝 eulerDensity) := by
+  let sectionAt := fun L => (regularBank L).subtype regularPrime
+  have mem (q : RegularPrime) (L : ℕ) : q∈sectionAt L ↔ q.val.val≤L := by
+    change q∈(regularBank L).subtype _ ↔ _
+    rw [mem_subtype,regular_mem];simp [q.property]
+  have grow : Tendsto sectionAt atTop atTop := tendsto_atTop_finset_of_monotone
+    (fun _ _ le q h => (mem q _).mpr (((mem q _).mp h).trans le))
+    (fun q => ⟨q.val.val,(mem q _).mpr le_rfl⟩)
+  apply ((beta_product.comp grow).const_mul correction).congr
+  intro L
+  unfold limitBank
+  congr 1
+  rw [prod_coe_sort (s:=regularBank L) (f:=fun q : Nat.Primes => beta q.val)]
+  exact prod_subtype_of_mem (fun q : Nat.Primes => beta q.val) (fun _ h => (regular_mem.mp h).2)
+
+#print axioms beta_bounds
+#print axioms bank_width
+end
+end Arxiv.«2211.10788».NormEuler

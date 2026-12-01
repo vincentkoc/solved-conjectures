@@ -1,0 +1,69 @@
+import HosoyaNormLocalReadouts
+import HosoyaNormComponentMeans
+
+/-! Products of supported tests split into their local motion
+statistics. The remaining odd prime blocks contribute independently. -/
+namespace Arxiv.«2211.10788».NormEuler
+open Finset OddHosoyaAction Erdos478.FrobeniusCounts
+open scoped Classical
+noncomputable section
+
+abbrev Test := Roots → Offsets → ℝ
+def measureAt {n : ℕ} [NeZero n] (v : Test) (M : Motion n) := v (affineData M) (affineOffsets M)
+def times (f g : Test) : Test := fun x y => f x y*g x y
+
+theorem supported_mono {a n : ℕ} (dv : a∣n) {v : Test} (h : supported a v) : supported n v :=
+  fun x y s t eq off => h x y s t (fun k d => eq k (d.trans dv)) (fun k d => off k (d.trans dv))
+
+theorem supported_times {a b : ℕ} {f g : Test} (hf : supported a f) (hg : supported b g) :
+    supported (a*b) (times f g) := by
+  intro x y s t eq off
+  exact congrArg₂ (·*·) (supported_mono (dvd_mul_right a b) hf x y s t eq off)
+    (supported_mono (dvd_mul_left b a) hg x y s t eq off)
+
+theorem measure_times {a b : ℕ} [NeZero a] [NeZero b] {f g : Test} (hf : supported a f) (hg : supported b g) :
+    measureAt (n:=a*b) (times f g)=pairWeight (measureAt (n:=a) f) (measureAt (n:=b) g) := by
+  funext M
+  exact congrArg₂ (·*·) (read_reduce (dvd_mul_right a b) f hf M) (read_reduce (dvd_mul_left b a) g hg M)
+
+abbrev regularPower {s : Finset Nat.Primes} (t : ℕ) (i : s) := i.val.val^(3*t)
+def regularMod (s : Finset Nat.Primes) (t : ℕ) := ∏ i : s,regularPower t i
+def regularRead (s : Finset Nat.Primes) (t : ℕ) : Test := fun x y => ∏ i : s,oddRead i.val.val t x y
+theorem regular_dvd {s : Finset Nat.Primes} (t : ℕ) (i : s) : regularPower t i∣regularMod s t :=
+  dvd_prod_of_mem (regularPower t) (mem_univ i)
+
+instance regularPowerNz {s : Finset Nat.Primes} (t : ℕ) (i : s) : NeZero (regularPower t i) :=
+  ⟨pow_ne_zero _ i.val.property.ne_zero⟩
+instance regularModNz (s : Finset Nat.Primes) (t : ℕ) : NeZero (regularMod s t) :=
+  ⟨Finset.prod_ne_zero_iff.mpr fun i _ => (regularPowerNz t i).out⟩
+
+theorem regular_supported (s : Finset Nat.Primes) (t : ℕ) : supported (regularMod s t) (regularRead s t) := by
+  intro x y u v eq off
+  exact prod_congr rfl fun i _ => odd_supported (regular_dvd t i) x y u v eq off
+
+theorem regular_mean (s : Finset Nat.Primes) (t : ℕ) (odd : ∀ q∈s,Odd q.val) (A : Erdos478.RootMoments.PrimeAverage) :
+    uniform (Motion (regularMod s t)) (measureAt (regularRead s t))=∏ i : s,(1-localLoss i.val.val t) := by
+  let inst (i : s) : Fact i.val.val.Prime := ⟨i.val.property⟩
+  let nz : NeZero (∏ i : s,regularPower t i) := regularModNz s t
+  have cp : Pairwise fun i j : s => (regularPower t i).Coprime (regularPower t j) := by
+    intro i j ne
+    exact (((Nat.coprime_primes i.val.property j.val.property).mpr (fun e => ne (Subtype.ext (Subtype.ext e)))).pow_left _).pow_right _
+  have eq (M : Motion (regularMod s t)) : measureAt (regularRead s t) M=
+      ∏ i : s,localWeight i.val.val t (M.reduce (regular_dvd t i)) := by
+    apply prod_congr rfl
+    intro i _
+    exact (read_reduce (regular_dvd t i) _ (odd_supported (dvd_refl (regularPower t i))) M).trans (odd_read_affine _)
+  simp_rw [show measureAt (n:=regularMod s t) (regularRead s t)=_ from funext eq]
+  apply (Motion.coprime_product (regularPower (s:=s) t) cp (fun i => localWeight i.val.val t)).trans
+  exact prod_congr rfl fun i _ => ordinary_local (odd i.val i.property) A t
+
+theorem coprime_regular {q : ℕ} (pr : q.Prime) (s : Finset Nat.Primes) (t : ℕ)
+    (avoid : ∀ p∈s,p.val≠q) : q.Coprime (regularMod s t) := by
+  apply Nat.Coprime.prod_right
+  intro i _
+  exact ((Nat.coprime_primes pr i.val.property).mpr (avoid i.val i.property).symm).pow_right _
+
+#print axioms regular_mean
+#print axioms measure_times
+end
+end Arxiv.«2211.10788».NormEuler
