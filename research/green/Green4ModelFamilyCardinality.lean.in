@@ -1,0 +1,62 @@
+import Green4CraneCountingInput
+import FormalConjectures.GreensOpenProblems.«4»
+
+/-! # Counting the pinned alternating-group family. -/
+
+open Finset
+
+namespace Green4ModelFamilyCardinality
+
+theorem count {n : ℕ} (hn : 5 ≤ n) (x : Fin n) (I : Finset (Fin n))
+    (hx : x ∉ I) (h : 2*I.card ≤ n) :
+    2 * (Green4.extremalFamily x (I : Set (Fin n))).ncard =
+      I.card * (n-I.card).descFactorial I.card * (n-1-I.card).factorial := by
+  classical
+  let J : Finset (Fin n) := (insert x I)ᶜ
+  have hJ : 1 < J.card := by
+    dsimp [J]
+    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hx]
+    omega
+  obtain ⟨a,ha,b,hb,hab⟩ := Finset.one_lt_card.mp hJ
+  have hA : a ≠ x ∧ a ∉ I := by simpa [J, not_or] using ha
+  have hB : b ≠ x ∧ b ∉ I := by simpa [J, not_or] using hb
+  have hc := Green4CraneCountingInput.card_even_goodPerms_mul_two x I a b hab hA.1 hB.1 hA.2 hB.2
+  rw [Green4CraneCountingInput.card_goodPerms_eq h x I hx rfl] at hc
+  have hf : (Green4.extremalFamily x (I : Set (Fin n))).ncard =
+      ((Green4CraneCountingInput.goodPerms x I).filter (fun p => p ∈ alternatingGroup (Fin n))).card := by
+    let F : Finset (alternatingGroup (Fin n)) :=
+      ((Green4CraneCountingInput.goodPerms x I).filter (fun p => p ∈ alternatingGroup (Fin n))).subtype
+        (fun p => p ∈ alternatingGroup (Fin n))
+    have hcoe : Green4.extremalFamily x (I : Set (Fin n)) = (F : Set (alternatingGroup (Fin n))) := by
+      ext ⟨p, hp⟩
+      simp [F, Green4.extremalFamily, Green4CraneCountingInput.mem_goodPerms_iff,
+        Equiv.Perm.mem_alternatingGroup.mp hp]
+    rw [hcoe, Set.ncard_coe_finset]
+    refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
+    · intro p hp
+      exact Finset.mem_subtype.mp hp
+    · intro p₁ _ p₂ _ he
+      exact Subtype.ext he
+    · intro p hp
+      exact ⟨⟨p, (Finset.mem_filter.mp hp).2⟩, Finset.mem_subtype.mpr hp, rfl⟩
+  rwa [hf]
+
+theorem feasible_of_mem {n : ℕ} (x : Fin n) (I : Finset (Fin n))
+    {p : alternatingGroup (Fin n)} (hp : p ∈ Green4.extremalFamily x (I : Set (Fin n))) :
+    x ∉ I ∧ 2*I.card ≤ n := by
+  classical
+  have hdis : Disjoint (I.image p.val) I := by
+    rw [← Finset.disjoint_coe, Finset.coe_image]
+    exact hp.2
+  constructor
+  · intro hx
+    exact (Finset.disjoint_left.mp hdis (Finset.mem_image_of_mem p.val hx)) hp.1
+  · have hc := Finset.card_le_univ (I.image p.val ∪ I)
+    rw [Finset.card_union_of_disjoint hdis, Finset.card_image_of_injective _ p.val.injective,
+      Fintype.card_fin] at hc
+    omega
+
+end Green4ModelFamilyCardinality
+
+#print axioms Green4ModelFamilyCardinality.count
+#print axioms Green4ModelFamilyCardinality.feasible_of_mem

@@ -1,0 +1,118 @@
+import Green4ModelFamilyCardinality
+import Green4OptimalModelParameter
+
+/-! # Exact optimum among the canonical model families in Green 4 -/
+
+open Green4 Green4AdjacentFamilySizes Green4OptimalModelParameter
+
+namespace Green4MaximalAlternatingSets
+
+/-- The integer formula for the model parameter also covers square discriminants. -/
+theorem rounded_parameter {n : ℕ} (hn : 6 ≤ n) :
+    parameter n = (Nat.sqrt (32*n+24)+3)/8 := by
+  obtain ⟨hpos,_⟩ := parameter_range hn
+  obtain ⟨j,hj⟩ : ∃ j, parameter n = j+1 := ⟨parameter n-1,by omega⟩
+  have h₁ := before (n := n) (k := j) (by omega)
+  have h₂ := parameter_spec n
+  rw [hj] at h₂
+  unfold quadratic at h₁ h₂
+  have hlo : 8*j+5 ≤ Nat.sqrt (32*n+24) := Nat.le_sqrt'.2 (by nlinarith)
+  have hhi : Nat.sqrt (32*n+24) < 8*(j+1)+5 := Nat.sqrt_lt'.2 (by nlinarith)
+  omega
+
+theorem witness {n : ℕ} (hn : 6 ≤ n) (x : Fin n) :
+    ∃ I : Finset (Fin n), x ∉ I ∧ I.card = parameter n ∧
+      2*(extremalFamily x (I : Set (Fin n))).ncard = weight n (parameter n) := by
+  classical
+  obtain ⟨h₁,h₂⟩ := parameter_range hn
+  let J := (Finset.univ : Finset (Fin n)).erase x
+  have hc : J.card = n-1 := by simp [J]
+  obtain ⟨I,hI,hcI⟩ := Finset.exists_subset_card_eq (s := J)
+    (n := parameter n) (by omega)
+  have hx : x ∉ I := fun h => (Finset.notMem_erase x Finset.univ) (hI h)
+  refine ⟨I,hx,hcI,?_⟩
+  simpa [weight,hcI] using Green4ModelFamilyCardinality.count (by omega) x I hx (by omega)
+
+theorem upper_and_rigidity {n : ℕ} (hn : 6 ≤ n) (x : Fin n) (I : Set (Fin n)) :
+    2*(extremalFamily x I).ncard ≤ weight n (parameter n) ∧
+    (2*(extremalFamily x I).ncard = weight n (parameter n) ↔ x ∉ I ∧ I.ncard = parameter n) := by
+  classical
+  lift I to Finset (Fin n) using I.toFinite
+  rw [Set.ncard_coe_finset]
+  have hs := parameter_range hn
+  have hp := weight_pos hs.1 hs.2
+  by_cases hgood : x ∉ I ∧ 2*I.card ≤ n
+  · have hc := Green4ModelFamilyCardinality.count (by omega) x I hgood.1 hgood.2
+    change 2*(extremalFamily x (I : Set (Fin n))).ncard = weight n I.card at hc
+    rw [hc]
+    by_cases heq : I.card = parameter n
+    · simp [heq,hgood.1]
+    have hlt : weight n I.card < weight n (parameter n) := by
+      by_cases hz : I.card = 0
+      · simpa [hz,weight] using hp
+      exact unique_peak hn (by omega) hgood.2 heq
+    simp [hlt.le,hlt.ne,heq]
+  · have he : extremalFamily x (I : Set (Fin n)) = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro p hp
+      exact hgood (Green4ModelFamilyCardinality.feasible_of_mem x I hp)
+    have hbad : ¬ (x ∉ I ∧ I.card = parameter n) := by
+      rintro ⟨hx,hc⟩
+      exact hgood ⟨hx,hc ▸ hs.2⟩
+    simp [he,hp.ne,hbad]
+
+theorem size_of_model_or_inverse {n : ℕ} (x : Fin n) (I : Set (Fin n))
+    {S : Set (alternatingGroup (Fin n))}
+    (h : S = extremalFamily x I ∨ S = (extremalFamily x I).image (·⁻¹)) :
+    S.ncard = (extremalFamily x I).ncard := by
+  rcases h with rfl | rfl
+  · rfl
+  · exact Set.ncard_image_of_injective _ inv_injective
+
+theorem maximum_lower {n : ℕ} (hn : 6 ≤ n) {S : Set (alternatingGroup (Fin n))}
+    (hS : MaximalFor ProdFree Set.ncard S) : weight n (parameter n) ≤ 2*S.ncard := by
+  obtain ⟨I,_,_,hc⟩ := witness hn (⟨0,by omega⟩ : Fin n)
+  let x : Fin n := ⟨0,by omega⟩
+  have hf : ProdFree (extremalFamily x (I : Set (Fin n))) := by
+    -- The model-product-free argument of OMA reduction R1.
+    intro a ha b hb hab
+    exact Set.disjoint_left.mp ha.2 ⟨b.val x,hb.1,rfl⟩ hab.1
+  have hu : (extremalFamily x (I : Set (Fin n))).ncard ≤ S.ncard := by
+    by_contra! he
+    exact he.not_ge (hS.2 hf he.le)
+  change 2*(extremalFamily x _).ncard = _ at hc
+  omega
+
+theorem classified_maximizer {n : ℕ} (hn : 6 ≤ n) {S : Set (alternatingGroup (Fin n))}
+    (hS : MaximalFor ProdFree Set.ncard S) (x : Fin n) (I : Set (Fin n))
+    (h : S = extremalFamily x I ∨ S = (extremalFamily x I).image (·⁻¹)) :
+    2*S.ncard = weight n (parameter n) ∧ x ∉ I ∧ I.ncard = parameter n := by
+  have hl := maximum_lower hn hS
+  have he := size_of_model_or_inverse x I h
+  have hu := upper_and_rigidity hn x I
+  have hs : 2*(extremalFamily x I).ncard = weight n (parameter n) := by omega
+  exact ⟨by omega,hu.2.mp hs⟩
+
+/-- Conditional only on the literal classification of Keevash, Lifshitz and Minzer. -/
+theorem from_large_green_4 (classify : type_of% @Green4.large_green_4) :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ S : Set (alternatingGroup (Fin n)),
+      MaximalFor ProdFree Set.ncard S →
+        2*S.ncard = weight n ((Nat.sqrt (32*n+24)+3)/8) := by
+  filter_upwards [classify, Filter.eventually_ge_atTop 6] with n h hn
+  intro S hs
+  obtain ⟨x,I,he⟩ := h S hs
+  rw [← rounded_parameter hn]
+  exact (classified_maximizer hn hs x I he).1
+
+theorem five_tie : weight 5 1 = 24 ∧ weight 5 2 = 24 := by decide
+
+end Green4MaximalAlternatingSets
+
+#print axioms Green4MaximalAlternatingSets.rounded_parameter
+#print axioms Green4MaximalAlternatingSets.witness
+#print axioms Green4MaximalAlternatingSets.upper_and_rigidity
+#print axioms Green4MaximalAlternatingSets.size_of_model_or_inverse
+#print axioms Green4MaximalAlternatingSets.maximum_lower
+#print axioms Green4MaximalAlternatingSets.classified_maximizer
+#print axioms Green4MaximalAlternatingSets.from_large_green_4
+#print axioms Green4MaximalAlternatingSets.five_tie
