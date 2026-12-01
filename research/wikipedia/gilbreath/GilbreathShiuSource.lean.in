@@ -1,0 +1,15 @@
+import GilbreathShiuH2
+import GilbreathShiuH1R1H3
+import GilbreathShiuH1R1H1
+import GilbreathShiuH1R1H2R2H1
+import GilbreathShiuH1R1H2R2H2
+
+namespace GilbreathShiuSource
+
+theorem shiu : Erdos427.ShiuTheorem := by
+  have sw := OMA.R_Erdos427_erdos_427_variants_shiu_R2_H1_R1_H2_R2.main GilbreathShiuH1R1H2R2H1.OMA.solution GilbreathShiuH1R1H2R2H2.OMA.solution
+  have bv := OMA.R_Erdos427_erdos_427_variants_shiu_R2_H1_R1.main GilbreathShiuH1R1H1.OMA.solution sw GilbreathShiuH1R1H3.OMA.solution
+  exact OMA.R_Erdos427_erdos_427_variants_shiu_R2.main bv GilbreathShiuH2.OMA.solution
+
+end GilbreathShiuSource
+#print axioms GilbreathShiuSource.shiu
