@@ -1,0 +1,41 @@
+import Erdos478ExplicitSignCosets
+import Erdos478CommonCyclotomicField
+
+/-! The relative factorial count law in every reduced residue class with
+the admissible signs determined by arithmetic in an explicit common modulus. -/
+namespace Erdos478.JacobiClasses
+open NumberField Polynomial Equiv Finset Filter Topology FrobeniusCounts ReducedProgressions
+  DiscriminantCharacters ParityResolved BinaryGap FirstCollision SplittingDensity GapVariance
+  ConditionalGaps StoppedGaps SolvableConditioning GapSieve FrobeniusCertificates LowGapAction
+open scoped Classical
+noncomputable section
+
+theorem class_law_in_field {K : Type} [Field K] [NumberField K] [IsGalois ℚ K]
+    (sp : ∀ i : Fin 14,((rationalGap (lengthAt i)).map (algebraMap ℚ K)).Splits)
+    {m : ℕ} [NeZero m] [NeZero (commonLift m)] {ζ η : K} (hζ : IsPrimitiveRoot ζ (commonLift m))
+    (hη : IsPrimitiveRoot η m) (a : (ZMod m)ˣ) (E : (Fin 14 → ℕ) → Prop) :
+    Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ E (fun i ↦ (endpoints (lengthAt i) p).card)))
+      atTop (𝓝 (arithmeticMean m a (fun π ↦ if E (fun i ↦ pointCount (π i)) then 1 else 0))) := by
+  let w (π : (i : Fin 14) → Perm (Fin (lengthAt i))) : ℝ := if E (fun i ↦ pointCount (π i)) then 1 else 0
+  obtain ⟨u,rfl⟩ := cyclotomic_surjective hη a
+  have five (i : Fin 14) : 5≤lengthAt i := (by decide : 5≤23).trans (length_conditions i).2.1
+  have h := permutation_mixture (numberedProduct K sp) (hη.autToPow ℚ) (numberedProduct_onto K sp) five u w
+  have eq := h.trans (identified_mean K sp hζ hη u w)
+  have lim := relative_count_transport K sp hη (hη.autToPow ℚ u) E
+  change Tendsto _ _ (𝓝 (arithmeticMean m (hη.autToPow ℚ u) w))
+  convert! lim using 2
+  convert! eq.symm using 2 <;> congr!
+
+theorem natural_jacobi_law (m : ℕ) (hm : 0<m) (a : (ZMod m)ˣ) (E : (Fin 14 → ℕ) → Prop) :
+    Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ E (fun i ↦ (endpoints (lengthAt i) p).card)))
+      atTop (𝓝 (arithmeticMean m a (fun π ↦ if E (fun i ↦ pointCount (π i)) then 1 else 0))) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let : NeZero (commonLift m) := ⟨(lift_pos hm).ne'⟩
+  apply with_common_field (m:=m)
+  intro K _ _ _ sp ζ η hζ hη
+  exact class_law_in_field sp hζ hη a E
+
+#print axioms class_law_in_field
+#print axioms natural_jacobi_law
+end
+end Erdos478.JacobiClasses

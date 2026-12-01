@@ -1,0 +1,88 @@
+import Erdos478JacobiConditionalLaw
+import Erdos478JacobiClassMinimum
+import Erdos478ProgressionEndpointCeilings
+
+/-! The largest positive-density number of witnessed upper endpoints is
+714 minus twice the minimum over the explicit Jacobi rows of reduced lifts. -/
+namespace Erdos478.JacobiClasses
+open Finset Filter Topology Equiv NumberField FrobeniusCounts ReducedProgressions GapSieve
+  DiscriminantCharacters ParityResolved BinaryGap FirstCollision SolvableConditioning LowGapAction GapBands
+open scoped Classical
+noncomputable section
+
+def arithmeticPeak (m : ℕ) (a : (ZMod m)ˣ) := 714-2*minimumWeight m a
+
+def endpointCeiling (m : ℕ) (a : (ZMod m)ˣ) (D : ℕ) : Prop :=
+  Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ D<(upperIndices univ p).card)) atTop (𝓝 0) ∧
+  ∃ d : ℝ,0<d ∧ Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ (upperIndices univ p).card=D)) atTop (𝓝 d) ∧
+    ∀ ε : ℝ,0<ε → ∀ᶠ X : ℕ in atTop,d-ε<relative X (inClass m a)
+      (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1)
+
+theorem ceiling_of_identified_mean {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (W : Subgroup Signs) (z : Signs)
+    (mean : ∀ w : RootPermutations → ℝ,parityMean W z w=arithmeticMean m a w) :
+    endpointCeiling m a (peak W z) := by
+  have two (i : Fin 14) : 2≤lengthAt i := (by decide : 2≤23).trans (length_conditions i).2.1
+  let avg (P : ℕ → Prop) := parityMean W z (fun π : RootPermutations ↦ if P (∑ i,pointCount (π i)) then 1 else 0)
+  have lim (P : ℕ → Prop) : Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ P (upperIndices univ p).card))
+      atTop (𝓝 (avg P)) := by
+    apply retained_counts_in_class hm a (fun v ↦ P (v univ))
+    change Tendsto _ _ (𝓝 (parityMean W z _))
+    rw [mean]
+    exact natural_jacobi_law m hm a (fun v ↦ P (∑ i,v i))
+  have htop := (peak_bounds W z).2
+  have total := total_degrees
+  have zero : avg (fun n ↦ peak W z<n)=0 := by
+    refine Eq.trans ?_ (parity_ceiling lengthAt two W z)
+    apply congrArg (parityMean W z)
+    funext π
+    let L := ∑ i,pointCount (π i)
+    have equiv : peak W z<L ↔ (∑ i,lengthAt i)<L+2*minOdd W z := by omega
+    by_cases h : peak W z<L
+    · rw [if_pos h,if_pos (equiv.mp h)]
+    · rw [if_neg h,if_neg (fun hh ↦ h (equiv.mpr hh))]
+  have pos : 0<avg (fun n ↦ n=peak W z) := by
+    apply lt_of_lt_of_eq (ceiling_attained two W z)
+    apply congrArg (parityMean W z)
+    funext π
+    let L := ∑ i,pointCount (π i)
+    have equiv : L+2*minOdd W z=(∑ i,lengthAt i) ↔ L=peak W z := by omega
+    by_cases h : L=peak W z
+    · rw [if_pos (equiv.mpr h),if_pos h]
+    · rw [if_neg (fun hh ↦ h (equiv.mp hh)),if_neg h]
+  have freq := lim (fun n ↦ n=peak W z)
+  have above := lim (fun n ↦ peak W z<n)
+  rw [zero] at above
+  refine ⟨above,_,pos,freq,?_⟩
+  intro ε epos
+  filter_upwards [freq.eventually_const_lt (sub_lt_self _ epos)] with X hx
+  apply hx.trans_le (relative_mono_on X (inClass m a) _)
+  intro p _ _ eq
+  rw [←eq]
+  exact joined_deficit (univ.image primeAt) p
+
+theorem natural_arithmetic_peak (m : ℕ) (hm : 0<m) (a : (ZMod m)ˣ) :
+    endpointCeiling m a (arithmeticPeak m a) := by
+  let : NeZero m := ⟨hm.ne'⟩
+  let : NeZero (commonLift m) := ⟨(lift_pos hm).ne'⟩
+  apply with_common_field (m:=m)
+  intro K _ _ _ sp ζ η hζ hη
+  obtain ⟨u,rfl⟩ := cyclotomic_surjective hη a
+  let W := allowedSignSubgroup (numberedProduct K sp) (hη.autToPow ℚ)
+  let z := signature (fun i : Fin 14 ↦ Fin (lengthAt i)) (numberedProduct K sp u)
+  have he := minimum_eq_coset (hη.autToPow ℚ u) W z (arithmetic_coset K sp hζ hη u)
+  change endpointCeiling m _ (714-2*minimumWeight m _)
+  rw [he]
+  exact ceiling_of_identified_mean hm _ W z (identified_mean K sp hζ hη u)
+
+theorem resolved_peak {m : ℕ} [NeZero m] (divides : commonPeriod∣m) (a : (ZMod m)ˣ) :
+    endpointCeiling m a (714-2*oddCoordinates (readRow a)) := by
+  have h := natural_arithmetic_peak m (NeZero.pos _) a
+  rwa [arithmeticPeak,resolved_minimum divides] at h
+
+#print axioms arithmeticPeak
+#print axioms endpointCeiling
+#print axioms ceiling_of_identified_mean
+#print axioms natural_arithmetic_peak
+#print axioms resolved_peak
+end
+end Erdos478.JacobiClasses
