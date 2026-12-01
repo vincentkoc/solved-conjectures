@@ -743,7 +743,7 @@
 | Erdős 722 | [Products of Steiner quadruple systems](erdos/QuadrupleProduct.md) | [#27](https://github.com/vincentkoc/solved-conjectures/pull/27) |
 | Erdős 722 | [Projective holes in binary Steiner quadruple systems](erdos/722/ProjectiveQuadrupleHoles.md) | [#1073](https://github.com/vincentkoc/solved-conjectures/pull/1073) |
 | Erdős 722 | [Projective sublines as Steiner 3-designs](erdos/ProjectiveSublines.md) | [#20](https://github.com/vincentkoc/solved-conjectures/pull/20) |
-| Erdős 722 | [Rank-three Steiner systems through 50 points](erdos/722/SmallSteinerOrders.md) | [#317](https://github.com/vincentkoc/solved-conjectures/pull/317) |
+| Erdős 722 | [Rank-three Steiner systems through 50 points](erdos/722/SmallSteinerOrders.md) | [#317](https://github.com/vincentkoc/solved-conjectures/pull/317), [#1344](https://github.com/vincentkoc/solved-conjectures/pull/1344) |
 | Erdős 722 | [Recognizing binary subline embeddings with two scalar graphs](erdos/722/PrimitiveSlopeCircleTests.md) | [#1249](https://github.com/vincentkoc/solved-conjectures/pull/1249) |
 | Erdős 722 | [Recognizing Steiner embeddings after erasing a parallel class](erdos/722/ErasedPencilDirections.md) | [#1231](https://github.com/vincentkoc/solved-conjectures/pull/1231) |
 | Erdős 722 | [Regular packings with odd block size](erdos/722/OddRegularPairLabellings.md) | [#968](https://github.com/vincentkoc/solved-conjectures/pull/968) |
