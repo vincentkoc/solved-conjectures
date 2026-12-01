@@ -1,0 +1,13 @@
+import Green72AsymptoticLowerBound
+import PrimeNumberTheoremAnd.Wiener
+
+/-! The unconditional Hall–Jackson–Sudbery–Wild asymptotic lower bound in the pinned grid. -/
+namespace Green72UnconditionalGridDensity
+open Filter Green72
+
+theorem lower_density {d : ℝ} (hd : d<3/2) :
+    ∀ᶠ N : ℕ in atTop, d*(N:ℝ)≤AllowedSetSize 3 N :=
+  Green72AsymptoticLowerBound.every_large_grid WeakPNT hd
+
+#print axioms Green72UnconditionalGridDensity.lower_density
+end Green72UnconditionalGridDensity
