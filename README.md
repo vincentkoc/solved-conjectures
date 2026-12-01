@@ -8,6 +8,8 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Minimum modulus for multiset sums.** If $\binom{2n-1}{n}/p_n\to\lambda$ along prime moduli, the fraction of unordered $n$-element sets with exactly $t$ alternative size-$n$ multisets of the same sum tends to $e^{-\lambda}\lambda^t/t!$ for each fixed $t\ge0$. The original validity fraction tends to $e^{-\lambda}$. Fonollosa's minimum over all sets and moduli remains open. [Critical Poisson law](https://github.com/vincentkoc/solved-conjectures/pull/1228)
+
 - **Borel normality.** For every $N\ge6$, the first $N$ fractional binary digits of $\sqrt2$ contain at least $\sqrt{2N}-2$ ones. In every base, positive irrational radicals satisfying $qx^d=a$ have at least order $N^{1/d}$ nonzero digits. Vandehey proved the binary leading constant and Bailey–Borwein–Crandall–Pomerance the degree-exponent precedent. Borel's block-frequency conjecture remains open. [Proof and comparison](https://github.com/vincentkoc/solved-conjectures/pull/1225)
 
 - **Wall–Sun–Sun primes.** At every odd prime and every level, a Lucas trace test on $(A,A+H]$ passes for all indices at a Wall–Sun–Sun prime or at $p=5$ above level zero. Otherwise the passing indices are exactly the multiples of $p$ or of the Fibonacci rank of apparition. Their proportion detects the original indicator as $p,H\to\infty$, uniformly over translates and levels. Riasat proved the good-prime vertical contraction. Prime existence remains open. [Exact trace frequencies](https://github.com/vincentkoc/solved-conjectures/pull/1222)
