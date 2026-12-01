@@ -50,6 +50,7 @@ ADAPTERS = {
     "poisson-gap-lengths": "Erdos478NaturalPoissonGapLengths",
     "joint-poisson-counts": "Erdos478NaturalJointPoissonCounts",
     "certified-poisson-schedule": "Erdos478NaturalCertifiedPoissonSchedule",
+    "exact-joint-rencontres": "Erdos478NaturalDisjointGapSchedule",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
