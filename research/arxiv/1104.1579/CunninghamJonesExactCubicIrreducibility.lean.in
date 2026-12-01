@@ -1,0 +1,37 @@
+import CunninghamJonesDescentClassification
+import Mathlib.Algebra.Polynomial.SpecificDegree
+
+/-! The exact dyadic coefficient classification removes every late rational root in degree three. -/
+namespace CunninghamChain.JonesCubicShifts
+open Polynomial JonesShiftedFour JonesCubicDescent
+
+theorem cubic_irreducible {t : ℕ} (ht : 5≤t) (odd : Odd t) :
+    Irreducible ((jonesSumPolynomial (jonesConstant t) 3).map (Int.castRingHom ℚ)) := by
+  let f := (jonesSumPolynomial (jonesConstant t) 3).map (Int.castRingHom ℚ)
+  have mf : f.Monic := ((jonesSumPolynomial_shape _ 3).2 (by decide)).map _
+  have deg : f.natDegree=3 := ((jonesSumPolynomial_shape _ 3).2 (by decide)).natDegree_map _ |>.trans
+    (jonesSumPolynomial_shape _ 3).1
+  apply (mf.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) deg.le).mpr
+  apply Multiset.eq_zero_iff_forall_notMem.mpr
+  intro x hx
+  obtain ⟨b,_,bp,dv,_,_,eq,_⟩ := jones_rational_root_data _ t 3 (by omega) odd rfl (by decide) x
+    ((mem_roots mf.ne_zero).mp hx)
+  have fact : cubic b*(b+1)=b^4+b := by
+    obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero bp.ne'
+    simp only [cubic,Nat.succ_sub_one,Nat.succ_eq_add_one]
+    ring
+  have cb : cubic b=jonesConstant t := Nat.eq_of_mul_eq_mul_right (by omega : 0<b+1) (fact.trans eq)
+  have par : cubicParameter t := ⟨by omega,odd,b,by omega,cb⟩
+  have := (cubic_parameter_iff t).mp par
+  omega
+
+theorem cubic_group_has_three {t : ℕ} (ht : 5≤t) (odd : Odd t) :
+    3 ∣ Nat.card ((jonesSumPolynomial (jonesConstant t) 3).map (Int.castRingHom ℚ)).Gal := by
+  have deg : ((jonesSumPolynomial (jonesConstant t) 3).map (Int.castRingHom ℚ)).natDegree=3 :=
+    (((jonesSumPolynomial_shape _ 3).2 (by decide)).natDegree_map _).trans (jonesSumPolynomial_shape _ 3).1
+  have h := Gal.prime_degree_dvd_card (cubic_irreducible ht odd) (by rw [deg];decide)
+  simpa only [deg] using h
+
+#print axioms cubic_irreducible
+#print axioms cubic_group_has_three
+end CunninghamChain.JonesCubicShifts

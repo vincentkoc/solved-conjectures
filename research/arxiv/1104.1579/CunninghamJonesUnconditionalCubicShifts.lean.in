@@ -1,0 +1,26 @@
+import CunninghamJonesCubicBankCriterion
+import CunninghamJonesExactCubicIrreducibility
+import CunninghamJonesActualDiscriminantDegree
+import CunninghamJonesShiftedGaloisGroups
+
+/-! Full direct-product Galois action for all sufficiently late odd specializations of every fixed cubic bank. -/
+namespace CunninghamChain.JonesCubicShifts
+open Polynomial JonesDiscriminantRank JonesJointFields Filter Finset
+open scoped Classical
+noncomputable section
+
+theorem eventual_shifted_cubics (A : Finset ℕ) :
+    ∀ᶠ t : ℕ in atTop, Odd t → Function.Bijective (rootRestrictions 3 t A) ∧
+      Module.finrank ℚ (∏ k∈A,shiftedJones 3 t k).SplittingField=6^A.card := by
+  filter_upwards [full_discriminant_degree_cofinite (n:=3) (by decide) (by decide) A,
+    eventually_ge_atTop 5] with t full ht
+  intro odd
+  have irr (k : ℕ) (_ : k∈A) : Irreducible (shiftedJones 3 t k) :=
+    cubic_irreducible (by omega) (odd.add_even (even_two.mul_right k))
+  have deg (k : ℕ) (_ : k∈A) : (shiftedJones 3 t k).natDegree=3 :=
+    (rational_shape (n:=3) (by decide) t k).2.1
+  exact (cubic_bank_criterion (shiftedJones 3 t) A irr deg).mp (full odd).2
+
+#print axioms eventual_shifted_cubics
+end
+end CunninghamChain.JonesCubicShifts
