@@ -1,0 +1,79 @@
+import FormalConjectures.ErdosProblems.«361»
+
+/-! The mod-three construction from the Erdős 361 discussion. -/
+
+open Finset
+namespace Erdos361.TernaryExtremizers
+
+def multiples (M : ℕ) : Finset ℕ := (Icc 1 M).filter (fun x : ℕ => 3 ∣ x)
+
+def top (h M : ℕ) : Finset ℕ := (Icc h M).filter (fun x : ℕ => x%3=h%3)
+
+def candidate (h M : ℕ) : Finset ℕ := multiples M ∪ top h M
+
+theorem candidate_subset {h M : ℕ} (hh : 0<h) : candidate h M ⊆ Icc 1 M := by
+  intro x hx
+  rcases mem_union.mp hx with h₁|h₁
+  · exact (mem_filter.mp h₁).1
+  · obtain ⟨hm,_⟩ := mem_filter.mp h₁
+    obtain ⟨hl,hu⟩ := mem_Icc.mp hm
+    exact mem_Icc.mpr ⟨by omega,hu⟩
+
+theorem candidate_avoids {h M : ℕ} (hh : ¬3 ∣ h) : AvoidsSubsetSum (2*h) (candidate h M) := by
+  intro B hB hs
+  have sub := mem_powerset.mp hB
+  have prop (x : ℕ) (hx : x∈B) (hn : ¬3 ∣ x) : h≤x ∧ x%3=h%3 := by
+    rcases mem_union.mp (sub hx) with lo|hi
+    · exact False.elim (hn (mem_filter.mp lo).2)
+    · obtain ⟨hb,hm⟩ := mem_filter.mp hi
+      exact ⟨(mem_Icc.mp hb).1,hm⟩
+  by_cases bad : ∃ x∈B, ¬3∣x
+  · obtain ⟨x,hx,hn⟩ := bad
+    have hx' := prop x hx hn
+    have rest (y : ℕ) (hy : y ∈ B.erase x) : 3 ∣ y := by
+      by_contra hno
+      obtain ⟨hne,hy'⟩ := mem_erase.mp hy
+      have hy'' := prop y hy' hno
+      have hin : ({y,x}:Finset ℕ) ⊆ B := by simp [insert_subset_iff,hy',hx]
+      have hle := sum_le_sum_of_subset (f:=fun a : ℕ => a) hin
+      rw [sum_pair hne,←hs] at hle
+      omega
+    have hd : 3∣∑ y ∈ B.erase x,y := dvd_sum rest
+    have he := add_sum_erase B (fun y : ℕ => y) hx
+    rw [←hs] at he
+    omega
+  · have hd : 3∣∑ x ∈ B,x := dvd_sum (fun x hx => by by_contra hno; exact bad ⟨x,hx,hno⟩)
+    omega
+
+theorem multiple_count (M : ℕ) : (multiples M).card=M/3 := by
+  have eq : multiples M = (Icc 1 (M/3)).image (3*·) := by
+    ext x
+    simp only [multiples,mem_filter,mem_Icc,mem_image]
+    constructor
+    · rintro ⟨⟨hl,hu⟩,hd⟩
+      exact ⟨x/3,⟨by omega,by omega⟩,by omega⟩
+    · rintro ⟨i,⟨hl,hu⟩,rfl⟩
+      exact ⟨⟨by omega,by omega⟩,dvd_mul_right ..⟩
+  rw [eq,card_image_of_injective _ (by intro i j ht; dsimp at ht; omega),Nat.card_Icc]
+  omega
+
+theorem candidate_card {h M : ℕ} (hmod : ¬3 ∣ h) (hle : h≤M) :
+    (candidate h M).card=M/3+(M-h)/3+1 := by
+  classical
+  have dis : Disjoint (multiples M) (top h M) := disjoint_left.mpr (fun x hx hy => by
+    have := (mem_filter.mp hx).2
+    have := (mem_filter.mp hy).2
+    omega)
+  have eq₂ : top h M = (range ((M-h)/3+1)).image (fun i => h+3*i) := by
+    ext x
+    simp only [top,mem_filter,mem_Icc,mem_image,mem_range]
+    constructor
+    · rintro ⟨⟨hl,hu⟩,he⟩
+      exact ⟨(x-h)/3,by omega,by omega⟩
+    · rintro ⟨i,hi,rfl⟩
+      exact ⟨⟨by omega,by omega⟩,by omega⟩
+  rw [candidate,card_union_of_disjoint dis,multiple_count,eq₂,
+    card_image_of_injective _ (by intro i j ht; dsimp at ht; omega),card_range]
+  omega
+
+end Erdos361.TernaryExtremizers

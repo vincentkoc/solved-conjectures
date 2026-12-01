@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Replay Matijasevick's Conjecture 9.4 inside the pinned Formal Conjectures Lake environment."""
+"""Replay the odd-target or three-quarters theorem in the pinned Lake environment."""
 
+import argparse
 import os
 from pathlib import Path
 import re
@@ -26,6 +27,10 @@ KERNEL = """import LeanChecker
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--three-quarters", action="store_true",
+                        help="also replay the even-target uniqueness result at c=3/4")
+    three_quarters = parser.parse_args().three_quarters
     source = Path("FormalConjectures/ErdosProblems/361.lean")
     if not source.is_file() or "LEAN_PATH" not in os.environ:
         raise SystemExit("run with lake env in the pinned Formal Conjectures checkout")
@@ -35,6 +40,13 @@ def main():
 
     modules = [(TOPIC / "matijasevick", Path("Erdos361") / name) for name in INPUTS]
     modules.extend((TOPIC, Path("Erdos361Odd" + name)) for name in PROOFS)
+    if three_quarters:
+        modules.extend((TOPIC, Path("Erdos361Ternary" + name)) for name in [
+            "Construction", "IntervalCount", "Primitive", "Core", "LowResidues", "Roth",
+            "Rigidity", "OriginalExtremum",
+        ])
+    fixture_name = "ThreeQuartersOriginalComparison" if three_quarters else "HostComparison"
+    expected_names = 102 if three_quarters else 80
     with TemporaryDirectory(prefix="odd-subset-sums-") as directory:
         root = Path(directory)
         env = os.environ.copy()
@@ -54,8 +66,8 @@ def main():
             subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, cwd=root,
                            env=checker | {"ODD_PROOF_MODULE": module}, check=True)
 
-        fixture = root / "HostComparison.lean"
-        shutil.copyfile(TOPIC / "HostComparison.lean.in", fixture)
+        fixture = root / (fixture_name + ".lean")
+        shutil.copyfile(TOPIC / (fixture_name + ".lean.in"), fixture)
         audit = subprocess.check_output(["lean", fixture.name], cwd=root, env=env, text=True)
         names = {name for _, name in re.findall(r"^INVENTORY (\S+) (\S+)$", audit, re.M)}
         reports = {}
@@ -63,9 +75,9 @@ def main():
             reports[name] = {item.strip() for item in axioms.split(",") if item.strip()}
         for name in re.findall(r"^'([^\n]+)' does not depend on any axioms$", audit, re.M):
             reports[name] = set()
-        if len(names) != 80 or names != reports.keys() or any(axioms - ALLOWED for axioms in reports.values()):
+        if len(names) != expected_names or names != reports.keys() or any(axioms - ALLOWED for axioms in reports.values()):
             raise SystemExit("incomplete declaration inventory or unexpected axiom")
-        print(f"Replayed {len(targets)} modules and checked {len(names)} declarations and both extrema.")
+        print(f"Replayed {len(targets)} modules and checked {len(names)} declarations.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,102 @@
+import Erdos361TernaryLowResidues
+
+/-! Equality in the reflection bound determines the three residue layers. -/
+
+open Finset
+namespace Erdos361.TernaryExtremizers
+
+theorem pair_excluded {h x y : ℕ} {A : Finset ℕ} (avoid : AvoidsSubsetSum (2*h) A)
+    (hx : x∈A) (hy : y∈A) (hne : x≠y) : x+y≠2*h := by
+  intro eq
+  apply avoid {x,y} (mem_powerset.mpr (by simp [insert_subset_iff,hx,hy]))
+  simpa [sum_pair hne] using eq.symm
+
+theorem rigid_of_residues {h M : ℕ} {A : Finset ℕ} (hh : ¬3∣h) (hu : h≤M) (hu' : M≤2*h)
+    (hA : A ⊆ Icc 1 M) (avoid : AvoidsSubsetSum (2*h) A)
+    (size : (candidate h M).card≤A.card)
+    (res : ∀ x∈A, ¬3∣x → x%3=h%3 ∧ 2*h≤M+x) : A=candidate h M := by
+  classical
+  let f (x : ℕ) := if 3∣x then x else max x (2*h-x)
+  have facts (x : ℕ) (hx : x∈A) (hn : ¬3∣x) :
+      h≤f x ∧ f x≤M ∧ (f x)%3=h%3 := by
+    obtain ⟨hr,hb⟩ := res x hx hn
+    have hxm := (mem_Icc.mp (hA hx)).2
+    have hm := Nat.ModEq.sub_left (show x≤2*h by omega) (show h≤2*h by omega)
+      (show x ≡ h [MOD 3] from hr)
+    have hc : 2*h-h=h := by omega
+    rw [hc] at hm
+    simp only [f,if_neg hn]
+    rcases le_total x (2*h-x) with e|e
+    · rw [max_eq_right e]
+      exact ⟨by omega,by omega,hm⟩
+    · rw [max_eq_left e]
+      exact ⟨by omega,hxm,hr⟩
+  have inc : A.image f ⊆ candidate h M := by
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hy
+    by_cases hd : 3∣x
+    · apply mem_union_left
+      simp [f,hd,multiples,hA hx]
+    · obtain ⟨hl,hb,hr⟩ := facts x hx hd
+      exact mem_union_right _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨hl,hb⟩,hr⟩)
+  have inj : Set.InjOn f (A : Set ℕ) := by
+    intro x hx y hy eq
+    by_cases xd : 3∣x <;> by_cases yd : 3∣y
+    · simpa [f,xd,yd] using eq
+    · have hr := (facts y hy yd).2.2
+      have fx : f x=x := if_pos xd
+      rw [←eq,fx] at hr
+      omega
+    · have hr := (facts x hx xd).2.2
+      have fy : f y=y := if_pos yd
+      rw [eq,fy] at hr
+      omega
+    · by_contra ne
+      have no := pair_excluded avoid hx hy ne
+      have xb := (mem_Icc.mp (hA hx)).2
+      have yb := (mem_Icc.mp (hA hy)).2
+      simp only [f,if_neg xd,if_neg yd] at eq
+      rcases le_total x (2*h-x) with e|e <;> rcases le_total y (2*h-y) with a|a <;>
+        omega
+  have full : A.image f=candidate h M := eq_of_subset_of_card_le inc (by
+    rwa [card_image_of_injOn inj])
+  have multi {z : ℕ} (hz : z∈Icc 1 M) (hd : 3∣z) : z∈A := by
+    have hin : z∈candidate h M := mem_union_left _ (mem_filter.mpr ⟨hz,hd⟩)
+    rw [←full] at hin
+    obtain ⟨x,hx,fx⟩ := mem_image.mp hin
+    by_cases xd : 3∣x
+    · have e : x=z := by simpa only [f,if_pos xd] using fx
+      exact e ▸ hx
+    · have hr := (facts x hx xd).2.2
+      rw [fx] at hr
+      omega
+  have center : h∈A := by
+    have hin : h∈candidate h M := mem_union_right _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨le_rfl,hu⟩,rfl⟩)
+    rw [←full] at hin
+    obtain ⟨x,hx,fx⟩ := mem_image.mp hin
+    by_cases xd : 3∣x
+    · have e : x=h := by simpa only [f,if_pos xd] using fx
+      exact e ▸ hx
+    · have xm := (mem_Icc.mp (hA hx)).2
+      simp only [f,if_neg xd] at fx
+      have : x=h := by omega
+      simpa [←this] using hx
+  apply eq_of_subset_of_card_le _ size
+  intro x hx
+  by_cases hd : 3∣x
+  · exact mem_union_left _ (mem_filter.mpr ⟨hA hx,hd⟩)
+  · have hr := (res x hx hd).1
+    have xm := mem_Icc.mp (hA hx)
+    have lower : h≤x := by
+      by_contra! low
+      have dvd : 3∣h-x := Nat.ModEq.dvd' (show x ≡ h [MOD 3] from hr)
+      have member := multi (mem_Icc.mpr (show 1≤h-x ∧ h-x≤M by omega)) dvd
+      have xh : x≠h := by omega
+      have xd : x≠h-x := by omega
+      have dh : h≠h-x := by omega
+      apply avoid {x,h,h-x} (mem_powerset.mpr (by simp [insert_subset_iff,hx,center,member]))
+      rw [sum_insert (by simp [xh,xd]),sum_pair dh]
+      omega
+    exact mem_union_right _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨lower,xm.2⟩,hr⟩)
+
+end Erdos361.TernaryExtremizers

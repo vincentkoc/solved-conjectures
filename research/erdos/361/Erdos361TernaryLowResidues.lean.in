@@ -1,0 +1,56 @@
+import Erdos361TernaryConstruction
+
+/-! Remainders after reserving at most two summands. -/
+
+open Finset
+namespace Erdos361.TernaryExtremizers
+
+def blocked (h E : ℕ) (A : Finset ℕ) : Prop :=
+  ∀ W ⊆ A, W.card≤2 → ∀ t : ℕ, 3∣t → E≤4*t → t+W.sum id=2*h → False
+
+theorem nonmultiple_residues {h M E : ℕ} {A : Finset ℕ} (hA : A ⊆ Icc 1 M)
+    (hh : ¬3∣h) (hM : M=h+h/2) (hE : E=2*h-M-1) (hlarge : 200≤h)
+    (hb : blocked h E A) (hcard : (candidate h M).card≤A.card) :
+    ∀ x∈A, ¬3∣x → x%3=h%3 ∧ 2*h≤M+x := by
+  have residue (x : ℕ) (hx : x∈A) (hd : ¬3∣x) : x%3=h%3 := by
+    by_contra hm
+    have hu := (mem_Icc.mp (hA hx)).2
+    apply hb {x} (singleton_subset_iff.mpr hx) (by simp) (2*h-x) (by
+      rcases (show h%3=1 ∨ h%3=2 by omega) with hr|hr <;> omega) (by omega)
+    simp; omega
+  have hmult : (A.filter (fun x : ℕ => 3∣x)).card ≤ M/3 := by
+    rw [←multiple_count M]
+    apply card_le_card
+    intro x hx
+    exact mem_filter.mpr ⟨hA (mem_filter.mp hx).1,(mem_filter.mp hx).2⟩
+  let R := A.filter fun x : ℕ => ¬3∣x
+  have hsplit : (A.filter (fun x : ℕ => 3∣x)).card+R.card=A.card := card_filter_add_card_filter_not ..
+  rw [candidate_card hh (by omega)] at hcard
+  intro x hx hd
+  have hres := residue x hx hd
+  refine ⟨hres,?_⟩
+  by_contra! low
+  let T := M-E/4-1
+  obtain ⟨y,hy,hyx,hyt⟩ : ∃ y∈R, y≠x ∧ y≤T := by
+    by_contra! fail
+    have inc : R ⊆ insert x (Ioc T M) := by
+      intro y hy
+      by_cases he : y=x
+      · simp [he]
+      · exact mem_insert_of_mem (mem_Ioc.mpr ⟨fail y hy he,(mem_Icc.mp (hA (mem_filter.mp hy).1)).2⟩)
+    have hle := card_le_card inc
+    have ins := card_insert_le x (Ioc T M)
+    rw [Nat.card_Ioc] at ins
+    have bound := hle.trans ins
+    dsimp [T] at bound
+    omega
+  have hyA := (mem_filter.mp hy).1
+  have hres' := residue y hyA (mem_filter.mp hy).2
+  apply hb {y,x} (by simp [insert_subset_iff,hyA,hx]) (by simp [hyx]) (2*h-(x+y))
+    (by dsimp [T] at hyt; omega) (by dsimp [T] at hyt; omega)
+  rw [sum_pair hyx]
+  dsimp [T] at hyt
+  simp only [id_eq]
+  omega
+
+end Erdos361.TernaryExtremizers
