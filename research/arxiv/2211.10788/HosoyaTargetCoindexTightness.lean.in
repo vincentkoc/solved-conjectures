@@ -1,0 +1,98 @@
+import HosoyaTargetTailRanges
+import HosoyaCoindexTightness
+import HosoyaTowerTruncation
+
+/-! Deep fixed prime powers in the target index lie in two reduced residue classes. -/
+namespace Arxiv.«2211.10788».JointCoindexLaw
+open Finset Filter Topology HosoyaSplitDensity PrimaryObstructions
+open Arxiv.«2501.03234».ThetaNaturalPrimeMeans
+open scoped Classical
+noncomputable section
+
+def missesTarget (K p : ℕ) : Prop := ∃ h : Fact p.Prime, 11<p ∧ ¬ @targetIndex p h∣K
+
+def classPair (d X : ℕ) := share (fun p => p%d=1) X + share (fun p => p%d=d-1) X
+
+theorem class_pair_density (ap : ProgressionMangoldt) {d : ℕ} (large : 1<d) :
+    Tendsto (classPair d) atTop (𝓝 (2/(d.totient:ℝ))) := by
+  have one := class_prime_density ap large.le (Nat.coprime_one_left d) large
+  have other := class_prime_density ap large.le ((Nat.coprime_self_sub_left large.le).mpr (Nat.coprime_one_left d))
+    (show d-1<d by omega)
+  convert one.add other using 1
+  · rfl
+  · ring
+
+theorem deep_mass_zero {q : ℕ} (pr : q.Prime) :
+    Tendsto (fun k : ℕ => 2/((q^(k+1)).totient:ℝ)) atTop (𝓝 0) := by
+  have grow := tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast pr.one_lt : 1<(q:ℝ))
+  have h := (tendsto_const_nhds (x:=(2:ℝ)/((q-1:ℕ):ℝ))).div_atTop grow
+  apply h.congr
+  intro k
+  rw [Nat.totient_prime_pow_succ pr k]
+  push_cast
+  ring
+
+private theorem residues {d p : ℕ} (hd : 1<d) (hp : 0<p) (h : d∣p-1 ∨ d∣p+1) :
+    p%d=1 ∨ p%d=d-1 := by
+  rcases h with h|h
+  · left
+    have e := ((Nat.modEq_iff_dvd' hp).mpr h).symm
+    simpa only [Nat.ModEq,Nat.mod_eq_of_lt hd] using e
+  · right
+    have z := Nat.mod_eq_zero_of_dvd h
+    rw [Nat.add_mod,Nat.mod_eq_of_lt hd] at z
+    have lb := Nat.le_of_dvd (by omega : 0 < p%d+1) (Nat.dvd_of_mod_eq_zero z)
+    have ub := Nat.mod_lt p (by omega : 0<d)
+    omega
+
+theorem depth_cover (Y k X : ℕ) :
+    share (missesTarget (Y.factorial^k)) X ≤ ((largeTarget Y X).card:ℝ)/X.primeCounting+
+      ∑ q∈Y.primesLE, classPair (q^(k+1)) X := by
+  let cell (d a : ℕ) := @Finset.filter ℕ (fun p => p%d=a) (fun _ => Classical.propDecidable _) X.primesLE
+  let deep (q : ℕ) := cell (q^(k+1)) 1 ∪ cell (q^(k+1)) (q^(k+1)-1)
+  have inCell {p d a : ℕ} (px : p∈X.primesLE) (yes : p%d=a) : p∈cell d a :=
+    (@Finset.mem_filter ℕ (fun r => r%d=a) (fun _ => Classical.propDecidable _) _ _).mpr ⟨px,yes⟩
+  have cover : X.primesLE.filter (missesTarget (Y.factorial^k)) ⊆ largeTarget Y X ∪ Y.primesLE.biUnion deep := by
+    intro p hp
+    obtain ⟨px,pr,big,miss⟩ := mem_filter.mp hp
+    let := pr
+    rcases ProgressionDensities.factor_escape (target_index_pos big) Y k miss with ⟨q,qp,above,dv⟩|⟨q,mem,dv⟩
+    · exact mem_union_left _ (mem_filter.mpr ⟨px,q,qp,above,big,(target_iff_full big qp.pos).mp dv⟩)
+    · apply mem_union_right
+      apply mem_biUnion.mpr
+      refine ⟨q,mem,?_⟩
+      have qp := Nat.prime_of_mem_primesLE mem
+      rcases residues (Nat.one_lt_pow (Nat.succ_ne_zero _) qp.one_lt) (by omega : 0<p)
+          (signs_of_target_dvd big dv) with a|b
+      · exact mem_union_left _ (inCell px a)
+      · exact mem_union_right _ (inCell px b)
+  have cnt := (card_le_card cover).trans ((card_union_le ..).trans
+    (Nat.add_le_add_left (card_biUnion_le.trans (sum_le_sum (fun q (_ : q∈Y.primesLE) =>
+      card_union_le (cell (q^(k+1)) 1) (cell (q^(k+1)) (q^(k+1)-1))))) _))
+  simp only [share,classPair,←add_div,←sum_div]
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  dsimp only [cell] at cnt
+  exact_mod_cast cnt
+
+theorem target_tight (ap : ProgressionMangoldt) {C : ℝ} (hc : 0≤C)
+    (short : uniformShortBound targetPrimes C) {ε : ℝ} (ep : 0<ε) :
+    ∃ K : ℕ, 0<K ∧ ∀ᶠ X in atTop, share (missesTarget K) X < ε := by
+  obtain ⟨Y,_,tail⟩ := tail_share_small largeTarget C (target_tail_bound hc short) (show 0<ε/3 by positivity)
+  have sm : Tendsto (fun k : ℕ => ∑ q∈Y.primesLE,2/((q^(k+1)).totient:ℝ)) atTop (𝓝 0) := by
+    simpa only [sum_const_zero] using tendsto_finsetSum Y.primesLE
+      (fun q mem => deep_mass_zero (Nat.prime_of_mem_primesLE mem))
+  obtain ⟨k,low⟩ := (sm.eventually_lt_const (show 0<ε/3 by positivity)).exists
+  have lim : Tendsto (fun X : ℕ => ∑ q∈Y.primesLE,classPair (q^(k+1)) X)
+      atTop (𝓝 (∑ q∈Y.primesLE,2/((q^(k+1)).totient:ℝ))) := by
+    exact tendsto_finsetSum Y.primesLE fun q mem => class_pair_density ap
+      (Nat.one_lt_pow (Nat.succ_ne_zero _) (Nat.prime_of_mem_primesLE mem).one_lt)
+  refine ⟨Y.factorial^k,pow_pos (Nat.factorial_pos _) _,?_⟩
+  filter_upwards [tail,lim.eventually_lt_const (show (∑ q∈Y.primesLE,2/((q^(k+1)).totient:ℝ))<2*ε/3 by linarith)] with X hi lo
+  linarith [depth_cover Y k X]
+
+#print axioms class_pair_density
+#print axioms deep_mass_zero
+#print axioms depth_cover
+#print axioms target_tight
+end
+end Arxiv.«2211.10788».JointCoindexLaw
