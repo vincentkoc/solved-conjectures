@@ -1,0 +1,80 @@
+import Erdos478CompatibleSignAlphabets
+
+/-! Both square classes of the canonical factorial image retain the
+six-elevenths bound, simultaneously and even after adaptive deletions. -/
+namespace Erdos478.FactorialSignWords
+open Finset Filter
+open scoped BigOperators Topology Classical
+
+noncomputable def squarePart (p : ℕ) (q : Bool) (D : Finset ℕ) : Finset ℕ :=
+  (((Ico 1 p) \ D).image (fun n ↦ n.factorial%p)).filter
+    (fun r : ℕ ↦ if q then IsSquare (r:ZMod p) else ¬IsSquare (r:ZMod p))
+
+def requestedSign (q : Bool) : ℤ := if q then 1 else -1
+
+theorem square_test (p : ℕ) [Fact p.Prime] {n : ℕ} (lt : n<p) (q : Bool) :
+    facSign p n=requestedSign q ↔
+      (if q then IsSquare ((n.factorial%p:ℕ):ZMod p) else ¬IsSquare ((n.factorial%p:ℕ):ZMod p)) := by
+  rw [ZMod.natCast_mod]
+  cases q
+  · exact quadraticChar_neg_one_iff_not_isSquare
+  · exact quadraticChar_one_iff_isSquare (factorial_unit p lt)
+
+theorem literal_square_part (p : ℕ) [Fact p.Prime] (q : Bool) (D : Finset ℕ) :
+    maskValues p 0 {0} (fun _ ↦ requestedSign q) D=squarePart p q D := by
+  classical
+  ext r
+  simp only [squarePart,mem_filter]
+  constructor
+  · intro hr
+    obtain ⟨n,hn,rfl⟩ := mem_image.mp hr
+    obtain ⟨hs,hd⟩ := mem_sdiff.mp hn
+    obtain ⟨hi,atZero⟩ := mem_filter.mp hs
+    have hi' : n∈Ico 1 p := hi
+    refine ⟨mem_image.mpr ⟨n,mem_sdiff.mpr ⟨hi',hd⟩,rfl⟩,?_⟩
+    exact (square_test p (mem_Ico.mp hi').2 q).mp (atZero 0 (mem_singleton_self 0))
+  · intro hr
+    obtain ⟨im,hq⟩ := hr
+    obtain ⟨n,hn,rfl⟩ := mem_image.mp im
+    obtain ⟨hi,hd⟩ := mem_sdiff.mp hn
+    refine mem_image.mpr ⟨n,mem_sdiff.mpr ⟨mem_filter.mpr ⟨hi,?_⟩,hd⟩,rfl⟩
+    intro i hi'
+    rw [mem_singleton] at hi'
+    subst i
+    exact (square_test p (mem_Ico.mp hi).2 q).mpr hq
+
+theorem both_square_classes (c : ℝ) (small : c<1/8) :
+    ∃ N : ℕ,∀ (p : ℕ),p.Prime → N≤p → ∀ q : Bool,∀ D : Finset ℕ,
+      (max 0 (c*p-3*D.card))^6≤1331*((squarePart p q D).card:ℝ)^11 := by
+  have three : (threeMask {0}).card=3 := by decide
+  have lim : c<1/(2:ℝ)^(threeMask {0}).card := by rw [three];norm_num;exact small
+  obtain ⟨N,law⟩ := robust_mask_alphabet {0} 0 (by simp) c lim
+  refine ⟨N,fun p prime hp q D ↦ ?_⟩
+  let : Fact p.Prime := ⟨prime⟩
+  have sign (i : ℕ) (_ : i∈({0} : Finset ℕ)) : requestedSign q=1 ∨ requestedSign q= -1 := by cases q <;> decide
+  have count := law p hp (fun _ ↦ requestedSign q) sign (fun _ _ _ _ _ _ _ _ _ ↦ rfl) D
+  rwa [literal_square_part] at count
+
+theorem both_class_exponent (c : ℝ) (pos : 0<c) (small : c<1/8) :
+    ∀ᶠ p : ℕ in atTop ⊓ principal {p : ℕ | p.Prime},∀ q : Bool,
+      (c*p)^((6:ℝ)/11)≤(1331:ℝ)^((1:ℝ)/11)*(squarePart p q ∅).card := by
+  obtain ⟨N,law⟩ := both_square_classes c small
+  rw [eventually_inf_principal]
+  filter_upwards [eventually_ge_atTop N] with p hp pr q
+  have pow := law p pr hp q ∅
+  have nonneg : 0≤c*(p:ℝ) := by positivity
+  simp only [card_empty,Nat.cast_zero,mul_zero,sub_zero,max_eq_right nonneg] at pow
+  have h := Real.rpow_le_rpow (by positivity) pow (by norm_num : (0:ℝ)≤1/11)
+  rw [Real.mul_rpow (by norm_num) (by positivity),←Real.rpow_natCast _ 6,←Real.rpow_mul nonneg,
+    ←Real.rpow_natCast _ 11,←Real.rpow_mul (by positivity)] at h
+  norm_num at h ⊢
+  exact h
+
+end Erdos478.FactorialSignWords
+
+#print axioms Erdos478.FactorialSignWords.squarePart
+#print axioms Erdos478.FactorialSignWords.requestedSign
+#print axioms Erdos478.FactorialSignWords.square_test
+#print axioms Erdos478.FactorialSignWords.literal_square_part
+#print axioms Erdos478.FactorialSignWords.both_square_classes
+#print axioms Erdos478.FactorialSignWords.both_class_exponent

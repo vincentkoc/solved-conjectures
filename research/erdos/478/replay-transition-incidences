@@ -92,12 +92,12 @@ def collect(archives, src, roots):
             ported[name] = source.encode()
             target.write_bytes(ported[name])
         else:
-            local = TOPIC / (name + ".lean")
+            local = (TOPIC.parents[1] / "green" if name.startswith("Green") else TOPIC) / (name + ".lean")
             if not local.is_file():
                 local = TOPIC / (name + ".lean.in")
             target.write_bytes(local.read_bytes())
         paths[name] = target
-        graph[name] = [n for n in IMPORT.findall(target.read_text()) if vendor(n) or n.startswith("Erdos478")]
+        graph[name] = [n for n in IMPORT.findall(target.read_text()) if vendor(n) or n.startswith(("Erdos478", "Green"))]
         for dep in graph[name]:
             visit(dep)
 
@@ -113,6 +113,8 @@ def main():
     parser.add_argument("--with-entropy", action="store_true", help="also verify the factorial entropy estimates")
     parser.add_argument("--with-phase-entropy", action="store_true",
                         help="also verify conditional factorial entropy and the cyclic progression bounds")
+    parser.add_argument("--with-quadratic-words", action="store_true",
+                        help="also verify sign-word frequencies and square-class image sizes")
     for label in PINS:
         parser.add_argument(f"--{label}-archive", type=Path, help=f"use an existing {label} source archive")
     args = parser.parse_args()
@@ -139,6 +141,8 @@ def main():
         roots = (*ROOTS, "Erdos478FactorialEffectiveSupport") if args.with_entropy else ROOTS
         if args.with_phase_entropy:
             roots = (*roots, "Erdos478CanonicalProgressionImages")
+        if args.with_quadratic_words:
+            roots = (*roots, "Erdos478BothFactorialSquareClasses")
         paths, graph = collect(archives, src, roots)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), os.environ["LEAN_PATH"]]))
 
