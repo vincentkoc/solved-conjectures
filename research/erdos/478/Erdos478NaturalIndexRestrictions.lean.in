@@ -1,0 +1,96 @@
+import Erdos478RestrictionBandTransfer
+
+/-! Bounds for both exceptional proportions under uniform fixed-size
+restrictions of the index set, in each reduced prime class. -/
+namespace Erdos478.IndexRestrictions
+open Finset Filter Topology GapBands GapDensity GapSieve PrimeLengthSieve ReducedProgressions SolvableConditioning
+open scoped Classical
+noncomputable section
+
+def bandThreshold (K : ℕ) : ℕ := ⌈(9/10:ℝ)*K/Real.log K⌉₊
+def retainedThreshold (K : ℕ) : ℕ := bandThreshold K/8
+
+def regularRestrictions (K p : ℕ) : Prop :=
+  ∀ m≤p-1,p-1≤2*m+1 → layerFailure p m (retainedThreshold K)≤2*(7/10:ℝ)^(retainedThreshold K)
+
+theorem eventual_restrictions (K : ℕ) {p : ℕ} (hp : p.Prime) (cut : (4*K+2)^((2*K)^2)<p)
+    (many : bandThreshold K≤(joined (certifiedFamily K (2*K)) p).card) : regularRestrictions K p := by
+  have bound (k : Nat.Primes) (hk : k∈certifiedFamily K (2*K)) : k.val≤2*K := (certified_family_mem.mp hk).2.1
+  exact prime_half_restrictions hp _ bound (by rwa [show 2*(2*K)+2=4*K+2 by omega]) many
+
+theorem simultaneous_index_restrictions {A : ℝ} (pA : 0<A) (hA : A<1/200) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a) (regularRestrictions K) := by
+  let A' := (A+1/200)/2
+  have strict : A<A' := by dsimp [A'];linarith
+  have admissible : A'<1/200 := by dsimp [A'];linarith
+  filter_upwards [reduced_dyadic_nine_tenths (pA.trans strict) admissible,eventually_ge_atTop 2] with K law hK
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pm : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pm.ne'⟩
+  apply Filter.eventually_all.mpr
+  intro a
+  let P (p : ℕ) := bandThreshold K≤(joined (certifiedFamily K (2*K)) p).card ∧
+    ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+bandThreshold K≤p-1
+  let B := (4*K+2)^((2*K)^2)
+  have kp : 0<(K:ℝ) := by exact_mod_cast (show 0<K by omega)
+  have lp : 0<Real.log K := Real.log_pos (by exact_mod_cast (show 1<K by omega))
+  have gap : 0<Real.exp (-A*K/Real.log K)-Real.exp (-A'*K/Real.log K) := by
+    apply sub_pos.mpr (Real.exp_lt_exp.mpr _)
+    exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_right (neg_lt_neg strict) kp) lp
+  exact finite_cutoff_lower pm a P _ B (fun p cut pp h ↦ eventual_restrictions K pp cut h.1)
+    (by linarith) (law m pm a)
+
+theorem simultaneous_gaussian_restrictions {b c A : ℝ} (pb : 0≤b) (pc : 0<c) (upper : c<1)
+    (margin : 4*b<c) (pA : 0<A) (hA : A<(1-c)^2/2) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a) (gaussianBand b c K) := by
+  let A' := (A+(1-c)^2/2)/2
+  have strict : A<A' := by dsimp [A'];linarith
+  have admissible : A'<(1-c)^2/2 := by dsimp [A'];linarith
+  have scale : Tendsto (fun K : ℕ ↦ ((2*K:ℕ):ℝ)/K) atTop (𝓝 2) := by
+    apply (tendsto_const_nhds (x:=(2:ℝ))).congr'
+    filter_upwards [eventually_gt_atTop 0] with K hK
+    push_cast
+    field_simp
+  have law := reduced_gaussian_band (H:=fun K ↦ 2*K) (L:=2) (b:=c) (by norm_num) scale
+    (by linarith) (pA.trans strict) (by norm_num at admissible ⊢;exact admissible)
+  filter_upwards [law,eventually_ge_atTop 2] with K base hK
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pm : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pm.ne'⟩
+  apply Filter.eventually_all.mpr
+  intro a
+  have kp : 0<(K:ℝ) := by exact_mod_cast (show 0<K by omega)
+  have lp : 0<Real.log K := Real.log_pos (by exact_mod_cast (show 1<K by omega))
+  have gap : Real.exp (-A'*K/Real.log K)<Real.exp (-A*K/Real.log K) := Real.exp_lt_exp.mpr
+    (div_lt_div_of_pos_right (mul_lt_mul_of_pos_right (neg_lt_neg strict) kp) lp)
+  exact finite_cutoff_lower pm a _ _ ((4*K+2)^((2*K)^2)) (fun p cut pp h ↦
+    enough_for_gaussian_band pb pc margin hK pp cut h.1) (sub_lt_sub_left gap 1) (base m pm a)
+
+theorem fifth_after_half_sampling {A : ℝ} (pA : 0<A) (hA : A<1/200) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a) (fun p ↦
+        ∀ h≤p-1,p-1≤2*h+1 → layerFailure p h ⌊(1/5:ℝ)*K/Real.log K⌋₊≤2*Real.exp (-(K:ℝ)/(720*Real.log K))) := by
+  have law := simultaneous_gaussian_restrictions (b:=1/5) (c:=9/10) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) pA (by norm_num;exact hA)
+  have eq (K : ℕ) : gaussianBand (1/5) (9/10) K=(fun p ↦
+      ∀ h≤p-1,p-1≤2*h+1 → layerFailure p h ⌊(1/5:ℝ)*K/Real.log K⌋₊≤2*Real.exp (-(K:ℝ)/(720*Real.log K))) := by
+    funext p
+    unfold gaussianBand
+    rw [show -(1-4*(1/5:ℝ)/(9/10))^2*((9/10)*K/Real.log K)/8= -(K:ℝ)/(720*Real.log K) by ring]
+  simpa only [eq] using law
+
+#print axioms bandThreshold
+#print axioms retainedThreshold
+#print axioms regularRestrictions
+#print axioms eventual_restrictions
+#print axioms simultaneous_index_restrictions
+#print axioms simultaneous_gaussian_restrictions
+#print axioms fifth_after_half_sampling
+end
+end Erdos478.IndexRestrictions

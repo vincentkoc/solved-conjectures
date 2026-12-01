@@ -1,0 +1,66 @@
+import Erdos478GaussianRestrictionTails
+import Erdos478NaturalReducedClassDeficits
+
+/-! A finite cutoff for the collision matching costs no limiting
+relative prime mass. Retain the slack between two prime thresholds. -/
+namespace Erdos478.IndexRestrictions
+open Finset Filter Topology GapDensity GapBands GapSieve PrimeLengthSieve ReducedProgressions SolvableConditioning
+open scoped Classical
+noncomputable section
+
+theorem finite_cutoff_lower {m : ℕ} (pm : 0<m) (a : (ZMod m)ˣ) (P Q : ℕ → Prop)
+    (B : ℕ) (transfer : ∀ p,B<p → p.Prime → P p → Q p) {low high : ℝ} (slack : low<high)
+    (freq : ∀ᶠ X : ℕ in atTop,high<relative X (inClass m a) P) :
+    ∀ᶠ X : ℕ in atTop,low<relative X (inClass m a) Q := by
+  let G := inClass m a
+  let T (p : ℕ) := B<p ∧ P p
+  have same := finite_change_fraction degree_one_prime_ideal_theorem (fun p ↦ G p ∧ P p) (fun p ↦ G p ∧ T p)
+    B (fun p big _ ↦ by simp [T,big])
+  have den := reduced_class_limit pm a
+  have pd : 0<1/(m.totient:ℝ) := one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr pm)
+  have rel : Tendsto (fun X ↦ relative X G P-relative X G T) atTop (𝓝 0) := by
+    have lim := same.div den pd.ne'
+    rw [zero_div] at lim
+    exact lim.congr fun X ↦ sub_div ..
+  filter_upwards [freq,rel.eventually_lt_const (sub_pos.mpr slack)] with X hx small
+  change high<relative X G P at hx
+  have h : low<relative X G T := by linarith
+  exact h.trans_le (relative_mono_on X G (fun p pp _ ht ↦ transfer p ht.1 pp ht.2))
+
+def gaussianBand (b c : ℝ) (K p : ℕ) : Prop :=
+  ∀ m≤p-1,p-1≤2*m+1 → layerFailure p m ⌊b*K/Real.log K⌋₊≤
+    2*Real.exp (-(1-4*b/c)^2*(c*K/Real.log K)/8)
+
+theorem enough_for_gaussian_band {b c : ℝ} (pb : 0≤b) (pc : 0<c) (margin : 4*b<c)
+    {K p : ℕ} (large : 2≤K) (pp : p.Prime) (cut : (4*K+2)^((2*K)^2)<p)
+    (many : ⌈c*K/Real.log K⌉₊≤(joined (certifiedFamily K (2*K)) p).card) : gaussianBand b c K p := by
+  let T := certifiedFamily K (2*K)
+  let s := T.image Subtype.val
+  let d := (edges s p).card
+  have bound (k : Nat.Primes) (hk : k∈T) : k.val≤2*K := (certified_family_mem.mp hk).2.1
+  have bound' (k : ℕ) (hk : k∈s) : k≤2*K := by
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hk
+    exact bound _ hi
+  have cut' : (2*(2*K)+2)^((2*K)^2)<p := by rwa [show 2*(2*K)+2=4*K+2 by omega]
+  have eq : d=(joined T p).card := prime_edge_count pp T bound cut'
+  have enough : c*K/Real.log K≤(d:ℝ) := Nat.ceil_le.mp (many.trans_eq eq.symm)
+  have pos : 0<1-4*b/c := sub_pos.mpr ((div_lt_one pc).mpr margin)
+  have lp : 0<Real.log K := Real.log_pos (by exact_mod_cast (show 1<K by omega))
+  have nn : 0≤b*K/Real.log K := div_nonneg (mul_nonneg pb (Nat.cast_nonneg _)) lp.le
+  have small : (⌊b*K/Real.log K⌋₊:ℝ)≤(1-(1-4*b/c))*d/4 := calc
+    _ ≤ b*K/Real.log K := Nat.floor_le nn
+    _ = (4*b/c)*(c*K/Real.log K)/4 := by field_simp
+    _ ≤ _ := by
+      rw [sub_sub_cancel]
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left enough (by positivity)) (by norm_num)
+  intro m hm half
+  apply (gaussian_half_restrictions pp bound' cut' hm half pos.le small).trans
+  apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by norm_num)
+  apply div_le_div_of_nonneg_right _ (by norm_num)
+  exact mul_le_mul_of_nonpos_left enough (neg_nonpos.mpr (sq_nonneg _))
+
+#print axioms finite_cutoff_lower
+#print axioms gaussianBand
+#print axioms enough_for_gaussian_band
+end
+end Erdos478.IndexRestrictions
