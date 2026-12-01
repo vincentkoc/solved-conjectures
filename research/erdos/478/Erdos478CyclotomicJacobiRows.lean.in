@@ -1,0 +1,62 @@
+import Erdos478GapSignAtPrimeIdeal
+import Erdos478LargeFrobeniusRepresentatives
+
+/-! A large prime representative determines two cyclotomic exponents and
+the whole sign vector of each Galois element. -/
+namespace Erdos478.JacobiClasses
+open NumberField Polynomial Equiv Finset FrobeniusCounts ReducedProgressions FirstCollision
+  DiscriminantCharacters ParityResolved BinaryGap SplittingDensity
+open scoped Classical
+noncomputable section
+
+def commonLift (m : ℕ) := Nat.lcm commonPeriod m
+
+theorem lift_pos {m : ℕ} (hm : 0<m) : 0<commonLift m := Nat.lcm_pos period_pos hm
+
+def compatibleResidue {m n : ℕ} (a : (ZMod m)ˣ) (b : (ZMod n)ˣ) :=
+  (((b:ZMod n).val : ℕ) : ZMod m)=(a:ZMod m)
+
+def readRow {n : ℕ} (b : (ZMod n)ˣ) := symbolRow (b:ZMod n).val
+
+def applicable (m : ℕ) (a : (ZMod m)ˣ) (s : Fin 14 → ℤˣ) :=
+  ∃ b : (ZMod (commonLift m))ˣ,compatibleResidue a b ∧ readRow b=s
+
+theorem row_reduce {n p : ℕ} (hn : commonPeriod ∣ n) (odd : Odd p) :
+    symbolRow p=symbolRow (p%n) := by
+  have even : Even n := even_iff_two_dvd.mpr (((by decide : 2 ∣ 4).trans period_even).trans hn)
+  apply row_period odd (odd.mod_even even)
+  exact (Nat.mod_mod_of_dvd p hn).symm
+
+variable (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
+variable (sp : ∀ i : Fin 14,((rationalGap (lengthAt i)).map (algebraMap ℚ K)).Splits)
+
+theorem cyclotomic_row {m : ℕ} [NeZero m] [NeZero (commonLift m)] {ζ η : K}
+    (hζ : IsPrimitiveRoot ζ (commonLift m)) (hη : IsPrimitiveRoot η m) (g : Aut K) :
+    (fun i : Fin 14 ↦ Perm.sign (numberedProduct K sp g i))=readRow (hζ.autToPow ℚ g) ∧
+      (((hζ.autToPow ℚ g : ZMod (commonLift m)).val : ℕ) : ZMod m)=(hη.autToPow ℚ g : ZMod m) := by
+  let n := commonLift m
+  have hn : 0<n := lift_pos (NeZero.pos m)
+  have dm : m∣n := Nat.dvd_lcm_right ..
+  have dc : commonPeriod∣n := Nat.dvd_lcm_left ..
+  obtain ⟨v,hv,Q,arith⟩ := large_representative g n
+  let p := normPrime v
+  have hpc : commonPeriod<p := lt_of_le_of_lt (Nat.le_of_dvd hn dc) hv
+  have odd : Odd p := (prime_normPrime v).odd_of_ne_two (by have := Nat.le_of_dvd period_pos period_even;omega)
+  have atN := cyclotomic_frobenius hζ v hv Q.val arith
+  have atM := cyclotomic_frobenius hη v (lt_of_le_of_lt (Nat.le_of_dvd hn dm) hv) Q.val arith
+  constructor
+  · unfold readRow
+    rw [atN,ZMod.val_natCast]
+    exact (signature_at_prime K sp v Q.val g arith hpc).trans (row_reduce dc odd)
+  · rw [atN,atM,ZMod.val_natCast,ZMod.natCast_eq_natCast_iff']
+    exact Nat.mod_mod_of_dvd p dm
+
+#print axioms commonLift
+#print axioms lift_pos
+#print axioms compatibleResidue
+#print axioms readRow
+#print axioms applicable
+#print axioms row_reduce
+#print axioms cyclotomic_row
+end
+end Erdos478.JacobiClasses

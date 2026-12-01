@@ -1,0 +1,24 @@
+import Erdos478ReducedProgressionCrossings
+
+/-! Every element, with its chosen representative, occurs above a rational
+prime larger than any prescribed bound. This uses the checked supplemental
+natural-density Chebotarev theorem. -/
+namespace Erdos478.JacobiClasses
+open NumberField NumberField.Chebotarev ReducedProgressions FrobeniusCounts IsDedekindDomain
+
+theorem large_representative {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
+    (g : Aut K) (B : ℕ) : ∃ v : RatPrime,B<normPrime v ∧
+      ∃ Q : v.asIdeal.primesOver (𝓞 K),IsArithFrobAt (𝓞 ℚ) g Q.val := by
+  classical
+  let C := ConjClasses.mk g
+  have non : Nonempty C.carrier := ⟨⟨g,ConjClasses.mem_carrier_mk⟩⟩
+  have pos : 0<Nat.card C.carrier := Nat.card_pos
+  have nn : 0<Nat.card (Aut K) := Nat.card_pos
+  have inf := (hasNaturalDensity_frobeniusPrimeSet ℚ K C).infinite
+    (div_ne_zero (by exact_mod_cast pos.ne') (by exact_mod_cast nn.ne'))
+  have small : (normPrime ⁻¹' (Set.Iic B)).Finite := (Set.finite_Iic B).preimage injective_normPrime.injOn
+  obtain ⟨v,hv,out⟩ := inf.exists_notMem_finite small
+  exact ⟨v,lt_of_not_ge out,exists_isArithFrobAt_of_mem_frobeniusPrimeSet_mk hv⟩
+
+#print axioms large_representative
+end Erdos478.JacobiClasses

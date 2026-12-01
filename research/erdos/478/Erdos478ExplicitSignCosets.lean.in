@@ -1,0 +1,59 @@
+import Erdos478CyclotomicJacobiRows
+import Erdos478NaturalParityResolvedCounts
+import Erdos478ArithmeticSignMeans
+
+/-! The simultaneous sign coset in a class is exactly the set of Jacobi
+rows of reduced lifts to the common arithmetic period. -/
+namespace Erdos478.JacobiClasses
+open NumberField Polynomial Finset Equiv Function FrobeniusCounts ReducedProgressions
+  DiscriminantCharacters ParityResolved BinaryGap FirstCollision SplittingDensity
+open scoped Classical
+noncomputable section
+
+theorem kernel_coset_iff {G B S : Type*} [Group G] [Group B] [Group S] (χ : G →* B) (f : G →* S)
+    (u : G) (s : S) : s*(f u)⁻¹∈χ.ker.map f ↔ ∃ g : G,χ g=χ u ∧ f g=s := by
+  constructor
+  · rintro ⟨k,hk,eq⟩
+    refine ⟨k*u,?_,?_⟩
+    · rw [map_mul,show χ k=1 from hk,one_mul]
+    · rw [map_mul,eq,inv_mul_cancel_right]
+  · rintro ⟨g,hg,rfl⟩
+    exact ⟨g*u⁻¹,by change χ (g*u⁻¹)=1;rw [map_mul,map_inv,hg,mul_inv_cancel],by simp⟩
+
+variable (K : Type) [Field K] [NumberField K] [IsGalois ℚ K]
+variable (sp : ∀ i : Fin 14,((rationalGap (lengthAt i)).map (algebraMap ℚ K)).Splits)
+variable {m : ℕ} [NeZero m] [NeZero (commonLift m)] {ζ η : K}
+
+theorem arithmetic_coset (hζ : IsPrimitiveRoot ζ (commonLift m)) (hη : IsPrimitiveRoot η m)
+    (u : Aut K) (z : Signs) :
+    z*(signature (fun i : Fin 14 ↦ Fin (lengthAt i)) (numberedProduct K sp u))⁻¹ ∈
+      allowedSignSubgroup (numberedProduct K sp) (hη.autToPow ℚ) ↔ applicable m (hη.autToPow ℚ u) z := by
+  let χ := hη.autToPow ℚ
+  let F := (signature (fun i : Fin 14 ↦ Fin (lengthAt i))).comp (numberedProduct K sp)
+  change z*(F u)⁻¹∈χ.ker.map F ↔ _
+  rw [kernel_coset_iff]
+  constructor
+  · rintro ⟨g,hg,rfl⟩
+    obtain ⟨sig,pr⟩ := cyclotomic_row K sp hζ hη g
+    exact ⟨hζ.autToPow ℚ g,pr.trans (congrArg Units.val hg),sig.symm⟩
+  · rintro ⟨b,cb,sig⟩
+    obtain ⟨g,rfl⟩ := cyclotomic_surjective hζ b
+    obtain ⟨row,pr⟩ := cyclotomic_row K sp hζ hη g
+    exact ⟨g,Units.ext (pr.symm.trans cb),row.trans sig⟩
+
+def arithmeticMean (m : ℕ) (a : (ZMod m)ˣ) (w : ((i : Fin 14) → Perm (Fin (lengthAt i))) → ℝ) : ℝ :=
+  criterionMean lengthAt (applicable m a) w
+
+theorem identified_mean (hζ : IsPrimitiveRoot ζ (commonLift m)) (hη : IsPrimitiveRoot η m)
+    (u : Aut K) (w : ((i : Fin 14) → Perm (Fin (lengthAt i))) → ℝ) :
+    parityMean (allowedSignSubgroup (numberedProduct K sp) (hη.autToPow ℚ))
+      (signature (fun i : Fin 14 ↦ Fin (lengthAt i)) (numberedProduct K sp u)) w =
+        arithmeticMean m (hη.autToPow ℚ u) w :=
+  criterion_of_coset lengthAt _ _ _ (arithmetic_coset K sp hζ hη u) w
+
+#print axioms kernel_coset_iff
+#print axioms arithmetic_coset
+#print axioms arithmeticMean
+#print axioms identified_mean
+end
+end Erdos478.JacobiClasses

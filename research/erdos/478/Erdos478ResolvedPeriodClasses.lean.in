@@ -1,0 +1,23 @@
+import Erdos478CyclotomicJacobiRows
+
+/-! On every multiple of the common period each reduced class specifies
+one single sign vector. No existential search over sign vectors remains. -/
+namespace Erdos478.JacobiClasses
+open DiscriminantCharacters
+
+theorem resolved_applicable {m : ℕ} [NeZero m] (divides : commonPeriod∣m) (a : (ZMod m)ˣ) (s : Fin 14 → ℤˣ) :
+    applicable m a s ↔ readRow a=s := by
+  unfold applicable
+  have rev : commonLift m=m := Nat.lcm_eq_right divides
+  rw [rev]
+  have compat (b : (ZMod m)ˣ) : compatibleResidue a b ↔ b=a := by
+    unfold compatibleResidue
+    rw [ZMod.natCast_zmod_val]
+    exact Units.val_inj
+  constructor
+  · rintro ⟨b,hb,hs⟩
+    rwa [(compat b).mp hb] at hs
+  · exact fun hs ↦ ⟨a,(compat a).mpr rfl,hs⟩
+
+#print axioms resolved_applicable
+end Erdos478.JacobiClasses
