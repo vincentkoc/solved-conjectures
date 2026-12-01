@@ -109,7 +109,7 @@
 | Green 33 | [Green 33 · all large multiples of the seed order](green/ALL-SEED-MULTIPLES.md) | [#99](https://github.com/vincentkoc/solved-conjectures/pull/99) |
 | Green 33 | [Green 33 · an explicit cyclic two-basis](green/BEL-CONSTRUCTION.md) | [#22](https://github.com/vincentkoc/solved-conjectures/pull/22) |
 | Green 33 | [Green 33 · an order-three quotient obstruction](green/ORDER-THREE.md) | [#17](https://github.com/vincentkoc/solved-conjectures/pull/17) |
-| Green 33 | [Green 33 · approximate cyclic sum covers and same-prime repair](green/APPROXIMATE-COVERS.md) | [#56](https://github.com/vincentkoc/solved-conjectures/pull/56) |
+| Green 33 | [Green 33 · approximate cyclic sum covers and same-prime repair](green/APPROXIMATE-COVERS.md) | [#56](https://github.com/vincentkoc/solved-conjectures/pull/56), [#1346](https://github.com/vincentkoc/solved-conjectures/pull/1346) |
 | Green 33 | [Green 33 · bases covered by sets with small self-sumsets](green/PIECE-OBSTRUCTION.md) | [#39](https://github.com/vincentkoc/solved-conjectures/pull/39) |
 | Green 33 | [Green 33 · bases robust under shifts of their three residue classes](green/ROBUST-THIRDS.md) | [#467](https://github.com/vincentkoc/solved-conjectures/pull/467) |
 | Green 33 | [Green 33 · bounded representation multiplicity](green/NOTES.md) | [b053693b](https://github.com/vincentkoc/solved-conjectures/commit/b053693b63605795865ccb28874cfa26158c4346) |
