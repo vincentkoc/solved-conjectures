@@ -1,0 +1,31 @@
+# Prime divisors at represented Lucas–Fibonacci indices
+
+Let \(U_n=F_n+L_{n+1}\). Assume the uniform short-conductor prime-count bound for the Fibonacci rank coindex, with one nonnegative constant. Then the proportion
+\[
+\frac{\#\{p\le X:p\text{ prime and }p\mid U_{x^2+y^2}\text{ for some }x,y\ge0\}}{\pi(X)}
+\]
+converges to a number strictly between \(29/100\) and \(58/100\). A second declaration obtains the same conclusion from the one-sided prime ideal estimate for the source fields. The exact value of this density and the infinitude of prime values of \(U_n\) remain open. [Density and two hypotheses](HosoyaRepresentedDivisorDensity.lean.in) · [Source-field estimate and conductor range](HosoyaCoindexPrimeIdealDensity.lean.in) · [Canonical prime-values statement](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Arxiv/2211.10788/LucasFibonacciSumPrimes.lean)
+
+## All shifts and all tests
+
+Fix positive integers \(a,b,d\). For each prime \(p\), mark every nonnegative shift \(r\) for which \(p\mid U_{r+d(ax^2+by^2)}\) for some nonnegative \(x,y\). Under the same short-conductor estimate, every property of the resulting set of shifts has an ordinary prime density. Convergence is uniform over all such properties, including ones that depend on infinitely many shifts. [Shift theorem](HosoyaQuadraticShiftDensities.lean.in) · [Binary quadratic images](HosoyaBinaryQuadraticImages.lean)
+
+More generally, use any family of index maps that respect coordinatewise congruences and are all surjective modulo every prime above one common bound. For \(D=(L!)^R\), the approximation tests representation modulo \(D\) in the single progression of indices where \(p\) divides a term. For an unrestricted divisor this gives one residue modulo a divisor of \(D\). Including primes dividing no term leaves at most \(1+\sum_{d\mid D}d\) labels for the *entire family*. Unconditionally, for any positive tolerance one such finite list describes the profiles of all but that proportion of primes for all sufficiently large \(X\). The short-conductor estimate gives densities to the finitely many progression tests and hence to the full profiles. [Congruence test](HosoyaUniversalIndexMasks.lean) · [Finite labels](HosoyaRepresentedProfileLabels.lean) · [Uniform density and unconditional approximation](HosoyaUniformFormDivisorDensities.lean.in)
+
+For \(p>11\), put \(M=p-(5/p)\). Chinese remaindering makes the finite test exact unless \(q^2\mid M\) for a prime \(q>L\) or \(q^{R+1}\mid M\) for a prime \(q\le L\). The former contribution is bounded by the prime-square sieve. The latter is bounded by the sum of the two reduced-class masses \(2/\varphi(q^{R+1})\) as \(X\) tends to infinity. First choose \(L\), then \(R\). The bounds hold simultaneously for every index map. [CRT](HosoyaNormCRTProfiles.lean) · [Prime-count error](HosoyaIndexMaskPrimeTails.lean) · [Density approximation](HosoyaFiniteFormProfileLaw.lean.in)
+
+## How much is lost at two-square indices
+
+The previously formalized unrestricted density equals \(1573727S/1569610\), where \(S\) is Stephens's constant. This is the Lagarias-sequence density of Moree and Stevenhagen, expressed here under the notebook's explicit source estimate. A finite product through 137 and an infinite-tail estimate put it strictly between 57% and 58%. The earlier obstruction from odd primes congruent to three modulo four has density below 3%. An unrestricted divisor outside that obstruction occurs at a two-square index whenever the target order is indivisible by four. [Unrestricted density](GlobalRankDivisorDensity.md) · [Exact bounds](HosoyaStephensRationalBounds.lean) · [Odd-prime obstruction](TwoSquareDivisorDensity.md) · [Moree and Stevenhagen](https://www.numdam.org/item/JTNB_2001__13_1_241_0/)
+
+For an unrestricted divisor with target order divisible by four, quadratic reciprocity restricts \(p\) to 40 of the 160 reduced classes modulo 440. Write \(E\) for the nonzero squares modulo 11. If 5 is a quadratic nonresidue modulo \(p\), then \(p\equiv7\bmod8\), or \(p\equiv3\bmod8\) and \(p\bmod11\in E\). In the split case, \(p\equiv1\bmod8\) and \(p\bmod11\in E\). The covering classes have density \(1/4\). Subtracting this upper bound and the odd-prime obstruction proves the lower bound without any independence assumption. [Order and residue conditions](HosoyaNormDyadicResidues.lean) · [Count and loss inequality](HosoyaNormDivisorLoss.lean.in)
+
+Direct modular recurrence through \(100{,}000\) found 9,587 primes above 11, including 5,562 unrestricted divisors and 4,671 two-square divisors. All 1,521 unrestricted divisors with target order divisible by four fell in the stated classes. At modulus 88,200, a separate residue enumeration agreed in 26,958 translated comparisons outside the exceptional cases. These counts illustrate the predicates. The bounds come from the limit proofs. [Sequence paper](https://arxiv.org/abs/2211.10788) · [DeepMind issue](https://github.com/google-deepmind/formal-conjectures/issues/8155) · [Canonical formalization](https://github.com/google-deepmind/formal-conjectures/pull/8156)
+
+## Replay
+
+Use the same pinned TauCeti, simultaneous-primitive-roots and Wiener sources as in the [unrestricted density proof](GlobalRankDivisorDensity.md) and [odd-prime obstruction](TwoSquareDivisorDensity.md#replay). Materialize the external-dependent notebook templates as adjacent Lean files in the replay snapshot and pass `HosoyaRepresentedDivisorDensity` to the [focused runner](../../README.md#replay). The comparison includes the original prime-value declaration and the actual divisor and prime-count predicates.
+
+The release-base build used Lean 4.33.1 and the signed `CunninghamSelbergSieve.lean` revision with Git blob `cac06aa71d492f6a5510175e5f81b9b241afc17a`. A fresh independent kernel replay checked 390 notebook modules against 285 recursively verified Formal Conjectures sources at the pin. The 1,367 axiom reports covered all 88 named declarations. Of the 14 axiom-free reports, 7 distinct declarations occur in the named audit. Every other report used only `propext`, `Classical.choice` and `Quot.sound`.
+
+Codex assisted with the formalization.

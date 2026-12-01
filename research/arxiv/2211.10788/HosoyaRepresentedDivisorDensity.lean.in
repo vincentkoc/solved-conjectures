@@ -1,0 +1,36 @@
+import HosoyaQuadraticShiftDensities
+import HosoyaNormDivisorLoss
+import HosoyaStephensRationalBounds
+import HosoyaCoindexPrimeIdealDensity
+
+/-! Existence and a positive enclosure for the ordinary density of
+prime divisors at sums of two squares, under one source coindex input. -/
+namespace Arxiv.«2211.10788».FormIndexSupport
+open Finset Filter Topology PrimaryObstructions NormOrderGaps HosoyaGlobalRank HosoyaSplitDensity
+open CoindexDiscriminants
+open scoped Classical
+noncomputable section
+
+theorem two_square_divisor_density {C : ℝ} (hc : 0 ≤ C) (short : uniformShortBound rankPrimes C) :
+    ∃ δ : ℝ, (29/100:ℝ) < δ ∧ δ < 58/100 ∧ Tendsto (share normDivisor) atTop (𝓝 δ) := by
+  obtain ⟨δ,lim⟩ := square_index_pair_limit hc short
+  change Tendsto (share normDivisor) atTop (𝓝 δ) at lim
+  have full := lucas_fibonacci_divisor_density hc short
+  have small : Tendsto (fun X : ℕ => (12:ℝ)/X.primeCounting) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting)
+  have cmp : (1573727/1569610:ℝ)*stephens-δ ≤ 0+1/4+(1-survivalDensity) :=
+    le_of_tendsto_of_tendsto' (full.sub lim) ((small.add dyadic_mass).add obstruction_density) divisor_loss
+  have up : δ ≤ (1573727/1569610:ℝ)*stephens :=
+    le_of_tendsto_of_tendsto' lim full (fun X => share_mono (fun _ _ ⟨x,y,h⟩ => ⟨_,h⟩) X)
+  exact ⟨δ,by linarith only [cmp,corrected_stephens_bounds.1,gap_enclosure.2],
+    up.trans_lt corrected_stephens_bounds.2,lim⟩
+
+theorem two_square_density_of_prime_ideal_estimate (input : sourceFamilyUpper) :
+    ∃ δ : ℝ, (29/100:ℝ) < δ ∧ δ < 58/100 ∧
+      Tendsto (share (fun p => ∃ x y : ℕ,p∣lucasFibonacciSum (x^2+y^2))) atTop (𝓝 δ) :=
+  two_square_divisor_density (by norm_num) (uniform_rank_count_of_prime_ideal_estimate input)
+
+#print axioms two_square_divisor_density
+#print axioms two_square_density_of_prime_ideal_estimate
+end
+end Arxiv.«2211.10788».FormIndexSupport

@@ -1,0 +1,69 @@
+import HosoyaFiniteFormProfileLaw
+import HosoyaRepresentedProfileLabels
+
+/-! Joint ordinary-prime densities, with one cutoff for every Boolean
+test of any uniformly locally surjective family. -/
+namespace Arxiv.«2211.10788».FormIndexSupport
+open Filter Topology Finset PrimaryObstructions NormOrderGaps HosoyaGlobalRank
+open HosoyaSplitDensity ProgressionDensities
+open scoped Classical
+noncomputable section
+variable {ι κ : Type*} (F : κ → (ι → ℕ) → ℕ)
+
+theorem uniform_profile_density (compat : ∀ j,Compatible (F j)) {H : ℕ}
+    (onto : ∀ j q,q.Prime → H < q → ∀ n,Represents (F j) q n)
+    {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) :
+    ∃ δ : ((κ → Prop) → Prop) → ℝ, ∀ ε : ℝ,0 < ε → ∀ᶠ X : ℕ in atTop,
+      ∀ B : (κ → Prop) → Prop,dist (formShare F B X) (δ B) < ε := by
+  have limits (B : (κ → Prop) → Prop) : ∃ c : ℝ,Tendsto (formShare F B) atTop (𝓝 c) := by
+    apply density_of_approximations
+    intro ε ep
+    obtain ⟨D,_,m,fit⟩ := finite_profile_approximation F compat onto hc short ep
+    exact ⟨m (maskRule F D B),fit.mono (fun X h => h B)⟩
+  choose δ lim using limits
+  refine ⟨δ,?_⟩
+  intro ε ep
+  obtain ⟨D,_,m,fit⟩ := finite_profile_approximation F compat onto hc short (show 0 < ε/3 by positivity)
+  have near (B : (κ → Prop) → Prop) : dist (δ B) (m (maskRule F D B)) ≤ ε/3 := by
+    apply le_of_tendsto ((lim B).dist tendsto_const_nhds)
+    exact fit.mono (fun X h => (h B).le)
+  filter_upwards [fit] with X hx
+  intro B
+  linarith only [hx B,near B,dist_triangle_right (formShare F B X) (δ B) (m (maskRule F D B)),ep]
+
+def OutsideLabels (D : ℕ) (p : ℕ) :=
+  ¬∃ l : Label D,∀ j,Occurs (F j) p ↔ labelProfile F l j
+
+theorem profile_has_label (compat : ∀ j,Compatible (F j)) {L R p : ℕ}
+    (onto : ∀ j q,q.Prime → L < q → ∀ n,Represents (F j) q n)
+    (pr : p.Prime) (big : 11 < p) (clear : ¬(largeSquare L p ∨ smallCells L R p)) :
+    ∃ l : Label (modulus L R),∀ j,Occurs (F j) p ↔ labelProfile F l j := by
+  let : NeZero p := ⟨pr.ne_zero⟩
+  obtain ⟨l,hl⟩ := mask_has_label F (p:=p) (pow_pos (Nat.factorial_pos _) _ : 0 < modulus L R)
+  exact ⟨l,fun j => (agrees_outside (F j) (compat j) (onto j) pr big clear).trans (hl j)⟩
+
+theorem finite_profile_tightness (compat : ∀ j,Compatible (F j)) {H : ℕ}
+    (onto : ∀ j q,q.Prime → H < q → ∀ n,Represents (F j) q n)
+    {ε : ℝ} (ep : 0 < ε) :
+    ∃ D : ℕ,0 < D ∧ ∀ᶠ X : ℕ in atTop,share (OutsideLabels F D) X < ε := by
+  obtain ⟨L,R,le,err⟩ := rare_rank_factors H ep
+  let D := modulus L R
+  refine ⟨D,pow_pos (Nat.factorial_pos _) _,?_⟩
+  let E := fun p => largeSquare L p ∨ smallCells L R p
+  have cmp (X : ℕ) := share_distance (A:=OutsideLabels F D) (B:=fun _ => False) (E:=E) 11 X
+    (fun p pr big clear => ⟨fun miss => miss (profile_has_label F compat
+      (fun j q qp above => onto j q qp (lt_of_le_of_lt le above)) pr big clear),False.elim⟩)
+  have zero (X : ℕ) : share (fun _ => False) X=0 := by simp [share]
+  filter_upwards [err] with X small
+  have b := cmp X
+  rw [zero,Real.dist_0_eq_abs,abs_of_nonneg (by unfold share;positivity)] at b
+  have u := share_or (largeSquare L) (smallCells L R) X
+  change share E X ≤ _ at u
+  change share (OutsideLabels F D) X ≤ 12/X.primeCounting+share E X at b
+  linarith only [b,u,small_share L R X,small]
+
+#print axioms profile_has_label
+#print axioms finite_profile_tightness
+#print axioms uniform_profile_density
+end
+end Arxiv.«2211.10788».FormIndexSupport

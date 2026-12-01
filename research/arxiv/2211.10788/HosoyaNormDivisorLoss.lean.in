@@ -1,0 +1,76 @@
+import HosoyaNormDyadicResidues
+import HosoyaFiniteFormProfileLaw
+import HosoyaInertGapGlobalDensity
+
+/-! Comparison of all prime divisors with divisors at sums of two squares.
+The extra loss is at most the sum of the dyadic class density and the
+odd-order gap density, without an independence assumption. -/
+namespace Arxiv.«2211.10788».FormIndexSupport
+open Filter Topology Finset PrimaryObstructions NormOrderGaps ProgressionDensities AlmostPrimeSupport
+open scoped Classical
+noncomputable section
+
+theorem residue_union_share (s : Finset ℕ) (m X : ℕ) :
+    (∑ r∈s,share (fun p => p%m=r) X)=share (fun p => p%m∈s) X := by
+  simp only [share,←sum_div,←Nat.cast_sum]
+  apply congrArg (fun k : ℕ => (k:ℝ)/X.primeCounting)
+  let ps := fun r : ℕ => @Finset.filter ℕ (fun p => p%m=r) (fun _ => Classical.propDecidable _) X.primesLE
+  have disj : (s : Set ℕ).PairwiseDisjoint ps := by
+    intro a _ b _ ne
+    apply disjoint_left.mpr
+    intro p ha hb
+    have atResidue (r : ℕ) (h : p∈ps r) : p%m=r :=
+      ((@Finset.mem_filter ℕ (fun t => t%m=r) (fun _ => Classical.propDecidable _) _ _).mp h).2
+    exact ne ((atResidue a ha).symm.trans (atResidue b hb))
+  change (∑ r∈s,(ps r).card)=_
+  rw [←card_biUnion disj]
+  congr 1
+  ext p
+  simp [ps,and_comm]
+
+theorem residue_union_limit (s : Finset ℕ) {m : ℕ} (pos : 0 < m)
+    (reduced : ∀ a∈s,a.Coprime m ∧ a < m) :
+    Tendsto (share (fun p => p%m∈s)) atTop (𝓝 ((s.card:ℝ)/m.totient)) := by
+  have law := tendsto_finsetSum s (fun a ha => residue_share pos (reduced a ha).1 (reduced a ha).2)
+  have c : (∑ _∈s,(1/(m.totient:ℝ)))=(s.card:ℝ)/m.totient := by simp [div_eq_mul_inv]
+  rw [c] at law
+  exact law.congr (residue_union_share s m)
+
+theorem dyadic_mass : Tendsto (share (fun p => p%440∈dyadicBank)) atTop (𝓝 (1/4:ℝ)) := by
+  have red (a : ℕ) (ha : a∈dyadicBank) : a.Coprime 440 ∧ a < 440 :=
+    ⟨(mem_filter.mp ha).2.1,mem_range.mp (mem_filter.mp ha).1⟩
+  have law := residue_union_limit dyadicBank (by decide : 0 < 440) red
+  rw [dyadic_bank_size,show (440:ℕ).totient=160 by
+    rw [show (440:ℕ)=8*5*11 by decide,Nat.totient_mul (by decide : (8*5).Coprime 11),
+      Nat.totient_mul (by decide : Nat.Coprime 8 5)]
+    decide +kernel] at law
+  convert law using 2
+  norm_num
+
+def normDivisor (p : ℕ) := ∃ x y : ℕ,p∣lucasFibonacciSum (x^2+y^2)
+
+theorem divisor_loss (X : ℕ) :
+    share (fun p => ∃ n,p∣lucasFibonacciSum n) X - share normDivisor X ≤
+      12/X.primeCounting + share (fun p => p%440∈dyadicBank) X + share obstructed X := by
+  let E := fun p => p%440∈dyadicBank ∨ obstructed p
+  have cmp := share_distance (A:=fun p => ∃ n,p∣lucasFibonacciSum n) (B:=normDivisor)
+    (E:=E) 11 X (by
+      intro p pr big clear
+      let : Fact p.Prime := ⟨pr⟩
+      constructor
+      · rintro ⟨n,hit⟩
+        have no : ¬4∣targetOrder p := fun four => clear (Or.inl (bank_covers pr big (four_cover big ⟨n,hit⟩ four)))
+        apply (norm_iff_no_gap_of_four_not_dvd big hit no).mpr
+        rintro ⟨q,h,t,mod,gap⟩
+        exact clear (Or.inr ⟨big,q,mod,inferInstance,h,t,gap⟩)
+      · rintro ⟨x,y,hit⟩
+        exact ⟨_,hit⟩)
+  rw [Real.dist_eq] at cmp
+  have u := share_or (fun p => p%440∈dyadicBank) obstructed X
+  change share E X ≤ _ at u
+  linarith only [le_abs_self (share (fun p => ∃ n,p∣lucasFibonacciSum n) X-share normDivisor X),cmp,u]
+
+#print axioms dyadic_mass
+#print axioms divisor_loss
+end
+end Arxiv.«2211.10788».FormIndexSupport
