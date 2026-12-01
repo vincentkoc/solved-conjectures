@@ -1,0 +1,24 @@
+
+/-! # Exposing the finite-forcing witness from the exact OMA input -/
+
+namespace Green22ForcingWitness
+
+theorem nonempty (r : ℕ) (hr : 1 ≤ r) :
+    {N : ℕ | ∀ c : Finset.Icc 1 N → Fin r, Green22.HasMonochromaticSumProduct N r c}.Nonempty := by
+  classical
+  let m := 1024*(r+1)^16
+  let K := m^2+m
+  let U := K.factorial^m
+  let H := U*GreenSawhneyFinite.scale U r
+  let N := 3*H^4
+  refine ⟨N,?_⟩
+  intro c
+  let χ (n : ℕ) : Fin r := if h : n ∈ Finset.Icc 1 N then c ⟨n,h⟩ else ⟨0,hr⟩
+  obtain ⟨x,y,hx,hy,hs,hp,he⟩ :=
+    GreenSawhneyFinite.finite_color_bound hr m K U H rfl rfl rfl rfl χ
+  have hs' : x+y ∈ Finset.Icc 1 N := Finset.mem_Icc.2 ⟨by omega,hs⟩
+  have hp' : x*y ∈ Finset.Icc 1 N := Finset.mem_Icc.2 ⟨Nat.mul_pos (by omega) (by omega),hp⟩
+  exact ⟨x,y,hx,hy,hs',hp',by simpa only [χ,dif_pos hs',dif_pos hp'] using he⟩
+
+#print axioms nonempty
+end Green22ForcingWitness

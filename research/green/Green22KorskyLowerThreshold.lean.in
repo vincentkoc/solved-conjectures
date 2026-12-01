@@ -1,0 +1,41 @@
+import Green22IntervalCertificate
+import Green22ForcingWitness
+
+/-! # Korsky's lower bound for DeepMind's finite sum-product threshold -/
+
+open Green22 Green22IntervalCertificate Green22AvoidanceRate Filter
+
+namespace Green22KorskyLowerThreshold
+
+theorem threshold_length {r : ℕ} (hr : 2^128 ≤ r) : length r ≤ N₀ r :=
+  forcing_length hr (Nat.sInf_mem (Green22ForcingWitness.nonempty r (by omega)))
+
+theorem threshold_lower {r : ℕ} (hr : 2^128 ≤ r) :
+    Real.exp ((1/9600:ℝ)*r*Real.log r/Real.log (Real.log r)) ≤ N₀ r :=
+  (length_lower hr).trans (by exact_mod_cast threshold_length hr)
+
+theorem eventually_lower :
+    ∀ᶠ r : ℕ in atTop, Real.exp ((1/9600:ℝ)*r*Real.log r/Real.log (Real.log r)) ≤ N₀ r :=
+  (eventually_ge_atTop (2^128 : ℕ)).mono fun _ hr => threshold_lower hr
+
+theorem exceeds_fixed_exponent (A : ℝ) (hA : 0 < A) :
+    ∀ᶠ r : ℕ in atTop, Real.exp (A*r) ≤ N₀ r := by
+  have ht : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hh := ht.eventually (Real.isLittleO_log_id_atTop.bound (show 0 < 1/(9600*A) by positivity))
+  filter_upwards [eventually_ge_atTop (2^128 : ℕ), hh] with r hr h
+  have hlog : 0 < Real.log r := Real.log_pos (by exact_mod_cast (show 1 < r by omega))
+  have hll : 1 ≤ Real.log (Real.log r) := (scale_bounds hr).2.2
+  change ‖Real.log (Real.log r)‖ ≤ 1/(9600*A) * ‖Real.log r‖ at h
+  rw [Real.norm_of_nonneg (by linarith),Real.norm_of_nonneg hlog.le] at h
+  rw [div_mul_eq_mul_div,le_div_iff₀ (by positivity)] at h
+  apply (threshold_lower hr).trans'
+  apply Real.exp_le_exp.mpr
+  apply (le_div_iff₀ (by linarith)).2
+  nlinarith only [mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α:=ℝ) r)]
+
+#print axioms threshold_length
+#print axioms threshold_lower
+#print axioms eventually_lower
+#print axioms exceeds_fixed_exponent
+end Green22KorskyLowerThreshold
