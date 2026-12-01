@@ -1,0 +1,76 @@
+import WeighingPrimePlaneOrders
+
+/-! Multiplicative order bounds for symmetric weighing matrices of square weight. -/
+
+set_option pp.fullNames true
+
+open Matrix Real
+open scoped Kronecker
+namespace WeighingMatrix.DyadicFamilies
+
+theorem tensor_blocks {n m a b : ℕ} (ha : SymmetricBlock n a) (hb : SymmetricBlock m b) :
+    SymmetricBlock (n*m) (a*b) := by
+  obtain ⟨A,sA,wA⟩ := ha
+  obtain ⟨B,sB,wB⟩ := hb
+  let C := A ⊗ₖ B
+  let e : Fin n × Fin m ≃ Fin (n*m) := finProdFinEquiv
+  refine ⟨Matrix.reindex e e C,(weighingInput% sym_reindex) e C ((weighingInput% sym_tensor) sA sB),?_⟩
+  exact (weighingInput% good_iff).mp ((weighingInput% weight_reindex)
+    ((weighingInput% weight_tensor) ((weighingInput% good_iff).mpr wA) ((weighingInput% good_iff).mpr wB)) e)
+
+noncomputable def orderExponent : ℝ := log 7/log 2
+
+theorem plane_cost {p : ℕ} (hp : 2≤p) :
+    (((p^2+p+1:ℕ):ℝ)) ≤ (p:ℝ)^orderExponent := by
+  have two : (2:ℝ)≤p := by exact_mod_cast hp
+  have pp : 0<(p:ℝ) := by linarith
+  have lp : 0<log (2:ℝ) := log_pos (by norm_num)
+  have s : 2≤orderExponent := by
+    apply (le_div_iff₀ lp).mpr
+    calc
+      2*log (2:ℝ) = log ((2:ℝ)^2) := by rw [Real.log_pow];norm_num
+      _ ≤ _ := Real.log_le_log (by norm_num) (by norm_num)
+  have id : (2:ℝ)^orderExponent=7 := by
+    rw [rpow_def_of_pos (by norm_num)]
+    unfold orderExponent
+    rw [show log 2*(log 7/log 2)=log 7 by field_simp,exp_log (by norm_num)]
+  have shift : (2:ℝ)^(orderExponent-2)=7/4 := by
+    rw [rpow_sub (by norm_num),id]
+    norm_num
+  have lower := Real.rpow_le_rpow (by norm_num : (0:ℝ)≤2) two (sub_nonneg.mpr s)
+  rw [shift] at lower
+  have expr : (p:ℝ)^orderExponent=(p:ℝ)^(orderExponent-2)*(p:ℝ)^2 := by
+    rw [←Real.rpow_natCast (p:ℝ) 2,←Real.rpow_add pp]
+    congr 1
+    norm_num
+  rw [expr]
+  push_cast
+  nlinarith only [mul_le_mul_of_nonneg_right lower (sq_nonneg (p:ℝ)),
+    mul_nonneg (sub_nonneg.mpr two) (by linarith only [two] : 0≤3*(p:ℝ)+2)]
+
+theorem square_order_budget (s : ℕ) :
+    ∃ n, Odd n ∧ SymmetricBlock n (s^2) ∧ (0 < s → (n:ℝ)≤(s:ℝ)^orderExponent) := by
+  induction s using Nat.recOnMul with
+  | zero => exact ⟨1,by decide,⟨0,transpose_zero,by simpa using isWeighingMatrix_zero 1⟩,by omega⟩
+  | one => exact ⟨1,by decide,⟨1,transpose_one,by simpa using isWeighingMatrix_one 1⟩,by simp⟩
+  | prime p hp =>
+    have odd : Odd (p^2+p+1) := by
+      rcases Nat.even_or_odd p with ⟨k,h⟩|⟨k,h⟩
+      · exact ⟨2*k^2+k,by rw [h];ring⟩
+      · exact ⟨2*k^2+3*k+1,by rw [h];ring⟩
+    exact ⟨_,odd,prime_plane_order hp,fun _ => plane_cost hp.two_le⟩
+  | mul p q ihp ihq =>
+    obtain ⟨n,on,bn,cn⟩ := ihp
+    obtain ⟨m,om,bm,cm⟩ := ihq
+    refine ⟨n*m,on.mul om,by simpa only [mul_pow] using tensor_blocks bn bm,?_⟩
+    intro pq
+    have pp : 0<p := Nat.pos_of_mul_pos_right pq
+    have qp : 0<q := Nat.pos_of_mul_pos_left pq
+    push_cast
+    rw [Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
+    exact mul_le_mul (cn pp) (cm qp) (Nat.cast_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
+#print axioms WeighingMatrix.DyadicFamilies.tensor_blocks
+#print axioms WeighingMatrix.DyadicFamilies.plane_cost
+#print axioms WeighingMatrix.DyadicFamilies.square_order_budget
+end WeighingMatrix.DyadicFamilies

@@ -1,0 +1,60 @@
+import WeighingQuaternionBudget
+import Mathlib.NumberTheory.FrobeniusNumber
+
+/-! A simultaneous growing-weight range in the original weighing-matrix conjecture. -/
+
+set_option pp.fullNames true
+
+open Real
+namespace WeighingMatrix.DyadicFamilies
+
+theorem dyadic_coin (w : ℕ) :
+    ∃ k : ℕ, Feasible (4*2^k) w ∧ 2*(2^k-1)≤w := by
+  have ex : ∃ k : ℕ, w≤4*2^k := ⟨w,by have : w<2^w := Nat.lt_two_pow_self;omega⟩
+  let k := Nat.find ex
+  have good : w≤4*2^k := Nat.find_spec ex
+  have possible : Feasible (4*2^k) w := by
+    have eq : 4*2^k=2^(k+2) := by rw [pow_add];ring
+    rw [eq] at good ⊢
+    exact dyadic_all_weights _ _ good
+  refine ⟨k,possible,?_⟩
+  cases eq : k with
+  | zero => simp
+  | succ j =>
+    have less : j<Nat.find ex := by change j<k;omega
+    have lower := Nat.find_min ex less
+    change ¬w≤4*2^j at lower
+    rw [pow_succ]
+    omega
+
+theorem uniform_weights (m w : ℕ) (range : (w:ℝ)^(1+2*orderExponent) ≤ 2*m) :
+    ∃ A, IsWeighingMatrix (n:=4*m) w A := by
+  by_cases zero : w=0
+  · exact ⟨0,by simpa [zero] using isWeighingMatrix_zero (4*m)⟩
+  have wp := Nat.pos_of_ne_zero zero
+  obtain ⟨k,hd,cost⟩ := dyadic_coin w
+  obtain ⟨t,odd,ht,time⟩ := odd_multiplier_budget wp
+  have cop : (2^k).Coprime t := (Nat.coprime_two_left.mpr odd).pow_left _
+  apply coprime_orders cop hd ht
+  have tc : ((t-1:ℕ):ℝ) ≤ (w:ℝ)^(2*orderExponent) :=
+    (by exact_mod_cast Nat.sub_le t 1 : ((t-1:ℕ):ℝ) ≤ t).trans time
+  have dc : (2:ℝ)*((2^k-1:ℕ):ℝ) ≤ w := by exact_mod_cast cost
+  have prod := mul_le_mul dc tc (Nat.cast_nonneg _) (Nat.cast_nonneg w)
+  rw [Real.rpow_add (by exact_mod_cast wp : 0<(w:ℝ)),Real.rpow_one] at range
+  exact_mod_cast (show ((2^k-1:ℕ):ℝ)*((t-1:ℕ):ℝ) ≤ m by linarith only [prod,range])
+
+theorem all_weights_through_power (m w : ℕ)
+    (bound : (w:ℝ) ≤ (2*(m:ℝ))^(1/(1+2*orderExponent))) :
+    ∃ A, IsWeighingMatrix (n:=4*m) w A := by
+  have pos : 0<1+2*orderExponent := by
+    have := div_nonneg (log_nonneg (by norm_num : (1:ℝ)≤7)) (log_nonneg (by norm_num : (1:ℝ)≤2))
+    change 0≤orderExponent at this
+    linarith
+  apply uniform_weights
+  rw [one_div] at bound
+  exact (le_rpow_inv_iff_of_pos (Nat.cast_nonneg _) (by positivity) pos).mp bound
+
+#print axioms WeighingMatrix.DyadicFamilies.dyadic_coin
+#print axioms WeighingMatrix.DyadicFamilies.uniform_weights
+#print axioms WeighingMatrix.DyadicFamilies.all_weights_through_power
+end WeighingMatrix.DyadicFamilies
