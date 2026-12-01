@@ -1,0 +1,57 @@
+import Erdos478JacobiEndpointCeiling
+import Erdos478PeakSignMixtures
+import Mathlib.Data.ZMod.Units
+
+/-! In each reduced class the density of the largest attainable total is
+the average of its extremal atoms over the explicit minimum-weight Jacobi rows. -/
+namespace Erdos478.ScalarPeaks
+open NumberField BinaryGap SolvableConditioning GapBands Equiv Finset Filter Topology FrobeniusCounts ReducedProgressions GapSieve
+  JacobiClasses ParityResolved DiscriminantCharacters FirstCollision LowGapAction
+open scoped Classical
+noncomputable section
+
+def peakFrequency (m : ℕ) (a : (ZMod m)ˣ) : ℝ :=
+  peakMixture lengthAt (applicable m a) (minimumWeight m a)
+
+theorem minimum_lower {m : ℕ} (a : (ZMod m)ˣ) (s : Signs) (hs : applicable m a s) :
+    minimumWeight m a≤oddCoordinates s :=
+  Nat.sInf_le (show oddCoordinates s∈{r : ℕ | ∃ t : Signs,applicable m a t ∧ oddCoordinates t=r} from ⟨s,hs,rfl⟩)
+
+theorem peak_frequency_mean {m : ℕ} (a : (ZMod m)ˣ) (bound : 2*minimumWeight m a≤714) :
+    arithmeticMean m a (fun π ↦ scalarIndicator (fun n ↦ n=arithmeticPeak m a) (∑ i,pointCount (π i)))=
+      peakFrequency m a := by
+  apply criterion_peak_mean lengthAt (fun i ↦ (by decide : 2≤23).trans (length_conditions i).2.1)
+    (applicable m a) (minimum_lower a) total_degrees
+  exact Nat.sub_add_cancel bound
+
+theorem applicable_nonempty {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) : ∃ s : Signs,applicable m a s := by
+  let : NeZero (commonLift m) := ⟨(lift_pos hm).ne'⟩
+  let dv : m∣commonLift m := Nat.dvd_lcm_right _ _
+  obtain ⟨b,rfl⟩ := ZMod.unitsMap_surjective dv a
+  exact ⟨readRow b,b,by rw [compatibleResidue,ZMod.unitsMap_val,ZMod.cast_eq_val],rfl⟩
+
+theorem scalar_law {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (P : ℕ → Prop) :
+    Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ P (upperIndices univ p).card)) atTop
+      (𝓝 (arithmeticMean m a (fun π ↦ scalarIndicator P (∑ i,pointCount (π i))))) := by
+  apply retained_counts_in_class hm a (fun v ↦ P (v univ))
+  exact natural_jacobi_law m hm a (fun v ↦ P (∑ i,v i))
+
+theorem natural_peak_frequency {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) :
+    Tendsto (fun X ↦ relative X (inClass m a)
+      (fun p ↦ (upperIndices univ p).card=arithmeticPeak m a)) atTop (𝓝 (peakFrequency m a)) := by
+  obtain ⟨s,hs⟩ := applicable_nonempty hm a
+  have min := minimum_lower a s hs
+  have card : oddCoordinates s≤14 := by simpa [oddCoordinates] using card_filter_le univ (fun i ↦ s i≠1)
+  have eq := peak_frequency_mean a (by omega)
+  have lim := scalar_law hm a (fun x ↦ x=arithmeticPeak m a)
+  exact (show ∀ {f : ℕ → ℝ} {x y : ℝ},Tendsto f atTop (𝓝 x) → x=y → Tendsto f atTop (𝓝 y)
+    from fun h e ↦ e ▸ h) lim eq
+
+#print axioms peakFrequency
+#print axioms minimum_lower
+#print axioms peak_frequency_mean
+#print axioms applicable_nonempty
+#print axioms scalar_law
+#print axioms natural_peak_frequency
+end
+end Erdos478.ScalarPeaks
