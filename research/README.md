@@ -1192,6 +1192,7 @@
 | Prime values in the Hosoya triangle | [Prime powers on the odd Hosoya diagonals](arxiv/2211.10788/OddIndexPowerObstructions.md) | [#293](https://github.com/vincentkoc/solved-conjectures/pull/293) |
 | Prime values in the Hosoya triangle | [Prime scarcity in nontrivial determinant Hosoya rows](arxiv/2211.10788/NontrivialPrimeRows.md) | [#1340](https://github.com/vincentkoc/solved-conjectures/pull/1340) |
 | Prime values in the Hosoya triangle | [Prime tests after any finite deletion](arxiv/2211.10788/CofinitePrimeTests.md) | [#333](https://github.com/vincentkoc/solved-conjectures/pull/333) |
+| Prime values in the Hosoya triangle | [Prime values and prime-free rows in the determinant Hosoya triangle](arxiv/2211.10788/HosoyaPrimeWordLanguages.md) | [History](https://github.com/vincentkoc/solved-conjectures/commits/main/research/arxiv/2211.10788/HosoyaPrimeWordLanguages.md) |
 | Prime values in the Hosoya triangle | [Prime values and representations of discriminant −11](arxiv/2211.10788/NormRepresentationCounts.md) | [#164](https://github.com/vincentkoc/solved-conjectures/pull/164) |
 | Prime values in the Hosoya triangle | [Prime values excluded by quadratic forms on the Hosoya diagonals](arxiv/2211.10788/PrincipalFormPrimeValues.md) | [#104](https://github.com/vincentkoc/solved-conjectures/pull/104) |
 | Prime values in the Hosoya triangle | [Prime-factor budgets on polynomial Hosoya subsequences](arxiv/2211.10788/PolynomialParameterBudgets.md) | [#863](https://github.com/vincentkoc/solved-conjectures/pull/863) |

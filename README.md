@@ -1,6 +1,6 @@
 | Solved conjectures · [Vincent Koc](https://github.com/vincentkoc) | Browse |
 | --- | --- |
-| [Personal research notebook](research/README.md) | 1,329 published notes across 186 topics. Each note states the result and its scope. |
+| [Personal research notebook](research/README.md) | 1,330 published notes across 186 topics. Each note states the result and its scope. |
 | Browse by source | [Green’s problems](#topics-green-1) · [Erdős problems](#topics-erdos-28) · [Papers](#topics-arxiv-2607-06396) · [Classical conjectures](#topics-classical-agrawal) |
 | [Work on external hosts](#external-contributions) | 19 submissions and posted notes, with their host status. |
 | Catalogue data | [Host records](index.json) · [Research topics and releases](research/catalogue.json) · [MIT license](LICENSE) |
@@ -138,7 +138,7 @@
 | [Minimum modulus for multiset sums](https://arxiv.org/abs/2607.08366) | [An order-three obstruction for the minimum modulus](research/arxiv/min-modulus/ORDER-THREE-PACKING.md) | [3](research/README.md#arxiv-2607-08366) |
 | [Multiplicative persistence](https://arxiv.org/abs/2110.04263) | [Counting decimal inputs after two digit products](research/arxiv/2110.04263/TWO-STEP-INPUTS.md) | [1](research/README.md#arxiv-2110-04263) |
 | [Pittel’s stable matching hyperbola](https://arxiv.org/abs/2406.10319) | [A sparse obstruction for Pittel’s stable-matching hyperbola](research/arxiv/2406.10319/SPARSE-HYPERBOLA.md) | [1](research/README.md#arxiv-2406-10319) |
-| [Prime values in the Hosoya triangle](https://arxiv.org/abs/2211.10788) | [Prime divisors of Lucas–Fibonacci sums](research/arxiv/2211.10788/NOTES.md) | [148](research/README.md#arxiv-2211-10788) |
+| [Prime values in the Hosoya triangle](https://arxiv.org/abs/2211.10788) | [Prime values and prime-free rows in the determinant Hosoya triangle](research/arxiv/2211.10788/HosoyaPrimeWordLanguages.md) | [149](research/README.md#arxiv-2211-10788) |
 | [Slud’s binomial tail inequality](https://arxiv.org/abs/0911.2077) | [The upper-half window for the central Slud bound](research/arxiv/0911.2077/UPPER-HALF-WINDOW.md) | [2](research/README.md#arxiv-0911-2077) |
 | [Spectral sets and weak tiling](https://arxiv.org/abs/2209.04540) | [Uniform holes in translational packings](research/arxiv/2209.04540/PACKING-HOLES.md) | [1](research/README.md#arxiv-2209-04540) |
 | [Subprime Fibonacci cycles](https://arxiv.org/abs/1207.5099) | [No nonconstant subprime Fibonacci cycle has two runs](research/arxiv/1207.5099/TWO-RUN-CYCLES.md) | [5](research/README.md#arxiv-1207-5099) |
