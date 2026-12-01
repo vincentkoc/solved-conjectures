@@ -1,0 +1,53 @@
+import Erdos478RealRootConjugation
+import Erdos478CyclotomicClassFilters
+
+/-! A single rational automorphism in the joint field acts trivially on
+all real roots and has cyclotomic character minus one. -/
+namespace Erdos478.OppositeClasses
+open Polynomial NumberField FrobeniusCounts ReducedProgressions Complex
+open scoped ComplexConjugate
+noncomputable section
+variable {K : Type*} [Field K] [NumberField K] [Normal ℚ K]
+
+omit [Normal ℚ K] in
+theorem fixed_real_action (j : Aut K) (e : K →ₐ[ℚ] ℂ) (con : ∀ x,e (j x)=conj (e x))
+    (f : ℤ[X]) (mon : f.Monic) (real : (f.map (Int.castRingHom ℝ)).Splits)
+    (x : rootType K f) : j • x=x := by
+  apply Subtype.ext
+  change j x.val=x.val
+  apply e.injective
+  change e (j x.val)=e x.val
+  rw [con]
+  apply real_root_fixed f mon real
+  have root := isRoot_of_mem_roots ((mem_field_roots x.val).mp x.property)
+  have lift := root.map (f:=e.toRingHom)
+  rw [map_int_twice] at lift
+  exact lift
+
+omit [Normal ℚ K] in
+theorem negative_character {m : ℕ} [NeZero m] {ζ : K} (hζ : IsPrimitiveRoot ζ m)
+    (j : Aut K) (e : K →ₐ[ℚ] ℂ) (con : ∀ x,e (j x)=conj (e x)) :
+    hζ.autToPow ℚ j = -1 := by
+  have pos := NeZero.pos m
+  have inv : j ζ=ζ⁻¹ := by
+    apply e.injective
+    change e (j ζ)=e ζ⁻¹
+    rw [con,map_inv₀]
+    apply torsion_inverted (NeZero.ne m)
+    rw [← map_pow,hζ.pow_eq_one,map_one]
+  have mul : ζ^(m-1)*ζ=1 := by rw [←pow_succ,Nat.sub_add_cancel pos,hζ.pow_eq_one]
+  have val := cyclotomic_exponent hζ j (m-1) (inv.trans (eq_inv_of_mul_eq_one_left mul).symm)
+  apply Units.ext
+  simpa [Nat.cast_sub pos,ZMod.natCast_self] using val
+
+theorem joint_involution {m : ℕ} [NeZero m] {ζ : K} (hζ : IsPrimitiveRoot ζ m) :
+    ∃ j : Aut K, hζ.autToPow ℚ j = -1 ∧
+      ∀ (f : ℤ[X]),f.Monic → (f.map (Int.castRingHom ℝ)).Splits → ∀ x : rootType K f,j • x=x := by
+  obtain ⟨j,e,con⟩ := field_conjugation K
+  exact ⟨j,negative_character hζ j e con,fun f mon real ↦ fixed_real_action j e con f mon real⟩
+
+#print axioms fixed_real_action
+#print axioms negative_character
+#print axioms joint_involution
+end
+end Erdos478.OppositeClasses
