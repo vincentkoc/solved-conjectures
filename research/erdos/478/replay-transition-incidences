@@ -115,6 +115,8 @@ def main():
                         help="also verify conditional factorial entropy and the cyclic progression bounds")
     parser.add_argument("--with-quadratic-words", action="store_true",
                         help="also verify sign-word frequencies and square-class image sizes")
+    parser.add_argument("--with-local-sign-windows", action="store_true",
+                        help="also verify factorial sign words and distinct values in moving intervals")
     for label in PINS:
         parser.add_argument(f"--{label}-archive", type=Path, help=f"use an existing {label} source archive")
     args = parser.parse_args()
@@ -143,6 +145,8 @@ def main():
             roots = (*roots, "Erdos478CanonicalProgressionImages")
         if args.with_quadratic_words:
             roots = (*roots, "Erdos478BothFactorialSquareClasses")
+        if args.with_local_sign_windows:
+            roots = (*roots, "Erdos478SublinearSquareClassWindows")
         paths, graph = collect(archives, src, roots)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), os.environ["LEAN_PATH"]]))
 

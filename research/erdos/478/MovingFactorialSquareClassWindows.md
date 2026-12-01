@@ -1,0 +1,26 @@
+# Factorial square classes in every long interval
+
+For a prime \(p\ge 2^{224}\), put \(k=\lfloor\log_2(p)/32\rfloor\) and \(L_0=\lceil p/2^k\rceil\). Choose any interval \(I=[A,A+W)\) of factorial indices with \(1\le A\), \(A+W\le p\) and \(W\ge L_0+2\). Delete any set \(D\) satisfying \(64|D\cap I|\le W-2\). Form the distinct natural remainders \(n!\bmod p\) for \(n\in I\setminus D\). If \(N\) is the number of those remainders that are squares, or the number that are nonsquares, then both bounds hold:
+\[
+  (W-2)^6\le1331\cdot16^6\,N^{11},
+  \qquad p^{93/176}\le(1331\cdot16^6)^{1/11}N .
+\]
+The bounds hold simultaneously for every start, either sign, and deletions chosen after inspecting the data. Indices deleted outside the selected interval cost nothing. The minimum \(L_0\) satisfies \(p^{31/32}\le L_0\le 1+2p^{31/32}\), and the ratio \((L_0+2)/p\) tends to zero. In particular the exponent \(93/176>1/2\) holds for each sign on every one of these shrinking fractions of the canonical index set. [Local image bound](Erdos478MovingQuadraticImagePower.lean.in) · [Minimum length and exponent](Erdos478SublinearSquareClassWindows.lean.in)
+
+### Growing words
+
+Fix a sign at each offset in any \(S\subseteq\{0,\ldots,k-1\}\). In an interval of \(L\ge L_0\) starts, assume \(A+L+h\le p\) for an upper bound \(h\) on the offsets. Let \(T\) count starts \(n\) that have the prescribed quadratic characters of \((n+i)!\) at all \(i\in S\). Uniformly in \(A,L,S\) and the signs,
+\[
+ (k+1)\,\big|2^{|S|}T-L\big|\le L .
+\]
+Thus even the longest allowed words have relative frequency error at most \(1/(k+1)\). There is a cyclic version for wrapped windows, and a separate equality transfers the cyclic count to the literal integer factorials in the displayed range. [Natural indices](Erdos478GrowingFactorialSignWords.lean) · [Logarithmic schedule](Erdos478LogarithmicSignWindows.lean) · [Cyclic discrepancy](Erdos478IntervalSignDiscrepancies.lean)
+
+For a nonempty mask, consider the product of its shifted factorial signs on the prime cycle. A second-moment estimate for its \(H\)-shift averages uses the previously checked complete quadratic-character correlations. Cauchy–Schwarz bounds the sum of these averages in every interval. Translating an \(L\)-term sum by \(j\) changes two boundary intervals of length \(j\), so the total smoothing error is at most \(2H^2\). The choice \(H=8(k+1)^2 2^{3k}\) works once \(p\ge10^8(k+3)^{13}2^{15k}\). Walsh inversion then counts all sign words in the same interval. [Interval energy](Erdos478LocalWordBlocks.lean) · [Boundary sums](Erdos478ShiftedIntervalBoundaries.lean) · [Local cancellation](Erdos478LocalLagConcentration.lean) · [Explicit cutoffs](Erdos478MovingSignWindowCutoffs.lean)
+
+To count distinct factorial values, impose the word at three consecutive starts. The three copies must request the same sign at every shared offset. A single constant sign is always compatible. The resulting triple-sign count is at least \(7L/64\) at the chosen \(k\); a deletion destroys at most three triples. Hu's factorial transition count and Lewko's incidence bound then give the sixth/eleventh-power inequality. A separate theorem retains the full dependence on the cardinality of the three-shift mask and on the actual number of erased indices. [Surviving local triples](Erdos478LocalCompatibleTriples.lean.in) · [General compatible masks](Erdos478LocalQuadraticAlphabets.lean.in)
+
+Garaev, Luca and Shparlinski proved interval character-sum bounds for factorials, including quantitative counts of indices of each sign. The earlier notebook result gives the \(6/11\) distinct-value exponent for each class in the full prime interval and equidistribution for each fixed word. The result here treats every interval at a shrinking relative length, words that grow with \(p\), and the sign-resolved distinct-value bound after local deletions. Historical priority for the combined statement is unestablished. The unrestricted factorial-image limit \(1-1/e\) in the pinned problem remains open. [Garaev, Luca and Shparlinski](https://arxiv.org/abs/math/0403422) · [Hu](https://arxiv.org/abs/2608.01781) · [Lewko](https://arxiv.org/abs/2609.27023v3) · [Full-interval sign bound](FactorialQuadraticWordAlphabets.md) · [Incidence argument](FactorialIncidenceExponent.md) · [Pinned host](https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/ErdosProblems/478.lean)
+
+### Independent replay
+
+From the pinned Formal Conjectures Lake environment run `lake env python3 "$notebook/research/erdos/478/replay-transition-incidences" --with-local-sign-windows`. Existing Hu and Lewko source archives can be passed with `--hu-archive PATH` and `--lewko-archive PATH`. Lean 4.33.1 rebuilt and independently kernel-checked 62 modules with 70 direct imports, including 26 pinned vendor modules. All 12 new objects matched their development builds. The compiler identified the owning module of each of the 49 named declarations. The development and independent reports agreed on all 49, 15 prerequisites and the canonical host, with 15 typed scope comparisons. Two new declarations are axiom-free. The others use only `propext`, `Classical.choice` and `Quot.sound`. The separately compared pinned conjecture carries its existing `sorryAx`.
