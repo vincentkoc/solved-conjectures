@@ -2429,6 +2429,14 @@
     }
   },
   {
+    "id": "classical-moser-worm",
+    "title": "Moser’s convex worm problem",
+    "source": "https://teorth.github.io/optimizationproblems/constants/13a.html",
+    "works": {
+      "wikipedia/moser-worm/RATIONAL-POLYGONAL-TESTS.md": [1350]
+    }
+  },
+  {
     "id": "classical-mahler-measure",
     "title": "Multivariable Mahler measure",
     "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MultivariableMahlerMeasure.lean",
