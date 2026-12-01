@@ -1,0 +1,70 @@
+import HosoyaTruncatedProgressionLaw
+import HosoyaOddDivisorRootLaw
+
+/-! A single Kummer layer realizes the source and progression tests of the
+truncated coindex profile, for every offset and every divisor of the cutoff. -/
+namespace Arxiv.«2211.10788».AffineIndexSymmetry
+open Finset Polynomial Filter Topology OddHosoyaAction DicksonModels ProgressionDensities
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.RootMoments
+open scoped Classical
+noncomputable section
+
+variable {n k d : ℕ} [NeZero n] {ι : Type*}
+
+omit [NeZero n] in
+theorem divisor_level (i : Divisors k) (h : k*d∣n) : i.val∣n :=
+  (Nat.dvd_of_mem_divisors i.property).trans ((dvd_mul_right ..).trans h)
+
+omit [NeZero n] in
+theorem target_level (i : Divisors k) (h : k*d∣n) : i.val*d∣n :=
+  (mul_dvd_mul (Nat.dvd_of_mem_divisors i.property) (dvd_refl d)).trans h
+
+def sample (r : ι → ℕ) (dp : 0<d) (h : k*d∣n) (M : Motion n) : TestIndex ι k → ℕ
+  | .inl i =>
+    have : NeZero i.val := ⟨(Nat.pos_of_mem_divisors i.property).ne'⟩
+    (M.reduce (divisor_level i h)).fixedCount false
+  | .inr (j,i) =>
+    have : NeZero (i.val*d) := ⟨(Nat.mul_pos (Nat.pos_of_mem_divisors i.property) dp).ne'⟩
+    (M.reduce (target_level i h)).offsetFixed (r j)
+
+theorem motion_test_mean [Fintype ι] (A : PrimeAverage) {K : Type*} [Field K] [Algebra ℚ K]
+    [NumberField K] [IsGalois ℚ K] (L : Layer K n) (r : ι → ℕ) (dp : 0<d) (h : k*d∣n)
+    (w : (TestIndex ι k → ℕ) → ℝ) :
+    Tendsto (fun X => A.avg X (fun p => w (fun i => primeRoots (tests k r (fun _ => d) i) p)))
+      atTop (𝓝 (uniform (Aut K) (fun g => w (sample r dp h (L.action g))))) := by
+  let f := tests k r (fun _ => d)
+  have split (i : TestIndex ι k) : ((f i).map (Int.castRingHom K)).Splits := by
+    cases i with
+    | inl i =>
+      let _ : NeZero i.val := ⟨(Nat.pos_of_mem_divisors i.property).ne'⟩
+      let low := L.atDivisor (Nat.div_mul_cancel (divisor_level i h))
+      change ((model ℤ i.val false).map _).Splits
+      rw [model_map]
+      exact low.model_splits _
+    | inr a =>
+      obtain ⟨j,i⟩ := a
+      let _ : NeZero (i.val*d) := ⟨(Nat.mul_pos (Nat.pos_of_mem_divisors i.property) dp).ne'⟩
+      let low := L.atDivisor (Nat.div_mul_cancel (target_level i h))
+      exact (low.progression_model_good (r j)).2
+  have eq (g : Aut K) (j : TestIndex ι k) : fixed K (f j) g=sample r dp h (L.action g) j := by
+    cases j with
+    | inl i =>
+      let _ : NeZero i.val := ⟨(Nat.pos_of_mem_divisors i.property).ne'⟩
+      let div := divisor_level i h
+      let low := L.atDivisor (Nat.div_mul_cancel div)
+      exact (low.fixed_count g false).trans (congrArg (fun M => M.fixedCount false)
+        (L.action_reduce (Nat.div_mul_cancel div) div g))
+    | inr a =>
+      obtain ⟨j,i⟩ := a
+      let _ : NeZero (i.val*d) := ⟨(Nat.mul_pos (Nat.pos_of_mem_divisors i.property) dp).ne'⟩
+      let div := target_level i h
+      let low := L.atDivisor (Nat.div_mul_cancel div)
+      exact (low.progression_fixed g (r j)).trans (congrArg (fun M => M.offsetFixed (r j))
+        (L.action_reduce (Nat.div_mul_cancel div) div g))
+  have law := observable_mean A f K (fun j => ⟨test_good k r _ (fun _ => dp) j,split j⟩) w
+  simp_rw [eq] at law
+  exact law
+
+#print axioms motion_test_mean
+end
+end Arxiv.«2211.10788».AffineIndexSymmetry
