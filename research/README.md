@@ -1246,6 +1246,7 @@
 | <a name="arxiv-1207-5099"></a>[Subprime Fibonacci cycles](https://arxiv.org/abs/1207.5099) | [An effective height bound for subprime Fibonacci cycles](arxiv/1207.5099/FIXED-RETURN-HEIGHT.md) | [#1331](https://github.com/vincentkoc/solved-conjectures/pull/1331) |
 | Subprime Fibonacci cycles | [Fixed points on a density-one set of multipliers](arxiv/1207.5099/FIXED-POINT-DENSITY.md) | [#1062](https://github.com/vincentkoc/solved-conjectures/pull/1062) |
 | Subprime Fibonacci cycles | [No nonconstant subprime Fibonacci cycle has two runs](arxiv/1207.5099/TWO-RUN-CYCLES.md) | [#1297](https://github.com/vincentkoc/solved-conjectures/pull/1297) |
+| Subprime Fibonacci cycles | [Three-run cycles of length at most 18](arxiv/1207.5099/THREE-RUN-CYCLES.md) | [#1347](https://github.com/vincentkoc/solved-conjectures/pull/1347) |
 | Subprime Fibonacci cycles | [Which dilations reach the fixed point at the initial gcd?](arxiv/1207.5099/DILATION-BASINS.md) | [#1002](https://github.com/vincentkoc/solved-conjectures/pull/1002) |
 | <a name="arxiv-0805-3777"></a>[Tensor rank](https://arxiv.org/abs/0805.3777) | [A complex four-by-four-by-four tensor of rank eight](arxiv/0805.3777/EXTERIOR-RANK-EIGHT.md) | [#1269](https://github.com/vincentkoc/solved-conjectures/pull/1269) |
 | <a name="arxiv-2107-12475"></a>[Ternary digits of powers of two](https://arxiv.org/abs/2107.12475) | [Multiplicities of the ternary digit 2 in powers of two](arxiv/ternary-powers/TERNARY-DIGIT-DENSITY.md) | [#1004](https://github.com/vincentkoc/solved-conjectures/pull/1004) |
