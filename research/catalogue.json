@@ -1618,7 +1618,7 @@
     "id": "arxiv-1104-1579",
     "title": "Cunningham chains and Jones’s chain polynomials",
     "source": "https://arxiv.org/abs/1104.1579",
-    "featured": "arxiv/NOTES.md",
+    "featured": "arxiv/1104.1579/JonesUnitEquationReduction.md",
     "works": {
       "arxiv/1104.1579/AllBalancedEventual.md": [379],
       "arxiv/1104.1579/AllDegreeWindow.md": [1045],
@@ -1696,7 +1696,7 @@
       "arxiv/1104.1579/JonesSecondParameter.md": [159],
       "arxiv/1104.1579/JonesTernaryMultiplicity.md": [312],
       "arxiv/1104.1579/JonesThirdParameter.md": [204],
-      "arxiv/1104.1579/JonesUnitEquationReduction.md": [1345],
+      "arxiv/1104.1579/JonesUnitEquationReduction.md": [1345, 1354],
       "arxiv/1104.1579/LeastAdmissiblePrefixOffset.md": [920],
       "arxiv/1104.1579/LeastCommonLinearSeed.md": [881],
       "arxiv/1104.1579/LinearCyclotomicFactors.md": [319],
