@@ -4,6 +4,8 @@ These Lean files contain a proof of the positive Green 54 declaration and result
 
 ## Notebook milestones
 
+- **Curling numbers.** For every finite integer alphabet of size $q\ge2$, the proportion of seeds first producing one at fixed step $i$ converges with error at most $10/2^j$ for $n\ge i+3+2j$. The limit applies to the $\{2,3\}$ table of Chaffin–Linderman–Sloane–Wilks and extends to every event in a fixed output history. Pointwise termination, total finite-hit mass and the limiting mean remain open. [First-hit frequencies](https://github.com/vincentkoc/solved-conjectures/pull/1232)
+
 - **Minimum modulus for multiset sums.** If $\binom{2n-1}{n}/p_n\to\lambda$ along prime moduli, the fraction of unordered $n$-element sets with exactly $t$ alternative size-$n$ multisets of the same sum tends to $e^{-\lambda}\lambda^t/t!$ for each fixed $t\ge0$. The original validity fraction tends to $e^{-\lambda}$. Fonollosa's minimum over all sets and moduli remains open. [Critical Poisson law](https://github.com/vincentkoc/solved-conjectures/pull/1228)
 
 - **Borel normality.** For every $N\ge6$, the first $N$ fractional binary digits of $\sqrt2$ contain at least $\sqrt{2N}-2$ ones. In every base, positive irrational radicals satisfying $qx^d=a$ have at least order $N^{1/d}$ nonzero digits. Vandehey proved the binary leading constant and Bailey–Borwein–Crandall–Pomerance the degree-exponent precedent. Borel's block-frequency conjecture remains open. [Proof and comparison](https://github.com/vincentkoc/solved-conjectures/pull/1225)
@@ -169,6 +171,7 @@ See the [Green research queue](https://github.com/vincentkoc/solved-conjectures/
 
 | Problem | Kernel-checked result | What remains |
 | --- | --- | --- |
+| [Smith numbers · multiples through a common cutoff](wikipedia/smith-numbers/UNIFORM-MULTIPLES.md) | For each $0<c<\log 2$, put $L=\log\log X$ and $T=\exp(\exp(cL/\log L))$. Eventually every integer $1\le d\le T$ divides at least $T$ distinct decimal Smith numbers through $X$. | Infinitude of consecutive Smith pairs remains open. |
 | [Curling-number first-hit frequencies](arxiv/0912.2382/FIRST-HIT-FREQUENCIES.md) | On every alphabet of size $q\ge2$, the fraction of length-$n$ words first producing one at fixed step $i$ converges with error $\le10/2^j$ when $n\ge i+3+2j$. The estimate extends to every event on a fixed output history. | Termination from every seed, total finite hitting mass and the limiting mean remain open. |
 | [Minimum modulus for a unique multiset sum](arxiv/min-modulus/CRITICAL-POISSON-LAW.md) | If $\binom{2n-1}{n}/p_n\to\lambda$ for prime moduli, the fraction of uniform $n$-subsets admitting exactly $t$ alternatives tends to $e^{-\lambda}\lambda^t/t!$. The original validity fraction tends to $e^{-\lambda}$. | The least modulus admitting any valid set remains open. |
 | [Borel normality · nonzero digits](wikipedia/algebraic-normality/RADICAL-DIGIT-COUNTS.md) | Positive irrational rational radicals of degree parameter $d$ have an explicit all-base lower bound of order $N^{1/d}$ for the number of nonzero fractional digits. The first $N\ge6$ binary digits of $\sqrt2$ contain at least $\sqrt{2N}-2$ ones. | The every-block frequency assertion remains open. |
