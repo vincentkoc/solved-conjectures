@@ -1,0 +1,55 @@
+import Erdos478SublinearBirthdayQuantiles
+import Mathlib.Analysis.Complex.ExponentialBounds
+
+/-! Two square-root units already give a collision probability above
+ninety-eight percent. The sharp balanced polynomial depends only on
+the actual number of residues attained in the full interval. -/
+namespace Erdos478.BirthdayBounds
+open Finset Filter Topology ReducedProgressions SolvableConditioning
+open scoped Classical Polynomial
+noncomputable section
+
+theorem exact_balanced_histogram {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (V : Finset α) (f : α → β) (ne : V.Nonempty) (h : ℕ)
+    (balanced : ∀ x∈V.image f,∀ y∈V.image f,(fiber V f x).card≤(fiber V f y).card+1) :
+    let m := (V.image f).card
+    (collisionFree V f h).card=(factor (V.card/m)^(m-V.card%m)*factor (V.card/m+1)^(V.card%m)).coeff h := by
+  let B := V.image f
+  have covers (x : α) (hx : x∈V) : f x∈B := mem_image_of_mem f hx
+  obtain ⟨sz,sm⟩ := histogram_totals V f B covers
+  have pos : 0<B.card := card_pos.mpr (ne.image f)
+  have spread (a : ℕ) (ha : a∈histogram V f B) (b : ℕ) (hb : b∈histogram V f B) : a≤b+1 := by
+    obtain ⟨x,hx,rfl⟩ := Multiset.mem_map.mp ha
+    obtain ⟨y,hy,rfl⟩ := Multiset.mem_map.mp hb
+    exact balanced x hx y hy
+  have form := balanced_form (histogram V f B) (sz ▸ pos) spread
+  rw [sz,sm] at form
+  rw [exact_sample_polynomial V f B covers,form]
+  simp only [enumerator,Multiset.map_add,Multiset.prod_add,Multiset.map_replicate,Multiset.prod_replicate]
+  rfl
+
+theorem two_unit_tail : Real.exp (-(2:ℝ)^2)<1/50 := by
+  have e : (8/3:ℝ)<Real.exp 1 := Real.exp_one_gt_d9.trans' (by norm_num)
+  have h := pow_lt_pow_left₀ e (by norm_num : (0:ℝ)≤8/3) (by decide : (4:ℕ)≠0)
+  rw [show -(2:ℝ)^2= -((4:ℕ)*1:ℝ) by norm_num,Real.exp_neg,Real.exp_nat_mul,←one_div]
+  exact one_div_lt_one_div_of_lt (by norm_num) ((by norm_num : (50:ℝ)<(8/3)^4).trans h)
+
+theorem two_unit_factorial_birthday {A : ℝ} (pa : 0<A) (upper : A<1/200) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a) (fun p ↦
+        ∀ h : ℕ,2≤h → h≤p-1 → 2*((p-1:ℕ):ℝ)/Real.sqrt ⌈(9/10:ℝ)*K/Real.log K⌉₊≤(h:ℝ)-1 →
+          factorialSurvival p h<1/50) := by
+  have law := simultaneous_birthday_scale (c:=9/10) (by norm_num) (by norm_num) pa (by norm_num;exact upper)
+  filter_upwards [law] with K freq
+  intro M
+  filter_upwards [freq M] with X hx
+  intro m hm a
+  apply (hx m hm a).trans_le (relative_mono_on X _ ?_)
+  intro p _ _ band h two fits large
+  exact (band h two fits 2 (by norm_num) large).trans_lt two_unit_tail
+
+#print axioms exact_balanced_histogram
+#print axioms two_unit_tail
+#print axioms two_unit_factorial_birthday
+end
+end Erdos478.BirthdayBounds
