@@ -1155,6 +1155,14 @@
     }
   },
   {
+    "id": "erdos-349",
+    "title": "Erdős 349",
+    "source": "https://www.erdosproblems.com/349",
+    "works": {
+      "erdos/349/FINITE-COMPLETENESS-CERTIFICATES.md": []
+    }
+  },
+  {
     "id": "erdos-478",
     "title": "Erdős 478",
     "source": "https://www.erdosproblems.com/478",
