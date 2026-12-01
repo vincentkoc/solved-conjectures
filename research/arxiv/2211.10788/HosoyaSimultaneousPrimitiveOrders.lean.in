@@ -1,0 +1,77 @@
+import HosoyaPrimitivePairConvergence
+import HosoyaPrimitivePairLowerBounds
+
+/-! Exact conditional density for simultaneous generators and a positive lower bound for prime-index divisors of the pinned sequence. -/
+namespace Arxiv.«2211.10788».SimultaneousPrimitive
+open Filter Finset Topology JointCoindexLaw PrimaryObstructions AlmostPrimeSupport DicksonDivisors HosoyaCoindexFibres
+open scoped Classical
+noncomputable section
+
+def bothGenerators (p : ℕ) : Prop := ∃ h : Fact p.Prime,11<p ∧
+    fibonacciStepRank p 1=@groupSize p h ∧ @targetOrder p h=@groupSize p h
+
+theorem generators_as_orders (p : ℕ) :
+    pairEvent (fun a => a=(1,1)) p ↔ bothGenerators p := by
+  have core (h : Fact p.Prime) (big : 11<p) :
+      (@coindex p h,@targetIndex p h)=(1,1) ↔
+      fibonacciStepRank p 1=@groupSize p h ∧ @targetOrder p h=@groupSize p h := by
+    let := h
+    have dv := order_divisors (p:=p) big
+    have equiv {a b : ℕ} (d : a∣b) (pos : 0<b) : b/a=1 ↔ a=b := by
+      constructor
+      · intro one
+        simpa [one] using Nat.div_mul_cancel d
+      · rintro rfl;exact Nat.div_self pos
+    change (groupSize p/fibonacciStepRank p 1,groupSize p/targetOrder p)=(1,1) ↔ _
+    rw [Prod.ext_iff]
+    exact and_congr (equiv dv.2 (group_positive big)) (equiv dv.1 (group_positive big))
+  exact ⟨fun ⟨h,big,eq⟩ => ⟨h,big,(core h big).mp eq⟩,fun ⟨h,big,eq⟩ => ⟨h,big,(core h big).mpr eq⟩⟩
+
+theorem recurring_of_generators {p : ℕ} (generates : bothGenerators p) :
+    ∀ B : ℕ, ∃ n>B,n.Prime ∧ p∣lucasFibonacciSum n := by
+  obtain ⟨h,big,a,b⟩ := generates
+  let := h
+  exact (prime_index_recurrence_iff (by omega : p≠5) (by omega : p≠11)).mpr (b.trans a.symm)
+
+theorem order_density {C : ℝ} (short : ShortBounds C) :
+    Tendsto (share bothGenerators) atTop (𝓝 primitiveDensity) := by
+  have eq : bothGenerators=pairEvent (fun a => a=(1,1)) := funext (fun p => propext (generators_as_orders p).symm)
+  rw [eq];exact generators_density short
+
+/-- Every strict upper bound for the Euler product also works without either short-range assumption. -/
+theorem unconditional_upper {c : ℝ} (higher : primitiveDensity<c) :
+    ∀ᶠ X : ℕ in atTop,share bothGenerators X<c := by
+  obtain ⟨m,small,high⟩ := ((partial_converges.eventually_lt_const higher).and (eventually_ge_atTop 11)).exists
+  have law := finite_pair_density m.factorial (fun a => a=(1,1))
+  rw [factorial_first_mass high] at law
+  filter_upwards [law.eventually_lt_const small] with X hX
+  apply lt_of_le_of_lt (share_mono _ X) hX
+  intro p pr h
+  obtain ⟨hh,big,eq⟩ := (generators_as_orders p).mpr h
+  let := hh
+  unfold finitePairEvent
+  rw [prime_vector (Nat.factorial_pos _) big]
+  have u := congrArg Prod.fst eq
+  have v := congrArg Prod.snd eq
+  change coindex p=1 at u
+  change targetIndex p=1 at v
+  simp [u,v]
+
+theorem prime_index_lower {C : ℝ} (short : ShortBounds C) :
+    primitiveDensity ≤ ∑' i : ℕ,atom (i,i) ∧
+    ∀ᶠ X : ℕ in atTop,(1/7:ℝ)<share (fun p => ∃ n,n.Prime ∧ p∣lucasFibonacciSum n) X := by
+  have ord := order_density short
+  have cap (X : ℕ) : share bothGenerators X ≤ share (fun p => ∃ n,n.Prime ∧ p∣lucasFibonacciSum n) X := by
+    apply share_mono _ X
+    intro p _ hit
+    obtain ⟨n,_,prime,dv⟩ := recurring_of_generators hit 0
+    exact ⟨n,prime,dv⟩
+  refine ⟨le_of_tendsto_of_tendsto' ord (prime_index_diagonal_mass short) cap,?_⟩
+  exact (ord.eventually_const_lt density_bounds.1).mono (fun X h => h.trans_le (cap X))
+
+#print axioms generators_as_orders
+#print axioms unconditional_upper
+#print axioms order_density
+#print axioms prime_index_lower
+end
+end Arxiv.«2211.10788».SimultaneousPrimitive
