@@ -1,0 +1,119 @@
+import EulerBrickDimensionHeight
+import PrimeNumberTheoremAnd.Wiener
+
+/-! Ordinary prime weights give the unconditional dimension-height obstruction. -/
+
+open Finset Filter Real ArithmeticFunction
+open scoped Topology
+namespace EulerBrick.Height
+
+private def residues (n : ℕ) : Prop := n%8=3 ∨ n%8=5
+private instance (n : ℕ) : Decidable (residues n) := by unfold residues; infer_instance
+
+private noncomputable def weighted (N : ℕ) : ℝ :=
+  ∑ k ∈ range N, if residues k then vonMangoldt k else 0
+
+private theorem mean : Tendsto (fun N : ℕ => weighted N/N) atTop (𝓝 (1/2)) := by
+  have s := (WeakPNT_AP (q:=8) (a:=3) (by decide) (by decide) (by decide)).add
+    (WeakPNT_AP (q:=8) (a:=5) (by decide) (by decide) (by decide))
+  have tot : Nat.totient 8=4 := by decide
+  rw [tot] at s
+  norm_num at s
+  apply s.congr'
+  apply Eventually.of_forall
+  intro n
+  change _ / _ + _ / _ = _
+  rw [←add_div]
+  congr 1
+  unfold weighted cumsum
+  rw [←sum_add_distrib]
+  apply sum_congr rfl
+  intro k _
+  by_cases three : k%8=3 <;> by_cases five : k%8=5 <;> simp_all [residues]
+
+private theorem gap (N : ℕ) : 0 ≤ weighted (N+1)-mass N ∧
+    weighted (N+1)-mass N ≤ Chebyshev.psi N-Chebyshev.theta N := by
+  have eq : weighted (N+1)-mass N = ∑ k ∈ range (N+1),
+      if ¬k.Prime ∧ residues k then vonMangoldt k else 0 := by
+    unfold weighted mass
+    rw [sum_filter,←sum_sub_distrib]
+    apply sum_congr rfl
+    intro k _
+    by_cases pk : k.Prime <;> by_cases yes : residues k <;>
+      simp [selected,← show ∀ n, residues n ↔ n%8=3 ∨ n%8=5 from fun _ => Iff.rfl,
+        pk,yes,vonMangoldt_apply_prime]
+  rw [eq]
+  constructor
+  · exact sum_nonneg fun k _ => by split_ifs <;> simp [vonMangoldt_nonneg]
+  rw [Chebyshev.psi_eq_sum_Icc,Chebyshev.theta_eq_sum_Icc,sum_filter,←sum_sub_distrib]
+  simp only [Nat.floor_natCast,Nat.range_succ_eq_Icc_zero]
+  apply sum_le_sum
+  intro k _
+  by_cases pk : k.Prime <;> by_cases yes : residues k <;> simp [pk,yes,vonMangoldt_apply_prime,vonMangoldt_nonneg]
+
+theorem ordinary_mass : MassLaw := by
+  have top : Tendsto (fun n : ℕ => n+1) atTop atTop := tendsto_add_atTop_nat 1
+  have corr : Tendsto (fun n : ℕ => ((n:ℝ)+1)/n) atTop (𝓝 1) := by
+    have h := (tendsto_const_nhds (x:=(1:ℝ))).add (tendsto_one_div_atTop_nhds_zero_nat (𝕜:=ℝ))
+    simp only [add_zero] at h
+    apply h.congr'
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    change 1+1/(n:ℝ)=_
+    field_simp
+  have q := (mean.comp top).mul corr
+  simp only [mul_one] at q
+  have inc : Tendsto (fun n : ℕ => weighted (n+1)/n) atTop (𝓝 (1/2)) := by
+    apply q.congr'
+    apply Eventually.of_forall
+    intro n
+    change weighted (n+1)/((n+1:ℕ):ℝ)*(((n:ℝ)+1)/n)=_
+    push_cast
+    field_simp
+  obtain ⟨C,h⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
+  have small := (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).const_div_atTop C
+  have diff : Tendsto (fun n : ℕ => (weighted (n+1)-mass n)/n) atTop (𝓝 0) := by
+    apply squeeze_zero' (Eventually.of_forall fun n => div_nonneg (gap n).1 (by positivity)) _ small
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    have pos : (0:ℝ)<n := by exact_mod_cast hn
+    have sp := Real.sqrt_pos.mpr pos
+    change (weighted (n+1)-mass n)/(n:ℝ) ≤ C/Real.sqrt n
+    rw [div_le_div_iff₀ pos sp]
+    have le := mul_le_mul_of_nonneg_right ((gap n).2.trans (h n)) sp.le
+    simpa only [mul_assoc,Real.mul_self_sqrt pos.le] using le
+  have done := inc.sub diff
+  rw [sub_zero] at done
+  apply done.congr'
+  exact Eventually.of_forall fun n => by change _ / _ - (_-_) / _ = _; ring
+
+theorem product_height {c : ℝ} (hc : c < π^2/36) :
+    ∀ᶠ n : ℕ in atTop, ∀ s : Fin n → ℕ+, IsEulerHyperBrick n s →
+      c*(n:ℝ)^3 < ∑ i, Real.log (s i:ℕ) := cubic_height_of_mass ordinary_mass hc
+
+theorem maximum_side {c : ℝ} (hc : c < π^2/36) :
+    ∀ᶠ n : ℕ in atTop, ∀ s : Fin n → ℕ+, IsEulerHyperBrick n s →
+      ∃ i, exp (c*(n:ℝ)^2) < (s i:ℕ) := side_height_of_mass ordinary_mass hc
+
+theorem restricted_existence {c : ℝ} (hc : c < π^2/36) :
+    ∃ N ≥ 4, (type_of% EulerBrick.n_dim_euler_brick_existence) ↔
+      (∀ n > 3, n<N → ∃ s, IsEulerHyperBrick n s) ∧
+      ∀ n ≥ N, ∃ s, IsEulerHyperBrick n s ∧ ∃ i, exp (c*(n:ℝ)^2)<(s i:ℕ) := by
+  obtain ⟨A,hA⟩ := eventually_atTop.mp (maximum_side hc)
+  refine ⟨max A 4,le_max_right _ _,?_⟩
+  constructor
+  · intro all
+    refine ⟨fun n h _ => all n h,?_⟩
+    intro n hn
+    obtain ⟨s,brick⟩ := all n (by omega)
+    exact ⟨s,brick,hA n (by omega) s brick⟩
+  · rintro ⟨small,big⟩ n hn
+    by_cases h : n < max A 4
+    · exact small n hn h
+    obtain ⟨s,brick,_⟩ := big n (by omega)
+    exact ⟨s,brick⟩
+
+#print axioms WeakPNT_AP
+#print axioms EulerBrick.Height.ordinary_mass
+#print axioms EulerBrick.Height.product_height
+#print axioms EulerBrick.Height.maximum_side
+#print axioms EulerBrick.Height.restricted_existence
+end EulerBrick.Height
