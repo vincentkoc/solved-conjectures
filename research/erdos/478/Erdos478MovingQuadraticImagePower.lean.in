@@ -1,0 +1,73 @@
+import Erdos478LocalQuadraticAlphabets
+
+/-! In every eligible interval both signs have many distinct factorial
+values, even when up to one sixty-fourth of the interior starts are erased. -/
+namespace Erdos478.LocalSignWindows
+open Finset FactorialSignWords
+open scoped BigOperators Classical
+
+theorem many_three_signs {k L T : ℕ} (seven : 7≤k) (count : k*L≤((k+1)*8)*T) : 7*L≤64*T := by
+  by_cases easy : L≤8*T
+  · omega
+  · have ht : 8*T≤L := by omega
+    zify at seven ht count ⊢
+    nlinarith only [count,mul_nonneg (sub_nonneg.mpr seven) (sub_nonneg.mpr ht)]
+
+theorem local_square_power (p : ℕ) [hp : Fact p.Prime] (large : 2^224≤p) (A L : ℕ)
+    (fit : A+(L+2)≤p) (long : p≤2^(primeWidth p)*L) (q : Bool) (D : Finset ℕ)
+    (budget : 64*(D∩Ico A (A+(L+2))).card≤L) :
+    L^6≤(1331*16^6)*(intervalPart p A (L+2) q D).card^11 := by
+  let S : Finset ℕ := {0}
+  let e : ℕ → ℤ := fun _ ↦ requestedSign q
+  let T := (literalStarts p A L (threeMask S) e).card
+  let d := (D∩Ico A (A+(L+2))).card
+  have size : (threeMask S).card=3 := by decide
+  have ht : ∀ i∈threeMask S,i≤2 := by
+    simpa only [Nat.zero_add] using mask_height S 0 (by simp [S])
+  have seven : 7≤primeWidth p := width_lower large
+  have sub : threeMask S⊆range (primeWidth p) := fun i hi ↦ mem_range.mpr (by have := ht i hi;omega)
+  have signed (i : ℕ) (_ : i∈threeMask S) : e i=1 ∨ e i= -1 := by cases q <;> decide
+  have err := prime_width_windows p large A L (threeMask S) sub 2 ht (by omega) long e signed
+  rw [size] at err
+  have cnt := frequency_lower (Q:=8) (T:=T) err
+  have raw := many_three_signs seven cnt
+  have pow := local_triple_power p (by omega) A L (by omega) S e e (fun _ _ _ _ ↦ rfl) D
+  change (T-3*d)^6≤1331*(intervalValues p A (L+2) S e D).card^11 at pow
+  rw [show intervalValues p A (L+2) S e D=intervalPart p A (L+2) q D from singleton_part p A (L+2) fit q D] at pow
+  change 64*d≤L at budget
+  have le : L≤16*(T-3*d) := by omega
+  have result := Nat.pow_le_pow_left le 6
+  rw [mul_pow] at result
+  exact result.trans (by simpa only [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm] using Nat.mul_le_mul_left (16^6) pow)
+
+set_option exponentiation.threshold 400 in
+theorem prime_power_class_bound (p : ℕ) [hp : Fact p.Prime] (large : 2^224≤p) (A W : ℕ)
+    (fit : A+W≤p) (long : p≤2^(primeWidth p)*(W-2)) (q : Bool) (D : Finset ℕ)
+    (budget : 64*(D∩Ico A (A+W)).card≤W-2) :
+    p^186≤(1331*16^6)^32*(intervalPart p A W q D).card^352 := by
+  have pos : 0<W-2 := by
+    by_contra! small
+    rw [Nat.eq_zero_of_le_zero small,mul_zero] at long
+    have := hp.out.pos
+    omega
+  have eq : W-2+2=W := by omega
+  have pow := local_square_power p large A (W-2) (by simpa only [eq] using fit) long q D (by simpa only [eq] using budget)
+  rw [eq] at pow
+  have low := Nat.pow_le_pow_left (window_power_length p (W-2) hp.out.pos long) 6
+  have high := Nat.pow_le_pow_left pow 32
+  rw [mul_pow] at high
+  simpa only [←pow_mul] using low.trans (by simpa only [←pow_mul] using high)
+
+theorem canonical_inclusion (p A W : ℕ) (pos : 1≤A) (fit : A+W≤p) (q : Bool) (D : Finset ℕ) :
+    intervalPart p A W q D⊆(Ico 1 p).image (fun n ↦ n.factorial%p) := by
+  intro r hr
+  obtain ⟨n,hn,rfl⟩ := mem_image.mp (mem_filter.mp hr).1
+  obtain ⟨lo,hi⟩ := mem_Ico.mp (mem_sdiff.mp hn).1
+  exact mem_image.mpr ⟨n,mem_Ico.mpr ⟨pos.trans lo,hi.trans_le fit⟩,rfl⟩
+
+end Erdos478.LocalSignWindows
+
+#print axioms Erdos478.LocalSignWindows.many_three_signs
+#print axioms Erdos478.LocalSignWindows.local_square_power
+#print axioms Erdos478.LocalSignWindows.prime_power_class_bound
+#print axioms Erdos478.LocalSignWindows.canonical_inclusion

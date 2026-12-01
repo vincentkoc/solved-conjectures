@@ -1,0 +1,70 @@
+import Erdos478LocalCompatibleTriples
+import Erdos478LogarithmicSignWindows
+import Erdos478BothFactorialSquareClasses
+
+/-! Every compatible sign request admits a quantitative distinct-value
+bound inside the given interval, including data-dependent deletions. -/
+namespace Erdos478.LocalSignWindows
+open Finset FactorialSignWords
+open scoped BigOperators Classical
+
+theorem frequency_lower {k L Q T : ℕ}
+    (err : ((k+1:ℕ):ℤ)*|(Q:ℤ)*T-L|≤L) : k*L≤((k+1)*Q)*T := by
+  have low := mul_le_mul_of_nonneg_left (neg_le_abs ((Q:ℤ)*T-L)) (show (0:ℤ)≤k+1 by positivity)
+  push_cast at err
+  exact_mod_cast (show (k:ℤ)*L≤((k+1)*Q)*T by nlinarith only [err,low])
+
+theorem local_mask_alphabet (p : ℕ) [hp : Fact p.Prime] (large : 2^224≤p) (A L h : ℕ) (fit : A+L+(h+2)≤p)
+    (long : p≤2^(primeWidth p)*L) (S : Finset ℕ) (height : ∀ i∈S,i≤h) (room : threeMask S⊆range (primeWidth p))
+    (e : ℕ → ℤ) (signed : ∀ i∈S,e i=1 ∨ e i= -1) (cc : consistent S e) (D : Finset ℕ) :
+    let k := primeWidth p
+    let B := (k+1)*2^(threeMask S).card
+    let d := (D∩Ico A (A+(L+2))).card
+    (k*L-B*(3*d))^6≤1331*B^6*(intervalValues p A (L+2) S e D).card^11 := by
+  dsimp only
+  obtain ⟨g,sg,ext⟩ := (extend_signs S e signed).mp cc
+  let T := (literalStarts p A L (threeMask S) g).card
+  let B := (primeWidth p+1)*2^(threeMask S).card
+  let d := (D∩Ico A (A+(L+2))).card
+  have freq := prime_width_windows p large A L (threeMask S) room (h+2) (mask_height S h height) fit long g sg
+  have cast : ((primeWidth p+1:ℕ):ℤ)*|((2^(threeMask S).card:ℕ):ℤ)*T-L|≤L := by
+    simpa only [Nat.cast_pow,Nat.cast_ofNat] using freq
+  have count : primeWidth p*L≤B*T := frequency_lower cast
+  have pow := local_triple_power p (by omega) A L (by omega) S e g ext D
+  have low : primeWidth p*L-B*(3*d)≤B*(T-3*d) := by
+    rw [Nat.mul_sub]
+    exact Nat.sub_le_sub_right count _
+  have scale := Nat.pow_le_pow_left low 6
+  rw [mul_pow] at scale
+  exact scale.trans (by simpa only [T,B,d,Nat.mul_left_comm,Nat.mul_assoc,Nat.mul_comm] using Nat.mul_le_mul_left (B^6) pow)
+
+noncomputable def intervalPart (p A W : ℕ) (q : Bool) (D : Finset ℕ) : Finset ℕ :=
+  (((Ico A (A+W)) \ D).image (fun n ↦ n.factorial%p)).filter
+    (fun r : ℕ ↦ if q then IsSquare (r:ZMod p) else ¬IsSquare (r:ZMod p))
+
+theorem singleton_part (p : ℕ) [Fact p.Prime] (A W : ℕ) (fit : A+W≤p) (q : Bool) (D : Finset ℕ) :
+    intervalValues p A W {0} (fun _ ↦ requestedSign q) D=intervalPart p A W q D := by
+  ext r
+  simp only [intervalValues,intervalPart,mem_filter]
+  constructor
+  · intro hr
+    obtain ⟨n,hn,rfl⟩ := mem_image.mp hr
+    obtain ⟨hs,hd⟩ := mem_sdiff.mp hn
+    obtain ⟨lo,hi,e⟩ := (mem_literalStarts ..).mp hs
+    exact ⟨mem_image.mpr ⟨n,mem_sdiff.mpr ⟨mem_Ico.mpr ⟨lo,hi⟩,hd⟩,rfl⟩,
+      (square_test p (hi.trans_le fit) q).mp (e 0 (mem_singleton_self _))⟩
+  · rintro ⟨hr,test⟩
+    obtain ⟨n,hn,rfl⟩ := mem_image.mp hr
+    obtain ⟨inside,hd⟩ := mem_sdiff.mp hn
+    obtain ⟨lo,hi⟩ := mem_Ico.mp inside
+    refine mem_image.mpr ⟨n,mem_sdiff.mpr ⟨(mem_literalStarts ..).mpr ⟨lo,hi,?_⟩,hd⟩,rfl⟩
+    intro i hi'
+    obtain rfl := mem_singleton.mp hi'
+    exact (square_test p (hi.trans_le fit) q).mpr test
+
+end Erdos478.LocalSignWindows
+
+#print axioms Erdos478.LocalSignWindows.frequency_lower
+#print axioms Erdos478.LocalSignWindows.local_mask_alphabet
+#print axioms Erdos478.LocalSignWindows.intervalPart
+#print axioms Erdos478.LocalSignWindows.singleton_part
