@@ -1,0 +1,58 @@
+import Erdos478ThreeShiftSignMasks
+import Erdos478IncidenceAfterDeletions
+
+/-! Each surviving triple whose three starts satisfy the sign mask
+is a distinct transition on the filtered factorial alphabet. -/
+namespace Erdos478.FactorialSignWords
+open Finset MerelyTrue.FactorialResidues TransitionIncidences
+open scoped BigOperators Classical
+
+noncomputable def maskValues (p K : ℕ) [Fact p.Prime] (S : Finset ℕ) (e : ℕ → ℤ) (D : Finset ℕ) :=
+  ((starts p K S e) \ D).image (fun n ↦ n.factorial%p)
+
+theorem mask_transition_power (p K : ℕ) [hp : Fact p.Prime] (odd : 2<p) (S : Finset ℕ) (e g : ℕ → ℤ)
+    (ext : ∀ i∈S,∀ a<3,g (i+a)=e i) (D : Finset ℕ) :
+    ((starts p (K+2) (threeMask S) g).card-3*D.card)^6≤1331*(maskValues p K S e D).card^11 := by
+  classical
+  let alive := (starts p K S e) \ D
+  let A := alive.image (fun n ↦ (n.factorial : ZMod p))
+  let T := starts p (K+2) (threeMask S) g
+  let B := intact T D
+  have value (n : ℕ) (hn : n∈alive) : (n.factorial : ZMod p)∈A := mem_image.mpr ⟨n,hn,rfl⟩
+  have lo (n : ℕ) (hn : n∈B) : n<p-2 := by
+    have := (mem_Ico.mp (mem_filter.mp (mem_filter.mp hn).1).1).2
+    omega
+  have entry {n : ℕ} (h : n∈B) {a : ℕ} (ha : a<3) (hd : n+a∉D) : ((n+a).factorial : ZMod p)∈A :=
+    value _ (mem_sdiff.mpr ⟨triple_starts S e g ext n (mem_filter.mp h).1 a ha,hd⟩)
+  have trans : B.card≤transitionCount A := by
+    apply card_le_card_of_injOn (factorialPair p)
+    · intro n h
+      obtain ⟨h0,h1,h2⟩ := (mem_filter.mp h).2
+      apply mem_filter.mpr
+      refine ⟨mem_product.mpr ⟨?_,entry h (a:=1) (by decide) h1⟩,?_⟩
+      · change (n.factorial : ZMod p)∈A
+        exact entry h (a:=0) (by decide) h0
+      · change transition ((n+1).factorial : ZMod p) (n.factorial : ZMod p)∈A
+        rw [transition_factorial_eq]
+        exact entry h (a:=2) (by decide) h2
+    · intro i hi j hj eq
+      exact factorialPair_injOn (lo i hi) (lo j hj) eq
+  have bound : B.card≤p := by
+    have sub : B⊆range p := fun n hn ↦ mem_range.mpr ((lo n hn).trans_le (Nat.sub_le ..))
+    exact (card_le_card sub).trans_eq (card_range _)
+  have nonzero : ∀ x∈A,x≠0 := by
+    intro x hx
+    obtain ⟨n,hn,rfl⟩ := mem_image.mp hx
+    have lt := (mem_Ico.mp (mem_filter.mp (mem_sdiff.mp hn).1).1).2
+    exact factorial_unit p (lt.trans_le (Nat.sub_le ..))
+  have power := transition_power p hp.out.ne_zero (two_ne_zero hp.out (by omega)) A nonzero trans bound
+  have eq : A.card=(maskValues p K S e D).card := by
+    rw [←card_image_of_injective A (ZMod.val_injective p)]
+    simp [A,alive,maskValues,image_image,Function.comp_def,ZMod.val_natCast]
+  have loss : T.card-3*D.card≤B.card := by have := intact_loss T D;change _≤(intact T D).card;omega
+  exact (Nat.pow_le_pow_left loss 6).trans (eq ▸ power)
+
+end Erdos478.FactorialSignWords
+
+#print axioms Erdos478.FactorialSignWords.maskValues
+#print axioms Erdos478.FactorialSignWords.mask_transition_power

@@ -1,0 +1,51 @@
+import Erdos478PrimeLegendrePatternDensity
+import Erdos478SignRestrictedTransitionPower
+
+/-! Resolved factorial alphabets keep the six-elevenths exponent after
+a compatible fixed sign request and after a bounded proportion of erasures. -/
+namespace Erdos478.FactorialSignWords
+open Finset
+open scoped BigOperators Classical
+
+theorem uniform_positive_starts (S : Finset ℕ) (K : ℕ) (height : ∀ i∈S,i≤K)
+    (c : ℝ) (small : c<1/(2:ℝ)^S.card) :
+    ∃ N : ℕ,∀ (p : ℕ) [Fact p.Prime],N≤p → ∀ e : ℕ → ℤ,(∀ i∈S,e i=1 ∨ e i= -1) →
+      c*p < (starts p K S e).card := by
+  let t := 1/(2:ℝ)^S.card-c
+  have pt : 0<t := sub_pos.mpr small
+  obtain ⟨H,hH⟩ := exists_nat_gt (1/t)
+  have ph : 0<(H:ℝ) := (by positivity : (0:ℝ)<1/t).trans hH
+  obtain ⟨N,law⟩ := literal_discrepancy S K H height
+  refine ⟨N,fun p inst hp e signed ↦ ?_⟩
+  have err : (H:ℝ)*|(2:ℝ)^S.card*(starts p K S e).card-p|≤p := by exact_mod_cast law p hp e signed
+  have pp : 0<(p:ℝ) := by exact_mod_cast (Fact.out : p.Prime).pos
+  have clos := normalized_bound pp (one_le_pow₀ (by norm_num : (1:ℝ)≤2)) ph err
+  have low := (abs_le.mp clos).1
+  have tiny : 1/(H:ℝ)<t := (div_lt_iff₀ ph).mpr (by have := (div_lt_iff₀ pt).mp hH;linarith only [this,mul_comm (H:ℝ) t])
+  apply (lt_div_iff₀ pp).mp
+  dsimp [t] at tiny
+  linarith
+
+theorem robust_mask_alphabet (S : Finset ℕ) (K : ℕ) (height : ∀ i∈S,i≤K) (c : ℝ)
+    (small : c<1/(2:ℝ)^(threeMask S).card) :
+    ∃ N : ℕ,∀ (p : ℕ) [Fact p.Prime],N≤p → ∀ (e : ℕ → ℤ),(∀ i∈S,e i=1 ∨ e i= -1) →
+      consistent S e → ∀ D : Finset ℕ,
+      (max 0 (c*p-3*D.card))^6≤1331*((maskValues p K S e D).card:ℝ)^11 := by
+  obtain ⟨N,law⟩ := uniform_positive_starts (threeMask S) (K+2) (mask_height S K height) c small
+  refine ⟨max N 3,fun p inst hp e signed cc D ↦ ?_⟩
+  obtain ⟨g,sg,ext⟩ := (extend_signs S e signed).mp cc
+  let t := (starts p (K+2) (threeMask S) g).card
+  have pos : c*p<(t:ℝ) := law p ((le_max_left ..).trans hp) g sg
+  have raw := mask_transition_power p K (by have := (le_max_right N 3).trans hp;omega) S e g ext D
+  have realpow : ((t-3*D.card:ℕ):ℝ)^6≤1331*((maskValues p K S e D).card:ℝ)^11 := by exact_mod_cast raw
+  refine (pow_le_pow_left₀ (le_max_left ..) (max_le (by positivity) ?_) 6).trans realpow
+  by_cases fit : 3*D.card≤t
+  · rw [Nat.cast_sub fit,Nat.cast_mul,Nat.cast_ofNat]
+    linarith
+  · have rev : (t:ℝ)≤3*(D.card:ℝ) := by exact_mod_cast (le_of_lt (lt_of_not_ge fit))
+    exact (by linarith : c*p-3*(D.card:ℝ)≤0).trans (by positivity)
+
+end Erdos478.FactorialSignWords
+
+#print axioms Erdos478.FactorialSignWords.uniform_positive_starts
+#print axioms Erdos478.FactorialSignWords.robust_mask_alphabet
