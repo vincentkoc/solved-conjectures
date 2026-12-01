@@ -1873,7 +1873,7 @@
     "id": "arxiv-2211-10788",
     "title": "Prime values in the Hosoya triangle",
     "source": "https://arxiv.org/abs/2211.10788",
-    "featured": "arxiv/2211.10788/NOTES.md",
+    "featured": "arxiv/2211.10788/HosoyaPrimeWordLanguages.md",
     "works": {
       "arxiv/2211.10788/ABCSimplePrimes.md": [192],
       "arxiv/2211.10788/AllCoindexPrimeDensities.md": [916],
@@ -1909,6 +1909,7 @@
       "arxiv/2211.10788/HalfIndexCertificates.md": [90],
       "arxiv/2211.10788/HalfLogPrimeWindow.md": [969],
       "arxiv/2211.10788/HolonomicQuotients.md": [827],
+      "arxiv/2211.10788/HosoyaPrimeWordLanguages.md": [1351],
       "arxiv/2211.10788/HosoyaSelfDivisorMoments.md": [715],
       "arxiv/2211.10788/IndependentMovingWindows.md": [785],
       "arxiv/2211.10788/IndependentSignedPrimeShifts.md": [710],
