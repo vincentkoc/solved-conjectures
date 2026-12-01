@@ -1,0 +1,47 @@
+import Green92UniformTraceEstimators
+import OAI.Probability.TraceReconstruction.Model
+import Green92CompleteTraceExistenceInput
+
+/-! Embed deterministic Green decoders into randomized estimators, including the attained sample budget. -/
+noncomputable section
+namespace Green92QuantitativeTraceTransfer
+open Finset Filter Green92UniformTraceEstimators
+open OAI.TraceReconstruction
+open scoped ENNReal Topology
+
+theorem same_success {n m : ℕ} (R : (Fin m → List Bool) → Fin n → Bool) (x : Fin n → Bool) :
+    reconstructionSuccess (1/2) (report R) x = Green92.successProb R x := uniform_success R x
+
+theorem budget_of_decoder {n m : ℕ} (s : ℝ) (R : (Fin m → List Bool) → Fin n → Bool)
+    (good : ∀ x, s ≤ Green92.successProb R x) : SufficientBudget n (1/2) s m := by
+  refine ⟨report R,report_law R,fun x => ?_⟩
+  rw [same_success]
+  exact good x
+
+theorem minimum_comparison (n : ℕ) :
+    sampleComplexity n (1/2) (9/10) ≤ (Green92.numTraces n : ℝ≥0∞) := by
+  obtain ⟨R,ok⟩ : ∃ R : (Fin (Green92.numTraces n) → List Bool) → Fin n → Bool,
+      ∀ x, (9/10:ℝ) ≤ Green92.successProb R x := Nat.sInf_mem (OMA.solution n)
+  exact sInf_le ⟨Green92.numTraces n,budget_of_decoder (9/10) R ok,rfl⟩
+
+theorem real_lower {n : ℕ} {x : ℝ} (h : ENNReal.ofReal x ≤ sampleComplexity n (1/2) (9/10)) :
+    x ≤ (Green92.numTraces n : ℝ) := by
+  apply (ENNReal.ofReal_le_ofReal_iff (Nat.cast_nonneg _)).mp
+  rw [ENNReal.ofReal_natCast]
+  exact h.trans (minimum_comparison n)
+
+theorem fixed_rate {c : ℝ}
+    (published : ∀ᶠ n : ℕ in atTop, ENNReal.ofReal ((n:ℝ) ^ (c*Real.log ((1/2:ℝ)^3*Real.log n))) ≤
+      sampleComplexity n (1/2) (9/10)) :
+    ∀ᶠ n : ℕ in atTop, (n:ℝ) ^ (c * Real.log (Real.log n / 8)) ≤ Green92.numTraces n := by
+  filter_upwards [published] with n hn
+  convert real_lower hn using 1
+  congr 3
+  ring
+
+#print axioms Green92QuantitativeTraceTransfer.same_success
+#print axioms Green92QuantitativeTraceTransfer.budget_of_decoder
+#print axioms Green92QuantitativeTraceTransfer.minimum_comparison
+#print axioms Green92QuantitativeTraceTransfer.real_lower
+#print axioms Green92QuantitativeTraceTransfer.fixed_rate
+end Green92QuantitativeTraceTransfer
