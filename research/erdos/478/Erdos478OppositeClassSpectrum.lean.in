@@ -1,0 +1,73 @@
+import Erdos478IntegralEndpointClassLaw
+import Erdos478ReflectedClassFibres
+import Erdos478CubicGapIndependence
+
+/-! Finite integer-gap schedules have ordinary joint laws in every reduced
+class. Real root fields give reflection symmetry. The identity class
+assigns positive mass to simultaneous complete splitting. -/
+namespace Erdos478.OppositeClasses
+open Polynomial Finset Filter Topology NumberField FrobeniusCounts ReducedProgressions
+  SplittingDensity GapReality BinaryGap SolvableConditioning MulAction
+open scoped Classical
+noncomputable section
+
+theorem fixed_identity {K : Type*} [Field K] [NumberField K] {k : ℕ} (hk : 0<k)
+    (sp : ((gapPoly k).map (Int.castRingHom K)).Splits) : fixed K (gapPoly k) 1=k := by
+  have rat : (gapPoly k).map (Int.castRingHom ℚ)=rationalGap k := by
+    simp [gapPoly,rationalGap]
+  have sep : ((rationalGap k).map (algebraMap ℚ K)).Splits := by rw [←rat,map_int_twice];exact sp
+  unfold fixed fixedCount rootType
+  rw [fixedBy_one_eq_univ,Nat.card_congr (Equiv.Set.univ _),Nat.card_eq_fintype_card,rat]
+  exact gap_card_of_pos K hk sep
+
+theorem identity_mass {K : Type*} [Field K] [NumberField K] {m : ℕ} [NeZero m]
+    {ζ : K} (hζ : IsPrimitiveRoot ζ m) (S : Finset ℕ) (ok : ∀ i∈S,0 < i)
+    (sp : ∀ i∈S,((gapPoly i).map (Int.castRingHom K)).Splits) :
+    0<jointMean hζ S 1 (fun x ↦ ∀ i : S,x i=i.val) := by
+  classical
+  unfold jointMean uniform
+  dsimp only [LinearMap.coe_mk,AddHom.coe_mk]
+  apply div_pos _ (Nat.cast_pos.mpr Fintype.card_pos)
+  apply sum_pos' (fun _ _ ↦ by split <;> norm_num)
+  refine ⟨1,mem_univ _,?_⟩
+  have yes : hζ.autToPow ℚ 1=1 ∧ ∀ i : S,fixed K (gapPoly i.val) 1=i.val :=
+    ⟨map_one _,fun i ↦ fixed_identity (ok _ i.property) (sp _ i.property)⟩
+  simp [yes.1,yes.2]
+
+def classFrequency (S : Finset ℕ) {m : ℕ} (a : (ZMod m)ˣ) (E : (S → ℕ) → Prop) (X : ℕ) :=
+  relative X (inClass m a) (fun p ↦ E (observed S p))
+
+theorem integer_spectrum (S : Finset ℕ) (ok : ∀ k∈S,2 ≤ k) {m : ℕ} (hm : 0<m) :
+    ∃ d : (ZMod m)ˣ → ((S → ℕ) → Prop) → ℝ,
+      (∀ a E,Tendsto (classFrequency S a E) atTop (𝓝 (d a E))) ∧
+      (∀ a E,(∀ k∈S,realLength k) → d a E=d (-a) E) ∧
+      0<d 1 (fun x ↦ ∀ i : S,x i=i.val) := by
+  classical
+  let : NeZero m := ⟨hm.ne'⟩
+  let K := SplitField (test m S)
+  let : NumberField K := ⟨⟩
+  let : Normal ℚ K := SplittingField.instNormal ((test m S).map (Int.castRingHom ℚ))
+  have pos (k : ℕ) (h : k∈S) : 0<k := by have := ok k h;omega
+  have mon := (test_properties hm pos).1
+  have full : ((test m S).map (Int.castRingHom K)).Splits := by
+    rw [←map_int_twice (R:=ℚ) (algebraMap ℚ K)]
+    exact SplittingField.splits _
+  have all (f : ℤ[X]) (hf : f∈factors m S) : (f.map (Int.castRingHom K)).Splits :=
+    full.of_dvd (mon.map _).ne_zero (Polynomial.map_dvd _ (Finset.dvd_prod_of_mem id hf))
+  obtain ⟨ζ,hζ⟩ := primitive_of_split_cyclotomic (K:=K) (all _ (mem_insert_self ..))
+  have sp (i : ℕ) (hi : i∈S) := all (gapPoly i) (mem_insert_of_mem (mem_image_of_mem gapPoly hi))
+  let mass : ℝ := 1/(m.totient:ℝ)
+  refine ⟨fun a E ↦ jointMean hζ S a E/mass,fun a E ↦ integer_class_law hζ S ok sp a E,?_,
+    div_pos (identity_mass hζ S pos sp) (one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm))⟩
+  intro a E real
+  apply congrArg (fun x : ℝ ↦ x/mass)
+  unfold jointMean
+  convert! equal_event_means hζ a (fun i : S ↦ gapPoly i.val)
+    (fun i ↦ (gap_degree (pos _ i.property)).monic) (fun i ↦ gap_splits_over_reals (real _ i.property)) E using 2 <;> congr!
+
+#print axioms fixed_identity
+#print axioms identity_mass
+#print axioms classFrequency
+#print axioms integer_spectrum
+end
+end Erdos478.OppositeClasses

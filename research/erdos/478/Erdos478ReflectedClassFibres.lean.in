@@ -1,0 +1,50 @@
+import Erdos478CyclotomicComplexInvolution
+
+/-! Left translation by complex conjugation exchanges opposite cyclotomic
+fibres and preserves every statistic of the fixed real-root counts. -/
+namespace Erdos478.OppositeClasses
+open Polynomial Finset NumberField FrobeniusCounts ReducedProgressions MulAction
+open scoped Classical
+noncomputable section
+
+theorem fixed_left {G Y : Type*} [Group G] [MulAction G Y] {j : G} (fix : ∀ x : Y,j • x=x) (g : G) :
+    fixedCount Y (j*g)=fixedCount Y g := by
+  have eq : fixedBy Y (j*g)=fixedBy Y g := by
+    ext x
+    change (j*g) • x=x ↔ g • x=x
+    rw [mul_smul,fix]
+  unfold fixedCount
+  rw [eq]
+
+theorem reflected_uniform {G : Type*} [Group G] [Fintype G] {m : ℕ} (χ : G →* (ZMod m)ˣ)
+    (a : (ZMod m)ˣ) (j : G) (neg : χ j = -1) (w : G → ℝ) (hw : ∀ g,w (j*g)=w g) :
+    uniform G (fun g ↦ if χ g=a then w g else 0)=
+    uniform G (fun g ↦ if χ g= -a then w g else 0) := by
+  let F := fun g : G ↦ if χ g= -a then w g else 0
+  have id (g : G) : F (j*g)=(if χ g=a then w g else 0) := by
+    simp [F,map_mul,neg,hw]
+  change (∑ g : G, (if χ g=a then w g else 0))/(Fintype.card G:ℝ)=(∑ g : G,F g)/_
+  simp_rw [←id]
+  congr 1
+  exact Equiv.sum_comp (Equiv.mulLeft j) F
+
+theorem equal_event_means {K : Type*} [Field K] [NumberField K] [Normal ℚ K]
+    {m : ℕ} [NeZero m] {ζ : K} (hζ : IsPrimitiveRoot ζ m) (a : (ZMod m)ˣ)
+    {I : Type*} (f : I → ℤ[X]) (mon : ∀ i,(f i).Monic)
+    (real : ∀ i,((f i).map (Int.castRingHom ℝ)).Splits) (E : (I → ℕ) → Prop) :
+    uniform (Aut K) (fun g ↦ if hζ.autToPow ℚ g=a ∧ E (fun i ↦ fixed K (f i) g) then 1 else 0)=
+    uniform (Aut K) (fun g ↦ if hζ.autToPow ℚ g= -a ∧ E (fun i ↦ fixed K (f i) g) then 1 else 0) := by
+  obtain ⟨j,neg,fix⟩ := joint_involution hζ
+  let w := fun g : Aut K ↦ if E (fun i ↦ fixed K (f i) g) then (1:ℝ) else 0
+  have h (g : Aut K) : w (j*g)=w g := by
+    have obs (i : I) : fixed K (f i) (j*g)=fixed K (f i) g :=
+      fixed_left (fix (f i) (mon i) (real i)) g
+    simp only [w,obs]
+  have eq := reflected_uniform (hζ.autToPow ℚ) a j neg w h
+  convert! eq using 2 <;> funext g <;> dsimp [w] <;> split_ifs <;> tauto
+
+#print axioms fixed_left
+#print axioms reflected_uniform
+#print axioms equal_event_means
+end
+end Erdos478.OppositeClasses

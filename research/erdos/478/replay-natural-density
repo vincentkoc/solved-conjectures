@@ -59,6 +59,7 @@ ADAPTERS = {
     "factorial-birthday-quantiles": "Erdos478NaturalBirthdayQuantiles",
     "intrinsic-birthday-envelopes": "Erdos478NaturalIntrinsicBirthdayLaws",
     "sampled-deficit-rate": "Erdos478AdaptiveSparseDeletionLaw",
+    "opposite-residue-classes": "Erdos478SharpClassReflections",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
@@ -135,6 +136,7 @@ def collect(archive, src, target):
         ADAPTERS["factorial-birthday-quantiles"]: CHEBOTAREV_DIGEST,
         ADAPTERS["intrinsic-birthday-envelopes"]: CHEBOTAREV_DIGEST,
         ADAPTERS["sampled-deficit-rate"]: CHEBOTAREV_DIGEST,
+        ADAPTERS["opposite-residue-classes"]: CHEBOTAREV_DIGEST,
     }.get(target, DIGEST)
     if digest.hexdigest() != expected:
         raise ValueError("the external source closure differs from the audited pin")
