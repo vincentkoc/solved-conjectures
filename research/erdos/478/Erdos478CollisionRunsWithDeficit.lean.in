@@ -1,0 +1,63 @@
+import Erdos478PrimeClassCollisionRuns
+import Erdos478RunEndpointWitnesses
+import Erdos478NaturalDensity
+
+/-! Full runs yield distinct repeats in the canonical factorial image.
+The finite exception in their endpoint counts disappears in each prime class. -/
+namespace Erdos478.CollisionRuns
+open Finset Filter Topology GapBands GapDensity GapSieve StoppedGaps SolvableConditioning ReducedProgressions
+open scoped Classical
+noncomputable section
+
+def witnessedRuns (f : Schedule) (T r s p : ℕ) : Prop :=
+  ¬hasRun false T s (endpointHistory f p) ∧
+    ∃ a,a+r≤T ∧ runAt true a r (endpointHistory f p) ∧ r≤(joined (runLengths f a r) p).card ∧
+      ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+r≤p-1
+
+theorem failure_iff {f : Schedule} {T : ℕ} (ord : ordered f T) :
+    ∃ B : ℕ,∀ p>B,p.Prime → ∀ r s,
+      ¬witnessedRuns f T r s p ↔ runFailure T r s (endpointHistory f p) := by
+  obtain ⟨B,valid⟩ := run_deficit f T ord
+  refine ⟨B,fun p hp pp r s ↦ ?_⟩
+  have good : witnessedRuns f T r s p ↔ ¬runFailure T r s (endpointHistory f p) := by
+    constructor
+    · rintro ⟨empty,⟨a,le,run,_⟩⟩ (bad|gap)
+      · exact bad ⟨a,le,run⟩
+      · exact empty gap
+    · intro h
+      have runs := (not_or.mp h).1
+      obtain ⟨a,le,run⟩ := not_not.mp runs
+      exact ⟨(not_or.mp h).2,a,le,run,valid p hp pp a r le run⟩
+  simp only [good,not_not]
+
+theorem witnessed_run_density {m : ℕ} (hm : 0<m) (a : (ZMod m)ˣ) (f : Schedule) (T r s : ℕ)
+    (ord : ordered f T) (three : ∀ i<T,2<(f i).val) (obs : ∀ i<T,obstructed (f i).val) :
+    ∃ d : ℝ,1-runError T r s≤d ∧
+      Tendsto (fun X ↦ relative X (inClass m a) (witnessedRuns f T r s)) atTop (𝓝 d) := by
+  obtain ⟨d,bd,law⟩ := reduced_run_failure hm a f T r s ord three obs
+  obtain ⟨B,eq⟩ := failure_iff ord
+  let G := inClass m a
+  let P (p : ℕ) := ¬witnessedRuns f T r s p
+  let Q (p : ℕ) := runFailure T r s (endpointHistory f p)
+  have diff := finite_change_fraction degree_one_prime_ideal_theorem (fun p ↦ G p ∧ P p) (fun p ↦ G p ∧ Q p)
+    B (fun p hp pp ↦ and_congr_right fun _ ↦ eq p hp pp r s)
+  have pos : 0<1/(m.totient : ℝ) := one_div_pos.mpr (by exact_mod_cast Nat.totient_pos.mpr hm)
+  have denom := reduced_class_limit hm a
+  have rel : Tendsto (fun X ↦ relative X G P-relative X G Q) atTop (𝓝 0) := by
+    have lim := diff.div denom pos.ne'
+    rw [zero_div] at lim
+    exact lim.congr fun X ↦ sub_div ..
+  have failure : Tendsto (fun X ↦ relative X G P) atTop (𝓝 d) := by
+    change Tendsto (fun X ↦ relative X G Q) atTop (𝓝 d) at law
+    simpa only [sub_add_cancel,zero_add] using rel.add law
+  refine ⟨1-d,by linarith,?_⟩
+  apply (tendsto_const_nhds (x:=(1:ℝ))).sub failure |>.congr'
+  filter_upwards [denom.eventually_const_lt pos] with X hx
+  rw [relative_complement X G (witnessedRuns f T r s) hx]
+  ring
+
+#print axioms witnessedRuns
+#print axioms failure_iff
+#print axioms witnessed_run_density
+end
+end Erdos478.CollisionRuns

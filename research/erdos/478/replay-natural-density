@@ -54,6 +54,7 @@ ADAPTERS = {
     "progression-parity-spectrum": "Erdos478NaturalProgressionParitySpectrum",
     "jacobi-class-spectrum": "Erdos478BinomialEndpointSpectrum",
     "scalar-peak-decoding": "Erdos478EmpiricalJacobiRecovery",
+    "collision-run-windows": "Erdos478NaturalCollisionRuns",
     "counts": "Erdos478NaturalExactCounts",
     "conditional-hits": "Erdos478NaturalConditionalHits",
     "diverse-windows": "Erdos478NaturalHitWindows",
@@ -125,6 +126,7 @@ def collect(archive, src, target):
         ADAPTERS["progression-parity-spectrum"]: CHEBOTAREV_DIGEST,
         ADAPTERS["jacobi-class-spectrum"]: CHEBOTAREV_DIGEST,
         ADAPTERS["scalar-peak-decoding"]: CHEBOTAREV_DIGEST,
+        ADAPTERS["collision-run-windows"]: CHEBOTAREV_DIGEST,
     }.get(target, DIGEST)
     if digest.hexdigest() != expected:
         raise ValueError("the external source closure differs from the audited pin")
