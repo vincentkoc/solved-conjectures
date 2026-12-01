@@ -1,6 +1,6 @@
 | Solved conjectures · [Vincent Koc](https://github.com/vincentkoc) | Browse |
 | --- | --- |
-| [Personal research notebook](research/README.md) | 1,324 published notes across 183 topics. Each note states the result and its scope. |
+| [Personal research notebook](research/README.md) | 1,325 published notes across 183 topics. Each note states the result and its scope. |
 | Browse by source | [Green’s problems](#topics-green-1) · [Erdős problems](#topics-erdos-28) · [Papers](#topics-arxiv-2607-06396) · [Classical conjectures](#topics-classical-agrawal) |
 | [Work on external hosts](#external-contributions) | 19 submissions and posted notes, with their host status. |
 | Catalogue data | [Host records](index.json) · [Research topics and releases](research/catalogue.json) · [MIT license](LICENSE) |
@@ -122,7 +122,7 @@
 | [Bondy’s longest cycles](https://arxiv.org/abs/2606.03696) | [Saturated separators in Bondy’s longest-cycle problem](research/arxiv/2606.03696/SATURATED-SEPARATORS.md) | [1](research/README.md#arxiv-2606-03696) |
 | [Consequences of the Farrell–Jones conjecture](https://arxiv.org/abs/math/0703548) | [Frobenius cycles for the Hattori–Stallings trace](research/arxiv/math.0703548/PRIME-TRACE-CYCLES.md) | [1](research/README.md#arxiv-math-0703548) |
 | [Convexity of Fisher information](https://arxiv.org/abs/2605.18081) | [Gaussian padding of a strict Fisher-convexity witness](research/arxiv/2605.18081/GAUSSIAN-PADDING.md) | [1](research/README.md#arxiv-2605-18081) |
-| [Cunningham chains and Jones’s chain polynomials](https://arxiv.org/abs/1104.1579) | [First-kind Cunningham chains of exact length](research/arxiv/NOTES.md) | [148](research/README.md#arxiv-1104-1579) |
+| [Cunningham chains and Jones’s chain polynomials](https://arxiv.org/abs/1104.1579) | [First-kind Cunningham chains of exact length](research/arxiv/NOTES.md) | [149](research/README.md#arxiv-1104-1579) |
 | [Curling numbers](https://arxiv.org/abs/0912.2382) | [A bounded suffix must miss the true curling number](research/arxiv/0912.2382/BOUNDED-WITNESSES.md) | [2](research/README.md#arxiv-0912-2382) |
 | [Furstenberg’s multiplication-invariant measures](https://arxiv.org/abs/2303.01089) | [Fourier energy of a multiplication-invariant circle measure](research/arxiv/2303.01089/LACUNARY-ENERGY.md) | [1](research/README.md#arxiv-2303-01089) |
 | [Generators of equal-sign permutation groups](https://arxiv.org/abs/2605.12342) | [Ordered generating pairs in the equal-sign product of symmetric groups](research/arxiv/2605.12342/GENERATING-PAIR-COUNTS.md) | [1](research/README.md#arxiv-2605-12342) |
