@@ -139,6 +139,7 @@ See the [Green research queue](https://github.com/vincentkoc/solved-conjectures/
 
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | [`OEIS A326097 initial values a(0..4)`](proofs/formal-conjectures/OeisA326097Tests.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#8861](https://github.com/google-deepmind/formal-conjectures/pull/8861) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdos338 triangular`](proofs/open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean) | <img alt="merged" src="https://img.shields.io/badge/merged-238636"> | [#7628](https://github.com/lefttosolve2/open-math-agents/pull/7628) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdős 78 R1.H3 unary padding`](proofs/Erdos78.erdos_78.R1.H3.lean) | <img alt="merged" src="https://img.shields.io/badge/merged-238636"> | [#28055](https://github.com/lefttosolve2/open-math-agents/pull/28055) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdős 78 R1.H2 pointer`](https://lefttosolve.com/p/Erdos78.erdos_78.R1.H2) | <img alt="note" src="https://img.shields.io/badge/note-8250df"> | [#126202](https://lefttosolve.com/p/Erdos78.erdos_78.R1.H2) |

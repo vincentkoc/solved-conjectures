@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "formal-conjectures-8861",
+      "project": "formal-conjectures",
+      "project_url": "https://github.com/google-deepmind/formal-conjectures",
+      "problem": "OeisA326097.a_0 .. a_4",
+      "label": "OEIS A326097 initial values a(0..4)",
+      "problem_url": "https://oeis.org/A326097",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/google-deepmind/formal-conjectures/pull/8861",
+      "pr_number": 8861,
+      "date": "2026-12-01",
+      "date_utc": "2026-12-01T02:22:00Z",
+      "files": [
+        "proofs/formal-conjectures/OeisA326097Tests.lean"
+      ],
+      "notes": "Proves the five category-test values a(0..4) = 1, 1, 1, 11, 160 for every solution of Hanna's e.g.f. equation, by solving the truncated coefficient identities.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-7628",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
