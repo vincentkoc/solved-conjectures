@@ -1,0 +1,28 @@
+import Green93ConditionedCoefficientModel
+import OdlyzkoPoonen.Probability.BinaryModel
+
+/-! The fixed-endpoint word law and the literal Green 93 coefficient sample agree in every positive degree. -/
+
+open Polynomial Green93 Green93ConditionedCoefficientModel OdlyzkoPoonen
+
+namespace Green93PeriodicProbabilityComparison
+
+theorem word_eq {m : ℕ} (w : Fin m → Bool) : word w = wordPolynomial w := by
+  rw [word, monicPoly, Fin.sum_univ_succ]
+  have hb (i : Fin m) : ((bit (w i)).val : ℤ) = bitValue (w i) := by
+    cases e : w i <;> simp [bit, bitValue]
+  simp only [encode, Fin.cons_zero, Fin.val_zero, pow_zero, mul_one, Fin.cons_succ, hb,
+    Fin.val_succ, wordPolynomial, interiorPolynomial]
+  norm_num
+  ring
+
+theorem probability_eq (m : ℕ) (E : ℤ[X] → Prop) :
+    probability (m+1) E = binaryProbability m E := by
+  rw [probability_words, binaryProbability, uniformProbability]
+  classical
+  have hf : (Finset.univ.filter fun w : Fin m → Bool => E (word w)) =
+      (Finset.univ.filter fun w : Fin m → Bool => E (wordPolynomial w)) :=
+    Finset.filter_congr fun w _ => by rw [word_eq]
+  rw [hf]
+
+end Green93PeriodicProbabilityComparison

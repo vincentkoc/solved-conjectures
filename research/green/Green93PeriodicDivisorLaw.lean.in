@@ -1,0 +1,65 @@
+import Green93FactorPairAsymptotics
+import Green93PeriodicProbabilityComparison
+import OdlyzkoPoonen.Asymptotics.MonicDeterminantLeadingTerm
+
+/-! Periodic divisor and joint-divisibility laws for the literal conditioned Green 93 sample.
+The analytic local limit in determinant form is due to Constantin Kogler. -/
+
+open Polynomial Matrix Filter Asymptotics Finset
+open scoped Topology Matrix
+open OdlyzkoPoonen Green93ConditionedCoefficientModel Green93DivisorCoefficient
+open Green93PeriodRemainderTable Green93FactorPairAsymptotics Green93PeriodicProbabilityComparison
+
+namespace Green93PeriodicDivisorLaw
+
+theorem author_matrix (f : ℤ[X]) (m : ℕ) :
+    (monicDivisorGramMatrix f m).det = (((table f m)*(table f m)ᵀ).det : ℝ) := by
+  let φ := Int.castRingHom ℝ
+  have h : monicDivisorGramMatrix f m = ((table f m)*(table f m)ᵀ).map φ := by
+    rw [Matrix.map_mul]
+    rfl
+  rw [h]
+  exact (φ.map_det _).symm
+
+theorem divisor_probability {f : ℤ[X]} (hf : f.Monic) (hd : 0 < f.natDegree)
+    {m : ℕ} (hm : 0 < m) (hgeom : f ∣ ∑ i ∈ range m, X^i) : leadingTerm f := by
+  have hp := period_of_geom hgeom
+  have H := degreeProbability_monic_determinant_leading_term hf hm hp hgeom
+  rw [author_matrix, gram_coefficient hf hd hm hp] at H
+  apply H.congr' _ Filter.EventuallyEq.rfl
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  simp only [Nat.succ_sub_one, marginal, Nat.succ_eq_add_one, probability_eq, exponent]
+
+theorem eventual_positive {f : ℤ[X]} (hf : f.Monic) (hd : 0 < f.natDegree)
+    {m : ℕ} (hm : 0 < m) (hgeom : f ∣ ∑ i ∈ range m, X^i) :
+    ∀ᶠ n : ℕ in atTop, 0 < marginal f n := by
+  have H := normalized_limit (divisor_probability hf hd hm hgeom)
+  have hc := positive hf hd hm (period_of_geom hgeom)
+  filter_upwards [H.eventually (Ioi_mem_nhds hc), eventually_ge_atTop 1] with n h hn
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
+  exact (div_pos_iff_of_pos_right (Real.rpow_pos_of_pos hn' _)).mp h
+
+theorem joint_probability {f g : ℤ[X]} (hf : f.Monic) (hg : g.Monic)
+    (hd : 0 < f.natDegree) (he : 0 < g.natDegree)
+    {m : ℕ} (hm : 0 < m) (hgeom : f*g ∣ ∑ i ∈ range m, X^i) :
+    Tendsto (correlation f g) atTop (𝓝 |(f.resultant g : ℝ)|) := by
+  have dp : 0 < (f*g).natDegree := by rw [natDegree_mul hf.ne_zero hg.ne_zero]; omega
+  exact correlation_limit hf hg hd he hm (period_of_geom hgeom)
+    (divisor_probability hf hd hm ((dvd_mul_right f g).trans hgeom))
+    (divisor_probability hg he hm ((dvd_mul_left g f).trans hgeom))
+    (divisor_probability (hf.mul hg) dp hm hgeom)
+
+theorem independent_iff {f g : ℤ[X]} (hf : f.Monic) (hg : g.Monic)
+    (hd : 0 < f.natDegree) (he : 0 < g.natDegree)
+    {m : ℕ} (hm : 0 < m) (hgeom : f*g ∣ ∑ i ∈ range m, X^i) :
+    Tendsto (correlation f g) atTop (𝓝 1) ↔ |f.resultant g| = 1 := by
+  have H := joint_probability hf hg hd he hm hgeom
+  constructor
+  · intro h
+    exact_mod_cast tendsto_nhds_unique H h
+  · intro h
+    have heq : |(f.resultant g : ℝ)| = 1 := by exact_mod_cast h
+    rwa [heq] at H
+
+end Green93PeriodicDivisorLaw
