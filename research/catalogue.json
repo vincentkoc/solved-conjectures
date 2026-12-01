@@ -1166,6 +1166,14 @@
     }
   },
   {
+    "id": "erdos-358",
+    "title": "Erdős 358",
+    "source": "https://www.erdosproblems.com/358",
+    "works": {
+      "erdos/358/PRIME-TUPLES-CONSECUTIVE-SUMS.md": []
+    }
+  },
+  {
     "id": "erdos-478",
     "title": "Erdős 478",
     "source": "https://www.erdosproblems.com/478",

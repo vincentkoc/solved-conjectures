@@ -573,6 +573,7 @@
 | <a name="erdos-361"></a>[Erdős 361](https://www.erdosproblems.com/361) | [Exact subset-sum avoidance for odd targets](erdos/361/ODD-EXACT-MAXIMA.md) | [#1348](https://github.com/vincentkoc/solved-conjectures/pull/1348) |
 | Erdős 361 | [The unique extremizer at three quarters for even targets coprime to three](erdos/361/THREE-QUARTERS-EXTREMIZER.md) | [#1352](https://github.com/vincentkoc/solved-conjectures/pull/1352) |
 | <a name="erdos-349"></a>[Erdős 349](https://www.erdosproblems.com/349) | [Finite certificates for Erdős 349](erdos/349/FINITE-COMPLETENESS-CERTIFICATES.md) | [#1349](https://github.com/vincentkoc/solved-conjectures/pull/1349) |
+| <a name="erdos-358"></a>[Erdős 358](https://www.erdosproblems.com/358) | [The prime-tuples conjecture implies Moser's unbounded multiplicity conjecture](erdos/358/PRIME-TUPLES-CONSECUTIVE-SUMS.md) | [History](https://github.com/vincentkoc/solved-conjectures/commits/main/research/erdos/358/PRIME-TUPLES-CONSECUTIVE-SUMS.md) |
 | <a name="erdos-478"></a>[Erdős 478](https://www.erdosproblems.com/478) | [A density-one family of factorial gap lengths](erdos/478/DensityOnePrimeGapLengths.md) | [#995](https://github.com/vincentkoc/solved-conjectures/pull/995) |
 | Erdős 478 | [A finite sieve for missing nonzero factorial residues](erdos/478/SievedFactorialDeficit.md) | [#131](https://github.com/vincentkoc/solved-conjectures/pull/131) |
 | Erdős 478 | [A positive upper proportion of primes with missing factorial residues](erdos/478/MeanDeficit.md) | [#54](https://github.com/vincentkoc/solved-conjectures/pull/54) |
