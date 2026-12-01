@@ -1,0 +1,57 @@
+import Erdos361OddCoreAlternatives
+
+/-! Applying the near-half-density covering result to a doubled primitive core. -/
+
+open Finset Erdos361Asymptotics Erdos361Covering
+open scoped Pointwise
+namespace Erdos361.TernaryExtremizers
+
+theorem primitive_third {H : Finset ℕ} {L t : ℕ} (hsub : H ⊆ Icc 1 L)
+    (hl : L ∈ H) (hg : H.gcd id=1) (hnear : 100*L ≤ 303*H.card)
+    (hlarge : 250 ≤ L) (hlo : 3*L≤t) (hhi : t≤24*L) :
+    ∃ j ≤ 300, hfold H j t := by
+  let B := insert 0 H
+  have hn : 0 ∉ H := fun h => by have := (mem_Icc.mp (hsub h)).1; omega
+  have hc : B.card=H.card+1 := card_insert_of_notMem hn
+  have hb : B ⊆ Icc 0 L := by
+    intro x hx
+    rcases mem_insert.mp hx with rfl|hx
+    · simp
+    · exact mem_Icc.mpr ⟨Nat.zero_le _,(mem_Icc.mp (hsub hx)).2⟩
+  have h0 : 0∈B := mem_insert_self ..
+  have hL : L∈B := mem_insert_of_mem hl
+  have hgB : B.gcd id=1 := by simp [B,hg]
+  have hs : min (L+B.card) (3*B.card-3) ≤ (B+B).card := by
+    by_cases hy : 2*B.card-3≤L
+    · exact (min_le_right ..).trans (Erdos361Freiman.freiman_3k3 B L hb h0 hL (by omega) hgB hy)
+    · apply (min_le_left ..).trans
+      simpa only [Nat.add_comm L] using
+        (Erdos361Freiman.small_diameter B L hb h0 hL (by omega) (by omega))
+  let C := (B+B).erase 0
+  have hzero : 0 ∈ B+B := by simpa using Finset.add_mem_add h0 h0
+  have hCcard : C.card+1=(B+B).card := card_erase_add_one hzero
+  have hC : C ⊆ Icc 1 (2*L) := by
+    intro x hx
+    obtain ⟨hne,hx⟩ := mem_erase.mp hx
+    obtain ⟨a,ha,b,hb',he⟩ := mem_add.mp hx
+    have := (mem_Icc.mp (hb ha)).2
+    have := (mem_Icc.mp (hb hb')).2
+    exact mem_Icc.mpr ⟨by omega,by omega⟩
+  have inc : H ⊆ C := by
+    intro x hx
+    refine mem_erase.mpr ⟨fun he => hn (he ▸ hx),?_⟩
+    simpa using Finset.add_mem_add (show x∈B from mem_insert_of_mem hx) h0
+  have hgC : C.gcd id=1 := by
+    apply Nat.eq_one_of_dvd_one
+    rw [←hg]
+    exact Finset.dvd_gcd (fun x hx => gcd_dvd (inc hx))
+  let e := L/32+3
+  have hbc : 2*L ≤ 2*C.card+e := by dsimp [e]; omega
+  obtain ⟨j,hj,f,hf,ht⟩ := Erdos361Odd.primitive_cover (n:=t) hC hbc
+    (by dsimp [e]; omega) (by dsimp [e]; omega) (K:=24) (by omega) hgC
+  have rep : hfold (B+B) j t := ⟨f,fun i => (mem_erase.mp (hf i)).2,ht⟩
+  obtain ⟨h,hle,hrep⟩ := strip_zeros (G':=H) (G:=H) (d:=1)
+    (fun x hx => by simpa using hx) (hfold_sumset rep)
+  exact ⟨h,by omega,by simpa using hrep⟩
+
+end Erdos361.TernaryExtremizers

@@ -1,6 +1,6 @@
 | Solved conjectures · [Vincent Koc](https://github.com/vincentkoc) | Browse |
 | --- | --- |
-| [Personal research notebook](research/README.md) | 1,330 published notes across 186 topics. Each note states the result and its scope. |
+| [Personal research notebook](research/README.md) | 1,331 published notes across 186 topics. Each note states the result and its scope. |
 | Browse by source | [Green’s problems](#topics-green-1) · [Erdős problems](#topics-erdos-28) · [Papers](#topics-arxiv-2607-06396) · [Classical conjectures](#topics-classical-agrawal) |
 | [Work on external hosts](#external-contributions) | 19 submissions and posted notes, with their host status. |
 | Catalogue data | [Host records](index.json) · [Research topics and releases](research/catalogue.json) · [MIT license](LICENSE) |
@@ -111,7 +111,7 @@
 | [Erdős 44](https://www.erdosproblems.com/44) | [Extending a prescribed Sidon prefix beyond the Krückeberg coefficient](research/erdos/SIDON-PREFIX-SURPLUS.md) | [1](research/README.md#erdos-44) |
 | [Erdős 66](https://www.erdosproblems.com/66) | [What logarithmic ordered representation counts force](research/erdos/ORDERED-LOGARITHMIC-REPRESENTATION-PROFILE.md) | [1](research/README.md#erdos-66) |
 | [Erdős 133](https://www.erdosproblems.com/133) | [An induced abelian Cayley subgraph in a graph of diameter two](research/erdos/INDUCED-ABELIAN-DIAMETER-TWO.md) | [1](research/README.md#erdos-133) |
-| [Erdős 361](https://www.erdosproblems.com/361) | [Exact subset-sum avoidance for odd targets](research/erdos/361/ODD-EXACT-MAXIMA.md) | [1](research/README.md#erdos-361) |
+| [Erdős 361](https://www.erdosproblems.com/361) | [Exact subset-sum avoidance for odd targets](research/erdos/361/ODD-EXACT-MAXIMA.md) | [2](research/README.md#erdos-361) |
 | [Erdős 349](https://www.erdosproblems.com/349) | [Finite certificates for Erdős 349](research/erdos/349/FINITE-COMPLETENESS-CERTIFICATES.md) | [1](research/README.md#erdos-349) |
 | [Erdős 478](https://www.erdosproblems.com/478) | [Erdős 478 — factorial collisions](research/erdos/478/NOTES.md) | [104](research/README.md#erdos-478) |
 | [Erdős 722](https://www.erdosproblems.com/722) | [Erdős 722 — binary Steiner quadruple systems](research/erdos/NOTES.md) | [103](research/README.md#erdos-722) |

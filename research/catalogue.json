@@ -1151,7 +1151,8 @@
     "title": "Erdős 361",
     "source": "https://www.erdosproblems.com/361",
     "works": {
-      "erdos/361/ODD-EXACT-MAXIMA.md": [1348]
+      "erdos/361/ODD-EXACT-MAXIMA.md": [1348],
+      "erdos/361/THREE-QUARTERS-EXTREMIZER.md": []
     }
   },
   {
