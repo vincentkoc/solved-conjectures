@@ -1,0 +1,38 @@
+import GilbreathColumnRecurrence
+import ThetaPNTCorollaries
+
+/-! The index-density input discharged by the published prime number theorem in progressions. -/
+namespace Gilbreath.ColumnResidues
+open Arxiv.«2501.03234» Arxiv.«2501.03234».ThetaNaturalPrimeMeans Arxiv.«2501.03234».ThetaPNTCorollaries
+open AutomaticSequence
+
+theorem quarter_density : QuarterDensity := by
+  have h := class_prime_density progression_mangoldt (q := 4) (a := 3)
+    (by decide) (by decide) (by decide)
+  rw [show Nat.totient 4=2 by decide] at h
+  norm_num only [Nat.cast_ofNat] at h
+  apply h.congr'
+  filter_upwards with X
+  congr 2
+  apply congrArg Finset.card
+  apply Finset.ext
+  intro p
+  simp [ThetaPrimeDensity.primeSet]
+
+theorem nonautomatic_of_shiu (strings : Erdos427.ShiuTheorem) (j : ℕ) :
+    ¬IsAutomatic 2 (fun k => d k (j+1)%4) :=
+  residues_not_automatic strings quarter_density j
+
+theorem aperiodic_of_shiu (strings : Erdos427.ShiuTheorem) (j N p : ℕ) (hp : 0 < p) :
+    ∃ k ≥ N, d (k+p) (j+1)%4 ≠ d k (j+1)%4 :=
+  residues_aperiodic strings quarter_density j N p hp
+
+theorem both_of_shiu (strings : Erdos427.ShiuTheorem) (j N : ℕ) :
+    (∃ k ≥ N, d k (j+1)%4=0) ∧ ∃ k ≥ N, d k (j+1)%4=2 :=
+  both_residues strings quarter_density j N
+
+#print axioms Gilbreath.ColumnResidues.quarter_density
+#print axioms Gilbreath.ColumnResidues.nonautomatic_of_shiu
+#print axioms Gilbreath.ColumnResidues.aperiodic_of_shiu
+#print axioms Gilbreath.ColumnResidues.both_of_shiu
+end Gilbreath.ColumnResidues
