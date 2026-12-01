@@ -1,0 +1,46 @@
+import SmithUniformMultipleCounts
+import SmithMcDanielDigitInput
+
+/-! Discharge the digit estimates from the existing formal proof of McDaniel's theorem. -/
+
+set_option pp.fullNames true
+
+namespace SmithNumber.MultipleCounts
+
+theorem mcdaniel_input : DigitInput := by
+  constructor
+  · intro m hm
+    have h := _root_.L m.primeFactorsList (fun p hp => Nat.prime_of_mem_primeFactorsList hp)
+    rw [Nat.prod_primeFactorsList hm.ne'] at h
+    exact h
+  · intro u n hu small
+    obtain ⟨c,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hu.ne'
+    let a := 10^n - (c+1)
+    have size : a+c+1=10^n := by dsimp [a];omega
+    have h := _root_.C c n a c size
+    have eq : (c+1)*nines n = 10^n*c+a := by
+      have pos : 0<10^n := by positivity
+      unfold nines
+      rw [Nat.mul_sub_left_distrib]
+      simp only [Nat.mul_one]
+      nlinarith [size,Nat.sub_add_cancel (show c+1 ≤ (c+1)*10^n by
+        exact Nat.le_mul_of_pos_right _ pos)]
+    rw [eq]
+    exact Nat.add_right_cancel (show digitSum 10 (10^n*c+a)+digitSum 10 c = 9*n+digitSum 10 c by simpa [Nat.add_comm] using h)
+  · exact _root_.Z
+
+theorem original {c : ℝ} (hc : 0 < c) (hc2 : c < Real.log 2) :
+    ∀ᶠ X : ℕ in Filter.atTop, ∀ d : ℕ, 0 < d → (d:ℝ) ≤ threshold c X →
+      threshold c X ≤ (((Finset.Icc 1 X).filter (fun m => d ∣ m ∧ IsSmithNumber 10 m)).card : ℝ) :=
+  uniform_lower mcdaniel_input hc hc2
+
+theorem finite_original {P : Finset ℕ} (hp : ∀ p ∈ P, p.Prime)
+    {d K : ℕ} (hd : 0 < d) (ds : d ≤ 2^K) (room : 18*K+106 ≤ 2^P.card) :
+    2^K ≤ (smithMultiples d (10^(4*(∏ p ∈ P,p)))).card :=
+  prime_product_count mcdaniel_input hp hd ds room
+
+#print axioms SmithNumber.MultipleCounts.mcdaniel_input
+#print axioms SmithNumber.MultipleCounts.original
+#print axioms SmithNumber.MultipleCounts.finite_original
+
+end SmithNumber.MultipleCounts

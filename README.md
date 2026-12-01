@@ -8,6 +8,8 @@ See the [DeepMind proof notebook](research/README.md) for local results and repl
 
 ## Notebook milestones
 
+- **Curling numbers.** For every finite integer alphabet of size $q\ge2$, the proportion of seeds first producing one at fixed step $i$ converges with error at most $10/2^j$ for $n\ge i+3+2j$. The limit applies to the $\{2,3\}$ table of Chaffin–Linderman–Sloane–Wilks and extends to every event in a fixed output history. Pointwise termination, total finite-hit mass and the limiting mean remain open. [First-hit frequencies](https://github.com/vincentkoc/solved-conjectures/pull/1232)
+
 - **Minimum modulus for multiset sums.** If $\binom{2n-1}{n}/p_n\to\lambda$ along prime moduli, the fraction of unordered $n$-element sets with exactly $t$ alternative size-$n$ multisets of the same sum tends to $e^{-\lambda}\lambda^t/t!$ for each fixed $t\ge0$. The original validity fraction tends to $e^{-\lambda}$. Fonollosa's minimum over all sets and moduli remains open. [Critical Poisson law](https://github.com/vincentkoc/solved-conjectures/pull/1228)
 
 - **Borel normality.** For every $N\ge6$, the first $N$ fractional binary digits of $\sqrt2$ contain at least $\sqrt{2N}-2$ ones. In every base, positive irrational radicals satisfying $qx^d=a$ have at least order $N^{1/d}$ nonzero digits. Vandehey proved the binary leading constant and Bailey–Borwein–Crandall–Pomerance the degree-exponent precedent. Borel's block-frequency conjecture remains open. [Proof and comparison](https://github.com/vincentkoc/solved-conjectures/pull/1225)
