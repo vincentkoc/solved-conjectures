@@ -1,0 +1,70 @@
+import Erdos424PositiveResidueClasses
+import Erdos424PublishedDensity
+
+/-! Apply Korsky's global lower bound in its checked staged-set formalization
+by Alexeev and Codex. The arithmetic progression and the distinct-input
+recursion are exactly those of the pinned declaration. -/
+
+namespace Erdos424GlobalDensityInput
+
+open Filter Erdos424 Erdos424AdmissibleLifts Erdos424TailInjectionCounts Erdos424ClassDensityTransfer
+
+theorem same_stage (n : ℕ) : Erdos424PublishedDensity.Erdos424.sequenceSet n = sequenceSet n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change Erdos424PublishedDensity.Erdos424.sequenceSet n ∪
+      Erdos424PublishedDensity.Erdos424.nextGeneration (Erdos424PublishedDensity.Erdos424.sequenceSet n) = _
+    rw [ih]
+    rfl
+
+theorem same_set : Erdos424PublishedDensity.Erdos424.generatedSet = generatedSet := by
+  unfold Erdos424PublishedDensity.Erdos424.generatedSet generatedSet
+  simp_rw [same_stage]
+
+theorem global_count : linearCount generatedSet := by
+  classical
+  obtain ⟨c,hc,hn⟩ := Erdos424PublishedDensity.Erdos424.generatedSet_has_positive_lower_density
+  rw [same_set] at hn
+  obtain ⟨N,hN⟩ := eventually_atTop.1 hn
+  refine ⟨c/2,by positivity,eventually_atTop.2 ⟨N+2,?_⟩⟩
+  intro X hX
+  have h := hN (X-1) (by omega)
+  have incl : ((Finset.Icc 1 (X-1)).filter (fun x => x ∈ generatedSet)) ⊆ below generatedSet X := by
+    intro x hx
+    obtain ⟨ix,mem⟩ := Finset.mem_filter.mp hx
+    have le := (Finset.mem_Icc.mp ix).2
+    exact mem_prefix.mpr ⟨by omega,mem⟩
+  have hle := Finset.card_le_card incl
+  have eq : ((X-1:ℕ):ℝ) = (X:ℝ)-1 := by rw [Nat.cast_sub (by omega),Nat.cast_one]
+  rw [eq] at h
+  refine le_trans ?_ (le_trans h (by exact_mod_cast hle))
+  have hxr : (2:ℝ) ≤ X := by exact_mod_cast (show 2 ≤ X by omega)
+  nlinarith only [mul_le_mul_of_nonneg_left hxr hc.le]
+
+theorem class_profile (M y : ℕ) (hM : M ≠ 0) :
+    0 < ({x : ℕ | x ∈ generatedSet ∧ x%M=y%M} : Set ℕ).lowerDensity ↔ ¬ 3 ∣ M ∨ y%3 ≠ 1 :=
+  Erdos424PositiveResidueClasses.profile hM global_count
+
+theorem attained (M y : ℕ) (hM : M ≠ 0) :
+    (∃ x ∈ generatedSet, x%M=y%M) ↔ ¬ 3 ∣ M ∨ y%3 ≠ 1 := by
+  change (fibre M y).Nonempty ↔ admissible M y
+  constructor
+  · intro h
+    by_contra hn
+    rw [inadmissible hn] at h
+    exact Set.not_nonempty_empty h
+  · intro h
+    by_contra hn
+    have eq := Set.not_nonempty_iff_eq_empty.mp hn
+    have pos := (class_profile M y hM).mpr h
+    change 0 < (fibre M y).lowerDensity at pos
+    simpa [eq,Set.lowerDensity,Set.partialDensity] using pos
+
+end Erdos424GlobalDensityInput
+
+#print axioms Erdos424GlobalDensityInput.same_stage
+#print axioms Erdos424GlobalDensityInput.same_set
+#print axioms Erdos424GlobalDensityInput.global_count
+#print axioms Erdos424GlobalDensityInput.class_profile
+#print axioms Erdos424GlobalDensityInput.attained
