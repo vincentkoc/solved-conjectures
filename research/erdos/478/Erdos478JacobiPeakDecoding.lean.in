@@ -1,0 +1,62 @@
+import Erdos478ArithmeticPeakFrequency
+import Erdos478DistinctScalarPeakDensities
+import Erdos478ResolvedScalarMass
+
+/-! On a multiple of the discriminant period one scalar prime density
+recovers the entire Jacobi row, and hence the joint factorial-count law. -/
+namespace Erdos478.ScalarPeaks
+open Finset Filter Topology FrobeniusCounts ReducedProgressions JacobiClasses ParityResolved
+  BinaryGap GapVariance StoppedGaps ConditionalGaps SplittingDensity GapBands DiscriminantCharacters GapSieve FirstCollision LowGapAction SolvableConditioning
+open scoped Classical
+noncomputable section
+
+theorem resolved_frequency {m : ℕ} [NeZero m] (dv : commonPeriod∣m) (a : (ZMod m)ˣ) :
+    peakFrequency m a=rowMass lengthAt (readRow a) := by
+  unfold peakFrequency
+  rw [resolved_minimum dv]
+  exact singleton_peak_mass lengthAt _ _ (resolved_applicable dv a)
+
+theorem scalar_decodes_row {m n : ℕ} [NeZero m] [NeZero n] (hm : commonPeriod∣m) (hn : commonPeriod∣n)
+    (a : (ZMod m)ˣ) (b : (ZMod n)ˣ) : peakFrequency m a=peakFrequency n b ↔ readRow a=readRow b := by
+  rw [resolved_frequency hm,resolved_frequency hn]
+  exact certified_mass_injective.eq_iff
+
+theorem decoded_joint_law {m n : ℕ} [NeZero m] [NeZero n] (hm : commonPeriod∣m) (hn : commonPeriod∣n)
+    (a : (ZMod m)ˣ) (b : (ZMod n)ˣ) (eq : peakFrequency m a=peakFrequency n b)
+    (P : (Fin 14 → ℕ) → Prop) :
+    let d := arithmeticMean m a (fun π ↦ if P (fun i ↦ pointCount (π i)) then 1 else 0)
+    Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ P (fun i ↦ (endpoints (lengthAt i) p).card))) atTop (𝓝 d) ∧
+    Tendsto (fun X ↦ relative X (inClass n b) (fun p ↦ P (fun i ↦ (endpoints (lengthAt i) p).card))) atTop (𝓝 d) := by
+  have rows := (scalar_decodes_row hm hn a b).mp eq
+  have predicate : applicable m a=applicable n b := funext fun s ↦ propext
+    ((resolved_applicable hm a s).trans (rows ▸ (resolved_applicable hn b s).symm))
+  have same (w) : arithmeticMean n b w=arithmeticMean m a w :=
+    congrArg (fun A ↦ criterionMean lengthAt A w) predicate.symm
+  refine ⟨natural_jacobi_law m (NeZero.pos _) a P,?_⟩
+  rw [←same]
+  exact natural_jacobi_law n (NeZero.pos _) b P
+
+theorem peak_mass_and_host {m : ℕ} [NeZero m] (dv : commonPeriod∣m) (a : (ZMod m)ˣ) :
+    let D := 714-2*oddCoordinates (readRow a)
+    let d := baseMass lengthAt*(peakCode lengthAt (readRow a):ℝ)
+    0<d ∧ Tendsto (fun X ↦ relative X (inClass m a) (fun p ↦ (upperIndices univ p).card=D)) atTop (𝓝 d) ∧
+      ∀ ε : ℝ,0<ε → ∀ᶠ X : ℕ in atTop,d-ε<relative X (inClass m a)
+        (fun p ↦ ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+D≤p-1) := by
+  have lim := natural_peak_frequency (NeZero.pos m) a
+  rw [arithmeticPeak,resolved_minimum dv,resolved_frequency dv,rowMass_code] at lim
+  obtain ⟨_,e,pos,atom,host⟩ := resolved_peak dv a
+  have same := tendsto_nhds_unique atom lim
+  exact ⟨same ▸ pos,lim,same ▸ host⟩
+
+theorem equal_class_fractions {m : ℕ} [NeZero m] (dv : commonPeriod∣m) (s : Signs) :
+    uniform (ZMod m)ˣ (fun a ↦ if peakFrequency m a=rowMass lengthAt s then 1 else 0)=1/16384 := by
+  simp_rw [resolved_frequency dv]
+  exact row_mass_equiprobable dv s
+
+#print axioms resolved_frequency
+#print axioms scalar_decodes_row
+#print axioms decoded_joint_law
+#print axioms peak_mass_and_host
+#print axioms equal_class_fractions
+end
+end Erdos478.ScalarPeaks
