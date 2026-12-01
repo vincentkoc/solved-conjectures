@@ -1,0 +1,58 @@
+import Erdos36HauglandRoundingInput
+
+/-! A quantitative finite form of Ian Qvist's Haugland-profile rounding
+argument in OMA #2921. The profile may have an arbitrary mass defect.
+Restoring exact balance costs at most that defect and the count error. -/
+
+open Finset Erdos36 OverlapSample
+
+namespace Erdos36BalancedProfileRounding
+
+theorem round_profile {n : ℕ} (hn : 0<n) (w : positions (2*(n:ℤ)) → ℝ)
+    (hw : ∀ i,w i∈Set.Icc (0:ℝ) 1) {Δ D ε : ℝ} (hΔ : 0 ≤ Δ) (hD : 0 ≤ D) (hε : 0 ≤ ε)
+    (tail : (2*((2*(n:ℤ):ℤ):ℝ)+3)*Real.exp (-ε^2/(2*((2*(n:ℤ):ℤ):ℝ)))<1)
+    (mass : |(∑ i,w i)-(n:ℝ)| ≤ Δ)
+    (lags : ∀ d : ℤ,∑ x : ↥(validStarts (2*(n:ℤ)) d),w (leftEnd x)*(1-w (rightEnd x)) ≤ D) :
+    (M n:ℝ) ≤ D+Δ+2*ε := by
+  classical
+  let N := 2*(n:ℤ)
+  have n0 : 0<N := by dsimp [N]; positivity
+  obtain ⟨ω,total,pairs⟩ := exists_good_sample n0 hε tail hw
+  rw [countCentered,count_eq] at total
+  let C := chosenFinset w ω
+  have bal : |(C.card:ℝ)-n| ≤ Δ+ε := by
+    calc
+      _=|((C.card:ℝ)-(∑ i,w i))+((∑ i,w i)-n)| := by ring_nf
+      _≤_ := abs_add_le _ _
+      _≤_ := by change |(C.card:ℝ)-(∑ i,w i)|+|(∑ i,w i)-n| ≤ _; linarith
+  have card : (Ico (0:ℤ) N).card=2*n := by simp [N,Int.card_Ico]; omega
+  obtain ⟨A,B,disj,part,same,fix⟩ := OverlapLimit.balance card (chosen_subset w ω)
+  let cost := D+Δ+2*ε
+  have cost0 : 0≤cost := by dsimp [cost]; linarith
+  have cap (d : ℤ) : (Overlap A B d:ℝ) ≤ cost := by
+    by_cases good : -N ≤ d ∧ d≤N ∧ d≠0
+    · have h := pairs d good.1 good.2.1 good.2.2
+      rw [edgeCentered,edge_count_eq] at h
+      have orig : (Overlap C (Ico 0 N \ C) d:ℝ) ≤ D+ε := by
+        change (Overlap C (Ico 0 N \ C) d:ℝ)-_ < ε at h
+        linarith only [h,lags d]
+      exact (fix d).trans ((add_le_add orig bal).trans_eq (by dsimp [cost]; ring))
+    · have empty : Overlap A B d=0 := by
+        apply card_eq_zero.mpr
+        apply eq_empty_iff_forall_notMem.mpr
+        intro z hz
+        have diff := (mem_filter.mp hz).2
+        obtain ⟨ha,hb⟩ := mem_product.mp (mem_filter.mp hz).1
+        have xa := mem_Ico.mp (part ▸ (mem_union_left B ha))
+        have xb := mem_Ico.mp (part ▸ (mem_union_right A hb))
+        by_cases dz : d=0
+        · have eq : z.1=z.2 := by omega
+          exact disjoint_left.mp disj ha (eq.symm ▸ hb)
+        · exact good ⟨by omega,by omega,dz⟩
+      simpa only [empty,Nat.cast_zero] using cost0
+  have upper := Erdos36HauglandAccess.finite_bound (m:=n) (n:=n) hn le_rfl disj part same
+    (c:=⌊cost⌋₊) (fun d => Nat.le_floor (cap d))
+  have below : M n ≤ ⌊cost⌋₊ := by simpa [Nat.div_self hn] using upper
+  exact (show (M n:ℝ)≤⌊cost⌋₊ by exact_mod_cast below).trans (Nat.floor_le cost0)
+
+end Erdos36BalancedProfileRounding

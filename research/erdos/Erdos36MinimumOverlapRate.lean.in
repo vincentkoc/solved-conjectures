@@ -1,0 +1,85 @@
+import Erdos36ReverseScale
+
+/-! An explicit finite error for the original balanced minimum-overlap sequence. -/
+
+open Erdos36 Filter
+open scoped Topology
+
+namespace Erdos36MinimumOverlapRate
+
+theorem reverse_limit {n K : ℕ} (hn : 0<n) (hK : 0<K)
+    {ε : ℝ} (hε : 0≤ε) (ht : (4*(n:ℝ)+3)*Real.exp (-ε^2/(4*n))<1) :
+    (M n:ℝ) ≤ n*OverlapLimit.limit + 4*(n:ℝ)/K + 2*(K:ℝ) + 2*ε := by
+  have scale : Tendsto (fun L : ℕ => n*L) atTop atTop :=
+    tendsto_atTop_mono (fun L => Nat.le_mul_of_pos_left L hn) tendsto_id
+  have hr : Tendsto (fun L : ℕ => (M (n*L):ℝ)/L) atTop (𝓝 ((n:ℝ)*OverlapLimit.limit)) := by
+    apply ((tendsto_const_nhds (x:=(n:ℝ))).mul (OverlapLimit.tendsto_limit.comp scale)).congr'
+    filter_upwards [eventually_ge_atTop (1:ℕ)] with L hL
+    change (n:ℝ)*((M (n*L):ℝ)/(n*L:ℕ))=_
+    push_cast
+    field_simp
+  apply ge_of_tendsto (((hr.add_const _).add_const _).add_const _)
+  filter_upwards [eventually_ge_atTop (1:ℕ)] with L hL
+  exact Erdos36ReverseScale.finite_reverse n L K hn hL hK ε hε ht
+
+theorem limit_lower {n : ℕ} (hn : 0<n) : (n:ℝ)*OverlapLimit.limit ≤ M n := by
+  have hb : BddBelow {y | ∃ j : ℕ, 0<j ∧ MinOverlapQuotient j=y} := by
+    refine ⟨0,?_⟩
+    rintro y ⟨j,_,rfl⟩
+    unfold MinOverlapQuotient
+    positivity
+  have h : OverlapLimit.limit ≤ MinOverlapQuotient n := csInf_le hb ⟨n,hn,rfl⟩
+  rw [mul_comm]
+  exact (le_div_iff₀ (by exact_mod_cast hn : (0:ℝ)<n)).mp h
+
+noncomputable def radius (n : ℕ) : ℝ := Real.sqrt ((n:ℝ)*(Real.log (4*n+3)+1))
+
+theorem finite_rate (n : ℕ) (hn : 0<n) :
+    0 ≤ (M n:ℝ)-n*OverlapLimit.limit ∧
+    (M n:ℝ)-n*OverlapLimit.limit ≤ 6*Real.sqrt n + 2 + 4*radius n := by
+  have hp : (0:ℝ)<n := by exact_mod_cast hn
+  let K := ⌈Real.sqrt n⌉₊
+  have hk : Real.sqrt n ≤ (K:ℝ) := Nat.le_ceil _
+  have ks : (K:ℝ) < Real.sqrt n + 1 := Nat.ceil_lt_add_one (Real.sqrt_nonneg _)
+  have kp : 0<K := by exact_mod_cast ((Real.sqrt_pos.2 hp).trans_le hk)
+  have kr : 4*(n:ℝ)/K ≤ 4*Real.sqrt n := by
+    apply (div_le_iff₀ (by exact_mod_cast kp : (0:ℝ)<K)).mpr
+    nlinarith [mul_le_mul_of_nonneg_left hk (Real.sqrt_nonneg (n:ℝ)),Real.sq_sqrt hp.le]
+  have hl : 0 ≤ Real.log (4*(n:ℝ)+3) := Real.log_nonneg (by linarith)
+  have rad : (radius n)^2=(n:ℝ)*(Real.log (4*n+3)+1) := Real.sq_sqrt (by positivity)
+  have hr : (2*radius n)^2/(4*n)=Real.log (4*n+3)+1 := by
+    apply (div_eq_iff (by positivity : (4*(n:ℝ))≠0)).mpr
+    nlinarith only [rad]
+  have ht : (4*(n:ℝ)+3)*Real.exp (-(2*radius n)^2/(4*n))<1 := by
+    rw [neg_div,hr,Real.exp_neg,Real.exp_add,Real.exp_log (by positivity)]
+    have he : (1:ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr (by norm_num)
+    rw [← div_eq_mul_inv,div_lt_one (by positivity)]
+    nlinarith [mul_lt_mul_of_pos_left he (by positivity : (0:ℝ)<4*n+3)]
+  have h := reverse_limit hn kp (show 0≤2*radius n by unfold radius; positivity) ht
+  exact ⟨sub_nonneg.mpr (limit_lower hn),by linarith⟩
+
+theorem quotient_error (n : ℕ) (hn : 0<n) :
+    0 ≤ MinOverlapQuotient n - OverlapLimit.limit ∧
+    MinOverlapQuotient n - OverlapLimit.limit ≤
+      (6*Real.sqrt n + 2 + 4*radius n)/n := by
+  have hp : (0:ℝ)<n := by exact_mod_cast hn
+  obtain ⟨lo,hi⟩ := finite_rate n hn
+  have q : MinOverlapQuotient n - OverlapLimit.limit =
+      ((M n:ℝ)-n*OverlapLimit.limit)/n := by
+    unfold MinOverlapQuotient
+    field_simp
+  rw [q]
+  exact ⟨div_nonneg lo hp.le,div_le_div_of_nonneg_right hi hp.le⟩
+
+theorem literal_exists_with_rate : ∃ c, Tendsto MinOverlapQuotient atTop (𝓝 c) ∧ c < 0.385694 ∧
+    ∀ n : ℕ, 0<n → 0 ≤ (M n:ℝ)-n*c ∧
+      (M n:ℝ)-n*c ≤ 6*Real.sqrt n + 2 + 4*radius n := by
+  have h : atTop.limsup MinOverlapQuotient ≤ 0.3809268534330870 := OMA.solution
+  rw [OverlapLimit.tendsto_limit.limsup_eq] at h
+  exact ⟨_,OverlapLimit.tendsto_limit,by linarith,finite_rate⟩
+
+theorem host_exists : type_of% @Erdos36.erdos_36.variants.exists := by
+  obtain ⟨c,hc,h,_⟩ := literal_exists_with_rate
+  exact ⟨c,hc,h⟩
+
+end Erdos36MinimumOverlapRate
