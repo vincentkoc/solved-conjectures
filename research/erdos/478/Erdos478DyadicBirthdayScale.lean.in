@@ -1,0 +1,74 @@
+import Erdos478FactorialBirthdaySamples
+import Erdos478NaturalReducedClassDeficits
+
+/-! A witnessed gap longer than K leaves its first K positive indices
+outside the upper endpoints. This supplies room for the birthday bound
+at the same primes, without a finite-prime correction. -/
+namespace Erdos478.BirthdayBounds
+open Finset Filter Topology GapBands PrimeLengthSieve ReducedProgressions GapSieve SolvableConditioning
+open scoped Classical
+noncomputable section
+
+def witnessTarget (c : ℝ) (K : ℕ) : ℕ := ⌈c*K/Real.log K⌉₊
+
+theorem target_room {K p H d : ℕ} (fit : d≤K) (hits : d≤(joined (certifiedFamily K H) p).card) :
+    2*d≤p-1 := by
+  have sub : joined (certifiedFamily K H) p⊆Ico (K+1) p := by
+    intro j hj
+    obtain ⟨k,hk,hit⟩ := mem_biUnion.mp hj
+    obtain ⟨lo,hi⟩ := mem_Ico.mp (mem_filter.mp hit).1
+    have above := (certified_family_mem.mp hk).1
+    exact mem_Ico.mpr ⟨by omega,hi⟩
+  have bound := hits.trans (card_le_card sub)
+  rw [Nat.card_Ico] at bound
+  omega
+
+theorem target_sizes {c : ℝ} (pc : 0<c) (upper : c<1) :
+    ∀ᶠ K : ℕ in atTop,0<witnessTarget c K ∧ witnessTarget c K≤K := by
+  filter_upwards [(Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).eventually_ge_atTop 1,
+    eventually_ge_atTop 2] with K logK large
+  change 1≤Real.log K at logK
+  have kp : 0<(K:ℝ) := by exact_mod_cast (show 0<K by omega)
+  have lp : 0<Real.log K := by linarith
+  refine ⟨Nat.ceil_pos.mpr (div_pos (mul_pos pc kp) lp),Nat.ceil_le.mpr ((div_le_iff₀ lp).mpr ?_)⟩
+  nlinarith [mul_nonneg kp.le (sub_nonneg.mpr logK),mul_nonneg kp.le (sub_nonneg.mpr upper.le)]
+
+def birthdayBand (c : ℝ) (K p : ℕ) : Prop :=
+  ∀ h : ℕ,2≤h → h≤p-1 → ∀ t : ℝ,0≤t → t*((p-1:ℕ):ℝ)/Real.sqrt (witnessTarget c K)≤(h:ℝ)-1 →
+    factorialSurvival p h≤Real.exp (-t^2)
+
+theorem birthday_band_of_endpoints {c : ℝ} {K p : ℕ} (sz : 0<witnessTarget c K ∧ witnessTarget c K≤K)
+    (many : witnessTarget c K≤(joined (certifiedFamily K (2*K)) p).card)
+    (deficit : ((Ico 1 p).image (fun j ↦ j.factorial%p)).card+witnessTarget c K≤p-1) :
+    birthdayBand c K p := fun _ two fits _ nn large ↦
+  birthday_scale sz.1 nn two fits (target_room sz.2 many) deficit large
+
+theorem simultaneous_birthday_scale {c A : ℝ} (pc : 0<c) (upper : c<1) (pA : 0<A) (hA : A<(1-c)^2/2) :
+    ∀ᶠ K : ℕ in atTop,∀ M : ℕ,∀ᶠ X : ℕ in atTop,∀ m∈Icc 1 M,∀ a : (ZMod m)ˣ,
+      1-Real.exp (-A*K/Real.log K)<relative X (inClass m a) (birthdayBand c K) := by
+  have scale : Tendsto (fun K : ℕ ↦ ((2*K:ℕ):ℝ)/K) atTop (𝓝 2) := by
+    apply (tendsto_const_nhds (x:=(2:ℝ))).congr'
+    filter_upwards [eventually_gt_atTop 0] with K hk
+    push_cast
+    field_simp
+  have law := reduced_gaussian_band (H:=fun K ↦ 2*K) (L:=2) (b:=c) (by norm_num) scale
+    (by linarith) pA (by norm_num at hA ⊢;exact hA)
+  filter_upwards [law,target_sizes pc upper] with K freq sz
+  intro M
+  apply (Finset.eventually_all _).mpr
+  intro m hm
+  have pm : 0<m := (mem_Icc.mp hm).1
+  let : NeZero m := ⟨pm.ne'⟩
+  apply Filter.eventually_all.mpr
+  intro a
+  filter_upwards [freq m pm a] with X bound
+  exact bound.trans_le (relative_mono_on X _ (fun _ _ _ h ↦ birthday_band_of_endpoints sz h.1 h.2))
+
+#print axioms witnessTarget
+#print axioms target_room
+#print axioms target_sizes
+#print axioms birthdayBand
+#print axioms birthday_band_of_endpoints
+#print axioms simultaneous_birthday_scale
+end
+end Erdos478.BirthdayBounds
