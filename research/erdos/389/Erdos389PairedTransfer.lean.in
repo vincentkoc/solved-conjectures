@@ -1,0 +1,64 @@
+import Erdos389PairedLocalTests
+
+/-! One sufficient condition on the small primes compares every pair up to a fixed offset. -/
+
+open Nat Finset
+namespace Erdos389.Ulas.Paired
+
+def regular (H t : ℕ) : Prop := ∀ p : ℕ, p.Prime → p≤2*H →
+  padicValNat p ((2*t).descFactorial (2*H)) ≤ padicValNat p t.centralBinom
+
+private theorem of_local {a b : ℕ} (ha : a≠0) (hb : b≠0)
+    (h : ∀ p : ℕ, p.Prime → padicValNat p a≤padicValNat p b) : a∣b := by
+  apply (factorization_le_iff_dvd ha hb).mp
+  intro p
+  by_cases hp : p.Prime
+  · simpa only [factorization_def _ hp] using h p hp
+  · simp [factorization_eq_zero_of_not_prime _ hp]
+
+private theorem val_mono {p a b : ℕ} (hp : p.Prime) (ha : a≠0) (hb : b≠0) (d : a∣b) :
+    padicValNat p a≤padicValNat p b := by
+  simpa only [factorization_def _ hp] using (factorization_le_iff_dvd ha hb).mpr d p
+
+theorem descending_prefix (t i j : ℕ) (h : i≤j) : t.descFactorial i ∣ t.descFactorial j := by
+  induction j, h using Nat.le_induction with
+  | base => rfl
+  | succ j hj ih => exact ih.trans (by rw [descFactorial_succ]; exact dvd_mul_left ..)
+
+theorem regular_pair {H t r : ℕ} (big : H≤t) (inside : r<H) (law : regular H t) :
+    (((2*t).choose (2*r+1) ∣ t.centralBinom) ↔ (t.descFactorial (r+1)∣t.centralBinom)) ∧
+    (((2*t).choose (2*(r+1)) ∣ t.centralBinom) ↔ (t.descFactorial (r+1)∣t.centralBinom)) := by
+  let F:=t.descFactorial (r+1)
+  let D:=(2*t).descFactorial (2*H)
+  have df : F≠0 := (descFactorial_pos.mpr (by omega)).ne'
+  have dd : D≠0 := (descFactorial_pos.mpr (by omega)).ne'
+  have divides : F∣D := by
+    apply dvd_trans _ (descending_prefix (2*t) (2*(r+1)) (2*H) (by omega))
+    rw [even_split t (r+1) (by omega)]
+    exact dvd_mul_of_dvd_left (dvd_mul_left ..) _
+  have dc := centralBinom_ne_zero t
+  have transfer (s : ℕ) (ss : s≤2*(r+1)) (agree : ∀ p : ℕ, p.Prime → 2*H<p →
+      (padicValNat p ((2*t).choose s)≤padicValNat p t.centralBinom ↔
+        padicValNat p F≤padicValNat p t.centralBinom)) :
+      ((2*t).choose s∣t.centralBinom) ↔ F∣t.centralBinom := by
+    have db : (2*t).choose s≠0 := (choose_pos (by omega)).ne'
+    have bd : (2*t).choose s∣D := by
+      apply dvd_trans _ (descending_prefix (2*t) s (2*H) (by omega))
+      rw [descFactorial_eq_factorial_mul_choose]; exact dvd_mul_left ..
+    constructor
+    · intro h
+      apply of_local df dc
+      intro p hp
+      by_cases hi : p≤2*H
+      · exact (val_mono hp df dd divides).trans (law p hp hi)
+      · exact (agree p hp (by omega)).mp (val_mono hp db dc h)
+    · intro h
+      apply of_local db dc
+      intro p hp
+      by_cases hi : p≤2*H
+      · exact (val_mono hp db dd bd).trans (law p hp hi)
+      · exact (agree p hp (by omega)).mpr (val_mono hp df dc h)
+  exact ⟨transfer _ (by omega) (fun p hp hi => (large_tests hp (by omega : r<t) (by omega)).1),
+    transfer _ le_rfl (fun p hp hi => (large_tests hp (by omega : r<t) (by omega)).2)⟩
+
+end Erdos389.Ulas.Paired

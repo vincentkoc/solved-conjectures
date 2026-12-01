@@ -1,0 +1,83 @@
+import Erdos389UlasForcedCarries
+import Erdos389UlasPrimeProgressions
+
+/-! Prime parameters whose digit string supplies too few carries. -/
+
+open Nat Finset
+namespace Erdos389.Ulas
+
+def failedResidues (p j e c : ℕ) :=
+  (range (p^j)).filter fun a => highDigits p j (c*a)<e
+
+theorem failed_residue_bound {p c : ℕ} (hp : 0<p) (hc : p.Coprime c) (j e : ℕ) :
+    (failedResidues p j e c).card ≤ (badClasses p j e).card := by
+  let W:=p^j
+  have wp : 0<W := pow_pos hp _
+  apply Finset.card_le_card_of_injOn (fun a => c*a%W)
+  · intro a ha
+    obtain ⟨_,h⟩ := Finset.mem_filter.mp ha
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ wp),by rwa [digits_depend_on_residue]⟩
+  · intro a ha b hb eq
+    change c*a%W=c*b%W at eq
+    have h : Nat.ModEq W a b := Nat.ModEq.cancel_left_of_coprime (hc.pow_left j) eq
+    change a%W=b%W at h
+    exact (Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp ha).1)).symm.trans
+      (h.trans (Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp hb).1)))
+
+def rejectedPrimes (p j e c X z : ℕ) :=
+  X.primesLE.filter fun v => z<v ∧ highDigits p j (c*v)<e
+
+theorem rejected_prime_mass {p j e c X z : ℕ} (hp : p.Prime) (h3 : 3≤p)
+    (hc : p.Coprime c) (hz : 1<z) (budget : (z^4)^4≤X/p^j+1) :
+    ((rejectedPrimes p j e c X z).card : ℝ) * Real.log ((z:ℝ)+1) ≤
+      18*(X/p^j+1:ℕ)*(badClasses p j e).card := by
+  let W := p^j
+  let N := X/W+1
+  let R := failedResidues p j e c
+  let F (a : ℕ) := (primeParameters a W N z).image (fun k => a+W*k)
+  have wp : 0<W := pow_pos hp.pos _
+  have incl : rejectedPrimes p j e c X z⊆R.biUnion F := by
+    intro v hv
+    obtain ⟨hprime,hzv,fail⟩ := mem_filter.mp hv
+    obtain ⟨hvX,pr⟩ := Nat.mem_primesLE.mp hprime
+    let a := v%W
+    have eq : a+W*(v/W)=v := Nat.mod_add_div .. 
+    have res : a∈R := by
+      apply mem_filter.mpr
+      refine ⟨mem_range.mpr (Nat.mod_lt _ wp),?_⟩
+      rw [←digits_depend_on_residue p j (c*a),←digits_depend_on_residue p j (c*v)] at *
+      simpa only [a,W,Nat.mul_mod_mod] using fail
+    apply mem_biUnion.mpr
+    refine ⟨a,res,mem_image.mpr ⟨v/W,?_,eq⟩⟩
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right hvX)),eq.symm ▸ ⟨hzv,pr⟩⟩
+  have cap : (rejectedPrimes p j e c X z).card ≤ ∑ a∈R, (primeParameters a W N z).card := by
+    refine (card_le_card incl).trans ((card_biUnion_le).trans (sum_le_sum ?_))
+    intro a ha
+    exact card_image_le
+  let l:=Real.log ((z:ℝ)+1)
+  have hl : 0≤l := Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg z))
+  have mass (a : ℕ) : ((primeParameters a W N z).card:ℝ)*l≤18*N :=
+    prime_power_progression hp h3 hz budget
+  calc
+    _ ≤ (↑(∑ a∈R, (primeParameters a W N z).card):ℝ)*l :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast cap) hl
+    _ = ∑ a∈R, ((primeParameters a W N z).card:ℝ)*l := by push_cast; rw [sum_mul]
+    _ ≤ ∑ _a∈R, (18:ℝ)*N := sum_le_sum (fun a _ => mass a)
+    _ = (18:ℝ)*N*R.card := by simp [mul_comm]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by exact_mod_cast failed_residue_bound hp.pos hc j e) (by positivity)
+
+theorem rejected_prime_scaled {p j e c X z : ℕ} (hp : p.Prime) (h3 : 3≤p)
+    (hc : p.Coprime c) (hz : 1<z) (budget : (z^4)^4≤X/p^j+1) :
+    ((rejectedPrimes p j e c X z).card:ℝ)*Real.log ((z:ℝ)+1)*6^j ≤
+      18*(X/p^j+1:ℕ)*((2:ℝ)^e*5^j*p^j) := by
+  have h:=rejected_prime_mass (e:=e) hp h3 hc hz budget
+  have dig : ((badClasses p j e).card:ℝ)*6^j≤(2:ℝ)^e*5^j*p^j := by
+    exact_mod_cast (Nat.mul_comm .. ▸ low_carry_count p j e h3 : 
+      (badClasses p j e).card*6^j≤2^e*5^j*p^j)
+  calc
+    _ ≤ (18*(X/p^j+1:ℕ)*(badClasses p j e).card : ℝ)*6^j :=
+      mul_le_mul_of_nonneg_right h (by positivity)
+    _ = _ := by rw [mul_assoc]
+    _ ≤ _ := mul_le_mul_of_nonneg_left dig (by positivity)
+
+end Erdos389.Ulas

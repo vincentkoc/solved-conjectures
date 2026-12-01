@@ -1,0 +1,73 @@
+import Erdos389UlasDivisibility
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.Algebra.BigOperators.Associated
+
+/-! Separate the even and odd factors in Ulas's two binomial divisibility tests. -/
+
+open Finset Nat
+namespace Erdos389.Ulas
+namespace Paired
+
+def oddProduct (t h : ℕ) : ℕ := ∏ i ∈ range h, (2*(t-i)-1)
+
+theorem odd_succ (t h : ℕ) :
+    oddProduct t (h+1)=oddProduct t h*(2*(t-h)-1) := prod_range_succ ..
+
+theorem odd_pos {t h : ℕ} (ht : h≤t) : 0<oddProduct t h := by
+  apply Finset.prod_pos
+  intro i hi
+  have := Finset.mem_range.mp hi
+  omega
+
+theorem even_split (t h : ℕ) (ht : h≤t) :
+    (2*t).descFactorial (2*h)=2^h*t.descFactorial h*oddProduct t h := by
+  induction h with
+  | zero => simp [oddProduct]
+  | succ h ih =>
+    rw [show 2*(h+1)=2*h+1+1 by omega,descFactorial_succ,descFactorial_succ,
+      ih (by omega),odd_succ,descFactorial_succ,pow_succ]
+    rw [show 2*t-2*h=2*(t-h) by omega, show 2*t-(2*h+1)=2*(t-h)-1 by omega]
+    ring
+
+theorem odd_split (t h : ℕ) (ht : h<t) :
+    (2*t).descFactorial (2*h+1)=2^(h+1)*t.descFactorial (h+1)*oddProduct t h := by
+  rw [descFactorial_succ,even_split t h (by omega),descFactorial_succ,pow_succ,
+    show 2*t-2*h=2*(t-h) by omega]
+  ring
+
+theorem central_descending (t h : ℕ) (ht : h≤t) :
+    t.descFactorial h*t.centralBinom=2^h*oddProduct t h*(t-h).centralBinom := by
+  induction h with
+  | zero => simp [oddProduct]
+  | succ h ih =>
+    have idx : t-h=(t-(h+1))+1 := by omega
+    have step := Nat.succ_mul_centralBinom_succ (t-(h+1))
+    have swap : (t-h)*(t-h).centralBinom =
+        2*(2*(t-h)-1)*(t-(h+1)).centralBinom := by
+      rw [idx]
+      simpa only [show 2*((t-(h+1))+1)-1=2*(t-(h+1))+1 by omega] using step
+    rw [descFactorial_succ,Nat.mul_assoc,ih (by omega),pow_succ,odd_succ]
+    calc
+      _ = (2^h*oddProduct t h)*((t-h)*(t-h).centralBinom) := by ring
+      _ = _ := by rw [swap]; ring
+
+theorem separated_factors {p t h : ℕ} (hp : p.Prime) (hh : 2*h<p) (ht : h≤t)
+    (hf : p∣t.descFactorial h) : ¬p∣oddProduct t h := by
+  rw [Nat.descFactorial_eq_prod_range] at hf
+  obtain ⟨i,hi,di⟩ := (hp.prime.dvd_finsetProd_iff _).mp hf
+  intro ho
+  unfold oddProduct at ho
+  obtain ⟨j,hj,dj⟩ := (hp.prime.dvd_finsetProd_iff _).mp ho
+  have ir := Finset.mem_range.mp hi
+  have jr := Finset.mem_range.mp hj
+  have de : p∣2*(t-i) := dvd_mul_of_dvd_right di 2
+  by_cases le : 2*(t-i)≤2*(t-j)-1
+  · have d := Nat.dvd_sub dj de
+    have := Nat.le_of_dvd (show 0<2*(t-j)-1-2*(t-i) by omega) d
+    omega
+  · have d := Nat.dvd_sub de dj
+    have := Nat.le_of_dvd (show 0<2*(t-i)-(2*(t-j)-1) by omega) d
+    omega
+
+end Paired
+end Erdos389.Ulas

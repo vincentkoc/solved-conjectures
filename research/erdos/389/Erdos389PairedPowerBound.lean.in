@@ -1,0 +1,63 @@
+import Erdos389PairedUniformExceptions
+
+/-! A power-saving bound for the common exceptional set, with the offset explicit. -/
+
+open Nat
+namespace Erdos389.Ulas.Paired
+
+def digitBase (H : ℕ) : ℕ := (2*H)^(16*H)
+
+noncomputable def saving (H : ℕ) : ℝ := Real.log 2 / Real.log (digitBase H)
+
+theorem digitBase_large {H : ℕ} (hH : 0<H) : 1<digitBase H := by
+  exact one_lt_pow₀ (by omega) (by omega)
+
+theorem saving_range {H : ℕ} (hH : 0<H) : 0<saving H ∧ saving H≤1 := by
+  have hb : (1:ℝ)<digitBase H := by exact_mod_cast digitBase_large hH
+  have h2 : (2:ℝ)≤digitBase H := by exact_mod_cast digitBase_large hH
+  unfold saving
+  exact ⟨div_pos (Real.log_pos (by norm_num)) (Real.log_pos hb),
+    (div_le_one (Real.log_pos hb)).mpr (Real.log_le_log (by norm_num) h2)⟩
+
+theorem scale_power {B Y : ℕ} (hb : 1<B) (hy : 0<Y) :
+    (Y:ℝ)^(Real.log 2/Real.log B)<2^(Nat.log B Y+1) := by
+  let a:=Nat.log B Y
+  have y : (0:ℝ)<Y := by exact_mod_cast hy
+  have b : (1:ℝ)<B := by exact_mod_cast hb
+  have trunc : (Y:ℝ)<(B:ℝ)^(a+1) := by exact_mod_cast Nat.lt_pow_succ_log_self hb Y
+  have hl:=Real.log_lt_log y trunc
+  rw [Real.log_pow] at hl
+  apply (Real.log_lt_log_iff (Real.rpow_pos_of_pos y _) (by positivity)).mp
+  rw [Real.log_rpow y,Real.log_pow]
+  change Real.log 2/Real.log B*Real.log Y < ((a+1:ℕ):ℝ)*Real.log 2
+  rw [div_mul_eq_mul_div,div_lt_iff₀ (Real.log_pos b)]
+  calc
+    _ < Real.log 2 * (((a+1:ℕ):ℝ)*Real.log B) := mul_lt_mul_of_pos_left hl (Real.log_pos (by norm_num))
+    _ = _ := by ring
+
+theorem power_exception_bound {H Y : ℕ} (hH : 0<H) (hy : 0<Y) :
+    ((exceptions H (Nat.log (digitBase H) Y) Y).card:ℝ) ≤
+      2 * ((2*H+1:ℕ):ℝ) * (2+6*(H:ℝ)) * (Y:ℝ)^(1-saving H) := by
+  let a:=Nat.log (digitBase H) Y
+  let E:=exceptions H a Y
+  let C : ℝ:=((2*H+1:ℕ):ℝ)*(2+6*(H:ℝ))
+  have cap : (2*H)^(16*H*a)≤Y := by
+    rw [Nat.pow_mul]
+    exact Nat.pow_log_le_self (digitBase H) hy.ne'
+  have bnd : (2:ℝ)^a*E.card≤C*Y := by
+    dsimp [C,E]
+    exact_mod_cast exception_budget hH cap
+  have powBound : (Y:ℝ)^(saving H) ≤ 2*2^a := by
+    calc
+      _ ≤ (2:ℝ)^(a+1) := (scale_power (digitBase_large hH) hy).le
+      _ = _ := by rw [pow_succ]; ring
+  have yy : (0:ℝ)<Y := by exact_mod_cast hy
+  change (E.card:ℝ)≤2*_*_*_
+  rw [Real.rpow_sub yy,Real.rpow_one,←mul_div_assoc,le_div_iff₀ (Real.rpow_pos_of_pos yy _)]
+  calc
+    _ ≤ (E.card:ℝ)*(2*2^a) := mul_le_mul_of_nonneg_left powBound (by positivity)
+    _ = 2*(2^a*E.card) := by ring
+    _ ≤ 2*(C*Y) := mul_le_mul_of_nonneg_left bnd (by norm_num)
+    _ = _ := by dsimp [C]; ring
+
+end Erdos389.Ulas.Paired

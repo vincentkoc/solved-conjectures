@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Replay Ulas's counting-function comparisons in the Formal Conjectures Lake environment."""
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+TOPIC = Path(__file__).resolve().parent
+RESEARCH = TOPIC.parents[1]
+FC_PIN = "f606af160664c5a10952e9a957b100a1cd45bbeb"
+HOST = [
+    "FormalConjectures/ErdosProblems/389",
+    "FormalConjectures/ErdosProblems/396",
+    "FormalConjectures/Arxiv/1104.1579/CunninghamChain",
+    "FormalConjectures/Wikipedia/BatemanHornConjecture",
+]
+EXTERNAL = [
+    ("Architect/Basic.lean", "b7da0ef6a80687df66f604ef1645bff1812abadd"),
+    ("Architect/Command.lean", "4eb106581a3d5ae27bf637205bbe1d0191eebc0d"),
+    ("Architect/Content.lean", "89df2ebb3db7a11ba83d9d4e799b02809d6870f4"),
+    ("Architect/Attribute.lean", "97c9e266439dc73afe579facd84635a897b64316"),
+    ("Architect/CollectUsed.lean", "b64c400830476c79ac71dff1616c70b8d4d252df"),
+    ("Architect/Tactic.lean", "dd7719454dd89d5b17da0d7129f10450b9630cfb"),
+    ("Architect/Output.lean", "5c4e8d394a3450f34c8528af7f3f23329781b3e9"),
+    ("Architect/Load.lean", "0c7f1614f758fe88709f8b554c372b6421be48d5"),
+    ("Architect.lean", "80df9db2968b796c63e5902d7b422145f23d351e"),
+    ("PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Asymptotics.lean", "dc51688f7332e0caf3bd4d1b50c1d0052d304103"),
+    ("PrimeNumberTheoremAnd/Sobolev.lean", "1f98bcbccc7ba3b9c9ee02ec95404731085368f9"),
+    ("PrimeNumberTheoremAnd/Fourier.lean", "06a1cb76243a6956b1e2bc83e2e282748889ce43"),
+    ("PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean", "13d3575b14d663481b15e0099f75c42739668f40"),
+    ("PrimeNumberTheoremAnd/SmoothExistence.lean", "b33edf879b1117ae0912512529051f0ba77b7d9e"),
+    ("PrimeNumberTheoremAnd/Wiener.lean", "85103d1d03348c392cb0bdb9dff64adcf1ef3f51"),
+]
+PROOFS = """
+Divisibility BinaryWeight CountDifference PrimeSlab DigitMass ForcedCarries
+PrimeProgressions RejectedPrimes CyclotomicPowers HarmonicExponent SmoothMersennes DigitBudget
+SlabSurvivors UnionBudget BandSupply FirstPair AllCutoffs PaperCounts
+""".split()
+PAIRED = """
+Erdos389PairedFactorials Erdos389PairedLocalTests Erdos389PairedTransfer
+Erdos389PairedDigitExceptions Erdos389PairedDeepShifts Erdos389PairedUniformExceptions
+Erdos389PairedPaperCounts Erdos389PairedPowerBound Erdos389UlasPairedCounts
+Erdos389UlasFirstDensity
+""".split()
+KERNEL = """import LeanChecker
+#eval show IO Unit from do
+  let some path ← IO.getEnv "ULAS_PATH" | throw (IO.userError "missing search path")
+  let some name ← IO.getEnv "ULAS_MODULE" | throw (IO.userError "missing module")
+  Lean.initSearchPath (← Lean.findSysroot) (System.SearchPath.parse path)
+  replayFromImports ((name.splitOn "/").foldl Lean.Name.str .anonymous)
+"""
+
+
+def sources(fc, pnt, architect):
+    for path, expected in EXTERNAL:
+        folder = architect if path.startswith("Architect") else pnt
+        data = (folder / path).read_bytes()
+        actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if actual != expected:
+            raise SystemExit(f"unexpected Git blob for {path}: {actual}")
+        yield path[:-5], data
+    for name in HOST:
+        data = subprocess.check_output(["git", "-C", fc, "show", f"{FC_PIN}:{name}.lean"])
+        yield name, data
+
+    cunningham = RESEARCH / "arxiv" / "1104.1579"
+    yield "CunninghamBatemanHorn", (cunningham / "CunninghamBatemanHorn.lean").read_bytes()
+    yield "research/arxiv/1104.1579/CunninghamBatemanHorn", "import «CunninghamBatemanHorn»\n".encode()
+    for folder, name in [
+        (cunningham, "CunninghamSelbergSieve"),
+        (RESEARCH / "arxiv" / "2211.10788", "HosoyaExcludedPrimeEulerCost"),
+        (RESEARCH / "green", "Green39PrimeLogApproximation"),
+        (RESEARCH / "green", "Green39ThetaSpacingInput"),
+    ]:
+        yield name, (folder / f"{name}.lean").read_bytes()
+    for name in ["Erdos389Ulas" + suffix for suffix in PROOFS] + PAIRED:
+        yield name, (TOPIC / f"{name}.lean.in").read_bytes()
+
+
+def audit(text):
+    raw = re.findall(r"^INVENTORY (\S+) (\S+)$", text, re.M)
+    owners = {name: module for module, name in raw}
+    reports = {
+        name: frozenset(s.strip() for s in axioms.split(",") if s.strip())
+        for name, axioms in re.findall(r"^'([^\n]+)' depends on axioms: \[([^\]]*)\]$", text, re.M)
+    }
+    for name in re.findall(r"^'([^\n]+)' does not depend on any axioms$", text, re.M):
+        reports[name] = frozenset()
+    if len(raw) != len(owners) or len(owners) != 239 or owners.keys() != reports.keys():
+        raise SystemExit("incomplete declaration inventory")
+    if any(s - {"propext", "Classical.choice", "Quot.sound"} for s in reports.values()):
+        raise SystemExit("unexpected axiom in the proof")
+    return owners, reports
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pnt", type=Path, help="source root of PrimeNumberTheoremAnd")
+    parser.add_argument("architect", type=Path, help="source root of LeanArchitect")
+    args = parser.parse_args()
+    fc = Path.cwd()
+    if not (fc / "FormalConjectures").is_dir() or "LEAN_PATH" not in os.environ:
+        parser.error("run from Formal Conjectures with lake env")
+    with TemporaryDirectory(prefix="ulas-counts-") as directory:
+        root = Path(directory)
+        env = os.environ.copy()
+        for key in ("LEAN_PATH", "LEAN_SRC_PATH"):
+            env[key] = os.pathsep.join([directory, env[key]])
+        checker = env.copy()
+        checker["ULAS_PATH"] = checker.pop("LEAN_PATH")
+        modules = list(sources(fc, args.pnt, args.architect))
+        for name, data in modules:
+            src = root / (name + ".lean")
+            src.parent.mkdir(parents=True, exist_ok=True)
+            src.write_bytes(data)
+            flags = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "-Dwarn.sorry=false"] if name in HOST else []
+            print(f"Checking {name}", flush=True)
+            subprocess.run(["lean", *flags, "-o", src.with_suffix(".olean"), src.relative_to(root)],
+                           check=True, cwd=root, env=env)
+            subprocess.run(["lean", "--stdin"], input=KERNEL, text=True, check=True, cwd=root,
+                           env=checker | {"ULAS_MODULE": name})
+
+        fixture = (TOPIC / "UlasOriginalComparison.lean.in").read_text(encoding="utf-8")
+        imports, rest = fixture.split("\n\n", 1)
+        reverse = "\n".join(reversed(imports.splitlines())) + "\n\n" + rest
+        audits = []
+        for index, proof in enumerate([fixture, reverse]):
+            source = root / f"UlasComparison{index}.lean"
+            source.write_text(proof, encoding="utf-8")
+            output = subprocess.check_output(["lean", source.name], cwd=root, env=env, text=True)
+            audits.append(audit(output))
+        if audits[0] != audits[1]:
+            raise SystemExit("declaration ownership or axioms differ across import orders")
+        print(f"Replayed {len(modules)} modules and verified 239 declarations in both import orders.")
+
+
+if __name__ == "__main__":
+    main()
