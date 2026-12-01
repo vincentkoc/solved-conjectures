@@ -1,0 +1,36 @@
+import Green33AlonBukhSudakovInput
+import Green33PrimeSparseCriterion
+import FormalConjectures.GreensOpenProblems.«33»
+
+/-! The cyclic repair applied to the original Alon–Bukh–Sudakov proof for
+Erdős 806. Green explicitly asks the prime-order question in Problem 33. -/
+
+open Finset Filter Real
+open scoped Pointwise
+
+namespace Green33PrimeRepair
+
+theorem published_integer_bound : IntegerBound := OMA.solution
+
+/-- The prime version in Green's comments on Problem 33, with ordinary sums. -/
+theorem prime_criterion :
+    (∀ ε : ℝ, 0 < ε → ∃ᶠ p : ℕ+ in atTop, (p : ℕ).Prime ∧ ∃ A : Finset (ZMod p),
+      A + A = univ ∧ |(A.card : ℝ) / √p - √2| < ε) ↔
+    sparseOn (fun p => (p : ℕ).Prime) :=
+  ordinary_iff_sparse published_integer_bound _
+
+/-- The same criterion gives a representation by distinct summands on each repaired prime. -/
+theorem prime_strict_criterion :
+    strictOn (fun p => (p : ℕ).Prime) ↔ sparseOn (fun p => (p : ℕ).Prime) :=
+  strict_iff_sparse published_integer_bound _
+
+/-- The unrestricted criterion uses the declaration type from the pinned source. -/
+theorem upstream_criterion : (type_of% @Green33.green_33) ↔ sparseOn (fun _ => True) := by
+  simpa only [ordinaryOn, true_and] using ordinary_iff_sparse published_integer_bound (fun _ => True)
+
+end Green33PrimeRepair
+
+#print axioms Green33PrimeRepair.published_integer_bound
+#print axioms Green33PrimeRepair.prime_criterion
+#print axioms Green33PrimeRepair.prime_strict_criterion
+#print axioms Green33PrimeRepair.upstream_criterion
