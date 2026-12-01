@@ -1,0 +1,2633 @@
+[
+  {
+    "id": "green-1",
+    "title": "Green 1",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/1.lean",
+    "works": {
+      "green/DYADIC-TOWER-SUM-FREE-MAXIMA.md": [1276]
+    }
+  },
+  {
+    "id": "green-2",
+    "title": "Green 2",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/2.lean",
+    "works": {
+      "green/RESTRICTED-SUMS-AND-TRANSLATION-BOUNDARIES.md": [1253]
+    }
+  },
+  {
+    "id": "green-3",
+    "title": "Green 3",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/3.lean",
+    "works": {
+      "green/PRODUCT-FREE-INTERVAL-PROFILES.md": [1083]
+    }
+  },
+  {
+    "id": "green-4",
+    "title": "Green 4",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/4.lean",
+    "works": {
+      "green/ALTERNATING-MODEL-PARAMETER.md": [1195]
+    }
+  },
+  {
+    "id": "green-5",
+    "title": "Green 5",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/5.lean",
+    "works": {
+      "green/INVARIANT-PRODUCT-FREE-SL2.md": [1233]
+    }
+  },
+  {
+    "id": "green-7",
+    "title": "Green 7",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/7.lean",
+    "works": {
+      "green/ULAM-UPPER-DENSITY-QUARTER.md": [1230]
+    }
+  },
+  {
+    "id": "green-9",
+    "title": "Green 9",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/9.lean",
+    "works": {
+      "green/FOUR-TERM-PERMUTATION-ORBITS.md": [1250]
+    }
+  },
+  {
+    "id": "green-12",
+    "title": "Green 12",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/12.lean",
+    "works": {
+      "green/LADDER-TRIPLE-PROFILES.md": [1060]
+    }
+  },
+  {
+    "id": "green-15",
+    "title": "Green 15",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/15.lean",
+    "works": {
+      "green/SMALL-GAP-ADDITIVE-SQUARE-AVOIDANCE.md": [1148]
+    }
+  },
+  {
+    "id": "green-16",
+    "title": "Green 16",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/16.lean",
+    "works": {
+      "green/BINARY-ZHAO-DIFFERENCE-FIBRES.md": [1090]
+    }
+  },
+  {
+    "id": "green-17",
+    "title": "Green 17",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/17.lean",
+    "works": {
+      "green/POLYNOMIAL-DIRECTION-MINIMUM.md": [1064]
+    }
+  },
+  {
+    "id": "green-18",
+    "title": "Green 18",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/18.lean",
+    "works": {
+      "green/COMMUTING-PROBABILITY-CORNERS.md": [1070]
+    }
+  },
+  {
+    "id": "green-19",
+    "title": "Green 19",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/19.lean",
+    "works": {
+      "green/DENSE-CORNER-MINIMA.md": [1284]
+    }
+  },
+  {
+    "id": "green-21",
+    "title": "Green 21",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/21.lean",
+    "works": {
+      "green/DYADIC-COEFFICIENT-COLOURINGS.md": [1079]
+    }
+  },
+  {
+    "id": "green-22",
+    "title": "Green 22",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/22.lean",
+    "works": {
+      "green/SUM-PRODUCT-AVOIDING-COLOURS.md": [1204]
+    }
+  },
+  {
+    "id": "green-23",
+    "title": "Green 23",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/23.lean",
+    "works": {
+      "green/PERIODIC-PYTHAGOREAN-COLOURS.md": [1226]
+    }
+  },
+  {
+    "id": "green-24",
+    "title": "Green 24",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/24.lean",
+    "works": {
+      "green/AFFINE-ENDPOINT-RIGIDITY.md": [1055]
+    }
+  },
+  {
+    "id": "green-25",
+    "title": "Green 25",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/25.lean",
+    "works": {
+      "green/MISSING-MONOCHROMATIC-DOUBLES.md": [1097]
+    }
+  },
+  {
+    "id": "green-26",
+    "title": "Green 26",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/26.lean",
+    "works": {
+      "green/TERNARY-BASIS-CUBE-ENERGY.md": [1101]
+    }
+  },
+  {
+    "id": "green-27",
+    "title": "Green 27",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/27.lean",
+    "works": {
+      "green/FREIMAN-RIGIDITY-OF-MINIMAL-NONUNIQUE-SETS.md": [1115]
+    }
+  },
+  {
+    "id": "green-28",
+    "title": "Green 28",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/28.lean",
+    "featured": "green/GREEN-28-ARITHMETIC.md",
+    "works": {
+      "green/GREEN-28-ALGEBRAIC-WIDTH.md": [169],
+      "green/GREEN-28-ARITHMETIC.md": [144],
+      "green/GREEN-28-ASYMMETRIC-SUPPORTS.md": [160],
+      "green/GREEN-28-AVERAGE-OBSTRUCTION.md": [163],
+      "green/GREEN-28-BALANCED-ORBITS.md": [266],
+      "green/GREEN-28-CONJUGATE-SIGNATURE.md": [257],
+      "green/GREEN-28-COPRIME-ORBIT-FACTORS.md": [274],
+      "green/GREEN-28-DEFICIENT-FIBRE.md": [241],
+      "green/GREEN-28-DIGIT-TRANSPOSE.md": [183],
+      "green/GREEN-28-DOUBLE-FIBRES.md": [253],
+      "green/GREEN-28-ELEVEN-OUTPUTS.md": [225],
+      "green/GREEN-28-FINITE-TEST.md": [148],
+      "green/GREEN-28-FOUR-ATOMS.md": [151],
+      "green/GREEN-28-FOURIER-SEPARATION.md": [295],
+      "green/GREEN-28-GALOIS-ORBITS.md": [214],
+      "green/GREEN-28-INTEGER-FIBRE-WITNESS.md": [262],
+      "green/GREEN-28-INTERIOR-RATIOS.md": [230],
+      "green/GREEN-28-INVERSE-STABILITY.md": [285],
+      "green/GREEN-28-ISOLATED-TABLES.md": [175],
+      "green/GREEN-28-LACUNARY-MIXTURES.md": [290],
+      "green/GREEN-28-MASS-MULTIPLICITIES.md": [260],
+      "green/GREEN-28-MASS-SPECTRUM.md": [280],
+      "green/GREEN-28-MODULAR-INTERIOR.md": [232],
+      "green/GREEN-28-NEAR-UNIFORM-INTERVAL.md": [189],
+      "green/GREEN-28-NORM-OUTCOMES.md": [248],
+      "green/GREEN-28-OUTPUT-CARDINALITY.md": [220],
+      "green/GREEN-28-PRIME-CYCLIC.md": [156],
+      "green/GREEN-28-PRIME-DEGREE.md": [197],
+      "green/GREEN-28-PRIME-FACTORS.md": [200],
+      "green/GREEN-28-PRIME-ORBIT-INDEX.md": [271],
+      "green/GREEN-28-PRIMITIVE-SUPPORT.md": [193],
+      "green/GREEN-28-REFLECTED-PREFIX.md": [217],
+      "green/GREEN-28-REPRESENTATION-MASKS.md": [236],
+      "green/GREEN-28-REVERSAL-FIELD.md": [210],
+      "green/GREEN-28-ROOT-LOCATION.md": [208],
+      "green/GREEN-28-SUBSET-RESOLVENT.md": [276],
+      "green/GREEN-28-THREE-LEVEL-PARTNER.md": [245],
+      "green/GREEN-28-TWO-MASS-LEVELS.md": [167],
+      "green/GREEN-28-TYPICAL-SUPPORTS.md": [203],
+      "green/GREEN-28-UNPAIRED-SITES.md": [178],
+      "green/GREEN-28-VARIATION-GAP.md": [185]
+    }
+  },
+  {
+    "id": "green-29",
+    "title": "Green 29",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/29.lean",
+    "works": {
+      "green/FRACTIONAL-EIGHTH-POWER-ROOTS.md": [1125]
+    }
+  },
+  {
+    "id": "green-31",
+    "title": "Green 31",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/31.lean",
+    "works": {
+      "green/BINARY-SIDON-XOR-PROFILE.md": [1208]
+    }
+  },
+  {
+    "id": "green-32",
+    "title": "Green 32",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/32.lean",
+    "works": {
+      "green/RANDOM-DILATE-GAP-THRESHOLD.md": [1094]
+    }
+  },
+  {
+    "id": "green-33",
+    "title": "Green 33",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/33.lean",
+    "featured": "green/NOTES.md",
+    "works": {
+      "green/ABELIAN-SIXTH-DEFICIT.md": [727],
+      "green/ABELIAN-SQUARE-ROOT-DEFICIT.md": [754],
+      "green/ABELIAN-TWICE-SQUARE-ORDERS.md": [769],
+      "green/ALL-MODULUS-HEXAGON.md": [125],
+      "green/ALL-POLYNOMIAL-BUDGETS.md": [664],
+      "green/ALL-SEED-MULTIPLES.md": [99],
+      "green/ANCHORED-RADIX-REPAIR.md": [800],
+      "green/APPROXIMATE-COVERS.md": [56],
+      "green/ASYMMETRIC-ORDER-GAP.md": [594],
+      "green/BAER-COSET-COVERAGE.md": [413],
+      "green/BAER-PARITY-REPAIRS.md": [416],
+      "green/BALANCED-RECTANGLES.md": [337],
+      "green/BEL-CONSTRUCTION.md": [22],
+      "green/BINARY-SQUARE-DIRECTIONS.md": [869],
+      "green/BOUNDED-ABELIAN-DEFICITS.md": [616],
+      "green/BOUNDED-MIXED-REFLECTION.md": [698],
+      "green/COMPLEMENT-ENERGY-TRADEOFF.md": [855],
+      "green/CONIC-DIRECTIONS.md": [864],
+      "green/CYCLIC-SEED-FIBERS.md": [113],
+      "green/DEFECT-ONE-CLASSIFICATION.md": [775],
+      "green/DENSE-MODULUS-LIFT.md": [96],
+      "green/DENSE-TRANSLATE-PROGRESSIONS.md": [536],
+      "green/DIAGONAL-KERNEL-BASES.md": [836],
+      "green/DILATED-CUBIC-DEFICIT.md": [709],
+      "green/DIVERGENCE.md": [1],
+      "green/DIVISIBLE-ORDERS.md": [46],
+      "green/EVEN-DEGREE-DEFECT-ONE.md": [741],
+      "green/EVEN-ORDER-MIXED-SURPLUS.md": [683],
+      "green/EVEN-SQUARE-ORDERS.md": [673],
+      "green/EVEN-SQUARE-RIGIDITY.md": [678],
+      "green/FIFTH-POWER-OBSTRUCTION.md": [716],
+      "green/FINITE-INTERVAL-DIRECTION-MENUS.md": [816],
+      "green/FINITE-MOORE-ORDERS.md": [780],
+      "green/FIVE-CLASS-COMPLEMENTS.md": [845],
+      "green/FIXED-KERNEL-BINOMIAL.md": [481],
+      "green/FIXED-PREFIXES.md": [357],
+      "green/FOLDED-TAILS.md": [367],
+      "green/FORCED-SEED-FIBERS.md": [797],
+      "green/FOURIER-STABILITY.md": [5],
+      "green/GRANVILLE-EVEN-AFFINE-DIRECTIONS.md": [878],
+      "green/GRAPH-ROW-RIGIDITY.md": [106],
+      "green/HEREDITARY-TAIL.md": [33],
+      "green/INTERVAL-DEFECT-WINDOW.md": [533],
+      "green/INTERVAL-HOLES-AND-SPILL.md": [524],
+      "green/INTERVAL-SCALE-OBSTRUCTION.md": [514],
+      "green/JOINT-COMPLEMENT-EXCESS.md": [850],
+      "green/LIFT-ENTROPY.md": [504],
+      "green/LOW-RANK-REPRESENTATIONS.md": [318],
+      "green/MAXIMAL-ORDERS.md": [41],
+      "green/MULTIPLE-BASES-IN-ABELIAN-POWERS.md": [873],
+      "green/NEARBY-MODULI.md": [350],
+      "green/NESTED-ORDERS.md": [360],
+      "green/NEWTON-OBSTRUCTION.md": [30],
+      "green/NON-SIDON-BAER.md": [431],
+      "green/NOTES.md": ["b053693b63605795865ccb28874cfa26158c4346"],
+      "green/ODD-BINARY-BASIS-OPTIMUM.md": [876],
+      "green/ODD-BUDGET-THREE-ORDER-GAP.md": [747],
+      "green/ODD-FIELD-SINGER-LIMITS.md": [407],
+      "green/ODD-ONE-LABEL-WINDOW.md": [601],
+      "green/ODD-POLYNOMIAL-BUDGETS.md": [656],
+      "green/ODD-QUOTIENT-EXCEPTIONS.md": [610],
+      "green/ODD-QUOTIENT-SLIDES.md": [459],
+      "green/ODD-SLIDE-CONCENTRATION.md": [464],
+      "green/OMITTED-QUOTIENT-CLASS-COST.md": [830],
+      "green/ONE-LABEL-WINDOW.md": [599],
+      "green/ORDER-243-ORDINARY-BASES.md": [792],
+      "green/ORDER-THREE.md": [17],
+      "green/ORDER-TWELVE-GAP.md": [620],
+      "green/ORDINARY-HOLES.md": [362],
+      "green/ORIENTED-MIXED-DIFFERENCES.md": [445],
+      "green/OVERLAPPING-PROGRESSION-RECTANGLES.md": [528],
+      "green/PARITY-OFFSET-RIGIDITY.md": [692],
+      "green/PARITY-SLIDE-COVERAGE.md": [448],
+      "green/PERFECT-DIFFERENCE-CENTERS.md": [369],
+      "green/PERIODIC-DEFICITS.md": [637],
+      "green/PIECE-OBSTRUCTION.md": [39],
+      "green/PLANAR-TRIPLE-PEAK.md": [405],
+      "green/POLYNOMIAL-REFLECTION.md": [590],
+      "green/POLYNOMIAL-SQUARE-BUDGETS.md": [647],
+      "green/PRIME-MOMENTS.md": [26],
+      "green/PRIME-PLANE-DIRECTIONS.md": [859],
+      "green/PRIME-POWER-BUDGET.md": [311],
+      "green/PRIME-QUOTIENT-FLATNESS.md": [306],
+      "green/PRIME-SINGER-BASIS-GAP.md": [391],
+      "green/PRIME-SINGER-EXCEPTION.md": [400],
+      "green/PRIME-SINGER-TRIPLES.md": [396],
+      "green/PRIME-SQUARE-SEEDS.md": [341],
+      "green/PRIMITIVE-QUOTIENT-LAW.md": [688],
+      "green/QUANTITATIVE-CYCLIC-SUPPORT-GAP.md": [840],
+      "green/QUARTIC-REAL-LAWS.md": [328],
+      "green/QUARTIC-SEED.md": [91],
+      "green/QUASI-SIDON-INTERVALS.md": [59],
+      "green/REAL-PRIME-BUDGET.md": [322],
+      "green/REFLECTED-SIDON-LAYERS.md": [86],
+      "green/REFLECTION-RIGIDITY.md": [13],
+      "green/REGULAR-TRUNCATIONS.md": [354],
+      "green/REPAIRED-BASES-ON-ALL-MULTIPLES.md": [807],
+      "green/ROBUST-KERNEL-ENDPOINT.md": [487],
+      "green/ROBUST-PROGRESSION-LIFTS.md": [469],
+      "green/ROBUST-THIRDS.md": [467],
+      "green/ROTATED-INTERVALS.md": [345],
+      "green/ROUNDED-ORDER-SIEVE.md": [612],
+      "green/RUZSA-REFLECTION-RIGIDITY.md": [577],
+      "green/SHIFT-VARIATION.md": [313],
+      "green/SHORT-ORDER-INTERVALS.md": [625],
+      "green/SIDON-BAER-PROFILES.md": [438],
+      "green/SIDON-CORE-HALF.md": [581],
+      "green/SIDON-QUOTIENT-PROFILE.md": [65],
+      "green/SINGER-BLOCKING-LAYERS.md": [385],
+      "green/SINGER-CURVE-ESCAPE.md": [420],
+      "green/SINGER-HYPER-KLOOSTERMAN.md": [381],
+      "green/SINGER-PROJECTIVE-OVERLAP.md": [374],
+      "green/SINGER-REFLECTED-COVERAGE.md": [376],
+      "green/SLIDE-SURVIVAL-FLOOR.md": [474],
+      "green/SQUARE-GAP.md": [604],
+      "green/SQUARE-ORDER-TILINGS.md": [332],
+      "green/SQUARECLASS-DEFICITS.md": [628],
+      "green/STRICT-COVER-LIFT.md": [31],
+      "green/STRICT-REDUCTION.md": [36],
+      "green/SUBPOWER-ALL-BUDGETS.md": [134],
+      "green/SUBPOWER-REPRESENTATIONS.md": [130],
+      "green/SUMSET-FACTORS.md": [425],
+      "green/TAIL-ENERGY.md": [7],
+      "green/THREE-RESIDUE-CLASSES.md": [120],
+      "green/TOP-CAYLEY-GRAPH-ISOMORPHISMS.md": [786],
+      "green/TRANSLATE-OVERLAP.md": [69],
+      "green/TWO-PIECE-DIFFERENCE-ENERGY.md": [586],
+      "green/TWO-SHEET-PARITY.md": [492],
+      "green/TWO-SURPLUS-ORDERS.md": [732],
+      "green/TWO-TORSION-DEFICIT.md": [671],
+      "green/UNDIRECTED-ORDERS.md": [51],
+      "green/UNIFORM-DEFECT-COUNT.md": [511],
+      "green/UNIFORM-FIBER-PROFILE-CRITERION.md": [825],
+      "green/UNIFORM-INTERVAL-DENSITY-GAP.md": [812],
+      "green/UNIFORM-PARITY-SLIDES.md": [453],
+      "green/UNIFORM-SIZE-INTERVALS.md": [641],
+      "green/UNRESTRICTED-RARITY.md": [508],
+      "green/WEIGHTED-REPAIR-FRONTIER.md": [820],
+      "green/WEIGHTED-STABILITY.md": [298],
+      "green/WEIGHTED-SUM-PEAKS.md": [304]
+    }
+  },
+  {
+    "id": "green-35",
+    "title": "Green 35",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/35.lean",
+    "featured": "green/GREEN-35-WINDOW-RELAXATION.md",
+    "works": {
+      "green/GREEN-35-PARABOLA-SIGNS.md": [564],
+      "green/GREEN-35-POLYNOMIAL-RATE.md": [551],
+      "green/GREEN-35-SIDON-FULL-LIMIT.md": [569],
+      "green/GREEN-35-SIDON-JOINT-LIMIT.md": [555],
+      "green/GREEN-35-SIDON-ROUNDING.md": [561],
+      "green/GREEN-35-WINDOW-RELAXATION.md": [546],
+      "green/SEMICIRCLE-MOMENTS-AND-AUTOCONVOLUTION-NORMS.md": [1256]
+    }
+  },
+  {
+    "id": "green-36",
+    "title": "Green 36",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/36.lean",
+    "works": {
+      "green/DOUBLE-PRODUCT-INVOLUTION.md": [1047]
+    }
+  },
+  {
+    "id": "green-37",
+    "title": "Green 37",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/37.lean",
+    "works": {
+      "green/PERIODIC-KAKEYA-MINIMA.md": [1033]
+    }
+  },
+  {
+    "id": "green-38",
+    "title": "Green 38",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/38.lean",
+    "works": {
+      "green/HEPTAGON-CODE-MARGINAL-STABILITY.md": [1259]
+    }
+  },
+  {
+    "id": "green-39",
+    "title": "Green 39",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/39.lean",
+    "featured": "green/ADAPTIVE-AFFINE-CENTRES.md",
+    "works": {
+      "green/ABELIAN-TRANSLATE-COVER-WINDOW.md": [921],
+      "green/ADAPTIVE-AFFINE-CENTRES.md": [906],
+      "green/ADAPTIVE-INTERVAL-COVER-WIDTH.md": [999],
+      "green/ADAPTIVE-PROGRESSION-COVER-SPAN.md": [1008],
+      "green/ADAPTIVE-PROGRESSION-WINDOW.md": [950],
+      "green/ALL-POWER-TRANSLATE-EXPANSION.md": [931],
+      "green/DIRECTION-CATALOGUE-CONFIDENCE.md": [952],
+      "green/FIRST-QUOTIENT-COVER-TRANSITION.md": [973],
+      "green/FIXED-AND-ADAPTIVE-CENTRES.md": [924],
+      "green/FIXED-TEMPLATE-STABILITY.md": [978],
+      "green/GROWING-ORDER-SUMSET-PROFILE.md": [967],
+      "green/LINEAR-BUDGET-INTERVAL-EXPANSION.md": [1026],
+      "green/LOGARITHMIC-AFFINE-COVERS.md": [910],
+      "green/LONG-INTERVAL-EXPANSION-RIGIDITY.md": [959],
+      "green/PRIME-FIXED-TRANSLATE-WINDOW.md": [938],
+      "green/PRIME-TEMPLATE-ENTROPY.md": [941],
+      "green/PUNCTURED-INTERVAL-DEPTH.md": [983],
+      "green/SECOND-ORDER-FIXED-COVERS.md": [934],
+      "green/SEPARATED-HOLE-PACKING.md": [991],
+      "green/SPARSE-POWER-TRANSLATE-COVERS.md": [928],
+      "green/TERMINAL-QUOTIENT-COVER-COST.md": [970],
+      "green/THREE-SET-COVER-EXPANSION.md": [962],
+      "green/UNIFORM-TRANSLATE-EXPANSION.md": [917],
+      "green/UNRESTRICTED-INTERVAL-EXPANSION.md": [957],
+      "green/UNRESTRICTED-TRIPLE-COVERS.md": [914]
+    }
+  },
+  {
+    "id": "green-40",
+    "title": "Green 40",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/40.lean",
+    "featured": "green/RADIUS-TWO-LENGTH-LIMSUP.md",
+    "works": {
+      "green/ARBITRARY-COVERING-CODE-BOUND.md": [900],
+      "green/COVERING-DENSITY-FREQUENCIES.md": [896],
+      "green/FIXED-RADIUS-DENSITY-CLUSTERS.md": [886],
+      "green/LOGARITHMIC-DENSITY-MOMENTS.md": [894],
+      "green/RADIUS-TWO-LENGTH-LIMSUP.md": [882],
+      "green/REDUNDANCY-CLASS-DENSITY-LIMITS.md": [890]
+    }
+  },
+  {
+    "id": "green-41",
+    "title": "Green 41",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/41.lean",
+    "works": {
+      "green/NINE-ROTATION-THRESHOLD.md": [1074]
+    }
+  },
+  {
+    "id": "green-42",
+    "title": "Green 42",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/42.lean",
+    "works": {
+      "green/COMPACT-TENT-STABILITY.md": [1280]
+    }
+  },
+  {
+    "id": "green-43",
+    "title": "Green 43",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/43.lean",
+    "works": {
+      "green/POLYNOMIAL-ROOT-SIEVE.md": [1108]
+    }
+  },
+  {
+    "id": "green-45",
+    "title": "Green 45",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/45.lean",
+    "works": {
+      "green/MOVED-PRIME-CUTOFF.md": [1052]
+    }
+  },
+  {
+    "id": "green-47",
+    "title": "Green 47",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/47.lean",
+    "works": {
+      "green/EXACT-SQUARE-RESIDUE-DEFICITS.md": [1132]
+    }
+  },
+  {
+    "id": "green-49",
+    "title": "Green 49",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/49.lean",
+    "works": {
+      "green/HAMMING-BALL-PARTIAL-COVERS.md": [1262]
+    }
+  },
+  {
+    "id": "green-50",
+    "title": "Green 50",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/50.lean",
+    "featured": "green/POLYNOMIAL-BOGOLYUBOV.md",
+    "works": {
+      "green/AFFINE-SPANNING-DIAMETER.md": [105],
+      "green/DENSE-QUADRATIC-GRAPHS.md": [152],
+      "green/FUNCTION-GRAPH-REDUCTION.md": [109],
+      "green/GRAPH-DELETION-THRESHOLD.md": [155],
+      "green/POLYNOMIAL-BOGOLYUBOV.md": [101, 102],
+      "green/POLYNOMIAL-MODEL-THRESHOLD.md": [146],
+      "green/PRODUCT-COORDINATE-FLATS.md": [136],
+      "green/QUADRATIC-BOGOLYUBOV.md": [141],
+      "green/QUADRATIC-FUNCTION-GRAPHS.md": [114, 119],
+      "green/QUADRATIC-GRAPH-DIAMETER.md": [126, 128, 132],
+      "green/RANDOM-SUMSET-OBSTRUCTIONS.md": [161],
+      "green/SPARSE-SUMSET-OBSTRUCTIONS.md": [157]
+    }
+  },
+  {
+    "id": "green-51",
+    "title": "Green 51",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/51.lean",
+    "featured": "green/HYPERPLANE-THRESHOLD.md",
+    "works": {
+      "green/ADAPTIVE-CUBIC-REPAIR.md": [1317],
+      "green/ADAPTIVE-SUMSET-EDITS.md": [964],
+      "green/AFFINE-DELETION-BUDGETS.md": [776],
+      "green/AFFINE-FLAT-MATCHINGS.md": [234],
+      "green/AFFINE-FLATS-AFTER-DELETION.md": [545],
+      "green/AFFINE-SUM-MULTIPLICITY.md": [770],
+      "green/AFFINE-THREE-SPACE-RANKS.md": [470],
+      "green/ALL-DENSE-SUMSET-CLASSES.md": [421],
+      "green/ALL-DIMENSION-POPULARITY.md": [735],
+      "green/ALL-RELATION-BUDGETS.md": [636],
+      "green/BALANCED-COLOUR-DIAMETER.md": [798],
+      "green/BALANCED-OMISSION-PROCESS.md": [801],
+      "green/BALANCED-SIDON-DOUBLES.md": [907],
+      "green/BCH-AFFINE-FLATS.md": [315],
+      "green/BCH-COMPRESSION-THRESHOLD.md": [323],
+      "green/BCH-FLAT-DIMENSIONS.md": [339],
+      "green/BOUNDED-FROBENIUS-GRAPH-SUMSETS.md": [1243],
+      "green/CIRCUIT-ROW-STABILITY.md": [1124],
+      "green/CLIQUES-FROM-SUMSET-ROOTS.md": [644],
+      "green/CLOSED-SQUARE-ROOT-ENDPOINT.md": [559],
+      "green/COMMON-FLAT-PARTITIONS.md": [790],
+      "green/COMPACT-EXACT-SUMSETS.md": [1153],
+      "green/COMPLEMENTARY-AFFINE-MULTIPLICITY.md": [773],
+      "green/COMPLETE-DIVISOR-SPECTRA.md": [707],
+      "green/COMPRESSED-BCH-BOUNDS.md": [320],
+      "green/CONCENTRATION-OF-UNUSED-SITES.md": [443],
+      "green/CONDITIONAL-PLANE-RANKS.md": [1071],
+      "green/CONTROLLED-QUOTIENT-FIBRES.md": [591],
+      "green/CRITICAL-CUBIC-PARITY.md": [1286],
+      "green/CRITICAL-DENSITY.md": [224],
+      "green/CRITICAL-MISSING-DIRECTIONS.md": [658],
+      "green/CRITICAL-POPULARITY-LOSS.md": [752],
+      "green/CUBIC-GRAPH-PATTERN-RANKS.md": [1251],
+      "green/CUBIC-MATRIX-PROFILE.md": [1290],
+      "green/CUBIC-PREFIX-STOPPING.md": [1294],
+      "green/DENSE-DOUBLE-AFFINE-EQUIVALENCE.md": [426],
+      "green/DENSE-DOUBLE-FIBRE-CLASSES.md": [432],
+      "green/DENSE-ROOT-COUNTS.md": [663],
+      "green/DENSE-SPARSE-DOUBLES.md": [911],
+      "green/DENSE-SUMSET-ENUMERATION.md": [408],
+      "green/DENSE-SUMSET-PERIODS.md": [417],
+      "green/DENSE-SUMSET-TRANSLATIONS.md": [412],
+      "green/DENSITY-RADIUS-OBSTRUCTION.md": [895],
+      "green/DIMENSION-OF-UNUSED-SITES.md": [446],
+      "green/DIMENSION-TEN.md": [242],
+      "green/DOWNWARD-DOUBLE-CAPACITY.md": [574],
+      "green/ELEVEN-DIMENSION-THRESHOLDS.md": [286],
+      "green/ELEVEN-DIMENSIONAL-EXTREMAL-SETS.md": [506],
+      "green/ELEVEN-DIMENSIONAL-FIFTEEN-POINTS.md": [523],
+      "green/ELEVEN-DIMENSIONAL-SEVENTEEN-POINTS.md": [510],
+      "green/ELEVEN-DIMENSIONAL-SIXTEEN-POINTS.md": [518],
+      "green/EMPTY-BIN-FRONTIER.md": [1042],
+      "green/ERASURE-RESILIENT-SHEAR-LIBRARIES.md": [1325],
+      "green/EVEN-CUBIC-RELATION-COVERS.md": [1277],
+      "green/EVEN-TRACE-COEFFICIENTS.md": [378],
+      "green/EXACT-CUT-CAPACITIES.md": [631],
+      "green/EXACT-FOUR-MATCHING-LOSS.md": [1110],
+      "green/EXACT-OMISSION-BUDGETS.md": [1149],
+      "green/EXACT-SCALAR-BCH-SPECTRUM.md": [348],
+      "green/EXACT-TILING-MENUS.md": [1005],
+      "green/EXCEPTIONAL-BCH-PROJECTION.md": [334],
+      "green/EXCEPTIONAL-ROW-SIZES.md": [689],
+      "green/EXCEPTIONAL-SUMSET-PAIRS.md": [651],
+      "green/EXPONENTIAL-DENSITY-RATE.md": [899],
+      "green/EXTREMAL-CUBIC-GRAPH-COVERS.md": [1229],
+      "green/EXTREMAL-OCTAD-FLATS.md": [289],
+      "green/EXTREMAL-PERIODS.md": [389],
+      "green/FIRST-THREE-SPACE.md": [237],
+      "green/FIVE-RELATION-FANO.md": [633],
+      "green/FIXED-CODIMENSION-FLATS.md": [1080],
+      "green/FIXED-ERASURE-REDUNDANCY.md": [1335],
+      "green/FIXED-SUPERCRITICAL-DENSITY.md": [554],
+      "green/FOLDED-CUBE-RETRACTIONS.md": [615],
+      "green/FOLDED-HYPERPLANE-OPTIMIZATION.md": [756],
+      "green/FOUR-COORDINATE-MATCHINGS.md": [1102],
+      "green/FOUR-RELATION-FANO.md": [619],
+      "green/FOUR-RELATION-PROJECTIVE-WIDTH.md": [627],
+      "green/FOUR-SPACE-DIMENSION.md": [270],
+      "green/FRACTIONAL-CUT-COVERS.md": [611],
+      "green/GAUSSIAN-PLANE-WINDOW.md": [1075],
+      "green/GIRTH-DENSITY-WINDOW.md": [382],
+      "green/GOLAY-COMPLETION-COUNTS.md": [532],
+      "green/GRADED-HYPERPLANE-EXCEPTIONS.md": [652],
+      "green/GRAPH-DOUBLE-COVARIANCE.md": [922],
+      "green/GROWING-OMISSION-LAW.md": [1059],
+      "green/GROWING-RADIUS-CODIMENSION.md": [883],
+      "green/GROWTH-OF-STABLE-AFFINE-CLASSES.md": [439],
+      "green/HAMMING-CRITICAL-COEFFICIENTS.md": [571],
+      "green/HAMMING-DELETION-DISTANCE.md": [395],
+      "green/HAMMING-GIRTH-BARRIER.md": [567],
+      "green/HIGHER-CIRCUIT-COVERS.md": [1120],
+      "green/HYPERPLANE-CORRECTION-SPECTRUM.md": [739],
+      "green/HYPERPLANE-DELETION-LISTS.md": [781],
+      "green/HYPERPLANE-THRESHOLD.md": [215],
+      "green/INDUCED-SUMSET-UNIVERSALITY.md": [948],
+      "green/INTERMEDIATE-POPULARITY-RESPONSE.md": [762],
+      "green/LABELLED-COVER-PATHS.md": [1312],
+      "green/LABELLED-ORBIT-OMISSIONS.md": [1307],
+      "green/LABELLED-ORBIT-POPULATIONS.md": [538],
+      "green/LARGE-QUOTIENT-SEPARATION.md": [583],
+      "green/LOCAL-DIMENSION-WINDOWS.md": [744],
+      "green/LOCAL-FLAT-DIMENSION.md": [243],
+      "green/LOCALIZED-SEVEN-TERM-SUMS.md": [544],
+      "green/LOW-RANK-GRAPH-PERTURBATIONS.md": [1247],
+      "green/MATCHING-FREQUENCY-BOUND.md": [566],
+      "green/MAXIMAL-THREE-FLAT-AVOIDERS.md": [539],
+      "green/MEDIAN-AFFINE-BLOCKING.md": [868],
+      "green/MEDIAN-HYPERPLANE-ERASURE.md": [796],
+      "green/MEDIAN-QUOTIENT-THRESHOLD.md": [872],
+      "green/MISSING-DIRECTIONS.md": [219],
+      "green/MISSING-STABILITY.md": [398],
+      "green/MIXED-HAMMING-ADDRESSES.md": [749],
+      "green/MIXED-SUMSET-PROFILES.md": [986],
+      "green/MOVING-FROBENIUS-CUBIC-ORBIT.md": [1260],
+      "green/NEAR-COVER-RIGIDITY.md": [1048],
+      "green/NEAR-HALF-HYPERPLANES.md": [736],
+      "green/NEAR-TILING-MENUS.md": [1017],
+      "green/NINETEEN-POINT-COMPLETIONS.md": [495],
+      "green/NINETEEN-POINT-LABELLED-COUNTS.md": [500],
+      "green/NONSUMSETS-CONTAINING-A-HYPERPLANE.md": [645],
+      "green/OCCUPANCY-TYPES.md": [1024],
+      "green/ODD-CUBIC-OMISSION-SPECTRUM.md": [1210],
+      "green/ODD-FANO-SUBDIVISIONS.md": [622],
+      "green/ODD-TRACE-COEFFICIENTS.md": [371],
+      "green/ODD-TWO-BIT-BCH-PENCILS.md": [366],
+      "green/OMISSION-HYPERPLANE-WINDOW.md": [1066],
+      "green/ONE-HOLE-ROOT-ORBITS.md": [661],
+      "green/ORDINARY-PRIME-FACTORS.md": [718],
+      "green/PAIR-COVER-BOUNDARY-RANK.md": [1118],
+      "green/PARTIAL-MATCHING-DENSITY.md": [600],
+      "green/PERIODIC-ROOT-SHADOWS.md": [1157],
+      "green/PERMUTATION-FLAT-SPECTRUM.md": [279],
+      "green/PERMUTED-PAIR-FLATS.md": [272],
+      "green/PLANTED-SUMSET-FLATS.md": [960],
+      "green/POISSON-CAYLEY-MIXING.md": [942],
+      "green/POISSON-GRAPH-PATTERNS.md": [946],
+      "green/POLYNOMIAL-KERNEL-WITNESSES.md": [1140],
+      "green/POLYNOMIAL-POPULAR-FLATS.md": [929],
+      "green/POPULAR-FLAT-TRANSFERENCE.md": [729],
+      "green/POPULAR-GRAPH-DIMENSIONS.md": [925],
+      "green/POPULAR-HYPERPLANE-LOGARITHM.md": [733],
+      "green/POPULAR-LINEAR-SCALE.md": [731],
+      "green/POPULAR-SUM-PERTURBATIONS.md": [728],
+      "green/POWER-ORBIT-OMISSION-EXTREMA.md": [1268],
+      "green/POWER-SUBSPACE-COVER-BUDGETS.md": [1263],
+      "green/PRESCRIBED-MISSING-DIRECTIONS.md": [401],
+      "green/PRESCRIBED-OMISSIONS-AND-SHORT-ROOTS.md": [1175],
+      "green/PRESCRIBED-QUOTIENT-IMAGES.md": [589],
+      "green/PRESELECTED-ERASURE-LIBRARIES.md": [1341],
+      "green/PRESELECTED-SHEAR-BUDGETS.md": [1323],
+      "green/PRIVATE-MATCHING-MIXING.md": [1107],
+      "green/PRIVATE-STAR-DEFICITS.md": [602],
+      "green/PUNCTURED-SUBSPACE-UNIONS.md": [1189],
+      "green/QUADRATIC-IMAGE-FLATS.md": [252],
+      "green/QUARTIC-GRAPH-OMISSIONS.md": [1238],
+      "green/QUOTIENT-DIRECTION-MASS.md": [1145],
+      "green/RANDOM-BALANCED-PARTITIONS.md": [793],
+      "green/RANDOM-CUBIC-TRACE-WINDOW.md": [1281],
+      "green/RANDOM-FROBENIUS-SHEAR-COVERS.md": [1273],
+      "green/RECIPROCAL-DERIVATIVES.md": [685],
+      "green/RECIPROCAL-PRIME-SAMPLING.md": [714],
+      "green/RECTANGULAR-GRAPH-FLATS.md": [918],
+      "green/ROOT-FIBRE-SIZES.md": [679],
+      "green/ROOT-SIZE-MULTIPLICITY.md": [695],
+      "green/SCALAR-BCH-PROFILES.md": [342],
+      "green/SECTION-MASK-CODIMENSION.md": [887],
+      "green/SEMIPRIME-ROOT-SPECTRA.md": [720],
+      "green/SEVENTEEN-COMPLETIONS.md": [310],
+      "green/SEVENTH-POWER-ORBIT.md": [331],
+      "green/SHARED-LINE-MASK-COEFFICIENTS.md": [1171],
+      "green/SHARED-MARK-STABILITY.md": [1114],
+      "green/SHARP-DOWNWARD-CODIMENSIONS.md": [576],
+      "green/SHARP-MISSING-COUNT.md": [386],
+      "green/SHARP-MIXED-SUMSET-MENUS.md": [994],
+      "green/SHARP-RADIAL-CODIMENSION.md": [726],
+      "green/SHATTERED-CIRCUIT-BLOCKS.md": [1131],
+      "green/SHATTERED-PROJECTIONS.md": [580],
+      "green/SHORT-ERASURE-BUDGETS.md": [1328],
+      "green/SHORTENED-COMPLETIONS.md": [300],
+      "green/SHORTENED-GOLAY-COMPLETIONS.md": [526],
+      "green/SHORTEST-CIRCUIT-COUNT.md": [1127],
+      "green/SIMPLEX-SECTION.md": [460],
+      "green/SINGLETON-FIBRE-LIMITS.md": [597],
+      "green/SIX-DIMENSIONAL-BCH-PENCILS.md": [359],
+      "green/SIX-POINT-CIRCUIT-BOUND.md": [563],
+      "green/SIXTEEN-LABEL-TYPES.md": [250],
+      "green/SIXTEEN-ZERO-SUM-ORBITS.md": [476],
+      "green/SMALL-ODD-PUNCTURE-COVERS.md": [1235],
+      "green/SPARSE-COVER-TIME.md": [1302],
+      "green/SPARSE-ERASURE-COST.md": [787],
+      "green/SPARSE-FORBIDDEN-DIRECTIONS.md": [1136],
+      "green/SPARSE-MASK-BASIS-COEFFICIENTS.md": [1168],
+      "green/SPARSE-OCTIC-GRAPH-SUMSETS.md": [1242],
+      "green/SPARSE-OMISSION-ERRORS.md": [1184],
+      "green/SPARSE-ORBIT-POISSON.md": [1298],
+      "green/SPARSE-ROOT-ENTROPY.md": [675],
+      "green/SPARSE-ROOT-WITNESSES.md": [670],
+      "green/SPARSE-SUMSET-WITNESSES.md": [784],
+      "green/SPARSE-THREE-SPACES.md": [227],
+      "green/SQUARE-ROOT-SIZE-SUMSETS.md": [903],
+      "green/SQUARED-LOGARITHMIC-OMISSION-BOUND.md": [1179],
+      "green/STABLE-AFFINE-CLASS-COUNTS.md": [429],
+      "green/STABLE-FIBRE-AND-ROW-DIMENSIONS.md": [435],
+      "green/SUBLINEAR-RADIUS-CODIMENSION.md": [892],
+      "green/SUBSPACE-SUMSET-ROOTS.md": [640],
+      "green/SUBSQUARE-OMISSION-ROOTS.md": [1161],
+      "green/SUMSET-FLAT-MULTIPLICITY.md": [1085],
+      "green/SUMSET-HIDDEN-HYPERPLANES.md": [1093],
+      "green/SUMSET-HIDDEN-QUOTIENT-FLATS.md": [1096],
+      "green/SUMSET-HYPERPLANE-IDENTIFICATION.md": [1099],
+      "green/SUMSET-RELATIVE-FLAT-COUNTS.md": [1089],
+      "green/SUPERCRITICAL-HYPERPLANE-SLICES.md": [654],
+      "green/SYMMETRIC-FORBIDDEN-LAYERS.md": [723],
+      "green/THINNED-SUMSET-INTERVALS.md": [980],
+      "green/THREE-CUBIC-GRAPH-SPECTRA.md": [1254],
+      "green/THREE-SPACE-COUNTS.md": [256],
+      "green/TWELVE-AFFINE-THRESHOLDS.md": [454],
+      "green/TWELVE-DIMENSIONS.md": [307],
+      "green/TWENTY-ONE-POINTS.md": [466],
+      "green/TWENTY-POINT-EXTREMIZERS.md": [480],
+      "green/TWENTY-POINT-LABELLED-COUNTS.md": [489],
+      "green/TWENTY-POINT-ORBIT-EXHAUSTION.md": [484],
+      "green/TWENTY-THREE-LABELS.md": [294],
+      "green/TWICE-LOGARITHMIC-DENSITY.md": [552],
+      "green/TWO-BIT-BCH-OPTIMUM.md": [352],
+      "green/TWO-COORDINATE-POPULARITY.md": [766],
+      "green/TWO-ROW-REPAIR-WINDOW.md": [1319],
+      "green/TYPED-COORDINATE-MENUS.md": [1031],
+      "green/TYPICAL-GRAPH-DOUBLES.md": [915],
+      "green/TYPICAL-HYPERPLANE-CORRECTION.md": [742],
+      "green/TYPICAL-ROOT-MULTIPLICITY.md": [701],
+      "green/UNIFORM-DELETION-RADIUS.md": [974],
+      "green/UNIFORM-POISSON-HISTOGRAM.md": [939],
+      "green/UNIFORM-ROOT-SCARCITY.md": [667],
+      "green/UNIFORM-SLICE-AFFINE-FLATS.md": [953],
+      "green/UNIFORM-SLICE-CONCENTRATION.md": [936],
+      "green/UNIFORM-SLICE-SPECTRUM.md": [932],
+      "green/WEIGHTED-CUBE-SEPARATORS.md": [607]
+    }
+  },
+  {
+    "id": "green-52",
+    "title": "Green 52",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/52.lean",
+    "featured": "green/EXACT-COMPLEMENTS.md",
+    "works": {
+      "green/CONGRUENT-COLOUR-CLASSES.md": [170],
+      "green/CUBIC-TRANSVERSALS.md": [174],
+      "green/EXACT-COMPLEMENTS.md": [165]
+    }
+  },
+  {
+    "id": "green-53",
+    "title": "Green 53",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/53.lean",
+    "featured": "green/CUBIC-COLOUR-CLASSES.md",
+    "works": {
+      "green/ALIGNED-BASIS-PATTERNS.md": [833],
+      "green/BALANCED-COLOUR-OMISSION-LAW.md": [803],
+      "green/CENTRAL-HAMMING-BALL-DIFFERENCES.md": [821],
+      "green/COLUMN-SPARSE-CHARACTERS.md": [846],
+      "green/COMMON-QUADRATIC-FIBRES.md": [806],
+      "green/CRITICAL-PAIR-CODIMENSION.md": [880],
+      "green/CUBIC-COLOUR-CLASSES.md": [177],
+      "green/DIRECTIONAL-HAMMING-PAIRS.md": [857],
+      "green/DUAL-DISTANCE-DIFFERENCES.md": [861],
+      "green/EXACT-ANTIPODAL-CAPS.md": [865],
+      "green/EXCEPTIONAL-COLUMN-WINDOWS.md": [853],
+      "green/GROWING-BASIS-CENTRAL-DIFFERENCES.md": [829],
+      "green/GROWING-BASIS-HAMMING-COVERS.md": [826],
+      "green/OVERLAPPING-PARITY-WINDOWS.md": [849],
+      "green/QUADRATIC-COLOUR-TEST-SIZES.md": [811],
+      "green/QUADRATIC-ERASURE-GEOMETRY.md": [814],
+      "green/QUADRATIC-PATTERN-PROFILES.md": [809],
+      "green/QUADRATIC-TYPE-ERASURE-SPECTRA.md": [817],
+      "green/QUARTIC-LEVEL-SETS.md": [187],
+      "green/RANDOM-BASIS-HAMMING-BALLS.md": [819],
+      "green/RECIPROCAL-POWER-PARTITIONS.md": [1245],
+      "green/RECIPROCAL-TRACE-PARTITIONS.md": [1240],
+      "green/SPARSE-BASIS-PATTERNS.md": [837],
+      "green/SPARSE-BASIS-PEELING.md": [842],
+      "green/THREE-ZERO-HAMMING-WINDOW.md": [874],
+      "green/THRESHOLD-COLOURS.md": [190, 191, 199, 202, 206]
+    }
+  },
+  {
+    "id": "green-54",
+    "title": "Green 54",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/54.lean",
+    "featured": "green/GAUSSIAN-PROJECTIONS.md",
+    "works": {
+      "green/GAUSSIAN-PROJECTIONS.md": [42, 48, 52, 55, 63, 68, 77, 82, 83, 89, 92, 95]
+    }
+  },
+  {
+    "id": "green-55",
+    "title": "Green 55",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/55.lean",
+    "works": {
+      "green/BILINEAR-RANK-SPECTRUM.md": [1105]
+    }
+  },
+  {
+    "id": "green-57",
+    "title": "Green 57",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/57.lean",
+    "works": {
+      "green/SUBGROUP-KERNEL-SEPARATORS.md": [1152]
+    }
+  },
+  {
+    "id": "green-58",
+    "title": "Green 58",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/58.lean",
+    "works": {
+      "green/REFLECTED-PRIME-SUM-PROFILES.md": [1160]
+    }
+  },
+  {
+    "id": "green-59",
+    "title": "Green 59",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/59.lean",
+    "works": {
+      "green/SQUARE-LOG-SMOOTH-SUMS.md": [1167]
+    }
+  },
+  {
+    "id": "green-60",
+    "title": "Green 60",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/60.lean",
+    "works": {
+      "green/SQUARE-CIRCLE-WINDOWS.md": [1087]
+    }
+  },
+  {
+    "id": "green-61",
+    "title": "Green 61",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/61.lean",
+    "works": {
+      "green/SQUARE-BASIS-INCIDENCE.md": [1040]
+    }
+  },
+  {
+    "id": "green-63",
+    "title": "Green 63",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/63.lean",
+    "works": {
+      "green/HOFSTADTER-RESIDUE-DENSITY.md": [1156]
+    }
+  },
+  {
+    "id": "green-65",
+    "title": "Green 65",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/65.lean",
+    "works": {
+      "green/DYADIC-SQUARE-DIFFERENCE-EXTREMA.md": [1296]
+    }
+  },
+  {
+    "id": "green-66",
+    "title": "Green 66",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/66.lean",
+    "works": {
+      "green/NEAR-AXIS-SQUARE-GAPS.md": [1164]
+    }
+  },
+  {
+    "id": "green-68",
+    "title": "Green 68",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/68.lean",
+    "works": {
+      "green/SEPARATED-PARABOLA-DEGREES.md": [1173]
+    }
+  },
+  {
+    "id": "green-69",
+    "title": "Green 69",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/69.lean",
+    "works": {
+      "green/CUBIC-FRACTIONS-IN-PROJECTED-GRIDS.md": [1177]
+    }
+  },
+  {
+    "id": "green-70",
+    "title": "Green 70",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/70.lean",
+    "works": {
+      "green/EXTREME-LAYER-VISIBILITY.md": [1200]
+    }
+  },
+  {
+    "id": "green-72",
+    "title": "Green 72",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/72.lean",
+    "works": {
+      "green/NO-THREE-IN-LINE-HYPERBOLA.md": [1192]
+    }
+  },
+  {
+    "id": "green-74",
+    "title": "Green 74",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/74.lean",
+    "works": {
+      "green/FOUR-DIMENSIONAL-PLANE-EVASIVE-GRID.md": [1119]
+    }
+  },
+  {
+    "id": "green-75",
+    "title": "Green 75",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/75.lean",
+    "works": {
+      "green/RICH-LINES-AND-IMBALANCE.md": [1182]
+    }
+  },
+  {
+    "id": "green-76",
+    "title": "Green 76",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/76.lean",
+    "works": {
+      "green/FEASIBLE-WEAK-RECTANGLE-NETS.md": [1121]
+    }
+  },
+  {
+    "id": "green-77",
+    "title": "Green 77",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/77.lean",
+    "works": {
+      "green/CHORD-TURN-AND-TRIANGLE-AREA.md": [1305]
+    }
+  },
+  {
+    "id": "green-81",
+    "title": "Green 81",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/81.lean",
+    "works": {
+      "green/ODD-RETURNS-AND-COSINE-DEPTH.md": [1300]
+    }
+  },
+  {
+    "id": "green-82",
+    "title": "Green 82",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/82.lean",
+    "works": {
+      "green/PRESCRIBED-PRIME-POWER-COSINE-ZEROS.md": [1213]
+    }
+  },
+  {
+    "id": "green-84",
+    "title": "Green 84",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/84.lean",
+    "works": {
+      "green/PARITY-RESTRICTED-ODD-LAGS.md": [1288]
+    }
+  },
+  {
+    "id": "green-85",
+    "title": "Green 85",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/85.lean",
+    "works": {
+      "green/INTERVAL-FIBRE-RECTANGLES.md": [1112]
+    }
+  },
+  {
+    "id": "green-86",
+    "title": "Green 86",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/86.lean",
+    "works": {
+      "green/LACUNARY-DILATION-OCCUPANCY.md": [1128]
+    }
+  },
+  {
+    "id": "green-87",
+    "title": "Green 87",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/87.lean",
+    "works": {
+      "green/INVARIANT-SET-LIMIT-ARITHMETIC.md": [1139]
+    }
+  },
+  {
+    "id": "green-88",
+    "title": "Green 88",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/88.lean",
+    "works": {
+      "green/QUADRIC-TRIPLE-PACKING.md": [1144]
+    }
+  },
+  {
+    "id": "green-91",
+    "title": "Green 91",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/91.lean",
+    "works": {
+      "green/ADAPTIVE-EDGE-QUERY-BISECTIONS.md": [1217]
+    }
+  },
+  {
+    "id": "green-92",
+    "title": "Green 92",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/92.lean",
+    "works": {
+      "green/DETERMINISTIC-TRACE-COMPLEXITY.md": [1187]
+    }
+  },
+  {
+    "id": "green-93",
+    "title": "Green 93",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/93.lean",
+    "works": {
+      "green/PERIODIC-DIVISOR-CORRELATIONS.md": [1271]
+    }
+  },
+  {
+    "id": "green-94",
+    "title": "Green 94",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/94.lean",
+    "works": {
+      "green/DYADIC-COPIES-AND-GAP-ENTROPY.md": [1292]
+    }
+  },
+  {
+    "id": "green-95",
+    "title": "Green 95",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/95.lean",
+    "works": {
+      "green/CONSECUTIVE-PALINDROME-CARRY-RATES.md": [1266]
+    }
+  },
+  {
+    "id": "green-97",
+    "title": "Green 97",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/97.lean",
+    "works": {
+      "green/TOROIDAL-TRANSLATION-PERIODS.md": [1223]
+    }
+  },
+  {
+    "id": "green-100",
+    "title": "Green 100",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/GreensOpenProblems/100.lean",
+    "works": {
+      "green/LOCALLY-EXPONENTIAL-GRAPH-ENERGY.md": [1310]
+    }
+  },
+  {
+    "id": "erdos-28",
+    "title": "Erdős 28",
+    "source": "https://www.erdosproblems.com/28",
+    "works": {
+      "erdos/NONUNIFORM-DIGIT-BASES.md": [1322]
+    }
+  },
+  {
+    "id": "erdos-33",
+    "title": "Erdős 33",
+    "source": "https://www.erdosproblems.com/33",
+    "works": {
+      "erdos/SQUARE-COMPLEMENTS-MODULO-ODD-INTEGERS.md": [1334]
+    }
+  },
+  {
+    "id": "erdos-34",
+    "title": "Erdős 34",
+    "source": "https://www.erdosproblems.com/34",
+    "works": {
+      "erdos/PERMUTATION-DISPLACEMENT.md": [1327]
+    }
+  },
+  {
+    "id": "erdos-36",
+    "title": "Erdős 36",
+    "source": "https://www.erdosproblems.com/36",
+    "works": {
+      "erdos/MINIMUM-OVERLAP-RATE.md": [1324]
+    }
+  },
+  {
+    "id": "erdos-41",
+    "title": "Erdős 41",
+    "source": "https://www.erdosproblems.com/41",
+    "works": {
+      "erdos/DIGIT-WIDTH-OF-TRIPLE-SIDON-SETS.md": [1342]
+    }
+  },
+  {
+    "id": "erdos-44",
+    "title": "Erdős 44",
+    "source": "https://www.erdosproblems.com/44",
+    "works": {
+      "erdos/SIDON-PREFIX-SURPLUS.md": [1330]
+    }
+  },
+  {
+    "id": "erdos-66",
+    "title": "Erdős 66",
+    "source": "https://www.erdosproblems.com/66",
+    "works": {
+      "erdos/ORDERED-LOGARITHMIC-REPRESENTATION-PROFILE.md": [1339]
+    }
+  },
+  {
+    "id": "erdos-133",
+    "title": "Erdős 133",
+    "source": "https://www.erdosproblems.com/133",
+    "works": {
+      "erdos/INDUCED-ABELIAN-DIAMETER-TWO.md": [1314]
+    }
+  },
+  {
+    "id": "erdos-478",
+    "title": "Erdős 478",
+    "source": "https://www.erdosproblems.com/478",
+    "featured": "erdos/478/NOTES.md",
+    "works": {
+      "erdos/478/AbundantFactorialDeficit.md": [147],
+      "erdos/478/AdaptiveFactorialForecastLists.md": [642],
+      "erdos/478/CertifiedPoissonGapSchedules.md": [1135],
+      "erdos/478/CompleteDeficitTradeoff.md": [179],
+      "erdos/478/CompleteRationalWindowImages.md": [547],
+      "erdos/478/ConditionalFactorialEntropy.md": [690],
+      "erdos/478/ConditionalGapDensities.md": [343],
+      "erdos/478/CriticalErasureDiameters.md": [813],
+      "erdos/478/CyclotomicFactorialWindows.md": [463],
+      "erdos/478/DeficitPowerIntervals.md": [64],
+      "erdos/478/DensityOnePrimeGapLengths.md": [995],
+      "erdos/478/DisjointGapFamilies.md": [32],
+      "erdos/478/DoubledFactorialDeficit.md": [162],
+      "erdos/478/DyadicFactorialCollisions.md": [278],
+      "erdos/478/EffectiveGapDeficit.md": [111],
+      "erdos/478/EvenGapDeficit.md": [118],
+      "erdos/478/EvenGapDensity.md": [226],
+      "erdos/478/ExactCollisionCounts.md": [212],
+      "erdos/478/ExactJointRencontres.md": [1178],
+      "erdos/478/ExponentialFactorialShortfalls.md": [330],
+      "erdos/478/FactorialBirthdayQuantiles.md": [1236],
+      "erdos/478/FactorialCollisionRunLengths.md": [1221],
+      "erdos/478/FactorialDeficitDensity.md": [79],
+      "erdos/478/FactorialGapForecasts.md": [629],
+      "erdos/478/FactorialImagesAfterDeletions.md": [618],
+      "erdos/478/FactorialIncidenceExponent.md": [669],
+      "erdos/478/FactorialPatternLaw.md": [196],
+      "erdos/478/FactorialQuadraticWordAlphabets.md": [1287],
+      "erdos/478/FactorialQuotientSpacing.md": [455],
+      "erdos/478/FactorialResidueEntropy.md": [682],
+      "erdos/478/FourfoldFactorialDeficit.md": [1303],
+      "erdos/478/FrobeniusFactorialCollisions.md": [303],
+      "erdos/478/IntrinsicBirthdayEnvelopes.md": [1241],
+      "erdos/478/InverseParity.md": [24],
+      "erdos/478/JacobiGapClassSpectrum.md": [1206],
+      "erdos/478/JointPoissonGapCounts.md": [1076],
+      "erdos/478/JointSignedProductBounds.md": [609],
+      "erdos/478/LeastFactorialCollision.md": [358],
+      "erdos/478/LocalFactorialSpacing.md": [424],
+      "erdos/478/LogarithmicFactorialReads.md": [1270],
+      "erdos/478/LogarithmicFareyEndpoint.md": [575],
+      "erdos/478/MaximalFactorialCollisionMean.md": [722],
+      "erdos/478/MeanDeficit.md": [54],
+      "erdos/478/MixedDoublingErasures.md": [884],
+      "erdos/478/MixedGaps.md": [4],
+      "erdos/478/MixedParityProducts.md": [411],
+      "erdos/478/ModularBoxErasures.md": [843],
+      "erdos/478/ModularCollisionWitnesses.md": [370],
+      "erdos/478/ModularFactorialDecoding.md": [705],
+      "erdos/478/ModularProgressionErasures.md": [828],
+      "erdos/478/MovingFactorialCongruences.md": [1315],
+      "erdos/478/MovingFactorialSquareClassWindows.md": [1295],
+      "erdos/478/NOTES.md": ["6e2ba908bf094d9f2f5b16c40441d66581bf798a"],
+      "erdos/478/NearestReturnSpectrum.md": [738],
+      "erdos/478/OppositeFactorialPrimeClasses.md": [1338],
+      "erdos/478/PoissonFactorialGapDegrees.md": [1068],
+      "erdos/478/PolynomialFactorialForecasts.md": [660],
+      "erdos/478/PolynomialPullbackErasures.md": [902],
+      "erdos/478/PrescribedFactorialModuli.md": [1320],
+      "erdos/478/PrescribedFactorialResidues.md": [444],
+      "erdos/478/PrimeGapBands.md": [265],
+      "erdos/478/PrimeGapSieve.md": [98],
+      "erdos/478/PrimeLengthGapDiscriminants.md": [976],
+      "erdos/478/ProgressionFactorialShortfalls.md": [1038],
+      "erdos/478/ProgressionParitySpectrum.md": [1188],
+      "erdos/478/ProjectiveCoordinateErasures.md": [935],
+      "erdos/478/ProportionalFactorialCollisions.md": [291],
+      "erdos/478/QuarticCollisionLaw.md": [384],
+      "erdos/478/QuinticCollisionLaw.md": [393],
+      "erdos/478/RandomFactorialIndexRestrictions.md": [1227],
+      "erdos/478/RationalFactorialStarts.md": [499],
+      "erdos/478/RationalWindowQuotients.md": [522],
+      "erdos/478/RealGapIndependence.md": [255],
+      "erdos/478/ReducedClassFactorialDeficits.md": [1049],
+      "erdos/478/ReflectedOrbitFactorialDeficit.md": [757],
+      "erdos/478/RobustHalfDeficitDensity.md": [779],
+      "erdos/478/RobustHalfDensityOne.md": [799],
+      "erdos/478/RobustHalfFactorialDeficit.md": [767],
+      "erdos/478/SampledDeficitRates.md": [1246],
+      "erdos/478/ScalarEndpointDecoding.md": [1215],
+      "erdos/478/SeparatedFactorialCollisions.md": [478],
+      "erdos/478/ShortFactorialProfileRecovery.md": [1252],
+      "erdos/478/SievedFactorialDeficit.md": [131],
+      "erdos/478/SignedInversionProducts.md": [598],
+      "erdos/478/SixGapFrequencies.md": [240],
+      "erdos/478/SmallDoublingErasures.md": [858],
+      "erdos/478/SparseFactorialImageReadouts.md": [1261],
+      "erdos/478/SparseFactorialMultiplicityProfiles.md": [1279],
+      "erdos/478/SparseFactorialPhases.md": [696],
+      "erdos/478/SparsePolynomialErasures.md": [956],
+      "erdos/478/SplittingFrequency.md": [44],
+      "erdos/478/SquareRootRationalWindows.md": [730],
+      "erdos/478/StoppedFactorialDeficits.md": [1022],
+      "erdos/478/TetrahedralCollisionLaw.md": [402],
+      "erdos/478/TrimmedCollisionBands.md": [1057],
+      "erdos/478/TwoEndedFactorialImages.md": [509],
+      "erdos/478/TwoEndpointFactorialWindows.md": [713],
+      "erdos/478/TypicalFactorialWindows.md": [434],
+      "erdos/478/UnboundedDeficit.md": [16],
+      "erdos/478/UniformFactorialWindowImages.md": [490],
+      "erdos/478/UnrestrictedQuadraticErasures.md": [919],
+      "erdos/478/WeightedRationalWindowImages.md": [534],
+      "erdos/478/WeightedTwoFifthsFarey.md": [560],
+      "erdos/478/WilsonMidpointWindowLaw.md": [588]
+    }
+  },
+  {
+    "id": "erdos-722",
+    "title": "Erdős 722",
+    "source": "https://www.erdosproblems.com/722",
+    "featured": "erdos/NOTES.md",
+    "works": {
+      "erdos/722/BinaryDoubleSymmetry.md": [363],
+      "erdos/722/CenteredSteinerOverlap.md": [725],
+      "erdos/722/CircleAgreementSpectrum.md": [1283],
+      "erdos/722/CommonInversiveCirclePackings.md": [1318],
+      "erdos/722/ComplementaryExtensions.md": [335],
+      "erdos/722/CompositumPencilConstruction.md": [1291],
+      "erdos/722/CosetAsymmetricSystems.md": [437],
+      "erdos/722/CriticalPowerIntervals.md": [1029],
+      "erdos/722/CriticalPrescribedSteinerIntersections.md": [771],
+      "erdos/722/CriticalRegularLabellings.md": [945],
+      "erdos/722/CriticalSteinerOverlap.md": [746],
+      "erdos/722/CubicSublinePacking.md": [693],
+      "erdos/722/CyclotomicPairSpectrum.md": [153],
+      "erdos/722/DenseTranslationCollisions.md": [988],
+      "erdos/722/EllipsePencilMultiplicity.md": [1333],
+      "erdos/722/ErasedPencilDirections.md": [1231],
+      "erdos/722/EveryPairSteinerOverlap.md": [717],
+      "erdos/722/ExactEditSphereOrders.md": [529],
+      "erdos/722/ExactPathTranslationCount.md": [485],
+      "erdos/722/FifteenBlockGridTests.md": [1239],
+      "erdos/722/FiveExactSpectrum.md": [140],
+      "erdos/722/FivePointIntersectionPrescriptions.md": [783],
+      "erdos/722/FivePointSteinerProducts.md": [269],
+      "erdos/722/FiveSpectrum.md": [124],
+      "erdos/722/FixedSubsystemPackings.md": [818],
+      "erdos/722/FoldedCoverSymmetry.md": [1183],
+      "erdos/722/FourFibreAutomorphisms.md": [397],
+      "erdos/722/FourFibreMatchingRanks.md": [388],
+      "erdos/722/FreeCycleParity.md": [866],
+      "erdos/722/FullCriticalRegularOrbits.md": [1043],
+      "erdos/722/GlobalBinaryRankStratum.md": [377],
+      "erdos/722/GlobalSteinerOverlap.md": [734],
+      "erdos/722/HananiThree.md": [108],
+      "erdos/722/HananiTwelve.md": [88],
+      "erdos/722/HananiTwoStemOrders.md": [297],
+      "erdos/722/HigherRankRegularPackings.md": [927],
+      "erdos/722/IntegralDesignSpectrum.md": [218],
+      "erdos/722/InversiveOrderBounds.md": [247],
+      "erdos/722/LatinCosetSystems.md": [450],
+      "erdos/722/MarkedPointGroups.md": [428],
+      "erdos/722/MaximalSteinerPointGroups.md": [501],
+      "erdos/722/MinimumSteinerOrders.md": [233],
+      "erdos/722/OddRegularPairLabellings.md": [968],
+      "erdos/722/PartialCircleInterpolation.md": [1275],
+      "erdos/722/PolynomialRegularOrbitPacking.md": [1053],
+      "erdos/722/PrescribedDisjointSteinerSpectrum.md": [763],
+      "erdos/722/PrescribedMatchingPacking.md": [1015],
+      "erdos/722/PrescribedRegularGroupPackings.md": [909],
+      "erdos/722/PrescribedSublinePoints.md": [1219],
+      "erdos/722/PrimePowerBlockSpectrum.md": [186],
+      "erdos/722/PrimePowerSteinerProducts.md": [284],
+      "erdos/722/PrimitiveSlopeCircleTests.md": [1249],
+      "erdos/722/ProjectiveQuadrupleHoles.md": [1073],
+      "erdos/722/QuadSwitchCounts.md": [351],
+      "erdos/722/QuadraticCircleTraceRecognition.md": [1257],
+      "erdos/722/QuadraticMatchingOverlap.md": [703],
+      "erdos/722/QuadrupleSpectrum.md": [117],
+      "erdos/722/ReciprocalQuadrupleCovers.md": [1142],
+      "erdos/722/ResilientQuadraticCircleTests.md": [1265],
+      "erdos/722/RigidTransversalOffsets.md": [415],
+      "erdos/722/SecondAdmissibleOrder.md": [261],
+      "erdos/722/SelectedPowerSpectrum.md": [891],
+      "erdos/722/SharpCyclicFacePackings.md": [834],
+      "erdos/722/SharpFivePointFaceOrbits.md": [851],
+      "erdos/722/SimultaneousFivePointIntersections.md": [804],
+      "erdos/722/SixSpectrum.md": [173],
+      "erdos/722/SmallSteinerOrders.md": [317],
+      "erdos/722/SteinerExactPlaneSpectrum.md": [568],
+      "erdos/722/SteinerHyperplaneSpectrum.md": [540],
+      "erdos/722/SteinerIndexFourObstructions.md": [556],
+      "erdos/722/SteinerLabelledSubgroupCensus.md": [623],
+      "erdos/722/SteinerMinimumEditDistances.md": [582],
+      "erdos/722/SteinerPointGroupMultiplicity.md": [665],
+      "erdos/722/SteinerRefinementOverlap.md": [687],
+      "erdos/722/SteinerSlopeEditDistances.md": [593],
+      "erdos/722/SteinerSubgroupParityLimits.md": [635],
+      "erdos/722/SteinerTwoColourEditDistances.md": [605],
+      "erdos/722/SteinerUniformPointGroupSpectrum.md": [613],
+      "erdos/722/SteinerUnmarkedClassLaw.md": [677],
+      "erdos/722/SteinerUnmarkedPointGroups.md": [649],
+      "erdos/722/SublineEmbeddingAgreements.md": [1224],
+      "erdos/722/SublinePencilDistances.md": [1299],
+      "erdos/722/SuzukiTitsCircleCompanions.md": [1308],
+      "erdos/722/SymmetricPathSteinerClasses.md": [496],
+      "erdos/722/TenCircleTests.md": [1244],
+      "erdos/722/TiltedQuadraticPacking.md": [708],
+      "erdos/722/TransversalEditsAndRigidity.md": [515],
+      "erdos/722/TwoPencilEmbeddings.md": [1211],
+      "erdos/722/TwoPunctureSubpartitions.md": [1082],
+      "erdos/722/TwoResidueSublineSymmetries.md": [1202],
+      "erdos/722/TypicalFourFibreSystems.md": [409],
+      "erdos/722/TypicalUnrestrictedFillings.md": [472],
+      "erdos/722/UnavoidablePrescribedOverlap.md": [1063],
+      "erdos/722/UniqueAffineStarSystems.md": [458],
+      "erdos/722/WilsonPairSpectrum.md": [207],
+      "erdos/DennistonArcs.md": [47],
+      "erdos/HananiFour.md": [70],
+      "erdos/HarmonicQuadruples.md": [9],
+      "erdos/HermitianUnitals.md": [57],
+      "erdos/NOTES.md": ["1ff70c6ec835d212971d35aef9e5feef00c1ad73"],
+      "erdos/ProjectiveSublines.md": [20],
+      "erdos/QuadrupleProduct.md": [27],
+      "erdos/QuadrupleTripling.md": [38]
+    }
+  },
+  {
+    "id": "erdos-840",
+    "title": "Erdős 840",
+    "source": "https://www.erdosproblems.com/840",
+    "featured": "erdos/ERDOS-840-PEAK-DEFICIT.md",
+    "works": {
+      "erdos/ERDOS-840-AUTOCONVOLUTION.md": [543],
+      "erdos/ERDOS-840-PEAK-DEFICIT.md": [139]
+    }
+  },
+  {
+    "id": "erdos-864",
+    "title": "Erdős 864",
+    "source": "https://www.erdosproblems.com/864",
+    "featured": "green/ERDOS-864-EXTRACTION.md",
+    "works": {
+      "erdos/ERDOS-864-WEIGHTED-CORE.md": [76],
+      "green/ERDOS-864-EXTRACTION.md": [73]
+    }
+  },
+  {
+    "id": "arxiv-2607-06396",
+    "title": "Alon–Tarsi cycle covers",
+    "source": "https://arxiv.org/abs/2607.06396",
+    "works": {
+      "arxiv/2607.06396/CUBIC-COVER-EXCESS.md": [1014]
+    }
+  },
+  {
+    "id": "arxiv-2501-03234",
+    "title": "Arithmetic theta sums",
+    "source": "https://arxiv.org/abs/2501.03234",
+    "featured": "arxiv/theta-sum/NOTES.md",
+    "works": {
+      "arxiv/theta-sum/ALL-CLASS-EXCURSIONS.md": [263],
+      "arxiv/theta-sum/ALL-DEGREE-HARDY-LAWS.md": [748],
+      "arxiv/theta-sum/ALL-HEIGHT-HARDY-ROWS.md": [854],
+      "arxiv/theta-sum/ALL-LOGARITHMIC-DEPTHS.md": [676],
+      "arxiv/theta-sum/ALMOST-ALL-PRIME-WINDOWS.md": [404],
+      "arxiv/theta-sum/ARBITRARY-ORDER-HARDY-PREDICTIONS.md": [795],
+      "arxiv/theta-sum/ARBITRARY-ROW-BUDGET-CRITERION.md": [944],
+      "arxiv/theta-sum/ATOMLESS-HARDY-POWER-DEGREES.md": [724],
+      "arxiv/theta-sum/ATOMLESS-HARDY-PREDICTION-ERRORS.md": [789],
+      "arxiv/theta-sum/ATOMLESS-PRIME-RESIDUAL-LAW.md": [634],
+      "arxiv/theta-sum/BOUNDED-ROW-OBSTRUCTION.md": [937],
+      "arxiv/theta-sum/CENTERED-ECF-PREFIX.md": [668],
+      "arxiv/theta-sum/CENTRAL-PRIME-TRIPLES.md": [449],
+      "arxiv/theta-sum/COMPOSITE-DENOMINATORS.md": [184],
+      "arxiv/theta-sum/COMPOSITE-VARIANCE.md": [205],
+      "arxiv/theta-sum/CONDUCTOR-SHARP-EXTREMA.md": [585],
+      "arxiv/theta-sum/CONGRUENT-PRIME-SPREAD.md": [494],
+      "arxiv/theta-sum/COTANGENT-TRIANGLE.md": [43],
+      "arxiv/theta-sum/CRITICAL-SIGNED-MELLIN-WINDOW.md": [897],
+      "arxiv/theta-sum/CUBIC-ANGULAR-ENERGY.md": [299],
+      "arxiv/theta-sum/DIAGONAL.md": [3],
+      "arxiv/theta-sum/DIFFUSE-PRIME-RESIDUAL-LAW.md": [621],
+      "arxiv/theta-sum/DIVISIBLE-DIAGONAL.md": [66],
+      "arxiv/theta-sum/DOUBLE-EXPONENTIAL-TAILS.md": [316],
+      "arxiv/theta-sum/DYADIC-PRIME-LAW.md": [149],
+      "arxiv/theta-sum/ENDPOINT-RECIPROCAL-EXAMPLES.md": [517],
+      "arxiv/theta-sum/EVERY-TARGET-MARKED-TRIPLES.md": [505],
+      "arxiv/theta-sum/EXACT-MOD-THREE-BIAS.md": [137],
+      "arxiv/theta-sum/EXPONENTIALLY-SEPARATED-TRIANGLE.md": [525],
+      "arxiv/theta-sum/EXTREME-CLASS-MEANS.md": [268],
+      "arxiv/theta-sum/FINITE-LOWER-TAILS.md": [365],
+      "arxiv/theta-sum/FIXED-ORDER-RESIDUE-GAPS.md": [972],
+      "arxiv/theta-sum/FOURIER.md": [8],
+      "arxiv/theta-sum/FOURTH-MOMENT-RECTANGLE.md": [979],
+      "arxiv/theta-sum/FULL-CONDUCTOR-TAIL-CONSTANT.md": [595],
+      "arxiv/theta-sum/FULL-RESIDUAL-SUPPORT.md": [380],
+      "arxiv/theta-sum/GAUSS-FACTORIAL.md": [12],
+      "arxiv/theta-sum/GROWING-CENTRAL-BAND.md": [862],
+      "arxiv/theta-sum/GROWING-DEPTH-PREFIX.md": [659],
+      "arxiv/theta-sum/HALF-ORBIT-MOD-THIRTY-TWO.md": [550],
+      "arxiv/theta-sum/HARDY-CONDUCTOR-RISK.md": [955],
+      "arxiv/theta-sum/HARDY-DEGREE-CROSSOVER.md": [808],
+      "arxiv/theta-sum/HARDY-PROFILE-CONTINUATION.md": [760],
+      "arxiv/theta-sum/HARDY-SPACING-THRESHOLD.md": [815],
+      "arxiv/theta-sum/HOLDER-HARDY-POWER-LAWS.md": [743],
+      "arxiv/theta-sum/HORIZONTAL-OBSTRUCTION.md": [308],
+      "arxiv/theta-sum/HORIZONTAL-PRIME-MINOR-ARCS.md": [497],
+      "arxiv/theta-sum/HORIZONTAL-THIN-CLASSES.md": [488],
+      "arxiv/theta-sum/INDIVIDUAL-CONDUCTOR-ENERGY.md": [557],
+      "arxiv/theta-sum/INDIVIDUAL-SIGNED-GAPS.md": [456],
+      "arxiv/theta-sum/INTEGER-CONE-OBSTRUCTION.md": [530],
+      "arxiv/theta-sum/JOINT-HARDY-RESIDUAL-SUPPORT.md": [778],
+      "arxiv/theta-sum/LARGE-HARDY-ROW-SIGNS.md": [832],
+      "arxiv/theta-sum/LARGE-NUMERATOR-OBSTRUCTION.md": [535],
+      "arxiv/theta-sum/LARGE-PRIME-CLASS-LAWS.md": [650],
+      "arxiv/theta-sum/LARGE-PRIME-TAILS.md": [246],
+      "arxiv/theta-sum/LOGARITHMIC-PRIME-GAPS.md": [441],
+      "arxiv/theta-sum/MAXIMAL-HARDY-RECOVERY.md": [823],
+      "arxiv/theta-sum/MELLIN-RECONSTRUCTION.md": [755],
+      "arxiv/theta-sum/MOD-SIXTEEN.md": [19],
+      "arxiv/theta-sum/MOD-THREE-PRIME-MEANS.md": [129],
+      "arxiv/theta-sum/MODEL-PERIODS.md": [221],
+      "arxiv/theta-sum/MOVING-PRIME-DEVIATIONS.md": [355],
+      "arxiv/theta-sum/MULTISCALE-PRIME-EXCEPTIONS.md": [419],
+      "arxiv/theta-sum/NATURAL-PRIME-MEAN.md": [122],
+      "arxiv/theta-sum/NEARBY-PRIME-PAIRS.md": [423],
+      "arxiv/theta-sum/NEGATIVE-COMPOSITE-EXTREMES.md": [498],
+      "arxiv/theta-sum/NEGATIVE-ROW-PRIME-SUPPORT.md": [516],
+      "arxiv/theta-sum/NOTES.md": ["0fc0d2739f820399c5cac812eab27de41b64f0b1"],
+      "arxiv/theta-sum/ODD-MOMENT-RECONSTRUCTION.md": [802],
+      "arxiv/theta-sum/OFF-DIAGONAL-EXCURSIONS.md": [110],
+      "arxiv/theta-sum/OPTIMAL-PERIOD-CONSTANT.md": [606],
+      "arxiv/theta-sum/PAIRED-HARDY-ROW-CANCELLATION.md": [691],
+      "arxiv/theta-sum/PAIRWISE-RESIDUE-PREDICTION.md": [966],
+      "arxiv/theta-sum/PERIOD-BUDGET.md": [258],
+      "arxiv/theta-sum/PERIOD-DIVISOR-DEFICIT.md": [549],
+      "arxiv/theta-sum/PERSISTENT-TERNARY-BIAS.md": [471],
+      "arxiv/theta-sum/POINTWISE-ORDER-CUTOFF.md": [281],
+      "arxiv/theta-sum/POSITIVE-LOG-DEPTH.md": [672],
+      "arxiv/theta-sum/POSITIVE-PRIME-CLUSTERS.md": [346],
+      "arxiv/theta-sum/POWER-RESIDUE-MEANS.md": [275],
+      "arxiv/theta-sum/PRESCRIBED-TRIPLE-RESIDUALS.md": [462],
+      "arxiv/theta-sum/PRIME-ASYMPTOTIC.md": [72],
+      "arxiv/theta-sum/PRIME-CONCENTRATION.md": [85],
+      "arxiv/theta-sum/PRIME-CONDUCTOR-EULER-PRODUCT.md": [573],
+      "arxiv/theta-sum/PRIME-CONDUCTOR-LIMIT.md": [565],
+      "arxiv/theta-sum/PRIME-DENSITY.md": [61],
+      "arxiv/theta-sum/PRIME-EXCEPTION-PROGRESSIONS.md": [440],
+      "arxiv/theta-sum/PRIME-GAP-MODULI.md": [475],
+      "arxiv/theta-sum/PRIME-LARGE-ROW-SIGN-BALANCE.md": [847],
+      "arxiv/theta-sum/PRIME-MEAN-SQUARE.md": [80],
+      "arxiv/theta-sum/PRIME-MOMENTS.md": [251],
+      "arxiv/theta-sum/PRIME-PAIR-SIEVE.md": [441],
+      "arxiv/theta-sum/PRIME-PROGRESSIONS.md": [75],
+      "arxiv/theta-sum/PRIME-QUADRATIC-SPECTRUM.md": [166],
+      "arxiv/theta-sum/PRIME-RESIDUAL-LAW.md": [143],
+      "arxiv/theta-sum/PRIME-VARIANCE.md": [94],
+      "arxiv/theta-sum/PRIMITIVE-SPECTRUM.md": [213],
+      "arxiv/theta-sum/QUADRATIC-EULER-PRODUCT.md": [181],
+      "arxiv/theta-sum/QUADRATIC-EXCESS.md": [172],
+      "arxiv/theta-sum/QUADRATIC-VARIANCE.md": [194],
+      "arxiv/theta-sum/RATIONAL-ROWS.md": [29],
+      "arxiv/theta-sum/RECIPROCAL-CUTOFF.md": [50],
+      "arxiv/theta-sum/RECIPROCAL-RESONANCE.md": [302],
+      "arxiv/theta-sum/REDUCED-ORDER-OBSTRUCTION.md": [541],
+      "arxiv/theta-sum/RELATIVE-NEAR-LINEAR-HEIGHTS.md": [904],
+      "arxiv/theta-sum/RESIDUE-CLASS-BIAS.md": [103],
+      "arxiv/theta-sum/SECOND-ORDER-DIAGONAL.md": [116],
+      "arxiv/theta-sum/SHARP-CONDUCTOR-TAIL.md": [238],
+      "arxiv/theta-sum/SHARP-ECF-PREFIX.md": [655],
+      "arxiv/theta-sum/SHARP-HARDY-EXTREME-COEFFICIENTS.md": [765],
+      "arxiv/theta-sum/SHORT-PRIME-EXCURSIONS.md": [373],
+      "arxiv/theta-sum/SHORT-PRIME-INTERVALS.md": [338],
+      "arxiv/theta-sum/SHORT-RECIPROCAL-BOUND.md": [292],
+      "arxiv/theta-sum/SHORT-RESIDUAL-LAW.md": [392],
+      "arxiv/theta-sum/SIGNED-CUBIC-MASS.md": [288],
+      "arxiv/theta-sum/SIGNED-EXTREME-HARDY-ROWS.md": [697],
+      "arxiv/theta-sum/SIGNED-HARDY-MOMENT-ZEROS.md": [702],
+      "arxiv/theta-sum/SIGNED-PARITY-HYPERBOLA.md": [503],
+      "arxiv/theta-sum/SIGNED-POWER-HEIGHT-BANDS.md": [879],
+      "arxiv/theta-sum/SIGNED-POWER-PRIME-LAWS.md": [711],
+      "arxiv/theta-sum/SIGNED-ROW-TAIL-BALANCE.md": [681],
+      "arxiv/theta-sum/SIGNED-SQUARE-ROOT-SPLIT.md": [871],
+      "arxiv/theta-sum/SMOOTH-HARDY-PRIME-LAWS.md": [996],
+      "arxiv/theta-sum/SPARSE-HARD-CUTOFF-RECONSTRUCTION.md": [912],
+      "arxiv/theta-sum/SPECTRAL-VARIANCE.md": [228],
+      "arxiv/theta-sum/SQUARE-INTEGRABLE-HARDY-PRIME-LAWS.md": [996],
+      "arxiv/theta-sum/SQUARE-LOG-LOG-EXCURSIONS.md": [430],
+      "arxiv/theta-sum/SQUARE-ROOT-HARDY-TAILS.md": [839],
+      "arxiv/theta-sum/STRONG-PRIME-TAIL.md": [327],
+      "arxiv/theta-sum/SUBLINEAR-ARITHMETIC-RECTANGLE.md": [512],
+      "arxiv/theta-sum/TANGENT.md": [23],
+      "arxiv/theta-sum/TERNARY-SUMMAND-SPECTRUM.md": [482],
+      "arxiv/theta-sum/THIRD-DIAGONAL-COEFFICIENT.md": [520],
+      "arxiv/theta-sum/THIRD-WINDOW.md": [35],
+      "arxiv/theta-sum/TWO-CHARACTER-BIAS.md": [158],
+      "arxiv/theta-sum/UNBOUNDED-EXCURSIONS.md": [246],
+      "arxiv/theta-sum/UNCONDITIONAL-PRIME-WINDOWS.md": [507],
+      "arxiv/theta-sum/UNIFORM-LOG-HEIGHT-SPECTRUM.md": [888],
+      "arxiv/theta-sum/UPPER-TRIANGLE-MAIN-TERM.md": [521]
+    }
+  },
+  {
+    "id": "arxiv-1102-4662",
+    "title": "Atiyah–Sutcliffe point polynomials",
+    "source": "https://arxiv.org/abs/1102.4662",
+    "works": {
+      "arxiv/1102.4662/CONSECUTIVE-EDGE-CONE.md": [1100]
+    }
+  },
+  {
+    "id": "arxiv-math-0110202",
+    "title": "Banach–Mazur rotation problem",
+    "source": "https://arxiv.org/abs/math/0110202",
+    "works": {
+      "arxiv/math.0110202/INVARIANT-DUAL-LAWS.md": [1106]
+    }
+  },
+  {
+    "id": "arxiv-2606-03696",
+    "title": "Bondy’s longest cycles",
+    "source": "https://arxiv.org/abs/2606.03696",
+    "works": {
+      "arxiv/2606.03696/SATURATED-SEPARATORS.md": [1113]
+    }
+  },
+  {
+    "id": "arxiv-math-0703548",
+    "title": "Consequences of the Farrell–Jones conjecture",
+    "source": "https://arxiv.org/abs/math/0703548",
+    "works": {
+      "arxiv/math.0703548/PRIME-TRACE-CYCLES.md": [1205]
+    }
+  },
+  {
+    "id": "arxiv-2605-18081",
+    "title": "Convexity of Fisher information",
+    "source": "https://arxiv.org/abs/2605.18081",
+    "works": {
+      "arxiv/2605.18081/GAUSSIAN-PADDING.md": [1103]
+    }
+  },
+  {
+    "id": "arxiv-1104-1579",
+    "title": "Cunningham chains and Jones’s chain polynomials",
+    "source": "https://arxiv.org/abs/1104.1579",
+    "featured": "arxiv/NOTES.md",
+    "works": {
+      "arxiv/1104.1579/AllBalancedEventual.md": [379],
+      "arxiv/1104.1579/AllDegreeWindow.md": [1045],
+      "arxiv/1104.1579/AlmostPrimePrefixes.md": [74],
+      "arxiv/1104.1579/ArtinLengthBound.md": [40],
+      "arxiv/1104.1579/AsymmetricPrimePatterns.md": [782],
+      "arxiv/1104.1579/BatemanHornCounts.md": [49],
+      "arxiv/1104.1579/BoundedConsecutiveIsolatedGap.md": [632],
+      "arxiv/1104.1579/BoundedDegreeChains.md": [349],
+      "arxiv/1104.1579/BoundedShiftedFourCoefficients.md": [587],
+      "arxiv/1104.1579/BrunReciprocals.md": [58],
+      "arxiv/1104.1579/CanonicalHooleyCorrection.md": [844],
+      "arxiv/1104.1579/CompleteBoundaryDivisors.md": [168],
+      "arxiv/1104.1579/CompositeJonesDegreeDensity.md": [982],
+      "arxiv/1104.1579/ConfinedPrimeClusters.md": [287],
+      "arxiv/1104.1579/ConsecutiveIsolatedSeeds.md": [461],
+      "arxiv/1104.1579/CunninghamSecondKindDickson.md": [2],
+      "arxiv/1104.1579/DyadicCompositumFields.md": [1329],
+      "arxiv/1104.1579/DyadicCubicParameterClassification.md": [608],
+      "arxiv/1104.1579/DyadicDoubleTransitivity.md": [1104],
+      "arxiv/1104.1579/DyadicLengthSpacing.md": [198],
+      "arxiv/1104.1579/DyadicPowerOrder.md": [1078],
+      "arxiv/1104.1579/DyadicPrimeDecomposition.md": [1091],
+      "arxiv/1104.1579/EffectiveShiftedFourOrders.md": [596],
+      "arxiv/1104.1579/EventualBalancedChains.md": [364],
+      "arxiv/1104.1579/ExceptionalJonesParameters.md": [553],
+      "arxiv/1104.1579/ExplicitArtinCorrection.md": [852],
+      "arxiv/1104.1579/ExplicitBalancedCutoff.md": [387],
+      "arxiv/1104.1579/ExplicitMixedWindow.md": [1176],
+      "arxiv/1104.1579/FactorialPartGrowth.md": [875],
+      "arxiv/1104.1579/FiniteDyadicFactors.md": [1056],
+      "arxiv/1104.1579/FinitePrimeCoverBounds.md": [410],
+      "arxiv/1104.1579/FirstKindProgressions.md": [10],
+      "arxiv/1104.1579/FirstSquareAtPrimeSeeds.md": [273],
+      "arxiv/1104.1579/FixedLengthPrefixes.md": [25],
+      "arxiv/1104.1579/FixedPrimePowerPrefixes.md": [329],
+      "arxiv/1104.1579/FourFactorSuccessors.md": [831],
+      "arxiv/1104.1579/FourthBinaryCofactors.md": [1207],
+      "arxiv/1104.1579/FourthLocalPrimePowers.md": [1199],
+      "arxiv/1104.1579/FourthSmoothClassification.md": [1216],
+      "arxiv/1104.1579/FourthSmoothPeriods.md": [1194],
+      "arxiv/1104.1579/FullJonesSpecializationGroups.md": [1137],
+      "arxiv/1104.1579/GeometricJonesSpecialization.md": [1129],
+      "arxiv/1104.1579/GrowingIsolatedClusters.md": [653],
+      "arxiv/1104.1579/GrowingJonesPrimePowerDegrees.md": [889],
+      "arxiv/1104.1579/GrowingLength.md": [150],
+      "arxiv/1104.1579/InertPrimePowerChains.md": [394],
+      "arxiv/1104.1579/InfiniteCommonLinearSeeds.md": [356],
+      "arxiv/1104.1579/InfinitePolynomialChains.md": [87],
+      "arxiv/1104.1579/JointLogarithmicGaps.md": [403],
+      "arxiv/1104.1579/JointQuarticShiftFields.md": [1186],
+      "arxiv/1104.1579/JointSquareSites.md": [477],
+      "arxiv/1104.1579/JonesCarmichaelCoefficients.md": [562],
+      "arxiv/1104.1579/JonesCommonOrderDegrees.md": [305],
+      "arxiv/1104.1579/JonesComplementaryOrders.md": [142],
+      "arxiv/1104.1579/JonesCompositeParameter29.md": [737],
+      "arxiv/1104.1579/JonesCubicDescent.md": [626],
+      "arxiv/1104.1579/JonesDyadicPellBounds.md": [712],
+      "arxiv/1104.1579/JonesEvenConstantFactor.md": [751],
+      "arxiv/1104.1579/JonesFactorOrders.md": [127],
+      "arxiv/1104.1579/JonesFactorTrace.md": [135],
+      "arxiv/1104.1579/JonesFifthRootWindows.md": [913],
+      "arxiv/1104.1579/JonesFirstTraceRange.md": [706],
+      "arxiv/1104.1579/JonesFrobeniusDegrees.md": [296],
+      "arxiv/1104.1579/JonesGrowingOrderObstructions.md": [572],
+      "arxiv/1104.1579/JonesLargeDegree.md": [121],
+      "arxiv/1104.1579/JonesLucasCoefficientBound.md": [542],
+      "arxiv/1104.1579/JonesNearLinearFactor.md": [758],
+      "arxiv/1104.1579/JonesOrderConnectivity.md": [700],
+      "arxiv/1104.1579/JonesPrimeIndexTower.md": [719],
+      "arxiv/1104.1579/JonesPrimePowerDegrees.md": [100],
+      "arxiv/1104.1579/JonesRationalSlopeExclusion.md": [745],
+      "arxiv/1104.1579/JonesReducibilityRange.md": [93],
+      "arxiv/1104.1579/JonesReflectedParameters.md": [694],
+      "arxiv/1104.1579/JonesSecondParameter.md": [159],
+      "arxiv/1104.1579/JonesTernaryMultiplicity.md": [312],
+      "arxiv/1104.1579/JonesThirdParameter.md": [204],
+      "arxiv/1104.1579/LeastAdmissiblePrefixOffset.md": [920],
+      "arxiv/1104.1579/LeastCommonLinearSeed.md": [881],
+      "arxiv/1104.1579/LinearCyclotomicFactors.md": [319],
+      "arxiv/1104.1579/LogarithmicJonesDegrees.md": [949],
+      "arxiv/1104.1579/MeanPairedExactCounts.md": [447],
+      "arxiv/1104.1579/MesoscopicExactPairs.md": [452],
+      "arxiv/1104.1579/MinimalShiftedOrderCoefficients.md": [579],
+      "arxiv/1104.1579/MixedPrimeDegreeFamilies.md": [254],
+      "arxiv/1104.1579/MixedSignPrimeTrees.md": [824],
+      "arxiv/1104.1579/MovingHeightConcentration.md": [684],
+      "arxiv/1104.1579/NearSquareDegreeDensity.md": [1028],
+      "arxiv/1104.1579/NearlinearDegreeDensity.md": [997],
+      "arxiv/1104.1579/OddDegreeDyadicFrobenius.md": [1336],
+      "arxiv/1104.1579/OffsetPrefixFixedDivisor.md": [905],
+      "arxiv/1104.1579/OrbitIsolation.md": [176],
+      "arxiv/1104.1579/OrdinaryLogarithmicGaps.md": [491],
+      "arxiv/1104.1579/PairedGaps.md": [188],
+      "arxiv/1104.1579/PairedPrefixFixedDivisor.md": [788],
+      "arxiv/1104.1579/PairedRoughStops.md": [436],
+      "arxiv/1104.1579/PeriodicPrimeReturns.md": [282],
+      "arxiv/1104.1579/PolylogPrefixCounts.md": [761],
+      "arxiv/1104.1579/PolynomialLengths.md": [81],
+      "arxiv/1104.1579/PopularCleanPrimeDifferences.md": [468],
+      "arxiv/1104.1579/PositiveQuarticGaloisGroups.md": [1117],
+      "arxiv/1104.1579/PowerRoughPairedPrefixes.md": [860],
+      "arxiv/1104.1579/PrescribedPrimeMultiplicities.md": [229],
+      "arxiv/1104.1579/PrescribedTerminalPrimes.md": [502],
+      "arxiv/1104.1579/PrimeOrbitFactorOrder.md": [662],
+      "arxiv/1104.1579/PrimeOrbitJointGaussian.md": [674],
+      "arxiv/1104.1579/PrimeSeedAlmostPrimes.md": [427],
+      "arxiv/1104.1579/QuantitativeIsolatedClusters.md": [646],
+      "arxiv/1104.1579/QuantitativeOrbitReturns.md": [774],
+      "arxiv/1104.1579/QuarterSeedBound.md": [34],
+      "arxiv/1104.1579/QuarticSexticShifts.md": [418],
+      "arxiv/1104.1579/QuinticGaloisGroups.md": [1237],
+      "arxiv/1104.1579/QuinticWindowFields.md": [1272],
+      "arxiv/1104.1579/RationalRankAndJonesCoefficients.md": [617],
+      "arxiv/1104.1579/RationalRootParameterDensity.md": [926],
+      "arxiv/1104.1579/RationalRootSpectrum.md": [336],
+      "arxiv/1104.1579/RecurringPrimeReturns.md": [211],
+      "arxiv/1104.1579/RepeatedLinearSeedFactors.md": [344],
+      "arxiv/1104.1579/RoughDegreesAndSmoothNeighbors.md": [531],
+      "arxiv/1104.1579/SameSeedPrimePatterns.md": [810],
+      "arxiv/1104.1579/SecondOrderSingularSeries.md": [794],
+      "arxiv/1104.1579/SelbergCounts.md": [67],
+      "arxiv/1104.1579/SemiprimeSuccessorLevel.md": [943],
+      "arxiv/1104.1579/SharedLinearPrefixes.md": [324],
+      "arxiv/1104.1579/ShiftedDiscriminantDegree.md": [1162],
+      "arxiv/1104.1579/ShiftedSplittingFields.md": [1146],
+      "arxiv/1104.1579/ShortLevelSuccessors.md": [965],
+      "arxiv/1104.1579/SimultaneousPoweredDegrees.md": [235],
+      "arxiv/1104.1579/SingularSeriesGrowth.md": [107],
+      "arxiv/1104.1579/SmallEvenFactorConstants.md": [933],
+      "arxiv/1104.1579/SmallestBalancedChains.md": [372],
+      "arxiv/1104.1579/SmoothCoefficientDegrees.md": [244],
+      "arxiv/1104.1579/SmoothPrimePowerDegrees.md": [961],
+      "arxiv/1104.1579/SmoothPrimePowerDensity.md": [519],
+      "arxiv/1104.1579/SquarefreeLinearChains.md": [222],
+      "arxiv/1104.1579/SquarefreeNaturalCounts.md": [483],
+      "arxiv/1104.1579/SquarefreePrefixesAtPrimeSeeds.md": [264],
+      "arxiv/1104.1579/SubSquareRootPrimePowerWindows.md": [898],
+      "arxiv/1104.1579/SubpowerPairedPrefixes.md": [867],
+      "arxiv/1104.1579/SubsquarePrimeDegrees.md": [971],
+      "arxiv/1104.1579/SuperlogarithmicJonesDegrees.md": [954],
+      "arxiv/1104.1579/TameSplittingFields.md": [1309],
+      "arxiv/1104.1579/ThreeFactorSuccessors.md": [838],
+      "arxiv/1104.1579/UnboundedConsecutiveIsolatedClusters.md": [639],
+      "arxiv/1104.1579/UnboundedPrefixes.md": [15],
+      "arxiv/1104.1579/UnconditionalCubicShifts.md": [1169],
+      "arxiv/1104.1579/UnconditionalQuadraticShifts.md": [1154],
+      "arxiv/1104.1579/UnequalSlopePrimeReturns.md": [768],
+      "arxiv/NOTES.md": ["c0c5f8f446ea9c047545bed9c9f5358f7ce0a638"]
+    }
+  },
+  {
+    "id": "arxiv-0912-2382",
+    "title": "Curling numbers",
+    "source": "https://arxiv.org/abs/0912.2382",
+    "featured": "arxiv/0912.2382/BOUNDED-WITNESSES.md",
+    "works": {
+      "arxiv/0912.2382/BOUNDED-WITNESSES.md": [1011],
+      "arxiv/0912.2382/FIRST-HIT-FREQUENCIES.md": [1232]
+    }
+  },
+  {
+    "id": "arxiv-2303-01089",
+    "title": "Furstenberg’s multiplication-invariant measures",
+    "source": "https://arxiv.org/abs/2303.01089",
+    "works": {
+      "arxiv/2303.01089/LACUNARY-ENERGY.md": [989]
+    }
+  },
+  {
+    "id": "arxiv-2605-12342",
+    "title": "Generators of equal-sign permutation groups",
+    "source": "https://arxiv.org/abs/2605.12342",
+    "works": {
+      "arxiv/2605.12342/GENERATING-PAIR-COUNTS.md": [1278]
+    }
+  },
+  {
+    "id": "arxiv-1609-08688",
+    "title": "Increasing tuples",
+    "source": "https://arxiv.org/abs/1609.08688",
+    "works": {
+      "arxiv/1609.08688/WEIGHTED-TRIPLES.md": [1023]
+    }
+  },
+  {
+    "id": "arxiv-2107-00295",
+    "title": "Independent domination",
+    "source": "https://arxiv.org/abs/2107.00295",
+    "works": {
+      "arxiv/2107.00295/ORDER-SPECTRUM.md": [1282]
+    }
+  },
+  {
+    "id": "arxiv-2607-05739",
+    "title": "Integer arctangent sums",
+    "source": "https://arxiv.org/abs/2607.05739",
+    "works": {
+      "arxiv/2607.05739/SUBLOGARITHMIC-COUNT.md": [992]
+    }
+  },
+  {
+    "id": "arxiv-2504-17644",
+    "title": "Margulis’s diagonal orbit problem",
+    "source": "https://arxiv.org/abs/2504.17644",
+    "works": {
+      "arxiv/2504.17644/PRODUCT-SPECTRUM.md": [1116]
+    }
+  },
+  {
+    "id": "arxiv-2607-08630",
+    "title": "Matchings with prescribed differences",
+    "source": "https://arxiv.org/abs/2607.08630",
+    "works": {
+      "arxiv/2607.08630/PRESCRIBED-COUNTS.md": [1255]
+    }
+  },
+  {
+    "id": "arxiv-2607-27197",
+    "title": "Maxwell’s equilibrium problem",
+    "source": "https://arxiv.org/abs/2607.27197",
+    "works": {
+      "arxiv/2607.27197/COLLINEAR-EQUILIBRIA.md": [1012]
+    }
+  },
+  {
+    "id": "arxiv-2607-05349",
+    "title": "Microscopic weightings",
+    "source": "https://arxiv.org/abs/2607.05349",
+    "works": {
+      "arxiv/2607.05349/MOMENT-CRITERION.md": [1092]
+    }
+  },
+  {
+    "id": "arxiv-2607-08366",
+    "title": "Minimum modulus for multiset sums",
+    "source": "https://arxiv.org/abs/2607.08366",
+    "featured": "arxiv/min-modulus/ORDER-THREE-PACKING.md",
+    "works": {
+      "arxiv/min-modulus/CRITICAL-POISSON-LAW.md": [1228],
+      "arxiv/min-modulus/ORDER-THREE-PACKING.md": [984],
+      "arxiv/min-modulus/RANDOM-VALIDITY-THRESHOLD.md": [1021]
+    }
+  },
+  {
+    "id": "arxiv-2110-04263",
+    "title": "Multiplicative persistence",
+    "source": "https://arxiv.org/abs/2110.04263",
+    "works": {
+      "arxiv/2110.04263/TWO-STEP-INPUTS.md": [1001]
+    }
+  },
+  {
+    "id": "arxiv-2406-10319",
+    "title": "Pittel’s stable matching hyperbola",
+    "source": "https://arxiv.org/abs/2406.10319",
+    "works": {
+      "arxiv/2406.10319/SPARSE-HYPERBOLA.md": [1025]
+    }
+  },
+  {
+    "id": "arxiv-2211-10788",
+    "title": "Prime values in the Hosoya triangle",
+    "source": "https://arxiv.org/abs/2211.10788",
+    "featured": "arxiv/2211.10788/NOTES.md",
+    "works": {
+      "arxiv/2211.10788/ABCSimplePrimes.md": [192],
+      "arxiv/2211.10788/AllCoindexPrimeDensities.md": [916],
+      "arxiv/2211.10788/AlmostPrimeIndexClosure.md": [406],
+      "arxiv/2211.10788/BinaryRecurrenceFactors.md": [630],
+      "arxiv/2211.10788/CofinitePrimeTests.md": [333],
+      "arxiv/2211.10788/CoindexDicksonRootCounts.md": [908],
+      "arxiv/2211.10788/CoindexPrimeIdealEstimate.md": [1067],
+      "arxiv/2211.10788/CompositeBlocks.md": [71],
+      "arxiv/2211.10788/CompositeOddIndexReaders.md": [947],
+      "arxiv/2211.10788/CompositeStepFactorSpectrum.md": [277],
+      "arxiv/2211.10788/CoprimeProgressionTests.md": [347],
+      "arxiv/2211.10788/CubeNormAtEighteen.md": [231],
+      "arxiv/2211.10788/CubicExclusionDensity.md": [486],
+      "arxiv/2211.10788/CubicSplittingFields.md": [479],
+      "arxiv/2211.10788/DiagonalCubeDescent.md": [182],
+      "arxiv/2211.10788/DiagonalUnion.md": [37],
+      "arxiv/2211.10788/DicksonPrimeSupport.md": [473],
+      "arxiv/2211.10788/EvenConductorDegrees.md": [759],
+      "arxiv/2211.10788/EvenRadicalDegrees.md": [753],
+      "arxiv/2211.10788/ExactFifthPowerTower.md": [558],
+      "arxiv/2211.10788/ExactGcdDensities.md": [390],
+      "arxiv/2211.10788/ExactGcdMobiusSeries.md": [399],
+      "arxiv/2211.10788/ExactIndexGcdSpectrum.md": [383],
+      "arxiv/2211.10788/ExcludedPrimeDivisors.md": [6],
+      "arxiv/2211.10788/FixedDivisors.md": [145],
+      "arxiv/2211.10788/FixedPrimeCandidateDensity.md": [958],
+      "arxiv/2211.10788/FixedTargetPrimePowerMass.md": [433],
+      "arxiv/2211.10788/FullPrimeIndexDensity.md": [1197],
+      "arxiv/2211.10788/GlobalRankDivisorDensity.md": [885],
+      "arxiv/2211.10788/GrowingPrimorialPrimeCounts.md": [977],
+      "arxiv/2211.10788/GrowingRoughMultiples.md": [750],
+      "arxiv/2211.10788/HalfIndexCertificates.md": [90],
+      "arxiv/2211.10788/HalfLogPrimeWindow.md": [969],
+      "arxiv/2211.10788/HolonomicQuotients.md": [827],
+      "arxiv/2211.10788/HosoyaSelfDivisorMoments.md": [715],
+      "arxiv/2211.10788/IndependentMovingWindows.md": [785],
+      "arxiv/2211.10788/IndependentSignedPrimeShifts.md": [710],
+      "arxiv/2211.10788/IndexCommonDivisors.md": [353],
+      "arxiv/2211.10788/IndexCoprimeDensity.md": [375],
+      "arxiv/2211.10788/IndexForms.md": [138],
+      "arxiv/2211.10788/IndexProgressionClosure.md": [340],
+      "arxiv/2211.10788/InertDivisorDensity.md": [624],
+      "arxiv/2211.10788/InverseLogPrimeCounts.md": [1036],
+      "arxiv/2211.10788/IsolatedPrimeDensity.md": [1141],
+      "arxiv/2211.10788/IsolatedPrimeDivisors.md": [171],
+      "arxiv/2211.10788/JointAffinePrimeFibres.md": [451],
+      "arxiv/2211.10788/JointCoindexDistribution.md": [1172],
+      "arxiv/2211.10788/JointExclusionDensity.md": [493],
+      "arxiv/2211.10788/JointFifthPowerTower.md": [570],
+      "arxiv/2211.10788/JointPrimeGcdSupport.md": [704],
+      "arxiv/2211.10788/JointPrimeIndexValuations.md": [283],
+      "arxiv/2211.10788/JointProgressionDivisorDensity.md": [1111],
+      "arxiv/2211.10788/LargePrimeFactors.md": [84],
+      "arxiv/2211.10788/LeadingCoefficientDegrees.md": [877],
+      "arxiv/2211.10788/LeastPrimeImpostorDegree.md": [848],
+      "arxiv/2211.10788/LocalPrimeIndexFactors.md": [309],
+      "arxiv/2211.10788/LongWindowMultiplicativeRank.md": [791],
+      "arxiv/2211.10788/MixedLagariasDegrees.md": [764],
+      "arxiv/2211.10788/MixedOffsetSquareClasses.md": [1165],
+      "arxiv/2211.10788/MovingPrimeCandidateDetectors.md": [893],
+      "arxiv/2211.10788/MovingQuadraticCharacterPatterns.md": [805],
+      "arxiv/2211.10788/NOTES.md": ["c7c2e005d789f6373cfcd0b07703d1d82c17ee05"],
+      "arxiv/2211.10788/NeighboringPrimeConic.md": [28],
+      "arxiv/2211.10788/NeighboringPrimePairs.md": [14],
+      "arxiv/2211.10788/NonlinearIndexPrimeSupport.md": [1123],
+      "arxiv/2211.10788/NonresidueDivisorPatterns.md": [115],
+      "arxiv/2211.10788/NontrivialPrimeRows.md": [1340],
+      "arxiv/2211.10788/NormRepresentationCounts.md": [164],
+      "arxiv/2211.10788/OddIndexCubes.md": [154],
+      "arxiv/2211.10788/OddIndexPowerObstructions.md": [293],
+      "arxiv/2211.10788/OddLevelRootDensities.md": [584],
+      "arxiv/2211.10788/OddPowersAtNeighboringIndices.md": [239],
+      "arxiv/2211.10788/OddPrimaryEulerProducts.md": [592],
+      "arxiv/2211.10788/OddRadicalDegrees.md": [578],
+      "arxiv/2211.10788/OneOutsideSelfDivisors.md": [368],
+      "arxiv/2211.10788/OrientedDivisorUpperDensities.md": [1332],
+      "arxiv/2211.10788/PellCriterion.md": [21],
+      "arxiv/2211.10788/PellDetectingPrimeMass.md": [326],
+      "arxiv/2211.10788/PointwiseMirroredSquareClasses.md": [1158],
+      "arxiv/2211.10788/PolylogPrimeCandidateTests.md": [901],
+      "arxiv/2211.10788/PolynomialIndexFactorObstruction.md": [648],
+      "arxiv/2211.10788/PolynomialParameterBudgets.md": [863],
+      "arxiv/2211.10788/PolynomialPrimeDetectors.md": [930],
+      "arxiv/2211.10788/PolynomialPrimeParameterCriterion.md": [856],
+      "arxiv/2211.10788/PolynomialSharedPrimeStatistics.md": [657],
+      "arxiv/2211.10788/PowerClassesInMovingWindows.md": [465],
+      "arxiv/2211.10788/PowerIndexCongruenceTests.md": [422],
+      "arxiv/2211.10788/PowerModulusPrimeCounts.md": [990],
+      "arxiv/2211.10788/PowerRelationsInWindows.md": [209],
+      "arxiv/2211.10788/PowersAndPrivatePrimeDivisors.md": [216],
+      "arxiv/2211.10788/PrimaryTowerDensity.md": [527],
+      "arxiv/2211.10788/PrimeCovers.md": [123],
+      "arxiv/2211.10788/PrimeFactorWindowMeans.md": [361],
+      "arxiv/2211.10788/PrimeIndexDivisorSupport.md": [1133],
+      "arxiv/2211.10788/PrimeIndexDivisors.md": [133],
+      "arxiv/2211.10788/PrimeIndexPrimeModuli.md": [940],
+      "arxiv/2211.10788/PrimeIndexStratifiedDensity.md": [1191],
+      "arxiv/2211.10788/PrimeInputPolynomialFactors.md": [666],
+      "arxiv/2211.10788/PrimeModulusClosure.md": [321],
+      "arxiv/2211.10788/PrimeParameterSieve.md": [301],
+      "arxiv/2211.10788/PrimePowerIndexConcentration.md": [414],
+      "arxiv/2211.10788/PrimePowerLifts.md": [53],
+      "arxiv/2211.10788/PrimeStepFactorDegrees.md": [267],
+      "arxiv/2211.10788/PrimeStepProgressionDensity.md": [1098],
+      "arxiv/2211.10788/PrincipalFormPrimeValues.md": [104],
+      "arxiv/2211.10788/PrivateFactorMass.md": [457],
+      "arxiv/2211.10788/PrivateFactorsAtAffineIndices.md": [822],
+      "arxiv/2211.10788/ProgressionDivisors.md": [45],
+      "arxiv/2211.10788/ProjectiveRootCounts.md": [259],
+      "arxiv/2211.10788/QuadraticOddEulerProduct.md": [603],
+      "arxiv/2211.10788/QuadraticPrimeParameterTests.md": [835],
+      "arxiv/2211.10788/QuarticExclusionDensity.md": [513],
+      "arxiv/2211.10788/QuarticOddEulerProduct.md": [614],
+      "arxiv/2211.10788/QuinticExclusionDensity.md": [537],
+      "arxiv/2211.10788/QuinticJointDensity.md": [548],
+      "arxiv/2211.10788/QuinticPrimeParameterImpostors.md": [841],
+      "arxiv/2211.10788/ReflectedNormDensity.md": [1304],
+      "arxiv/2211.10788/RepresentedDivisorDensity.md": [1267],
+      "arxiv/2211.10788/RoughPrimeFactorWindows.md": [721],
+      "arxiv/2211.10788/RoundedCompanionPrimes.md": [951],
+      "arxiv/2211.10788/SevenSquareClass.md": [223],
+      "arxiv/2211.10788/ShiftedPrimeDivisorMean.md": [680],
+      "arxiv/2211.10788/ShiftedPrimeGcdLaw.md": [686],
+      "arxiv/2211.10788/ShiftedPrimeGcdSupport.md": [699],
+      "arxiv/2211.10788/SimultaneousPrimitiveOrders.md": [1181],
+      "arxiv/2211.10788/SimultaneousRoughWindows.md": [740],
+      "arxiv/2211.10788/SmoothBlocks.md": [62],
+      "arxiv/2211.10788/SparseIndexDivisorSpectrum.md": [1150],
+      "arxiv/2211.10788/SparsePrimeFactorSamples.md": [1203],
+      "arxiv/2211.10788/SplitDivisorSourceCriterion.md": [870],
+      "arxiv/2211.10788/SplitDivisorUpperDensity.md": [772],
+      "arxiv/2211.10788/SplitPrimeExponentBounds.md": [249],
+      "arxiv/2211.10788/SplitRecurrenceFactors.md": [638],
+      "arxiv/2211.10788/SquareClassWindows.md": [201],
+      "arxiv/2211.10788/SquareSumIndexSupport.md": [1212],
+      "arxiv/2211.10788/SquareSumPrimeEulerProduct.md": [1313],
+      "arxiv/2211.10788/SquareValues.md": [78],
+      "arxiv/2211.10788/SubcriticalPrimeBanks.md": [1054],
+      "arxiv/2211.10788/SubpowerPrimeCandidates.md": [923],
+      "arxiv/2211.10788/SynchronizedPrimeWitnesses.md": [963],
+      "arxiv/2211.10788/ToralPrimeGaps.md": [97],
+      "arxiv/2211.10788/TwoFifthsPrimality.md": [777],
+      "arxiv/2211.10788/TwoSquareDivisorDensity.md": [1234],
+      "arxiv/2211.10788/UniformPrimeCandidateAsymptotics.md": [1007],
+      "arxiv/2211.10788/UniformPrimeFibreCriterion.md": [442],
+      "arxiv/2211.10788/UnrestrictedRecurrenceFactors.md": [643],
+      "arxiv/2211.10788/UpperCongruenceClosure.md": [314],
+      "arxiv/2211.10788/UpperFactorCensus.md": [1084]
+    }
+  },
+  {
+    "id": "arxiv-0911-2077",
+    "title": "Slud’s binomial tail inequality",
+    "source": "https://arxiv.org/abs/0911.2077",
+    "featured": "arxiv/0911.2077/UPPER-HALF-WINDOW.md",
+    "works": {
+      "arxiv/0911.2077/SHARP-CROSSOVER.md": [1326],
+      "arxiv/0911.2077/UPPER-HALF-WINDOW.md": [1081]
+    }
+  },
+  {
+    "id": "arxiv-2209-04540",
+    "title": "Spectral sets and weak tiling",
+    "source": "https://arxiv.org/abs/2209.04540",
+    "works": {
+      "arxiv/2209.04540/PACKING-HOLES.md": [1072]
+    }
+  },
+  {
+    "id": "arxiv-1207-5099",
+    "title": "Subprime Fibonacci cycles",
+    "source": "https://arxiv.org/abs/1207.5099",
+    "featured": "arxiv/1207.5099/TWO-RUN-CYCLES.md",
+    "works": {
+      "arxiv/1207.5099/DILATION-BASINS.md": [1002],
+      "arxiv/1207.5099/FIXED-POINT-DENSITY.md": [1062],
+      "arxiv/1207.5099/FIXED-RETURN-HEIGHT.md": [1331],
+      "arxiv/1207.5099/TWO-RUN-CYCLES.md": [1297]
+    }
+  },
+  {
+    "id": "arxiv-0805-3777",
+    "title": "Tensor rank",
+    "source": "https://arxiv.org/abs/0805.3777",
+    "works": {
+      "arxiv/0805.3777/EXTERIOR-RANK-EIGHT.md": [1269]
+    }
+  },
+  {
+    "id": "arxiv-2107-12475",
+    "title": "Ternary digits of powers of two",
+    "source": "https://arxiv.org/abs/2107.12475",
+    "works": {
+      "arxiv/ternary-powers/TERNARY-DIGIT-DENSITY.md": [1004]
+    }
+  },
+  {
+    "id": "arxiv-math-0608009",
+    "title": "The Poisson conjecture",
+    "source": "https://arxiv.org/abs/math/0608009",
+    "works": {
+      "arxiv/math.0608009/COORDINATE-PENCILS.md": [1209]
+    }
+  },
+  {
+    "id": "arxiv-1701-08900",
+    "title": "The second moment of stable matching counts",
+    "source": "https://arxiv.org/abs/1701.08900",
+    "works": {
+      "arxiv/1701.08900/FIXED-FIRM-MOMENTS.md": [1264]
+    }
+  },
+  {
+    "id": "arxiv-1601-03081",
+    "title": "Unique crystal components",
+    "source": "https://arxiv.org/abs/1601.03081",
+    "works": {
+      "arxiv/1601.03081/RELATIVE-UNIQUENESS.md": [1095]
+    }
+  },
+  {
+    "id": "classical-agrawal",
+    "title": "Agrawal’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Agrawal.lean",
+    "works": {
+      "wikipedia/agrawal/NONSQUAREFREE-WINDOW.md": [1190]
+    }
+  },
+  {
+    "id": "classical-algebraic-normality",
+    "title": "Algebraic normality",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/AlgebraicNormality.lean",
+    "works": {
+      "wikipedia/algebraic-normality/RADICAL-DIGIT-COUNTS.md": [1225]
+    }
+  },
+  {
+    "id": "classical-almost-perfect-numbers",
+    "title": "Almost perfect numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/AlmostPerfectNumbers.lean",
+    "works": {
+      "wikipedia/almost-perfect-numbers/NEGATIVE-UNIT-SHIFT.md": [1065]
+    }
+  },
+  {
+    "id": "classical-artin-primitive-roots",
+    "title": "Artin’s primitive root conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+    "works": {
+      "wikipedia/artin-primitive-roots/TRANSLATED-PRIME-FREQUENCIES.md": [1218]
+    }
+  },
+  {
+    "id": "classical-balanced-primes",
+    "title": "Balanced primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/BalancedPrimes.lean",
+    "works": {
+      "wikipedia/balanced-primes/BALANCED-PRIME-COUNTS.md": [1032]
+    }
+  },
+  {
+    "id": "classical-betrothed-numbers",
+    "title": "Betrothed numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/BetrothedNumbers.lean",
+    "works": {
+      "wikipedia/betrothed-numbers/SAME-PARITY-DENSITY.md": [1147]
+    }
+  },
+  {
+    "id": "classical-bunyakovsky",
+    "title": "Bunyakovsky’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Bunyakovsky.lean",
+    "works": {
+      "wikipedia/bunyakovsky/DYADIC-ALMOST-PRIME-VALUES.md": [1041]
+    }
+  },
+  {
+    "id": "classical-butson-imaginary-support",
+    "title": "Butson Hadamard matrices",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/ButsonHadamardMatrix.lean",
+    "works": {
+      "wikipedia/butson-imaginary-support/IMAGINARY-SUPPORT.md": [1321]
+    }
+  },
+  {
+    "id": "classical-buchi",
+    "title": "Büchi sequences",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Buchi.lean",
+    "works": {
+      "wikipedia/buchi/CONIC-WINDOW-HEIGHT.md": [1214]
+    }
+  },
+  {
+    "id": "classical-carmichael-totient",
+    "title": "Carmichael’s totient conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/CarmichaelTotient.lean",
+    "works": {
+      "wikipedia/carmichael-totient/LOCAL-MULTIPLICITIES.md": [1058]
+    }
+  },
+  {
+    "id": "classical-colossal-prime-transitions",
+    "title": "Colossally abundant numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/ColossallyAbundantNumber.lean",
+    "works": {
+      "wikipedia/colossal-prime-transitions/PRIME-TRANSITIONS.md": [1316]
+    }
+  },
+  {
+    "id": "classical-square-root-sum",
+    "title": "Comparing square-root sums",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SquareRootSum.lean",
+    "featured": "wikipedia/square-root-sum/LOGARITHMIC-SQUARE-CLASS-RANK.md",
+    "works": {
+      "wikipedia/square-root-sum/LOGARITHMIC-SQUARE-CLASS-RANK.md": [1003],
+      "wikipedia/square-root-sum/TRANSLATED-MOMENTS.md": [1337]
+    }
+  },
+  {
+    "id": "classical-powerful-numbers",
+    "title": "Density of powerful numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PowerfulNumbersDensity.lean",
+    "works": {
+      "wikipedia/powerful-numbers/SQUAREFREE-PART-LAW.md": [1258]
+    }
+  },
+  {
+    "id": "classical-descartes-number",
+    "title": "Descartes numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/DescartesNumber.lean",
+    "works": {
+      "wikipedia/descartes-number/SPOOF-DENSITY.md": [1198]
+    }
+  },
+  {
+    "id": "classical-diophantine-tuples",
+    "title": "Diophantine tuples",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/DiophantineTuple.lean",
+    "works": {
+      "wikipedia/diophantine-tuples/FIXED-PAIR-COUNTING.md": [1018]
+    }
+  },
+  {
+    "id": "classical-dirichlet-divisor",
+    "title": "Dirichlet’s divisor problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/DirichletDivisorProblem.lean",
+    "works": {
+      "wikipedia/dirichlet-divisor/VORONOI-SMOOTHING.md": [987]
+    }
+  },
+  {
+    "id": "classical-elliptic-divisibility-sequences",
+    "title": "Elliptic divisibility sequences",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/EllipticDivisibilitySequence.lean",
+    "works": {
+      "wikipedia/elliptic-divisibility-sequences/PRIMITIVE-FACTOR-COUNTS.md": [1086]
+    }
+  },
+  {
+    "id": "classical-emirp",
+    "title": "Emirps",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Emirp.lean",
+    "works": {
+      "wikipedia/emirp/DECIMAL-ORIENTATION.md": [1151]
+    }
+  },
+  {
+    "id": "classical-erdos-moser",
+    "title": "Erdős–Moser equation",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/ErdosMoser.lean",
+    "works": {
+      "wikipedia/erdos-moser/SOLUTION-GAPS.md": [1050]
+    }
+  },
+  {
+    "id": "classical-eswarathasan-levine",
+    "title": "Eswarathasan–Levine conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/EswarathasanLevineConjecture.lean",
+    "works": {
+      "wikipedia/eswarathasan-levine/VALUATION-TAILS.md": [1035]
+    }
+  },
+  {
+    "id": "classical-euler-brick",
+    "title": "Euler bricks",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/EulerBrick.lean",
+    "works": {
+      "wikipedia/euler-brick/DIMENSION-HEIGHT.md": [1196]
+    }
+  },
+  {
+    "id": "classical-euler-power-heights",
+    "title": "Euler’s sum of powers conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/EulerSumOfPowers.lean",
+    "works": {
+      "wikipedia/euler-power-heights/HEIGHT.md": [1311]
+    }
+  },
+  {
+    "id": "classical-feit-thompson-primes",
+    "title": "Feit–Thompson prime conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/FeitThompsonPrimeConjecture.lean",
+    "works": {
+      "wikipedia/feit-thompson-primes/FIXED-PRIME-ROWS.md": [1034]
+    }
+  },
+  {
+    "id": "classical-firoozbakht",
+    "title": "Firoozbakht’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Firoozbakht.lean",
+    "works": {
+      "wikipedia/firoozbakht/GLOBAL-ORDER.md": [1193]
+    }
+  },
+  {
+    "id": "classical-gauss-circle",
+    "title": "Gauss circle problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/GaussCircleProblem.lean",
+    "works": {
+      "wikipedia/gauss-circle/GAUSSIAN-TWO-THIRDS.md": [985]
+    }
+  },
+  {
+    "id": "classical-gilbreath",
+    "title": "Gilbreath’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Gilbreath.lean",
+    "featured": "wikipedia/gilbreath/SHIU-REPLAY.md",
+    "works": {
+      "wikipedia/gilbreath/SHIU-REPLAY.md": [1180],
+      "wikipedia/gilbreath/VERTICAL-COLUMNS.md": [1180]
+    }
+  },
+  {
+    "id": "classical-goodman-conjecture",
+    "title": "Goodman’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/GoodmanConjecture.lean",
+    "works": {
+      "wikipedia/goodman-conjecture/RATIONAL-COEFFICIENTS.md": [1170]
+    }
+  },
+  {
+    "id": "classical-goormaghtigh",
+    "title": "Goormaghtigh’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Goormaghtigh.lean",
+    "works": {
+      "wikipedia/goormaghtigh/ODD-LENGTH-COUNT.md": [1069]
+    }
+  },
+  {
+    "id": "classical-grimm",
+    "title": "Grimm’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Grimm.lean",
+    "works": {
+      "wikipedia/grimm/GROWING-INTERVALS.md": [1010]
+    }
+  },
+  {
+    "id": "classical-hall",
+    "title": "Hall’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Hall.lean",
+    "works": {
+      "wikipedia/hall/SQUARE-WINDOW-SPECTRUM.md": [1174]
+    }
+  },
+  {
+    "id": "classical-hyperperfect-numbers",
+    "title": "Hyperperfect numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/HyperperfectNumber.lean",
+    "works": {
+      "wikipedia/hyperperfect-numbers/POPULATION.md": [1046]
+    }
+  },
+  {
+    "id": "classical-juggler",
+    "title": "Juggler sequences",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/JugglerConjecture.lean",
+    "works": {
+      "wikipedia/juggler/TERMINATING-STARTS.md": [1220]
+    }
+  },
+  {
+    "id": "classical-keith-number",
+    "title": "Keith numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/KeithNumber.lean",
+    "works": {
+      "wikipedia/keith-number/DECIMAL-RECIPROCALS.md": [1061]
+    }
+  },
+  {
+    "id": "classical-lehmer-mahler",
+    "title": "Lehmer’s Mahler measure problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/LehmerMahlerMeasureProblem.lean",
+    "works": {
+      "wikipedia/lehmer-mahler/REAL-SIGNATURE.md": [1000]
+    }
+  },
+  {
+    "id": "classical-lehmer-totient",
+    "title": "Lehmer’s totient problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/LehmerTotient.lean",
+    "works": {
+      "wikipedia/lehmer-totient/WITNESS-COUNT.md": [1051]
+    }
+  },
+  {
+    "id": "classical-lemoine",
+    "title": "Lemoine’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Lemoine.lean",
+    "works": {
+      "wikipedia/lemoine/BALANCED-REPRESENTATIONS.md": [1044]
+    }
+  },
+  {
+    "id": "classical-lonely-runner",
+    "title": "Lonely runner conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/LonelyRunnerConjecture.lean",
+    "works": {
+      "wikipedia/lonely-runner/ENDPOINT-SCALE.md": [1274]
+    }
+  },
+  {
+    "id": "classical-lychrel-numbers",
+    "title": "Lychrel numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/LychrelNumbers.lean",
+    "works": {
+      "wikipedia/lychrel-numbers/STOPPING-TIMES.md": [1159]
+    }
+  },
+  {
+    "id": "classical-mahler-32",
+    "title": "Mahler’s 3/2 problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Mahler32.lean",
+    "works": {
+      "wikipedia/mahler-32/FINITE-SURVIVORS.md": [1027]
+    }
+  },
+  {
+    "id": "classical-maximal-prime-gap",
+    "title": "Maximal prime gaps",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MaximalPrimeGap.lean",
+    "works": {
+      "wikipedia/maximal-prime-gap/RECORD-JUMP-CRITERION.md": [1006]
+    }
+  },
+  {
+    "id": "classical-minimal-prime-base-17",
+    "title": "Minimal primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MinimalPrime.lean",
+    "works": {
+      "wikipedia/minimal-prime-base-17/LARGE-FACTOR-BLOCKS.md": [1037]
+    }
+  },
+  {
+    "id": "classical-mahler-measure",
+    "title": "Multivariable Mahler measure",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MultivariableMahlerMeasure.lean",
+    "works": {
+      "wikipedia/mahler-measure/QUANTITATIVE-SPECIALIZATION.md": [1109]
+    }
+  },
+  {
+    "id": "classical-pierpont-primes",
+    "title": "Pierpont primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PierpontPrime.lean",
+    "works": {
+      "wikipedia/pierpont-primes/FACTOR-WINDOWS.md": [1126]
+    }
+  },
+  {
+    "id": "classical-pollock",
+    "title": "Pollock’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PollocksConjecture.lean",
+    "works": {
+      "wikipedia/pollock/TWO-SUM-RESIDUES.md": [1143]
+    }
+  },
+  {
+    "id": "classical-near-square-primes",
+    "title": "Primes and perfect squares",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/PrimesAndPerfectSquares.lean",
+    "featured": "wikipedia/near-square-primes/SQUAREFREE-PRIME-DENSITIES.md",
+    "works": {
+      "wikipedia/near-square-primes/PRIMITIVE-PRIME-WINDOWS.md": [1122],
+      "wikipedia/near-square-primes/SQUAREFREE-PRIME-DENSITIES.md": [1016]
+    }
+  },
+  {
+    "id": "classical-proth-primes",
+    "title": "Proth primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/ProthPrime.lean",
+    "works": {
+      "wikipedia/proth-primes/PROTH-COUNTING.md": [1020]
+    }
+  },
+  {
+    "id": "classical-quasiperfect-numbers",
+    "title": "Quasiperfect numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/QuasiperfectNumbers.lean",
+    "works": {
+      "wikipedia/quasiperfect-numbers/QUARTER-EXPONENT.md": [1039]
+    }
+  },
+  {
+    "id": "classical-ramanujan-tau",
+    "title": "Ramanujan’s tau function",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/RamanujanTau.lean",
+    "works": {
+      "wikipedia/ramanujan-tau/ZERO-PRIME-DENSITY.md": [1013]
+    }
+  },
+  {
+    "id": "classical-rational-distance-problem",
+    "title": "Rational distance problem",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/RationalDistanceProblem.lean",
+    "works": {
+      "wikipedia/rational-distance-problem/EDGE-REPULSION.md": [1293]
+    }
+  },
+  {
+    "id": "classical-refactorable-numbers",
+    "title": "Refactorable numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/RefactorableNumber.lean",
+    "works": {
+      "wikipedia/refactorable-numbers/CONSECUTIVE-COUNTS.md": [1155]
+    }
+  },
+  {
+    "id": "classical-rowland-sequence",
+    "title": "Rowland’s sequence",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/RowlandSequence.lean",
+    "works": {
+      "wikipedia/rowland-sequence/DISTINCT-PRIME-WINDOWS.md": [1088]
+    }
+  },
+  {
+    "id": "classical-rudin-squares",
+    "title": "Rudin’s squares conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/RudinsConjecture.lean",
+    "featured": "wikipedia/rudin-squares/POLYNOMIAL-DIFFERENCES.md",
+    "works": {
+      "wikipedia/rudin-squares/EXPONENTIAL-DIFFERENCES.md": [1301],
+      "wikipedia/rudin-squares/POLYNOMIAL-DIFFERENCES.md": [998]
+    }
+  },
+  {
+    "id": "classical-semimagic-cubes",
+    "title": "Semimagic squares of cubes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/MagicSquares.lean",
+    "works": {
+      "wikipedia/semimagic-cubes/ROOT-SPACING.md": [1306]
+    }
+  },
+  {
+    "id": "classical-sierpinski-egyptian-fractions",
+    "title": "Sierpiński’s Egyptian fraction conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SierpinskiEgyptianFractionConjecture.lean",
+    "works": {
+      "wikipedia/sierpinski-egyptian-fractions/LEAST-FIRST-DENOMINATOR.md": [1077]
+    }
+  },
+  {
+    "id": "classical-singmaster",
+    "title": "Singmaster’s conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Singmaster.lean",
+    "works": {
+      "wikipedia/singmaster/EXACT-PROFILE-GAPS.md": [1134]
+    }
+  },
+  {
+    "id": "classical-smith-numbers",
+    "title": "Smith numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SmithNumber.lean",
+    "works": {
+      "wikipedia/smith-numbers/UNIFORM-MULTIPLES.md": [1248]
+    }
+  },
+  {
+    "id": "classical-solitary-number",
+    "title": "Solitary numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SolitaryNumber.lean",
+    "works": {
+      "wikipedia/solitary-number/TEN-ISOLATION.md": [1185]
+    }
+  },
+  {
+    "id": "classical-sparse-ruler",
+    "title": "Sparse rulers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SparseRuler.lean",
+    "works": {
+      "wikipedia/sparse-ruler/REFLECTION-ASYMMETRY.md": [1166]
+    }
+  },
+  {
+    "id": "classical-stern-primes",
+    "title": "Stern primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/SternPrime.lean",
+    "works": {
+      "wikipedia/stern-primes/ROUGH-SQUARE-REMAINDERS.md": [1030]
+    }
+  },
+  {
+    "id": "classical-taxicab",
+    "title": "Taxicab numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/Taxicab.lean",
+    "works": {
+      "wikipedia/taxicab/FIFTH-POWER-FACTORS.md": [1163]
+    }
+  },
+  {
+    "id": "classical-padic-littlewood",
+    "title": "The p-adic Littlewood conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/LittlewoodConjecture.lean",
+    "works": {
+      "wikipedia/padic-littlewood/QUADRATIC-PELL.md": [993]
+    }
+  },
+  {
+    "id": "classical-untouchable-number",
+    "title": "Untouchable numbers",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/UntouchableNumber.lean",
+    "works": {
+      "wikipedia/untouchable-number/INVERSE-EXTREMA.md": [1138]
+    }
+  },
+  {
+    "id": "classical-wall-sun-sun",
+    "title": "Wall–Sun–Sun primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WallSunSun.lean",
+    "works": {
+      "wikipedia/wall-sun-sun/TRACE-FREQUENCIES.md": [1222]
+    }
+  },
+  {
+    "id": "classical-weighing-matrix",
+    "title": "Weighing matrices",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WeighingMatrix.lean",
+    "featured": "wikipedia/weighing-matrix/UNIFORM-WEIGHTS.md",
+    "works": {
+      "wikipedia/weighing-matrix/UNIFORM-WEIGHTS.md": [1201],
+      "wikipedia/weighing-matrix/WEIGHT-THREE-REPAIR.md": [1285]
+    }
+  },
+  {
+    "id": "classical-wieferich-prime",
+    "title": "Wieferich primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WieferichPrime.lean",
+    "works": {
+      "wikipedia/wieferich-prime/NORMAL-ORDER.md": [1009]
+    }
+  },
+  {
+    "id": "classical-wilf-numerical-semigroup",
+    "title": "Wilf’s numerical semigroup conjecture",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WilfNumericalSemigroupConjecture.lean",
+    "works": {
+      "wikipedia/wilf-numerical-semigroup/SPORADIC-BOUNDARY.md": [1289]
+    }
+  },
+  {
+    "id": "classical-wolstenholme-primes",
+    "title": "Wolstenholme primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WolstenholmePrime.lean",
+    "works": {
+      "wikipedia/wolstenholme-primes/BINOMIAL-ROW-COLLISIONS.md": [1130]
+    }
+  },
+  {
+    "id": "classical-woodall-primes",
+    "title": "Woodall primes",
+    "source": "https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjectures/Wikipedia/WoodalPrimes.lean",
+    "works": {
+      "wikipedia/woodall-primes/SMALL-PRIME-NORMAL-ORDER.md": [1019]
+    }
+  }
+]

@@ -1,14 +1,15 @@
-# Archived Lean files
+| Submitted Lean file | Host status | Original submission |
+| --- | --- | --- |
+| [OeisA326097Tests.lean](formal-conjectures/OeisA326097Tests.lean) | open | [#8861](https://github.com/google-deepmind/formal-conjectures/pull/8861) |
+| [Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean](open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean) | merged | [#7628](https://github.com/lefttosolve2/open-math-agents/pull/7628) |
+| [Erdos78.erdos_78.R1.H3.lean](Erdos78.erdos_78.R1.H3.lean) | merged | [#28055](https://github.com/lefttosolve2/open-math-agents/pull/28055) |
+| [Green3.green_3.R2.H1.R1.H1.lean](open-math-agents/Green3.green_3.R2.H1.R1.H1.lean) | superseded | [#7150](https://github.com/lefttosolve2/open-math-agents/pull/7150) |
+| [oeis-a262779.lean](open-math-agents/oeis-a262779.lean) | merged | [#5722](https://github.com/lefttosolve2/open-math-agents/pull/5722) |
+| [oeis-a047946.lean](open-math-agents/oeis-a047946.lean) | merged | [#5687](https://github.com/lefttosolve2/open-math-agents/pull/5687) |
+| [Green3.green_3.R2.H1.R1.lean](open-math-agents/Green3.green_3.R2.H1.R1.lean) | merged | [#5570](https://github.com/lefttosolve2/open-math-agents/pull/5570) |
+| [Green3.green_3.R2.lean](open-math-agents/Green3.green_3.R2.lean) | merged | [#5203](https://github.com/lefttosolve2/open-math-agents/pull/5203) |
 
-These are exact copies of Lean files we submitted, taken from the pull-request
-head commits recorded in [`index.json`](../index.json). They are here so the
-catalogue is self-contained.
-
-They are not a Lake package and will not build on their own. The canonical,
-kernel-checked versions live in the linked pull requests in the host projects
-(primarily [open-math-agents](https://github.com/GuillaumeBAUD-coder/open-math-agents)
-and [formal-conjectures](https://github.com/google-deepmind/formal-conjectures)).
-
-Closed or superseded submissions may still be kept when the Lean is ours, so
-the work is not lost. Duplicates that were never meant to land (for example
-formal-conjectures #8406) are listed in the index but not copied.
+| Archive | How to use it |
+| --- | --- |
+| [Submission records](../index.json) | Files are copies from the linked PRs. The record retains the host outcome, including closed and superseded work. |
+| Reproduction | Build the submission in its host project at the recorded PR revision. |
