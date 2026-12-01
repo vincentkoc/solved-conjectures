@@ -1,0 +1,88 @@
+import HosoyaNormEulerTail
+
+/-! A checked finite prefix and its telescoping tail enclose the Euler product. -/
+namespace Arxiv.«2211.10788».NormEuler
+open Finset Filter Topology
+open scoped Classical
+noncomputable section
+
+theorem euler_interval {J : ℕ} (jp : 0 < J) :
+    correction*((normPrefix J:ℝ)-2/J) ≤ eulerDensity ∧
+      eulerDensity ≤ correction*(normPrefix J:ℝ) := by
+  have cp : 0 ≤ correction := by norm_num [correction]
+  have lim : Tendsto (fun m : ℕ => correction*(normPrefix m:ℝ)) atTop (𝓝 eulerDensity) :=
+    bank_width.congr (fun m => (prefix_eq m).symm)
+  constructor
+  · apply ge_of_tendsto lim
+    filter_upwards [eventually_ge_atTop J] with m hm
+    apply mul_le_mul_of_nonneg_left _ cp
+    have h := (norm_prefix_error jp hm).1
+    have p : 0 ≤ (2:ℝ)/m := by positivity
+    linarith
+  · apply le_of_tendsto lim
+    filter_upwards [eventually_ge_atTop J] with m hm
+    exact mul_le_mul_of_nonneg_left (norm_prefix_error jp hm).2 cp
+
+def shortPrime (k : ℕ) : Bool :=
+  if k ≤ 46 then decide k.Prime else decide (k.Coprime ((46:ℕ).factorial))
+
+theorem short_prime {k : ℕ} (small : k ≤ 2048) : shortPrime k = true ↔ k.Prime := by
+  by_cases le : k ≤ 46
+  · simp [shortPrime,le]
+  · simp only [shortPrime,if_neg le,decide_eq_true_eq]
+    constructor
+    · intro h
+      by_contra np
+      have f := (Nat.coprime_factorial_iff (by omega : k ≠ 1)).mp h
+      have g := Nat.minFac_sq_le_self (by omega : 0 < k) np
+      nlinarith only [f,g,small]
+    · exact fun hp => hp.coprime_factorial_of_lt (by omega)
+
+def shortFactor (k : ℕ) : ℚ := if shortPrime k = true ∧ k≠2 ∧ k≠5 ∧ k≠11 then
+  1-(k:ℚ)/((k:ℚ)^3-1)-(if k%4=3 then ((k:ℚ)-1)*(k:ℚ)^3/(((k:ℚ)^3-1)*((k:ℚ)^4-1)) else 0) else 1
+
+theorem short_factor {k : ℕ} (h : k ≤ 2048) : shortFactor k = rationalFactor k := by
+  simp only [shortFactor,rationalFactor,short_prime h]
+
+def scale : ℕ := 100000000
+
+def roundedPrefix (upper : Bool) : ℕ → ℕ
+  | 0 => scale
+  | k+1 => ⌊(roundedPrefix upper k:ℚ)*shortFactor k⌋₊ + (if upper then 1 else 0)
+
+theorem rounded_bounds (m : ℕ) (bound : m ≤ 2049) :
+    (roundedPrefix false m:ℚ) ≤ scale*∏ k∈range m,rationalFactor k ∧
+    (scale:ℚ)*(∏ k∈range m,rationalFactor k) ≤ roundedPrefix true m := by
+  induction m with
+  | zero => simp [roundedPrefix]
+  | succ k ih =>
+    have sk := short_factor (k:=k) (by omega)
+    specialize ih (by omega)
+    have f : (0:ℚ) ≤ rationalFactor k := by exact_mod_cast (factor_bounds k).1
+    rw [prod_range_succ,← mul_assoc]
+    simp only [roundedPrefix,Bool.false_eq_true,ite_false,ite_true,Nat.add_zero,Nat.cast_add,Nat.cast_one,sk]
+    constructor
+    · exact (Nat.floor_le (mul_nonneg (by positivity) f)).trans (mul_le_mul_of_nonneg_right ih.1 f)
+    · exact (mul_le_mul_of_nonneg_right ih.2 f).trans (Nat.lt_floor_add_one _).le
+
+set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 16000 in
+private theorem certified_prefix :
+    82003000 ≤ roundedPrefix false 2049 ∧ roundedPrefix true 2049 ≤ 82010000 := by decide +kernel
+
+theorem euler_enclosure : (481/1000:ℝ) < eulerDensity ∧ eulerDensity < 482/1000 := by
+  obtain ⟨lo,hi⟩ := euler_interval (J:=2048) (by decide)
+  obtain ⟨a,b⟩ := rounded_bounds 2049 (by decide)
+  change (roundedPrefix false 2049:ℚ) ≤ (100000000:ℚ)*normPrefix 2048 at a
+  change (100000000:ℚ)*normPrefix 2048 ≤ (roundedPrefix true 2049:ℚ) at b
+  have l : (82003000:ℝ) ≤ 100000000*(normPrefix 2048:ℝ) := by
+    exact_mod_cast le_trans (show (82003000:ℚ) ≤ roundedPrefix false 2049 by exact_mod_cast certified_prefix.1) a
+  have u : 100000000*(normPrefix 2048:ℝ) ≤ 82010000 := by
+    exact_mod_cast le_trans b (show (roundedPrefix true 2049:ℚ) ≤ 82010000 by exact_mod_cast certified_prefix.2)
+  unfold correction at lo hi
+  constructor <;> linarith
+
+#print axioms euler_interval
+#print axioms euler_enclosure
+end
+end Arxiv.«2211.10788».NormEuler

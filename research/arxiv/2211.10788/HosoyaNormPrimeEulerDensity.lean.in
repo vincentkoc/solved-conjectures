@@ -1,0 +1,56 @@
+import HosoyaNormShareApproximation
+import HosoyaReflectedNormDensity
+
+/-! A conditional Euler product for prime divisors on the two Hosoya
+diagonals at sums of two squares. The finite Galois calculation is
+unconditional; the sole analytic hypothesis controls large source coindices. -/
+namespace Arxiv.«2211.10788».NormEuler
+open FormIndexSupport PrimaryObstructions ProgressionDensities NormOrderGaps HosoyaGlobalRank
+open HosoyaSplitDensity CoindexDiscriminants Finset Filter Topology
+open scoped Classical
+noncomputable section
+
+theorem order_euler {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) :
+    Tendsto orderWeight atTop (𝓝 eulerDensity) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε ep
+  have dp : 0<ε/12 := by positivity
+  obtain ⟨K,kp,esc⟩ := coindex_tight hc short dp
+  have tiny : Tendsto (fun X : ℕ => (12:ℝ)/X.primeCounting) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting)
+  have decay : Tendsto (fun L : ℕ => tailConstant/(L:ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  obtain ⟨L,width,sq,kl,lp⟩ := ((Metric.tendsto_nhds.mp bank_width _ dp).and
+    ((decay.eventually_lt_const dp).and ((eventually_ge_atTop K).and (eventually_ge_atTop 11)))).exists
+  let s := regularBank L
+  obtain ⟨R,depth,tail⟩ := ((Metric.tendsto_nhds.mp (bank_depth s) _ dp).and
+    ((tailBound_zero (smallPrimes L)).eventually_lt_const dp)).exists
+  have rem := (depth_union_limit L R).eventually_lt_const (show tailBound (smallPrimes L) R<2*(ε/12) by linarith)
+  filter_upwards [esc,large_square_share (by omega : 0<L),rem,tiny.eventually_lt_const dp,
+    Metric.tendsto_nhds.mp (finite_share_limit L R) _ dp] with X small large deep endErr near
+  have diff := finite_distance kp kl lp R X
+  rw [dist_comm] at diff
+  have a := dist_triangle (orderWeight X) (finiteShare L R X) eulerDensity
+  have b := dist_triangle (finiteShare L R X) (bankMass s R) eulerDensity
+  have c := dist_triangle (bankMass s R) (limitBank s) eulerDensity
+  change dist (limitBank s) eulerDensity<ε/12 at width
+  change dist (finiteShare L R X) (bankMass s R)<ε/12 at near
+  linarith only [diff,a,b,c,width,near,depth,small,large,sq,deep,endErr,ep]
+
+theorem bilateral_euler {C : ℝ} (hc : 0≤C) (short : uniformShortBound rankPrimes C) :
+    Tendsto (share normDivisor) atTop (𝓝 eulerDensity) ∧
+    Tendsto (share lowerNormDivisor) atTop (𝓝 eulerDensity) := by
+  obtain ⟨δ,_,_,upper,lower,mass⟩ := bilateral_norm_density hc short
+  have eq := tendsto_nhds_unique mass (order_euler hc short)
+  exact eq ▸ And.intro upper lower
+
+theorem bilateral_euler_of_prime_ideal_estimate (input : sourceFamilyUpper) :
+    Tendsto (share (fun p => ∃ x y : ℕ,p∣lucasFibonacciSum (x^2+y^2))) atTop (𝓝 eulerDensity) ∧
+    Tendsto (share (fun p => ∃ x y m : ℕ,x^2+y^2=m+2 ∧ p∣lowerNeighborAtAddTwo m)) atTop (𝓝 eulerDensity) :=
+  bilateral_euler (by norm_num) (uniform_rank_count_of_prime_ideal_estimate input)
+
+#print axioms order_euler
+#print axioms bilateral_euler
+#print axioms bilateral_euler_of_prime_ideal_estimate
+end
+end Arxiv.«2211.10788».NormEuler

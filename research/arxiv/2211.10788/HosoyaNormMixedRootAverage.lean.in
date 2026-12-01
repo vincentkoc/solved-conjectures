@@ -1,0 +1,62 @@
+import HosoyaNormDyadicRootTests
+import HosoyaProgressionJointDensities
+import HosoyaProgressionMotionBanks
+
+/-! A common Kummer layer gives joint ordinary prime averages of
+Dickson root counts and projective progression root counts. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction DicksonModels ProgressionDensities Finset Filter Topology
+open Erdos478 Erdos478.FrobeniusCounts Erdos478.RootMoments Polynomial
+open scoped Classical
+noncomputable section
+
+theorem mixed_mean {α β K : Type*} [Fintype α] [Fintype β] [Field K] [Algebra ℚ K]
+    [NumberField K] [IsGalois ℚ K] (A : PrimeAverage) {n : ℕ} [NeZero n] (L : Layer K n)
+    (d : α → ℕ) (e r : β → ℕ) [∀ i, NeZero (d i)] [∀ i, NeZero (e i)]
+    (hd : ∀ i,d i∣n) (he : ∀ i,e i∣n) (w : (α × Bool → ℕ) → (β → ℕ) → ℝ) :
+    Tendsto (fun X => A.avg X (fun p => w (fun i => primeRoots (model ℤ (d i.1) i.2) p)
+      (fun i => projectiveCount (e i) (r i) p))) atTop
+      (𝓝 (uniform (Aut K) (fun g => w (fun i => ((L.action g).reduce (hd i.1)).fixedCount i.2)
+        (fun i => ((L.action g).reduce (he i)).offsetFixed (r i))))) := by
+  let f : (α × Bool) ⊕ β → Polynomial ℤ := Sum.elim (fun i => model ℤ (d i.1) i.2)
+    (fun i => progressionModel (r i) (e i))
+  let W (v : (α × Bool) ⊕ β → ℕ) := w (fun i => v (.inl i)) (fun i => v (.inr i))
+  let low (i : α) := L.atDivisor (Nat.div_mul_cancel (hd i))
+  let off (i : β) := L.atDivisor (Nat.div_mul_cancel (he i))
+  have good (i) : CollisionLaw.Good (f i) ∧ ((f i).map (Int.castRingHom K)).Splits := by
+    cases i with
+    | inl i =>
+      have pos := NeZero.pos (d i.1)
+      change CollisionLaw.Good (model ℤ (d i.1) i.2) ∧ _
+      refine ⟨⟨(model_degree ℤ pos _).monic,(model_degree ℤ pos _).natDegree_eq.symm ▸ pos,
+        by rw [model_map];exact model_separable pos _⟩,?_⟩
+      change ((model ℤ (d i.1) i.2).map _).Splits
+      rw [model_map];exact (low i.1).model_splits _
+    | inr i => exact (off i).progression_model_good _
+  have law := observable_mean A f K good W
+  have fixed_eq (g : Aut K) : W (fun i => fixed K (f i) g)=
+      w (fun i => ((L.action g).reduce (hd i.1)).fixedCount i.2)
+        (fun i => ((L.action g).reduce (he i)).offsetFixed (r i)) := by
+    apply congrArg₂ w
+    · funext i
+      exact ((low i.1).fixed_count g i.2).trans (congrArg (fun M => M.fixedCount i.2)
+        (L.action_reduce (Nat.div_mul_cancel (hd i.1)) (hd _) g))
+    · funext i
+      exact ((off i).progression_fixed g (r i)).trans (congrArg (fun M => M.offsetFixed (r i))
+        (L.action_reduce (Nat.div_mul_cancel (he i)) (he i) g))
+  simp_rw [fixed_eq] at law
+  apply CollisionLaw.mean_of_change A (b:=fun p => W (fun i => primeRoots (f i) p)) (threshold r) _ law
+  intro p high pr
+  let : Fact p.Prime := ⟨pr⟩
+  apply congrArg (w _)
+  funext i
+  have le := single_le_sum (f:=fun j => lucasFibonacciSum (r j)) (fun _ _ => Nat.zero_le _) (mem_univ i)
+  have pos : 0<lucasFibonacciSum (r i) := by
+    unfold lucasFibonacciSum
+    have := Nat.fib_pos.mpr (show 0<r i+2 by omega)
+    omega
+  exact (prime_offset_model _ (NeZero.pos _) (Nat.not_dvd_of_pos_of_lt pos (by unfold threshold at high;omega))).symm
+
+#print axioms mixed_mean
+end
+end Arxiv.«2211.10788».NormEuler

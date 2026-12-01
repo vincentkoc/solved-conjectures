@@ -1,0 +1,83 @@
+import HosoyaNormPrimeEulerDensity
+
+/-! An explicit telescoping error for finite rational products
+approximating the square-sum divisor density. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction NormOrderGaps FormIndexSupport Finset Filter Topology
+open scoped Classical
+noncomputable section
+
+def rationalFactor (k : ℕ) : ℚ := if k.Prime ∧ k≠2 ∧ k≠5 ∧ k≠11 then
+  1-(k:ℚ)/((k:ℚ)^3-1)-(if k%4=3 then ((k:ℚ)-1)*(k:ℚ)^3/(((k:ℚ)^3-1)*((k:ℚ)^4-1)) else 0) else 1
+def normPrefix (m : ℕ) : ℚ := ∏ k∈range (m+1),rationalFactor k
+
+theorem cast_factor (k : ℕ) : (rationalFactor k:ℝ)=if k.Prime ∧ k≠2 ∧ k≠5 ∧ k≠11 then beta k else 1 := by
+  by_cases pr : k.Prime ∧ k≠2 ∧ k≠5 ∧ k≠11 <;> by_cases mod : k%4=3 <;> simp [rationalFactor,beta,fullMass,gapMass,pr,mod]
+
+theorem prefix_eq (m : ℕ) : correction*(normPrefix m:ℝ)=limitBank (regularBank m) := by
+  unfold limitBank
+  congr 1
+  rw [prod_coe_sort (s:=regularBank m) (f:=fun q : Nat.Primes => beta q.val)]
+  change _ = ∏ q ∈ (m.primesLE.subtype Nat.Prime).filter (fun q : {k : ℕ // Nat.Prime k} => q.val ≠ 2 ∧ q.val ≠ 5 ∧ q.val ≠ 11), beta q.val
+  rw [prod_filter]
+  change _=∏ q∈m.primesLE.subtype Nat.Prime,(fun k : ℕ => if k≠2 ∧ k≠5 ∧ k≠11 then beta k else 1) q.val
+  rw [prod_subtype_eq_prod_filter (fun k : ℕ => if k≠2 ∧ k≠5 ∧ k≠11 then beta k else 1),Nat.primesLE_eq_filter_range]
+  simp only [filter_filter,and_self,prod_filter,normPrefix,Rat.cast_prod]
+  apply prod_congr rfl
+  intro k _
+  rw [cast_factor]
+  by_cases pr : k.Prime <;> simp [pr]
+
+theorem factor_bounds (k : ℕ) : 0≤(rationalFactor k:ℝ) ∧ (rationalFactor k:ℝ)≤1 := by
+  rw [cast_factor];split
+  · exact beta_bounds (by assumption : k.Prime ∧ k≠2 ∧ k≠5 ∧ k≠11).1
+  · norm_num
+
+theorem prefix_bounds' (m : ℕ) : 0≤(normPrefix m:ℝ) ∧ (normPrefix m:ℝ)≤1 := by
+  simp only [normPrefix,Rat.cast_prod]
+  exact ⟨prod_nonneg (fun k _ => (factor_bounds k).1),prod_le_one (fun k _ => (factor_bounds k).1) (fun k _ => (factor_bounds k).2)⟩
+
+theorem factor_error {k : ℕ} (le : 2≤k) :
+    1-(rationalFactor k:ℝ)≤2/((k:ℝ)-1)-2/(k:ℝ) := by
+  have size := step_estimate le
+  rw [show (2:ℝ)/((k:ℝ)-1) = 2*(1/((k:ℝ)-1)) by ring, show (2:ℝ)/(k:ℝ)=2*(1/(k:ℝ)) by ring, cast_factor]
+  split
+  · rename_i h
+    have f := size.2
+    simp only [stephensStep,if_pos h.1,sub_sub_cancel] at f
+    have x : (2:ℝ)≤k := by exact_mod_cast le
+    let y := (k:ℝ)-2
+    have yp : 0≤y := by dsimp [y];linarith
+    have eq : (k:ℝ)=y+2 := by dsimp [y];ring
+    have d : 0<(k:ℝ)^3-1 := by rw [eq];ring_nf;positivity
+    have e : 0<(k:ℝ)^4-1 := by rw [eq];ring_nf;positivity
+    have gap : gapMass k≤fullMass k := by
+      unfold gapMass fullMass
+      rw [div_le_div_iff₀ (mul_pos d e) d]
+      have bound : ((k:ℝ)-1)*(k:ℝ)^3≤k*((k:ℝ)^4-1) := by
+        rw [eq];nlinarith only [yp,pow_nonneg yp 2,pow_nonneg yp 3,pow_nonneg yp 4,pow_nonneg yp 5]
+      linarith only [mul_le_mul_of_nonneg_right bound d.le]
+    have non : 0≤fullMass k := div_nonneg (by positivity) d.le
+    simp only [one_div] at f
+    by_cases b : k%4=3 <;> simp [beta,b] <;> linarith only [f,gap,non]
+  · linarith only [size.1,size.2]
+
+theorem norm_prefix_error {J m : ℕ} (jp : 0<J) (jm : J ≤ m) :
+    (normPrefix J:ℝ)-2/J+2/m≤(normPrefix m:ℝ) ∧ (normPrefix m:ℝ)≤(normPrefix J:ℝ) := by
+  induction m,jm using Nat.le_induction with
+  | base => constructor <;> linarith
+  | succ m bound ih =>
+    have fac := factor_bounds (m+1)
+    have pref := prefix_bounds' m
+    have up := mul_le_mul_of_nonneg_left fac.2 pref.1
+    have loss := mul_le_mul_of_nonneg_right pref.2 (sub_nonneg.mpr fac.2)
+    have step := factor_error (k:=m+1) (by omega)
+    have prod : normPrefix (m+1)=normPrefix m*rationalFactor (m+1) := prod_range_succ ..
+    rw [prod,Rat.cast_mul]
+    push_cast at step ⊢
+    rw [add_sub_cancel_right] at step
+    constructor <;> linarith only [up,loss,step,ih.1,ih.2]
+
+#print axioms norm_prefix_error
+end
+end Arxiv.«2211.10788».NormEuler
