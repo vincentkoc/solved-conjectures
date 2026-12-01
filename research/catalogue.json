@@ -1159,7 +1159,9 @@
     "title": "Erdős 349",
     "source": "https://www.erdosproblems.com/349",
     "works": {
-      "erdos/349/FINITE-COMPLETENESS-CERTIFICATES.md": []
+      "erdos/349/FINITE-COMPLETENESS-CERTIFICATES.md": [
+        1349
+      ]
     }
   },
   {
