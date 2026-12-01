@@ -1,0 +1,78 @@
+import HosoyaInertGapCarrierCriterion
+import HosoyaInertGapDepthLimit
+import HosoyaInertGapSquareTail
+import HosoyaInertGapEnclosure
+import Erdos478NaturalDensity
+
+/-! An unconditional Euler product for the fine local obstruction to
+Lucas–Fibonacci divisibility at a sum of two squares. -/
+namespace Arxiv.«2211.10788».NormOrderGaps
+open Filter Finset Topology PrimaryObstructions ProgressionDensities Erdos478
+open scoped Classical
+noncomputable section
+
+def obstructed (p : ℕ) := 11<p ∧ ∃ q : Nat.Primes, q.val%4=3 ∧ occursAt q.val p
+
+theorem excludes_all {p : ℕ} (yes : obstructed p) (x y : ℕ) :
+    ¬p∣lucasFibonacciSum (x^2+y^2) := by
+  obtain ⟨big,q,mod,inst,h,t,g⟩ := yes
+  let : Fact p.Prime := inst
+  exact excludes_norm big q.property mod (show Odd (top h t-h) from ⟨t,by unfold top;omega⟩) g x y
+
+theorem bank_agrees {p L : ℕ} (big : 11<p) (clear : ¬largeSquare L p) :
+    obstructed p ↔ occursIn (bank L) p := by
+  constructor
+  · rintro ⟨_,q,mod,inst,h,t,g⟩
+    have small : q.val≤L := by
+      by_contra! above
+      apply clear
+      exact ⟨inst,big,q.val,q.property,above,(pow_dvd_pow q.val (show 2≤top h t+1 by unfold top;omega)).trans g.1⟩
+    exact ⟨⟨q,bank_mem.mpr ⟨small,mod⟩⟩,inst,h,t,g⟩
+  · rintro ⟨i,hit⟩
+    exact ⟨big,i.val,(bank_mem.mp i.property).2,hit⟩
+
+theorem survival_limit :
+    Tendsto (share (fun p => ¬obstructed p)) atTop (𝓝 survivalDensity) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε ep
+  have tiny : Tendsto (fun X : ℕ => (12:ℝ)/X.primeCounting) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp Nat.tendsto_primeCounting)
+  have small : Tendsto (fun L : ℕ => tailConstant/(L:ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  obtain ⟨L,near,tail,pos⟩ := ((Metric.tendsto_nhds.mp bank_limit (ε/4) (by positivity)).and
+    ((small.eventually_lt_const (show 0<ε/4 by positivity)).and (eventually_gt_atTop 0))).exists
+  have odds (q : Nat.Primes) (h : q∈bank L) : Odd q.val := by
+    have := (bank_mem.mp h).2
+    exact q.property.odd_of_ne_two (by omega)
+  have law := depth_limit GapDensity.degree_one_prime_ideal_theorem (bank L) odds
+  rw [prod_coe_sort (s:=bank L) (f:=fun q : Nat.Primes => 1-gapMass q.val)] at law
+  change Tendsto _ _ (𝓝 (partialProduct L)) at law
+  filter_upwards [large_square_share pos,Metric.tendsto_nhds.mp law (ε/4) (by positivity),
+    tiny.eventually_lt_const (show 0<ε/4 by positivity)] with X ls close ex
+  have b := share_distance (A:=fun p => ¬obstructed p) (B:=fun p => ¬occursIn (bank L) p)
+    (E:=largeSquare L) 11 X (fun p _ good ok => not_congr (bank_agrees good ok))
+  change dist _ _≤(12:ℝ)/X.primeCounting+share (largeSquare L) X at b
+  linarith only [b,ls,close,near,tail,ex,dist_triangle (share (fun p => ¬obstructed p) X)
+    (share (fun p => ¬occursIn (bank L) p) X) survivalDensity,
+    dist_triangle (share (fun p => ¬occursIn (bank L) p) X) (partialProduct L) survivalDensity]
+
+theorem obstruction_density : Tendsto (share obstructed) atTop (𝓝 (1-survivalDensity)) := by
+  apply (tendsto_const_nhds (x:=(1:ℝ))).sub survival_limit |>.congr'
+  filter_upwards [eventually_ge_atTop 2] with X hx
+  have denom : 0<X.primeCounting := by
+    rw [←Nat.primesLE_card_eq_primeCounting]
+    exact card_pos.mpr ⟨2,Nat.mem_primesLE.mpr ⟨hx,Nat.prime_two⟩⟩
+  have eq := @card_filter_add_card_filter_not ℕ X.primesLE obstructed (fun _ => Classical.propDecidable _) (fun _ => Classical.propDecidable _)
+  change 1-share (fun p => ¬obstructed p) X=share obstructed X
+  rw [share,share,sub_eq_iff_eq_add,←add_div,←Nat.cast_add,eq,Nat.primesLE_card_eq_primeCounting,div_self (by exact_mod_cast denom.ne')]
+
+theorem obstruction_proportion :
+    ∀ᶠ X in atTop, (29/1000:ℝ)<share obstructed X ∧ share obstructed X<3/100 :=
+  (obstruction_density.eventually_const_lt gap_enclosure.1).and (obstruction_density.eventually_lt_const gap_enclosure.2)
+
+#print axioms excludes_all
+#print axioms survival_limit
+#print axioms obstruction_density
+#print axioms obstruction_proportion
+end
+end Arxiv.«2211.10788».NormOrderGaps
