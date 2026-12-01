@@ -1,0 +1,47 @@
+import HosoyaOrientedMotionReflection
+
+/-! The unweighted order sieve is invariant under reflection, while
+the oriented half-weight predicates are exchanged. -/
+namespace Arxiv.«2211.10788».NormEuler
+open OddHosoyaAction Finset
+open scoped Classical
+noncomputable section
+
+theorem exists_mirror_offset {d n : ℕ} [NeZero n] [NeZero d] (M : Motion n) :
+    (∃ u : Fin d,affineOffsets M d u.val=d) ↔ ∃ u : Fin d,affineOffsets (mirror M) d u.val=d := by
+  have send (N : Motion n) (w : ∃ u : Fin d,affineOffsets N d u.val=d) :
+      ∃ u : Fin d,affineOffsets (mirror N) d u.val=d := by
+    obtain ⟨u,h⟩ := w
+    let v : ZMod d := -(u.val:ZMod d)
+    exact ⟨⟨v.val,v.val_lt⟩,(mirror_offsets N u.val v.val (ZMod.natCast_zmod_val v)).symm.trans h⟩
+  exact ⟨send M,fun h => by simpa only [mirror_twice] using send (mirror M) h⟩
+
+theorem mirror_order {n : ℕ} [NeZero n] (M : Motion n) (j : ℕ) :
+    orderAt (affineData M) (affineOffsets M) j ↔
+      orderAt (affineData (mirror M)) (affineOffsets (mirror M)) j := by
+  simp only [orderAt,mirror_data,exists_mirror_offset M]
+
+theorem mirror_pass {n : ℕ} [NeZero n] (M : Motion n) (b : Bool) (t : ℕ) :
+    sidePass b t (affineData M) (affineOffsets M) ↔ sidePass (!b) t (affineData (mirror M)) (affineOffsets (mirror M)) := by
+  unfold sidePass
+  exact exists_congr fun j => and_congr_right' ((mirror_order M j).and (mirror_side M j b))
+
+theorem mirror_dyadic {n : ℕ} [NeZero n] (M : Motion n) (t : ℕ) :
+    dyadicRead t (affineData M) (affineOffsets M)=dyadicRead t (affineData (mirror M)) (affineOffsets (mirror M)) := by
+  have ord : (∃ j<t,orderAt (affineData M) (affineOffsets M) j) ↔
+      ∃ j<t,orderAt (affineData (mirror M)) (affineOffsets (mirror M)) j :=
+    exists_congr fun j => and_congr_right' (mirror_order M j)
+  unfold dyadicRead
+  simp only [ord]
+  simp only [mirror_data]
+
+theorem mirror_joint {n : ℕ} [NeZero n] (M : Motion n) (s : Finset Nat.Primes) (R : ℕ) :
+    jointRead s R (affineData M) (affineOffsets M)=jointRead s R (affineData (mirror M)) (affineOffsets (mirror M)) := by
+  unfold jointRead times
+  rw [mirror_dyadic M]
+  simp only [regularRead,oddRead,mirror_data]
+
+#print axioms mirror_pass
+#print axioms mirror_joint
+end
+end Arxiv.«2211.10788».NormEuler
