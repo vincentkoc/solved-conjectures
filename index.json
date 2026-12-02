@@ -2,6 +2,23 @@
   "version": 1,
   "entries": [
     {
+      "id": "lts-note-930265",
+      "project": "left-to-solve",
+      "project_url": "https://lefttosolve.com",
+      "problem": "Erdos1113.erdos_1113.R1.H2",
+      "label": "Erdős 1113 H2 prime-cover bound",
+      "problem_url": "https://lefttosolve.com/p/Erdos1113.erdos_1113.R1.H2",
+      "kind": "note",
+      "status": "posted-note",
+      "note_id": 930265,
+      "date": "2026-12-02",
+      "date_utc": "2026-12-02T05:38:03Z",
+      "files": [
+        "notes/Erdos1113.erdos_1113.R1.H2.md"
+      ],
+      "notes": "Public note by vincentkoc, posted 2026-12-02T05:38:03.756575+00:00. Partial prime-cover cardinality bound; H2 remains open. Verified public board: https://lefttosolve.com/api/desk/board?problem=Erdos1113.erdos_1113.R1.H2&since=930264"
+    },
+    {
       "id": "formal-conjectures-8861",
       "project": "formal-conjectures",
       "project_url": "https://github.com/google-deepmind/formal-conjectures",
