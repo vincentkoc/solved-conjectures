@@ -1,13 +1,21 @@
-| Task | Command or convention |
-| --- | --- |
-| Choose a target | Link the externally stated conjecture or variant and identify its author, paper or declaration. Work toward a proof, counterexample or direct reduction of that statement. Record the implication and the precise remaining hypothesis for a reduction. Keep independently proposed follow-ups in working notes. Consolidate related lemmas and reformulations in the note for their external question. A separate entry should identify a distinct substantive result. |
-| Publish a research result | Add the Lean source and a titled note under `research/`. Give the exact result, remaining question, prior work, credits and replay command. Use the note’s own title for the catalogue. |
-| Register the note | Add its path relative to `research/` to the topic’s `works` object in [research/catalogue.json](../research/catalogue.json). Use the personal PR numbers or full commit IDs that publish it. An empty list links to the path history until the PR number exists. A new topic needs a stable `id`, `title` and direct external `source`. |
-| Record an external event | Verify the original host PR or posted Left to Solve note. Use `merged` when the host reports a merge timestamp. Record supersession, closure and open review as the host reports them. Research published here has its own catalogue. |
-| Update a host record | Run `scripts/add-entry --help` for the complete field list. Use the same `--id` for later status events. Examples of IDs are `oma-5203`, `formal-conjectures-8861` and `lts-note-59706`. Use the host’s precision for `--date-utc` (minutes or seconds) and its UTC calendar date for `--date`. |
-| Archive a submission | Pass `--lean` for an open, merged or retained superseded proof. For a posted note use `--kind note --status posted-note --note-id`, or `--status dead-end-note` when the evidence records a dead end. Supply `--event-url` for public activity and `--notes-file` when a local copy exists. Keep credentials and private paths out of public records. |
-| Regenerate and check | Run `scripts/add-entry --render`, `scripts/add-entry --check` and `python3 -m unittest discover -s tests`. Submit the catalogue together with the note or status update. |
-| <a name="replay"></a>Replay environment | Use Python 3.9+ for the runner. Set `FC` to the [Formal Conjectures checkout at f606af16](https://github.com/google-deepmind/formal-conjectures/tree/f606af160664c5a10952e9a957b100a1cd45bbeb) with its pinned Lean 4.33.1 dependencies. Run the commands below from this repository’s root. |
-| Replay one result | `export notebook="$PWD/research"` and `runner="$PWD/scripts/replay-research"`, then `(cd "$FC" && lake env python3 "$runner" Green52Complements)`. Pass other module names for the corresponding proof and transitive imports. |
-| Replay the full notebook | `(cd "$FC" && lake env python3 "$runner")` compiles notebook dependencies and kernel-checks each module in a fresh process. The runner checks theorem axiom reports against `propext`, `Classical.choice` and `Quot.sound`. Individual notes list prerequisites, including the [theta Fourier replay](../research/arxiv/theta-sum/FOURIER.md#replay). |
-| Machine-readable catalogues | [Research topics, notes and releases](../research/catalogue.json) · [External host records](../index.json) · [Submitted Lean files](../proofs/README.md) |
+# Updating the contribution log
+
+This repository records verified work on [Open Math Agents](https://github.com/lefttosolve2/open-math-agents), [Google DeepMind formal-conjectures](https://github.com/google-deepmind/formal-conjectures), and [Left to Solve](https://lefttosolve.com). The source of truth is [index.json](../index.json).
+
+Verify a PR's status and event time on its host. For a posted note, verify its note ID, problem and public activity. Keep closed and superseded submissions; a checker acceptance is not a host merge. Personal research and this repository's own PRs are not contribution records.
+
+Run `scripts/add-entry --help` for the fields. Use a stable `--id`, such as `oma-5203`, `formal-conjectures-8861`, or `lts-note-59706`. An existing ID permits partial updates; supply the verified status-event timestamp when the event changes. The selected project supplies its canonical URL.
+
+Use `--date-utc` at the host's precision, to the minute or second, and supply its UTC calendar date with `--date` for a new entry. Existing date fields are preserved, including historical conventions. Sorting uses the UTC timestamp and ID.
+
+Archive the exact submission with `--lean`, or a posted note with `--notes-file`. Default destinations are `proofs/<project>/<filename>` and `notes/<problem>.md`. An explicit `--dest` must stay within the matching archive directory. All record and destination checks run before copying. Specify `--ai-assistance` or `--no-ai-assistance` only when known; unspecified disclosure is not inferred.
+
+After an update, run:
+
+```sh
+python3 scripts/add-entry --render
+python3 scripts/add-entry --check
+python3 -m unittest discover -s tests
+```
+
+Rendering updates the root contribution table and [submitted-proof index](../proofs/README.md), without rewriting the ledger. Checking verifies host links, archive coverage and both generated tables. The archived Lean files are built in their original host project at the submission revision; this repository is not a Lean package.

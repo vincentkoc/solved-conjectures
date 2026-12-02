@@ -13,7 +13,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Keep the log external-only
+        run: |
+          if [ -n "$(git ls-files -- research/)" ]; then
+            echo "::error::The retired research/ notebook must not be tracked."
+            exit 1
+          fi
       - name: Check index.json and README
         run: python3 scripts/add-entry --check
-      - name: Test research replay
+      - name: Test contribution log
         run: python3 -m unittest discover -s tests

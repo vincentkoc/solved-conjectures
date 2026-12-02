@@ -1,7 +1,7 @@
-# Conjecture work
+# External contribution log
 
-- Start from a question or variant stated by an external author. Link the paper, problem number or formal declaration and give its exact scope before working on it.
-- Aim for a proof, counterexample or direct reduction of that question. For a reduction, state the proved implication and what would discharge its remaining hypothesis. Keep self-proposed extensions in working notes. Consolidate related lemmas and reformulations in the note for their external question. A separate entry should identify a distinct substantive result.
-- In each published note, credit prior work and distinguish the original question, the checked theorem and assumptions still needed.
-- Register personal research in `research/catalogue.json`. Record submissions and posted notes on external hosts in `index.json` using the verified host outcome.
-- Run `scripts/add-entry --render` and `scripts/add-entry --check`. The README tables share these records. [Catalogue and replay instructions](scripts/README.md)
+- Record only verified submissions to Open Math Agents, Google DeepMind formal-conjectures, and posted Left to Solve notes.
+- Verify the host outcome and event time before adding or updating an `index.json` record. Keep closed, superseded, and posted-note records; acceptance by a checker alone is not a merge.
+- Preserve exact submitted Lean copies under `proofs/` and authentic posted notes under `notes/`. Do not add a personal research notebook, local proof campaign, or personal-repository milestone.
+- Keep the root README to the generated four-column contribution table: Project, Problem/step, Status, PR. Use the short linked labels and status badges.
+- Update records with `scripts/add-entry`; run `scripts/add-entry --render`, `scripts/add-entry --check`, and `python3 -m unittest discover -s tests` before contributing. See [the update instructions](scripts/README.md).
