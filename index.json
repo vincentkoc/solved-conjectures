@@ -2,6 +2,24 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-182531",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos478.erdos_478.R1.H2",
+      "label": "Erdős 478 H2 half-range omission reduction",
+      "problem_url": "https://lefttosolve.com/p/Erdos478.erdos_478.R1.H2",
+      "kind": "reduction",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/182531",
+      "pr_number": 182531,
+      "date": "2026-12-02",
+      "date_utc": "2026-12-02T08:53:09Z",
+      "files": [
+        "proofs/open-math-agents/Erdos478.erdos_478.R1.H2.R2.lean"
+      ],
+      "notes": "Wilson reflection reduces the factorial omission limit to two half-range omission densities and a reciprocal correlation estimate. All three hypotheses remain unproved; Erdős 478 remains open. Credits Oceanswave's original reduction and Cobeli–Zaharescu's lower-half prediction. Submitted head: 6af60ada9e3b07623a96bbb0e3b13731da766d18."
+    },
+    {
       "id": "lts-note-930265",
       "project": "left-to-solve",
       "project_url": "https://lefttosolve.com",

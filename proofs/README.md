@@ -1,5 +1,6 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [Erdos478.erdos_478.R1.H2.R2.lean](open-math-agents/Erdos478.erdos_478.R1.H2.R2.lean) | open | [#182531](https://github.com/lefttosolve2/open-math-agents/pull/182531) |
 | [OeisA326097Tests.lean](formal-conjectures/OeisA326097Tests.lean) | open | [#8861](https://github.com/google-deepmind/formal-conjectures/pull/8861) |
 | [Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean](open-math-agents/Erdos338.erdos_338.variants.triangular.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.lean) | merged | [#7628](https://github.com/lefttosolve2/open-math-agents/pull/7628) |
 | [Erdos78.erdos_78.R1.H3.lean](Erdos78.erdos_78.R1.H3.lean) | merged | [#28055](https://github.com/lefttosolve2/open-math-agents/pull/28055) |
