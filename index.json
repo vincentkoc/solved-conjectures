@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-195244",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a348429.R1.H1",
+      "label": "A348429 R1.H1 multiples of 10 not palindromes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a348429.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/195244",
+      "pr_number": 195244,
+      "date": "2026-12-05",
+      "date_utc": "2026-12-05T01:59:00Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a348429.R1.H1.lean"
+      ],
+      "notes": "A positive multiple of 10 is never a base-10 palindrome, because its units digit is 0 and its leading digit is nonzero. Hypothesis H1 of reduction oeis-a348429.R1. Credits desk notes #1202341, #1218909, #1219329. Submitted head: eb3e78cb11ff9e7e27e6d33ecabc3f1c855d7a3b.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-182531",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
