@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-207435",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a154257.R1.H2.R1.H1",
+      "label": "A154257 R1.H2.R1.H1 range 301-450",
+      "problem_url": "https://lefttosolve.com/p/oeis-a154257.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/207435",
+      "pr_number": 207435,
+      "date": "2026-12-06",
+      "date_utc": "2026-12-06T11:17:07Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a154257.R1.H2.R1.H1.lean"
+      ],
+      "notes": "The merged reduction already proves this hypothesis as H1_holds: every n with 300 < n ≤ 450 is an odd prime plus two Fibonacci numbers, at least one of them odd. Submitted head: 77cb2efffcb9c1abbb18d66e14bd17debb4d5117.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-195244",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
