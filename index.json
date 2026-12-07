@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-221007",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
+      "label": "A083382 primes 60-209",
+      "problem_url": "https://lefttosolve.com/p/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/221007",
+      "pr_number": 221007,
+      "date": "2026-12-07",
+      "date_utc": "2026-12-07T11:13:48Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "The merged reduction already proves this hypothesis as H1_holds: every m with 60 <= m <= 209 has a prime strictly between m*m and m*(m+1). Submitted head: 6807bdbb7592727370b07d8f934a1746a6fc8c2e.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-207435",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

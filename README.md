@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`A083382 primes 60-209`](proofs/open-math-agents/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#221007](https://github.com/lefttosolve2/open-math-agents/pull/221007) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`A154257 R1.H2.R1.H1 range 301-450`](proofs/open-math-agents/oeis-a154257.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#207435](https://github.com/lefttosolve2/open-math-agents/pull/207435) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`A348429 R1.H1 multiples of 10 not palindromes`](proofs/open-math-agents/oeis-a348429.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#195244](https://github.com/lefttosolve2/open-math-agents/pull/195244) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdős 478 H2 half-range omission reduction`](proofs/open-math-agents/Erdos478.erdos_478.R1.H2.R2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#182531](https://github.com/lefttosolve2/open-math-agents/pull/182531) |
