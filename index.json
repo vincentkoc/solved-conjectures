@@ -2,6 +2,44 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-241839",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a178790.R1.H2",
+      "label": "Apéry sum at primes congruent to 1 or 3 modulo 8",
+      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241839",
+      "pr_number": 241839,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:59:48Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a178790.R1.H2.lean"
+      ],
+      "notes": "Formalizes the split-prime case of Chen Wang and Zhi-Wei Sun’s Apéry congruence. For p > 3 represented by x² + 2y², the sum is congruent to 4x² − 2p modulo p². Adapts the level-two modular-form proof by @neutroxium and @Cameron-Lyons.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241801",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a178790.R1.H1",
+      "label": "Apéry sum at primes congruent to 5 or 7 modulo 8",
+      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241801",
+      "pr_number": 241801,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:52:01Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a178790.R1.H1.lean"
+      ],
+      "notes": "Formalizes the inert-prime case of Chen Wang and Zhi-Wei Sun’s Theorem 2.1 in @KoaOkano’s reduction. For every prime p congruent to 5 or 7 modulo 8, p² divides the sum of the first p Apéry numbers.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-241737",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
