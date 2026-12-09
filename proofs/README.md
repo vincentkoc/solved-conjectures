@@ -1,5 +1,7 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a178790.R1.H2.lean](open-math-agents/oeis-a178790.R1.H2.lean) | open | [#241839](https://github.com/lefttosolve2/open-math-agents/pull/241839) |
+| [oeis-a178790.R1.H1.lean](open-math-agents/oeis-a178790.R1.H1.lean) | open | [#241801](https://github.com/lefttosolve2/open-math-agents/pull/241801) |
 | [PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean](open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean) | open | [#241737](https://github.com/lefttosolve2/open-math-agents/pull/241737) |
 | [LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean](open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean) | open | [#241729](https://github.com/lefttosolve2/open-math-agents/pull/241729) |
 | [oeis-a113191.R1.H1.R1.H1.lean](open-math-agents/oeis-a113191.R1.H1.R1.H1.lean) | open | [#241716](https://github.com/lefttosolve2/open-math-agents/pull/241716) |
