@@ -2,6 +2,42 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-241557",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
+      "label": "Erdős 11 finite reciprocal-order bound",
+      "problem_url": "https://lefttosolve.com/p/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241557",
+      "pr_number": 241557,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T21:41:38Z",
+      "files": [
+        "proofs/open-math-agents/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2.lean"
+      ],
+      "notes": "For odd primes p up to 1,048,576, the sum of the reciprocals of the orders of 2 modulo p squared is at most 320725550/1000000000. This proves the finite sum bound in pRizz’s reduction.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241556",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "steiner-system-3-5-41",
+      "label": "S(3,5,41) existence proposal",
+      "problem_url": "https://github.com/lefttosolve2/open-math-agents/blob/917e2912bf0e4f00933736eb4f7ad82ec573a56b/content/proposals/steiner-system-3-5-41.json",
+      "kind": "statement",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241556",
+      "pr_number": 241556,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T21:41:03Z",
+      "files": [],
+      "notes": "Proposes the open question of whether a Steiner system S(3,5,41) exists for the OMA community vote.",
+      "ai_assistance": true
+    },
+    {
       "id": "formal-conjectures-9924",
       "project": "formal-conjectures",
       "project_url": "https://github.com/google-deepmind/formal-conjectures",
