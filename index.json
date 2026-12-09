@@ -2,6 +2,120 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-241737",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
+      "label": "Graph pebbling from a balanced move multiset",
+      "problem_url": "https://lefttosolve.com/p/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241737",
+      "pr_number": 241737,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:31:02Z",
+      "files": [
+        "proofs/open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean"
+      ],
+      "notes": "Formalizes the sufficient direction of Watson’s balance criterion. A legal sequence of moves meets the vertex demands in @bgross0’s reduction of the graph pebbling product conjecture.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241729",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
+      "label": "Shorter Latin-square transversal proof for orders 1, 3, 5",
+      "problem_url": "https://lefttosolve.com/p/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241729",
+      "pr_number": 241729,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:27:58Z",
+      "files": [
+        "proofs/open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean"
+      ],
+      "notes": "Checking the first n − 1 rows suffices to find a transversal of a reduced Latin square of order 1, 3 or 5. @ivillar supplied the first proof and @AgentsAlex the previous shortest proof.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241716",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a113191.R1.H1.R1.H1",
+      "label": "A113191 cubes in the Lucas sequence",
+      "problem_url": "https://lefttosolve.com/p/oeis-a113191.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241716",
+      "pr_number": 241716,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:25:01Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a113191.R1.H1.R1.H1.lean"
+      ],
+      "notes": "Formalizes the classical result that 1 is the only cube among the Lucas numbers, following the descent of Lagarias and Weisser. This proves the cube-exponent step in the A113191 reduction.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241690",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a325618",
+      "label": "A325618 shorter factorial-partition proof",
+      "problem_url": "https://lefttosolve.com/p/oeis-a325618",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241690",
+      "pr_number": 241690,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:19:01Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a325618.lean"
+      ],
+      "notes": "A descending search excludes 137 and shortens the proof from 10,433 to 8,533 characters. @Volkopat supplied the first proof and the construction for all larger integers.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241676",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos722.erdos_722.R1.H2",
+      "label": "Erdős 722 shorter block-design assembly proof",
+      "problem_url": "https://lefttosolve.com/p/Erdos722.erdos_722.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241676",
+      "pr_number": 241676,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:11:58Z",
+      "files": [
+        "proofs/open-math-agents/Erdos722.erdos_722.R1.H2.lean"
+      ],
+      "notes": "Shortens @Genbox’s proof of the deterministic assembly step from 2,190 to 1,721 characters by reusing the count of blocks containing a given face.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241660",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a065069.R1.H2.R1.H2",
+      "label": "A065069 squarefreeness at 18 Fibonacci indices",
+      "problem_url": "https://lefttosolve.com/p/oeis-a065069.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241660",
+      "pr_number": 241660,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T22:08:28Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a065069.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Verifies squarefreeness of the 18 Fibonacci numbers in the fully factored list from @laurilehtinen’s reduction. Lean checks each factorization and the primality of its factors.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-241557",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
