@@ -2,6 +2,26 @@
   "version": 1,
   "entries": [
     {
+      "id": "formal-conjectures-9924",
+      "project": "formal-conjectures",
+      "project_url": "https://github.com/google-deepmind/formal-conjectures",
+      "problem": "OeisA262.a_0 .. a_4, OeisA82579.a_0 .. a_4",
+      "label": "OEIS A000262 and A082579 initial values a(0..4)",
+      "problem_url": "https://oeis.org/A000262",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/google-deepmind/formal-conjectures/pull/9924",
+      "pr_number": 9924,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T11:21:04Z",
+      "files": [
+        "proofs/formal-conjectures/OeisA262Tests.lean",
+        "proofs/formal-conjectures/OeisA82579Tests.lean"
+      ],
+      "notes": "Proves the ten category-test values a(0..4) = 1, 1, 3, 13, 73 (A000262) and 1, 1, 5, 31, 241 (A082579) from the e.g.f. equations, by expanding the truncated coefficient identity for exp.subst (X * h) with (1-X)^{-1} = sum X^n.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-182531",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

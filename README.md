@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | [`OEIS A000262 and A082579 initial values a(0..4)`](proofs/formal-conjectures/OeisA262Tests.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#9924](https://github.com/google-deepmind/formal-conjectures/pull/9924) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdős 478 H2 half-range omission reduction`](proofs/open-math-agents/Erdos478.erdos_478.R1.H2.R2.lean) | <img alt="merged" src="https://img.shields.io/badge/merged-238636"> | [#182531](https://github.com/lefttosolve2/open-math-agents/pull/182531) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`A083382 primes 60-209`](proofs/open-math-agents/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#221007](https://github.com/lefttosolve2/open-math-agents/pull/221007) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`A154257 R1.H2.R1.H1 range 301-450`](proofs/open-math-agents/oeis-a154257.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#207435](https://github.com/lefttosolve2/open-math-agents/pull/207435) |
