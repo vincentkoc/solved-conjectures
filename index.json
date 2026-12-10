@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-250517",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1",
+      "label": "Burning trees of bounded diameter",
+      "problem_url": "https://lefttosolve.com/p/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250517",
+      "pr_number": 250517,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T22:48:57Z",
+      "files": [
+        "proofs/open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For every integer k ≥ 2, a finite tree on at most k² vertices with diameter at most 2k burns in k rounds. The proof constructs a burning sequence in the original tree and discharges the bounded-diameter step of @TheBeems’s reduction.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-249501",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

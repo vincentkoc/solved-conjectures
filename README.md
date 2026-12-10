@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Burning trees of bounded diameter`](proofs/open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250517](https://github.com/lefttosolve2/open-math-agents/pull/250517) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Caccetta–Häggkvist at minimum outdegree six`](proofs/open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#249501](https://github.com/lefttosolve2/open-math-agents/pull/249501) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Two-coloring linear families of induced edge sets`](proofs/open-math-agents/mo-330734.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#248458](https://github.com/lefttosolve2/open-math-agents/pull/248458) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Proper prime powers in three Zsigmondy index families`](proofs/open-math-agents/oeis-a323748.R1.H4.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#248449](https://github.com/lefttosolve2/open-math-agents/pull/248449) |
