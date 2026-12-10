@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Burnside’s theorem on groups of prime degree`](proofs/open-math-agents/arxiv-2610.38819.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242095](https://github.com/lefttosolve2/open-math-agents/pull/242095) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Representation by 2a² + 2b² + 3c²`](proofs/open-math-agents/OeisA253187.conjecture_1.R2.H1.R2.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242019](https://github.com/lefttosolve2/open-math-agents/pull/242019) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Signed square, pentagonal and hexagonal representations`](proofs/open-math-agents/OeisA160324.conjecture1.R2.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242012](https://github.com/lefttosolve2/open-math-agents/pull/242012) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Dusart’s lower bound at prime indices 2–32,767`](proofs/open-math-agents/oeis-a240568.R1.H2.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#241981](https://github.com/lefttosolve2/open-math-agents/pull/241981) |

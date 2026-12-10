@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242095",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2610.38819.R1.H1",
+      "label": "Burnside’s theorem on groups of prime degree",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2610.38819.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242095",
+      "pr_number": 242095,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T00:10:56Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2610.38819.R1.H1.lean"
+      ],
+      "notes": "Proves the dichotomy for a faithful transitive action of prime degree p. The group is doubly transitive or its order is at most p(p − 1). The proof follows Peter Müller’s finite-field argument and discharges H1 in @RiverMint78’s reduction of the Kantor conjecture, formalized by @kumagi.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242019",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
