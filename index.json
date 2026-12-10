@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-246646",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a097588.R1.H2.R1.H1",
+      "label": "Lesser Fortunate numbers for primes through 100",
+      "problem_url": "https://lefttosolve.com/p/oeis-a097588.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246646",
+      "pr_number": 246646,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T10:02:49Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a097588.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For each of the 22 primes p from 7 through 100, a prime q strictly between p and 8p makes the primorial of p minus q prime. This certifies the finite interval in Pierre Cami’s lesser Fortunate-number conjecture. The unbounded case remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246599",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a024451.R1.H2.R1.H3",
+      "label": "Prime reciprocal sums through one million",
+      "problem_url": "https://lefttosolve.com/p/oeis-a024451.R1.H2.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246599",
+      "pr_number": 246599,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T09:43:12Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a024451.R1.H2.R1.H3.lean"
+      ],
+      "notes": "For every prime r with 109 < r ≤ 1,000,000, r does not divide the reduced numerator of the sum of the reciprocals of the smaller primes. The certificate verifies part of Logan J. Kleinwaks’s published computation. The full A024451 squarefreeness conjecture remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246578",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2",
+      "label": "Green 14, first red at 58 or 62",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246578",
+      "pr_number": 246578,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T09:38:11Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean"
+      ],
+      "notes": "With 108 and 110 red and 97, 103, 109 and 217 blue, a first red cell at 58 or 62 among the even cells from 56 through 82 forces a red three-term or blue fifteen-term arithmetic progression on cells 0 through 217. The certificate follows @elisemory’s verifier for Kouril’s value W(3,15) = 218.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-246233",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
