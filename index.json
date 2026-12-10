@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-250755",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2504.17184.R1.H3",
+      "label": "Prime witnesses for spherical stiff configurations",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2504.17184.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250755",
+      "pr_number": 250755,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T23:22:18Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2504.17184.R1.H3.lean"
+      ],
+      "notes": "Proves the prime-witness alternative for every integer m ≥ 11 in @pmaster’s reduction of the Bannai–Kurihara–Nozaki spherical m-stiff configuration conjecture. The large-order argument uses @lastguru-net’s explicit Chebyshev bounds. Certified prime intervals and direct polynomial checks cover the remaining orders.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-250517",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
