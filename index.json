@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-244602",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a264946.R1.H2",
+      "label": "Dominant recurrence for three-color arrays",
+      "problem_url": "https://lefttosolve.com/p/oeis-a264946.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244602",
+      "pr_number": 244602,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T05:17:30Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a264946.R1.H2.lean"
+      ],
+      "notes": "Uses Franel numbers to obtain the exact limit of n bₙ / 8ⁿ for the dominant recurrence. Identifying this component in the array count is a separate step.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-244525",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a381464.R2.H1.R1.H4",
+      "label": "Two exceptional values of A381464",
+      "problem_url": "https://lefttosolve.com/p/oeis-a381464.R2.H1.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244525",
+      "pr_number": 244525,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T05:04:37Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a381464.R2.H1.R1.H4.lean"
+      ],
+      "notes": "Verifies the two sequence values a(3) = 6 and a(12) = 132 identified in the preceding reduction. The statement about all indices remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-244451",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-374788.R1.H1",
+      "label": "Ordowski’s order-lifting identity through prime 4000",
+      "problem_url": "https://lefttosolve.com/p/mo-374788.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244451",
+      "pr_number": 244451,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T04:58:19Z",
+      "files": [
+        "proofs/open-math-agents/mo-374788.R1.H1.lean"
+      ],
+      "notes": "Verifies the order-lifting identity for every odd prime p ≤ 4000 and every exponent k ≥ 2. The reduction’s unbounded prime range remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-244223",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
