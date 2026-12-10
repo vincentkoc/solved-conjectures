@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-245156",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a273003.R1.H2.R1.H3",
+      "label": "Monotone Fibonacci suffixes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245156",
+      "pr_number": 245156,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T06:30:07Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H3.lean"
+      ],
+      "notes": "For 500 ≤ n < 10^170, a Fibonacci number with descending decimal digits has at most 181 digits below 2. Verifies the three shorter ranges for thresholds 3, 4 and 5. The analytic and leading-digit steps remain open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-245027",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
