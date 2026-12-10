@@ -2,6 +2,82 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-248244",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a157656.R1.H2",
+      "label": "Unary labyrinths with 22 and 23 rooms",
+      "problem_url": "https://lefttosolve.com/p/oeis-a157656.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248244",
+      "pr_number": 248244,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T15:42:54Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a157656.R1.H2.lean"
+      ],
+      "notes": "The upper bound at 22 and 23 rooms formalizes diptobiswas’s period-420 saturation argument. Together with the 1–19 proof and the merged reduction, this gives Aidagulov’s equality classification.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248225",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a157656.R1.H1",
+      "label": "Unary labyrinths through 19 rooms",
+      "problem_url": "https://lefttosolve.com/p/oeis-a157656.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248225",
+      "pr_number": 248225,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T15:37:08Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a157656.R1.H1.lean"
+      ],
+      "notes": "For every directed graph on 1–19 rooms and every start, the number of distinct exact-length reachable sets is at most (n−1)²+2. The proof formalizes diptobiswas’s argument for this finite range of Rustem Aidagulov’s sequence.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248211",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3",
+      "label": "Selecting a feasible routing",
+      "problem_url": "https://lefttosolve.com/p/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248211",
+      "pr_number": 248211,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T15:33:49Z",
+      "files": [
+        "proofs/open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean"
+      ],
+      "notes": "A polynomial-time selector checks two proposed routings and returns a feasible solution routing at least as many demands as either feasible candidate.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248173",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-approximation-ratio-for-k-outerplanar-graphs.R1.H1",
+      "label": "Factor-two routing on forests",
+      "problem_url": "https://lefttosolve.com/p/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248173",
+      "pr_number": 248173,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T15:20:46Z",
+      "files": [
+        "proofs/open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H1.lean"
+      ],
+      "notes": "For a graph with a tree decomposition of width at most one, a polynomial-time algorithm returns edge-disjoint demand paths and routes at least half as many demands as any feasible routing. The proof credits Garg, Vazirani and Yannakakis for the classical tree algorithm.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-248077",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
