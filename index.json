@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-243357",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2106.14953.R1.H2",
+      "label": "Powerfree sums of proper divisors for k ≥ 4",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2106.14953.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/243357",
+      "pr_number": 243357,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T02:40:12Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2106.14953.R1.H2.lean"
+      ],
+      "notes": "Formalizes Pollack and Singha Roy’s Theorem 1.2. For every k ≥ 4, the integers n for which n and its sum of proper divisors have the same k-powerfree status have density one. The cases k = 2 and k = 3 remain open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242962",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

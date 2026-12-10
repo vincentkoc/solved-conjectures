@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Powerfree sums of proper divisors for k ≥ 4`](proofs/open-math-agents/arxiv-2106.14953.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#243357](https://github.com/lefttosolve2/open-math-agents/pull/243357) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Erdős 699, two primes with power-of-two parameter`](proofs/open-math-agents/Erdos699.erdos_699.R2.H2.R1.H2.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242962](https://github.com/lefttosolve2/open-math-agents/pull/242962) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`VC dimension of quadratic residues in finite fields`](proofs/open-math-agents/arxiv-2210.03789.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242947](https://github.com/lefttosolve2/open-math-agents/pull/242947) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Three boundary points on a locally largest lattice disk`](proofs/open-math-agents/oeis-a387045.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#242845](https://github.com/lefttosolve2/open-math-agents/pull/242845) |
