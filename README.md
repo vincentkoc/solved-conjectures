@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Small orders of spherical stiff configurations`](proofs/open-math-agents/arxiv-2504.17184.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Prime witnesses for spherical stiff configurations`](proofs/open-math-agents/arxiv-2504.17184.R1.H3.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250755](https://github.com/lefttosolve2/open-math-agents/pull/250755) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Burning trees of bounded diameter`](proofs/open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250517](https://github.com/lefttosolve2/open-math-agents/pull/250517) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Caccetta–Häggkvist at minimum outdegree six`](proofs/open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#249501](https://github.com/lefttosolve2/open-math-agents/pull/249501) |

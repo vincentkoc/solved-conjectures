@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-250874",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2504.17184.R1.H1",
+      "label": "Small orders of spherical stiff configurations",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2504.17184.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250874",
+      "pr_number": 250874,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T23:47:29Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2504.17184.R1.H1.lean"
+      ],
+      "notes": "Proves Bannai, Kurihara and Nozaki’s Theorem 6.1 for all dimensions d ≥ 3 and orders 6 ≤ m ≤ 10 in @pmaster’s reduction. The proof uses a square-class sieve, finite-field exclusions and a descent for the two remaining cubic equations.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-250755",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
