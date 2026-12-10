@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Nested totients at depth 400`](proofs/open-math-agents/oeis-a380415.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#246233](https://github.com/lefttosolve2/open-math-agents/pull/246233) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Sequenceability for sets of size four through nine`](proofs/open-math-agents/arxiv-2205.12017.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#246196](https://github.com/lefttosolve2/open-math-agents/pull/246196) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Fibonacci leading-digit bounds for monotone decimal words`](proofs/open-math-agents/oeis-a273003.R1.H2.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#246160](https://github.com/lefttosolve2/open-math-agents/pull/246160) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Green 14 blue endpoint with 104 blue and 119 red`](proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#246068](https://github.com/lefttosolve2/open-math-agents/pull/246068) |
