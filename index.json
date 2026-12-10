@@ -2,6 +2,101 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242019",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "OeisA253187.conjecture_1.R2.H1.R2.H2",
+      "label": "Representation by 2a² + 2b² + 3c²",
+      "problem_url": "https://lefttosolve.com/p/OeisA253187.conjecture_1.R2.H1.R2.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242019",
+      "pr_number": 242019,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T23:51:38Z",
+      "files": [
+        "proofs/open-math-agents/OeisA253187.conjecture_1.R2.H1.R2.H2.lean"
+      ],
+      "notes": "Proves that every natural number congruent to 3 modulo 4 and coprime to 3 is 2a² + 2b² + 3c². This supplies the ordinary representation in Sun’s first polygonal-number conjecture. The separate residue condition remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242012",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "OeisA160324.conjecture1.R2.H2",
+      "label": "Signed square, pentagonal and hexagonal representations",
+      "problem_url": "https://lefttosolve.com/p/OeisA160324.conjecture1.R2.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242012",
+      "pr_number": 242012,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T23:49:54Z",
+      "files": [
+        "proofs/open-math-agents/OeisA160324.conjecture1.R2.H2.lean"
+      ],
+      "notes": "Proves Sun’s signed square, pentagonal and hexagonal representation with explicit bounds on the indices. The parent conjecture asks for nonnegative indices.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241981",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a240568.R1.H2.R1.H2",
+      "label": "Dusart’s lower bound at prime indices 2–32,767",
+      "problem_url": "https://lefttosolve.com/p/oeis-a240568.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241981",
+      "pr_number": 241981,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T23:44:50Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a240568.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Checks Dusart’s lower bound for the nth prime at every index from 2 through 32767. A sieve bounds the prime count on 1010 intervals, and integer power inequalities bound both logarithms.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241959",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "OeisA253187.conjecture_2.R2.H2.R1.H4",
+      "label": "Dickson’s ternary form for 24n + 7",
+      "problem_url": "https://lefttosolve.com/p/OeisA253187.conjecture_2.R2.H2.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241959",
+      "pr_number": 241959,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T23:35:50Z",
+      "files": [
+        "proofs/open-math-agents/OeisA253187.conjecture_2.R2.H2.R1.H4.lean"
+      ],
+      "notes": "Proves that every 24n + 7 is 6x² + 6y² + z² for integers x, y, z. The proof uses Dickson’s classification and adapts Kenta Kitamura’s squarefree argument for the form (1,1,3). The polygonal-number reduction retains its separate sign condition.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241955",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a242170.R1.H2.R1.H1",
+      "label": "New prime divisors of central trinomial coefficients",
+      "problem_url": "https://lefttosolve.com/p/oeis-a242170.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241955",
+      "pr_number": 241955,
+      "date": "2026-12-09",
+      "date_utc": "2026-12-09T23:33:40Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a242170.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Checks indices 101 through 50000 in Zhi-Wei Sun’s conjecture by certifying a divisor coprime to the product of all earlier central trinomial coefficients. This is the finite step in @pRizz’s reduction.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-241839",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
