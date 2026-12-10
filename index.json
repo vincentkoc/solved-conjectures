@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242683",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
+      "label": "Green 43, the first case of the prime-window sieve",
+      "problem_url": "https://lefttosolve.com/p/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242683",
+      "pr_number": 242683,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:34:54Z",
+      "files": [
+        "proofs/open-math-agents/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves the m = 1 step in @josephabickel’s reduction for N^0.51 ≤ p < N^0.52. For every choice of residues, the number C of prime pairs whose classes meet in [1,N] satisfies C²⁵ ≤ N²⁶. The bound also appears in @EN1AK’s proposed reduction. The general sieve estimate remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242626",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-387490.R1.H2",
+      "label": "Finite affine approximation of log-concave densities",
+      "problem_url": "https://lefttosolve.com/p/mo-387490.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242626",
+      "pr_number": 242626,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:28:41Z",
+      "files": [
+        "proofs/open-math-agents/mo-387490.R1.H2.lean"
+      ],
+      "notes": "Proves the compact approximation step in @RiverMint78’s reduction of Bogdan Grechuk’s Laplace comparison question. A nested sequence of compact intervals and finite families of shifted supporting lines yield increasing approximants which converge almost everywhere. The extremal inequality remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242591",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a398745.R1.H1.R2.H2",
+      "label": "Pell iteration for seven candidate moduli",
+      "problem_url": "https://lefttosolve.com/p/oeis-a398745.R1.H1.R2.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242591",
+      "pr_number": 242591,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:23:21Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a398745.R1.H1.R2.H2.lean"
+      ],
+      "notes": "For each of seven Pell moduli, primality implies that some orbit of x ↦ x(1−2x²) avoids −1, 0 and 1. Five cases use explicit cycles and two exhaust the inverse images of the target set. Credits Igor Zhuk, @KoaOkano, David N. Breslauer and @i-qedaudit.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242404",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
