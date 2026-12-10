@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-245652",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3",
+      "label": "Green 14 blue endpoint with 104 and 119 red",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245652",
+      "pr_number": 245652,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T07:32:48Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean"
+      ],
+      "notes": "For a colouring of cells 0–216 with 104 and 119 red, 106 and 108–118 blue, and no forbidden progression, colouring 217 blue completes a blue 15-term arithmetic progression. Michal Kouril computed W(3,15) = 218. The proof adapts @elisemory’s verifier and @by14’s endpoint lemma to @minimumnz’s reduction.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-245156",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
