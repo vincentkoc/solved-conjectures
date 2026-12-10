@@ -1,5 +1,11 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a097588.R1.H2.R1.H2.lean](open-math-agents/oeis-a097588.R1.H2.R1.H2.lean) | open | [#247171](https://github.com/lefttosolve2/open-math-agents/pull/247171) |
+| [Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.lean](open-math-agents/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.lean) | open | [#247168](https://github.com/lefttosolve2/open-math-agents/pull/247168) |
+| [Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean](open-math-agents/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean) | open | [#247068](https://github.com/lefttosolve2/open-math-agents/pull/247068) |
+| [LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean](open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean) | merged | [#241729](https://github.com/lefttosolve2/open-math-agents/pull/241729) |
+| [Erdos722.erdos_722.R1.H2.lean](open-math-agents/Erdos722.erdos_722.R1.H2.lean) | merged | [#241676](https://github.com/lefttosolve2/open-math-agents/pull/241676) |
+| [oeis-a325618.lean](open-math-agents/oeis-a325618.lean) | merged | [#241690](https://github.com/lefttosolve2/open-math-agents/pull/241690) |
 | [RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2.lean](open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2.lean) | open | [#246956](https://github.com/lefttosolve2/open-math-agents/pull/246956) |
 | [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3.lean) | open | [#246860](https://github.com/lefttosolve2/open-math-agents/pull/246860) |
 | [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4.lean) | open | [#246725](https://github.com/lefttosolve2/open-math-agents/pull/246725) |
@@ -49,10 +55,7 @@
 | [oeis-a178790.R1.H2.lean](open-math-agents/oeis-a178790.R1.H2.lean) | open | [#241839](https://github.com/lefttosolve2/open-math-agents/pull/241839) |
 | [oeis-a178790.R1.H1.lean](open-math-agents/oeis-a178790.R1.H1.lean) | open | [#241801](https://github.com/lefttosolve2/open-math-agents/pull/241801) |
 | [PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean](open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean) | open | [#241737](https://github.com/lefttosolve2/open-math-agents/pull/241737) |
-| [LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean](open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean) | open | [#241729](https://github.com/lefttosolve2/open-math-agents/pull/241729) |
 | [oeis-a113191.R1.H1.R1.H1.lean](open-math-agents/oeis-a113191.R1.H1.R1.H1.lean) | open | [#241716](https://github.com/lefttosolve2/open-math-agents/pull/241716) |
-| [oeis-a325618.lean](open-math-agents/oeis-a325618.lean) | open | [#241690](https://github.com/lefttosolve2/open-math-agents/pull/241690) |
-| [Erdos722.erdos_722.R1.H2.lean](open-math-agents/Erdos722.erdos_722.R1.H2.lean) | open | [#241676](https://github.com/lefttosolve2/open-math-agents/pull/241676) |
 | [oeis-a065069.R1.H2.R1.H2.lean](open-math-agents/oeis-a065069.R1.H2.R1.H2.lean) | open | [#241660](https://github.com/lefttosolve2/open-math-agents/pull/241660) |
 | [Erdos11.erdos_11.R1.H1.R2.H1.R1.H2.lean](open-math-agents/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2.lean) | open | [#241557](https://github.com/lefttosolve2/open-math-agents/pull/241557) |
 | [OeisA262Tests.lean](formal-conjectures/OeisA262Tests.lean) | open | [#9924](https://github.com/google-deepmind/formal-conjectures/pull/9924) |

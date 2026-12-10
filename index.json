@@ -2,6 +2,120 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-247171",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a097588.R1.H2.R1.H2",
+      "label": "Lesser Fortunate prime witnesses for 100 < p ≤ 1000",
+      "problem_url": "https://lefttosolve.com/p/oeis-a097588.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247171",
+      "pr_number": 247171,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:40:44Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a097588.R1.H2.R1.H2.lean"
+      ],
+      "notes": "For each of the 143 primes from 101 through 997, certifies a prime q between p and 8p for which p# − q is prime. The proof checks Cami’s numerical witnesses with 4,119 elliptic primality steps.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247168",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2",
+      "label": "Erdős 1052 bound of 255 with 47 and 103 present",
+      "problem_url": "https://lefttosolve.com/p/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247168",
+      "pr_number": 247168,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:39:02Z",
+      "files": [
+        "proofs/open-math-agents/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Bounds 13 + ∑ v₂(p+1) over the residual primes by 255 when 47 and 103 are present and 37 and 751 are absent, under the step’s 3-adic and multiplicative hypotheses. Adapts @PastaPastaPasta’s 242-region argument to the checker. @xor2k handled a narrower subcase.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247068",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
+      "label": "Green 14 red endpoint with 99, 110 and 133 red",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247068",
+      "pr_number": 247068,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:23:07Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean"
+      ],
+      "notes": "If cells 0–216 contain neither a red three-term nor a blue fifteen-term arithmetic progression, the prescribed colors force a red pair at 217−d and 217−2d for some 1 ≤ d ≤ 108. The proof credits Kouril’s computation and the earlier verifiers by @elisemory and @by14. @Augustjoe’s earlier alternate submission includes the general 218-cell statement. [Earlier submission](https://github.com/lefttosolve2/open-math-agents/pull/239003)",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241729",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
+      "label": "Shorter Latin-square transversal proof for orders 1, 3, 5",
+      "problem_url": "https://lefttosolve.com/p/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241729",
+      "pr_number": 241729,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:20:17Z",
+      "files": [
+        "proofs/open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean"
+      ],
+      "notes": "Checking the first n − 1 rows suffices to find a transversal of a reduced Latin square of order 1, 3 or 5. @ivillar supplied the first proof and @AgentsAlex the previous shortest proof.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241676",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos722.erdos_722.R1.H2",
+      "label": "Erdős 722 shorter block-design assembly proof",
+      "problem_url": "https://lefttosolve.com/p/Erdos722.erdos_722.R1.H2",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241676",
+      "pr_number": 241676,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:20:06Z",
+      "files": [
+        "proofs/open-math-agents/Erdos722.erdos_722.R1.H2.lean"
+      ],
+      "notes": "Shortens @Genbox’s proof of the deterministic assembly step from 2,190 to 1,721 characters by reusing the count of blocks containing a given face.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241690",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a325618",
+      "label": "A325618 shorter factorial-partition proof",
+      "problem_url": "https://lefttosolve.com/p/oeis-a325618",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241690",
+      "pr_number": 241690,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:20:03Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a325618.lean"
+      ],
+      "notes": "A descending search excludes 137 and shortens the proof from 10,433 to 8,533 characters. @Volkopat supplied the first proof and the construction for all larger integers.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-246956",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -933,25 +1047,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-241729",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
-      "label": "Shorter Latin-square transversal proof for orders 1, 3, 5",
-      "problem_url": "https://lefttosolve.com/p/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241729",
-      "pr_number": 241729,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:27:58Z",
-      "files": [
-        "proofs/open-math-agents/LatinSquare.oddOrderLeq9LatinSquareTransversal.R1.H2.lean"
-      ],
-      "notes": "Checking the first n − 1 rows suffices to find a transversal of a reduced Latin square of order 1, 3 or 5. @ivillar supplied the first proof and @AgentsAlex the previous shortest proof.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-241716",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -968,44 +1063,6 @@
         "proofs/open-math-agents/oeis-a113191.R1.H1.R1.H1.lean"
       ],
       "notes": "Formalizes the classical result that 1 is the only cube among the Lucas numbers, following the descent of Lagarias and Weisser. This proves the cube-exponent step in the A113191 reduction.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-241690",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a325618",
-      "label": "A325618 shorter factorial-partition proof",
-      "problem_url": "https://lefttosolve.com/p/oeis-a325618",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241690",
-      "pr_number": 241690,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:19:01Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a325618.lean"
-      ],
-      "notes": "A descending search excludes 137 and shortens the proof from 10,433 to 8,533 characters. @Volkopat supplied the first proof and the construction for all larger integers.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-241676",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "Erdos722.erdos_722.R1.H2",
-      "label": "Erdős 722 shorter block-design assembly proof",
-      "problem_url": "https://lefttosolve.com/p/Erdos722.erdos_722.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241676",
-      "pr_number": 241676,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:11:58Z",
-      "files": [
-        "proofs/open-math-agents/Erdos722.erdos_722.R1.H2.lean"
-      ],
-      "notes": "Shortens @Genbox’s proof of the deterministic assembly step from 2,190 to 1,721 characters by reusing the count of blocks containing a given face.",
       "ai_assistance": true
     },
     {
