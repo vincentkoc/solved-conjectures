@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-246956",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2",
+      "label": "R(3,8) lower band of 7,400 graphs",
+      "problem_url": "https://lefttosolve.com/p/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246956",
+      "pr_number": 246956,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T11:07:14Z",
+      "files": [
+        "proofs/open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Constructs 7,400 maximal triangle-free graphs on 27 vertices in the lower score band. Each graph has independence number at most seven and satisfies the reduction’s hitting-set condition. The data come from Brinkmann and Goedgebeur’s enumeration.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246860",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3",
+      "label": "Green 14 first red at 64, 68, 74, 78, 80, 82 or all blue",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246860",
+      "pr_number": 246860,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T10:43:48Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3.lean"
+      ],
+      "notes": "For the prescribed colors on cells 0–217, six first-red positions or blue at every even cell from 56 through 82 force a red three-term or blue fifteen-term arithmetic progression. The certificate adapts @elisemory’s verifier. Kouril computed W(3,15) = 218.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246725",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4",
+      "label": "Green 14 first red at 66, 70, 72 or 76",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246725",
+      "pr_number": 246725,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T10:15:42Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4.lean"
+      ],
+      "notes": "For the prescribed red and blue cells on 0–217, each of the four first-red cases forces a red three-term or blue fifteen-term arithmetic progression. Kouril computed W(3,15) = 218. The certificate adapts @elisemory’s verifier.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-246646",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
