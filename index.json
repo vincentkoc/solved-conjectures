@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-245027",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a057905.R1.H1.R1.H1",
+      "label": "Four-cube obstruction modulo 63",
+      "problem_url": "https://lefttosolve.com/p/oeis-a057905.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245027",
+      "pr_number": 245027,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T06:16:44Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a057905.R1.H1.R1.H1.lean"
+      ],
+      "notes": "Rules out 7,373,170,279,850 as a sum of four positive cubes when all four cubes are congruent to 8 modulo 63. The mixed residue case remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-245006",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a264946.R1.H1",
+      "label": "Recurrence for balanced three-color arrays",
+      "problem_url": "https://lefttosolve.com/p/oeis-a264946.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245006",
+      "pr_number": 245006,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T06:13:49Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a264946.R1.H1.lean"
+      ],
+      "notes": "Identifies the dominant recurrence and the remaining components in the actual balanced three-color array count. Together with H2 this gives the original recurrence and asymptotic.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-244839",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a192628.R1.H1",
+      "label": "Reciprocal divisor-sum support",
+      "problem_url": "https://lefttosolve.com/p/oeis-a192628.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244839",
+      "pr_number": 244839,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T05:49:50Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a192628.R1.H1.lean"
+      ],
+      "notes": "Formalizes Cooper and Riasanovsky’s classification of exponents with nonzero coefficient. The density of the terms congruent to 7 modulo 16 remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-244602",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -17,7 +74,7 @@
       "files": [
         "proofs/open-math-agents/oeis-a264946.R1.H2.lean"
       ],
-      "notes": "Uses Franel numbers to obtain the exact limit of n bₙ / 8ⁿ for the dominant recurrence. Identifying this component in the array count is a separate step.",
+      "notes": "Uses Franel numbers to obtain the exact limit of n bₙ / 8ⁿ for the dominant recurrence in R. H. Hardin’s balanced-array sequence. Sudharsan Rajendiran formalized the OMA statement.",
       "ai_assistance": true
     },
     {
