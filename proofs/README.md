@@ -1,5 +1,8 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2.lean](open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H2.lean) | open | [#246956](https://github.com/lefttosolve2/open-math-agents/pull/246956) |
+| [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H3.lean) | open | [#246860](https://github.com/lefttosolve2/open-math-agents/pull/246860) |
+| [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H4.lean) | open | [#246725](https://github.com/lefttosolve2/open-math-agents/pull/246725) |
 | [oeis-a097588.R1.H2.R1.H1.lean](open-math-agents/oeis-a097588.R1.H2.R1.H1.lean) | open | [#246646](https://github.com/lefttosolve2/open-math-agents/pull/246646) |
 | [oeis-a024451.R1.H2.R1.H3.lean](open-math-agents/oeis-a024451.R1.H2.R1.H3.lean) | open | [#246599](https://github.com/lefttosolve2/open-math-agents/pull/246599) |
 | [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean) | open | [#246578](https://github.com/lefttosolve2/open-math-agents/pull/246578) |
