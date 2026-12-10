@@ -2,6 +2,44 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242962",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos699.erdos_699.R2.H2.R1.H2.R1.H2",
+      "label": "Erdős 699, two primes with power-of-two parameter",
+      "problem_url": "https://lefttosolve.com/p/Erdos699.erdos_699.R2.H2.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242962",
+      "pr_number": 242962,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T02:12:27Z",
+      "files": [
+        "proofs/open-math-agents/Erdos699.erdos_699.R2.H2.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Formalizes Plasma AI’s residue-group argument for Satoshi-Kusumoto’s two-prime step when D is a power of two. The general Erdős 699 conjecture remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242947",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2210.03789",
+      "label": "VC dimension of quadratic residues in finite fields",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2210.03789",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242947",
+      "pr_number": 242947,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T02:10:00Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2210.03789.lean"
+      ],
+      "notes": "Formalizes Chea Luke Berg’s proof of the McDonald–Sahay–Wyman conjecture on the VC dimension of translates of quadratic residues over odd finite fields, including the outside-witness condition. Reuses the DeepMind PaperLib Stepanov argument and @dynamicwebpaige’s upper bound.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242845",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
