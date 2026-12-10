@@ -2,6 +2,158 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-248077",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a269043.R1.H2.R1.H1",
+      "label": "Symmetric prime sums through index 999,999",
+      "problem_url": "https://lefttosolve.com/p/oeis-a269043.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248077",
+      "pr_number": 248077,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T14:57:31Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a269043.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For each prime index from 5,001 through 999,999, verifies two equal symmetric sums at different offsets no larger than 51. This is the finite interval in the reduction of Michel Lagneau’s A269043.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247815",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a343419.R2.H1",
+      "label": "Permutation difference counts through 15",
+      "problem_url": "https://lefttosolve.com/p/oeis-a343419.R2.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247815",
+      "pr_number": 247815,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:42:13Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a343419.R2.H1.lean"
+      ],
+      "notes": "Verifies the 16 counts of distinct permutation difference sets for sizes 0 through 15, establishing the finite doubling inequality in the reduction. The sequence is due to Baohua Tian, with additional computations by Alois P. Heinz.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247769",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "wpc-dynamic-optimality.R2.H1.R1.H2",
+      "label": "Splay-tree transformation",
+      "problem_url": "https://lefttosolve.com/p/wpc-dynamic-optimality.R2.H1.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247769",
+      "pr_number": 247769,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:34:00Z",
+      "files": [
+        "proofs/open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H2.lean"
+      ],
+      "notes": "For n ≥ 4, transforms any initial splay tree into a prescribed target, restores the starting offline tree and bounds the offline cost by 78n. The dynamic optimality conjecture remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247756",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "wpc-dynamic-optimality.R2.H1.R1.H1",
+      "label": "BST rotation distance",
+      "problem_url": "https://lefttosolve.com/p/wpc-dynamic-optimality.R2.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247756",
+      "pr_number": 247756,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:29:45Z",
+      "files": [
+        "proofs/open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H1.lean"
+      ],
+      "notes": "Connects any two binary search trees on the same n keys using at most 2n single rotations through valid binary search trees. The bound is classical.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247608",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-153208.R1.H2.R1.H1",
+      "label": "Graph poset automorphisms through rank three",
+      "problem_url": "https://lefttosolve.com/p/mo-153208.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247608",
+      "pr_number": 247608,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:08:56Z",
+      "files": [
+        "proofs/open-math-agents/mo-153208.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For every n ≥ 5, every automorphism of the subgraph poset on n vertices fixes each graph with at most three edges up to isomorphism. The proof uses the five-vertex base case identified by @msw0696 and order and isolate arguments adapted from @KHudali17.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247599",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R2.H3.R3.H2.R1.H2.R2.H3.R1.H1.R1.H4.R1.H1.R2.H3.R1.H4.R1.H4.R1.H3",
+      "label": "Erdős 470 prime-factor case",
+      "problem_url": "https://lefttosolve.com/p/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R2.H3.R3.H2.R1.H2.R2.H3.R1.H1.R1.H4.R1.H1.R2.H3.R1.H4.R1.H4.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247599",
+      "pr_number": 247599,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:07:28Z",
+      "files": [
+        "proofs/open-math-agents/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R2.H3.R3.H2.R1.H2.R2.H3.R1.H1.R1.H4.R1.H1.R2.H3.R1.H4.R1.H4.R1.H3.lean"
+      ],
+      "notes": "For integers below 10²¹ with the prescribed 3, 5, 7, 11, 1223 and 1327 factors and two larger primes, excludes primitive weird numbers. This formalizes one case of Wenjie Fang’s bound.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247484",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H4",
+      "label": "R(3,8) upper band",
+      "problem_url": "https://lefttosolve.com/p/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247484",
+      "pr_number": 247484,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T12:42:52Z",
+      "files": [
+        "proofs/open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H4.lean"
+      ],
+      "notes": "Verifies 7,198 maximal triangle-free graphs on 27 vertices from the Brinkmann–Goedgebeur census, their strict score order and the required hitting-set witnesses. This is the upper band of the 21,798-graph family.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-247311",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H3",
+      "label": "R(3,8) middle band",
+      "problem_url": "https://lefttosolve.com/p/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247311",
+      "pr_number": 247311,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T12:04:12Z",
+      "files": [
+        "proofs/open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H3.lean"
+      ],
+      "notes": "Verifies the middle 7,200 saturated triangle-free graphs in the Brinkmann–Goedgebeur census, with distinct ordered scores, no independent eight-set, and the hitting-set condition required by the reduction. The upper band is a separate step.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-247171",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

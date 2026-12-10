@@ -1,5 +1,13 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a269043.R1.H2.R1.H1.lean](open-math-agents/oeis-a269043.R1.H2.R1.H1.lean) | open | [#248077](https://github.com/lefttosolve2/open-math-agents/pull/248077) |
+| [oeis-a343419.R2.H1.lean](open-math-agents/oeis-a343419.R2.H1.lean) | open | [#247815](https://github.com/lefttosolve2/open-math-agents/pull/247815) |
+| [wpc-dynamic-optimality.R2.H1.R1.H2.lean](open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H2.lean) | open | [#247769](https://github.com/lefttosolve2/open-math-agents/pull/247769) |
+| [wpc-dynamic-optimality.R2.H1.R1.H1.lean](open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H1.lean) | open | [#247756](https://github.com/lefttosolve2/open-math-agents/pull/247756) |
+| [mo-153208.R1.H2.R1.H1.lean](open-math-agents/mo-153208.R1.H2.R1.H1.lean) | open | [#247608](https://github.com/lefttosolve2/open-math-agents/pull/247608) |
+| [Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R2.H3.R3.H2.R1.H2.R2.H3.R1.H1.R1.H4.R1.H1.R2.H3.R1.H4.R1.H4.R1.H3.lean](open-math-agents/Erdos470.erdos_470.variants.odd_weird_10_pow_21.R1.H1.R2.H3.R1.H3.R2.H3.R3.H2.R1.H2.R2.H3.R1.H1.R1.H4.R1.H1.R2.H3.R1.H4.R1.H4.R1.H3.lean) | open | [#247599](https://github.com/lefttosolve2/open-math-agents/pull/247599) |
+| [RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H4.lean](open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H4.lean) | open | [#247484](https://github.com/lefttosolve2/open-math-agents/pull/247484) |
+| [RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H3.lean](open-math-agents/RamseyNumbers.ramsey_number_three_eight.R1.H2.R1.H2.R1.H3.lean) | open | [#247311](https://github.com/lefttosolve2/open-math-agents/pull/247311) |
 | [oeis-a097588.R1.H2.R1.H2.lean](open-math-agents/oeis-a097588.R1.H2.R1.H2.lean) | open | [#247171](https://github.com/lefttosolve2/open-math-agents/pull/247171) |
 | [Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.lean](open-math-agents/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H1.R1.H1.R1.H3.R1.H2.R1.H2.R1.H2.lean) | open | [#247168](https://github.com/lefttosolve2/open-math-agents/pull/247168) |
 | [Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean](open-math-agents/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean) | open | [#247068](https://github.com/lefttosolve2/open-math-agents/pull/247068) |
