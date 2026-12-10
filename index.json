@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-249501",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4",
+      "label": "Caccetta–Häggkvist at minimum outdegree six",
+      "problem_url": "https://lefttosolve.com/p/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/249501",
+      "pr_number": 249501,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T19:35:33Z",
+      "files": [
+        "proofs/open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean"
+      ],
+      "notes": "Every nonempty finite loopless digraph on n vertices with minimum outdegree at least six contains a directed cycle of length at most ⌈n/6⌉. The proof credits the prior fixed-six manuscript, the ball estimates of @patrickhompe and Carter Leffen, and the degree-five proof by @AlexZander-666.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-248458",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

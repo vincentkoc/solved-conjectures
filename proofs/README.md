@@ -1,5 +1,6 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean](open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean) | open | [#249501](https://github.com/lefttosolve2/open-math-agents/pull/249501) |
 | [mo-330734.R1.H1.lean](open-math-agents/mo-330734.R1.H1.lean) | open | [#248458](https://github.com/lefttosolve2/open-math-agents/pull/248458) |
 | [oeis-a323748.R1.H4.R1.H2.lean](open-math-agents/oeis-a323748.R1.H4.R1.H2.lean) | open | [#248449](https://github.com/lefttosolve2/open-math-agents/pull/248449) |
 | [oeis-a157656.R1.H2.lean](open-math-agents/oeis-a157656.R1.H2.lean) | open | [#248244](https://github.com/lefttosolve2/open-math-agents/pull/248244) |
