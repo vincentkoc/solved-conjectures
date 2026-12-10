@@ -1,5 +1,7 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [mo-330734.R1.H1.lean](open-math-agents/mo-330734.R1.H1.lean) | open | [#248458](https://github.com/lefttosolve2/open-math-agents/pull/248458) |
+| [oeis-a323748.R1.H4.R1.H2.lean](open-math-agents/oeis-a323748.R1.H4.R1.H2.lean) | open | [#248449](https://github.com/lefttosolve2/open-math-agents/pull/248449) |
 | [oeis-a157656.R1.H2.lean](open-math-agents/oeis-a157656.R1.H2.lean) | open | [#248244](https://github.com/lefttosolve2/open-math-agents/pull/248244) |
 | [oeis-a157656.R1.H1.lean](open-math-agents/oeis-a157656.R1.H1.lean) | open | [#248225](https://github.com/lefttosolve2/open-math-agents/pull/248225) |
 | [opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean](open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean) | open | [#248211](https://github.com/lefttosolve2/open-math-agents/pull/248211) |

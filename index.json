@@ -2,6 +2,44 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-248458",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-330734.R1.H1",
+      "label": "Two-coloring linear families of induced edge sets",
+      "problem_url": "https://lefttosolve.com/p/mo-330734.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248458",
+      "pr_number": 248458,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T16:48:33Z",
+      "files": [
+        "proofs/open-math-agents/mo-330734.R1.H1.lean"
+      ],
+      "notes": "For every m ≥ 2 the linear-family branch admits the required two-coloring. The proof also covers unrestricted families for m = 2, 3, 4. It uses Pluhár’s ordering argument for domotorp’s question.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248449",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a323748.R1.H4.R1.H2",
+      "label": "Proper prime powers in three Zsigmondy index families",
+      "problem_url": "https://lefttosolve.com/p/oeis-a323748.R1.H4.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248449",
+      "pr_number": 248449,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T16:47:07Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a323748.R1.H4.R1.H2.lean"
+      ],
+      "notes": "The proof excludes proper prime powers for indices 2^a with a ≥ 3, and 3^b or 2·3^b with b ≥ 2, under the reduction’s hypotheses. It uses Sayim’s elliptic quotient and a rational-point descent.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-248244",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -511,7 +549,7 @@
       "files": [
         "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H2.lean"
       ],
-      "notes": "The finite leading-digit check covers 402,369 words with 34,617 anchors for Alonso del Arte’s sequence. @olegalekseevichzu-web supplied the method and reduction, and @eltociear formalized the statement. The unbounded block-growth step remains open.",
+      "notes": "The revised proof covers 402,369 words with 4,915 enclosures for Alonso del Arte’s sequence. @olegalekseevichzu-web supplied the method and reduction, and @eltociear formalized the statement. The unbounded block-growth step remains open.",
       "ai_assistance": true
     },
     {
