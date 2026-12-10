@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-246233",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a380415.R1.H2",
+      "label": "Nested totients at depth 400",
+      "problem_url": "https://lefttosolve.com/p/oeis-a380415.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246233",
+      "pr_number": 246233,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T08:49:44Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a380415.R1.H2.lean"
+      ],
+      "notes": "Every seed from 0 through 2,000,000 yields 20 after the 400 nested totient steps in the reduction. @Cryptokraken974 supplied the earlier enumeration and the proof for the 872 states in the outer steps. The unbounded-depth step remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-246196",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
