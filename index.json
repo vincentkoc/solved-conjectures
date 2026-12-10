@@ -2,6 +2,82 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242404",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a260554.R1.H2",
+      "label": "Prime-power error for primes of the form x² + 4y²",
+      "problem_url": "https://lefttosolve.com/p/oeis-a260554.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242404",
+      "pr_number": 242404,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:08:41Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a260554.R1.H2.lean"
+      ],
+      "notes": "Proves that the von Mangoldt weight of the excluded prime-power terms is o(N²) in @survexman’s reduction of the Green–Sawhney theorem. For odd prime coordinates the form is 5 modulo 8, so a composite prime power has exponent at least three. The weighted lower bound is the separate H1 step.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242403",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos963.erdos_963.parts.ii.R2.H2.R1.H2.R1.H1",
+      "label": "Erdős 963(ii), dissociated subsets at ratio 4/3",
+      "problem_url": "https://lefttosolve.com/p/Erdos963.erdos_963.parts.ii.R2.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242403",
+      "pr_number": 242403,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:08:38Z",
+      "files": [
+        "proofs/open-math-agents/Erdos963.erdos_963.parts.ii.R2.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Formalizes Plasma AI’s L212 proof. A positive integer set of at least 2^k elements whose maximum is at most 4/3 times its minimum contains at least k+1 elements with distinct subset sums. The full Erdős problem remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242307",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a128318.R1.H1",
+      "label": "Boundary dominance for the A128318 nested series",
+      "problem_url": "https://lefttosolve.com/p/oeis-a128318.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242307",
+      "pr_number": 242307,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:01:53Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a128318.R1.H1.lean"
+      ],
+      "notes": "Proves the interior-convolution limit in @tarnhold’s reduction of Kotešovec’s conjecture. At depth one the ratio is at most 4/(L−1) whenever m ≥ 2L and L ≥ 2. The depth-shifted factorial asymptotic remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242232",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2603.08510.R1.H4",
+      "label": "Wei’s overpartition congruence modulo 23",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2603.08510.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242232",
+      "pr_number": 242232,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T00:52:02Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2603.08510.R1.H4.lean"
+      ],
+      "notes": "Proves that the overpartition count of 23·13²·n is divisible by 23 for n congruent to 29, 53, 61, 69, 77 or 101 modulo 104. Formalizes Theorem 1 of the anonymous Zenodo paper (10.5281/zenodo.23319157), using earlier Lean work by @apullin and @nanami233333.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242095",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

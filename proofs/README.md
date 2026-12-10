@@ -1,5 +1,9 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a260554.R1.H2.lean](open-math-agents/oeis-a260554.R1.H2.lean) | open | [#242404](https://github.com/lefttosolve2/open-math-agents/pull/242404) |
+| [Erdos963.erdos_963.parts.ii.R2.H2.R1.H2.R1.H1.lean](open-math-agents/Erdos963.erdos_963.parts.ii.R2.H2.R1.H2.R1.H1.lean) | open | [#242403](https://github.com/lefttosolve2/open-math-agents/pull/242403) |
+| [oeis-a128318.R1.H1.lean](open-math-agents/oeis-a128318.R1.H1.lean) | open | [#242307](https://github.com/lefttosolve2/open-math-agents/pull/242307) |
+| [arxiv-2603.08510.R1.H4.lean](open-math-agents/arxiv-2603.08510.R1.H4.lean) | open | [#242232](https://github.com/lefttosolve2/open-math-agents/pull/242232) |
 | [arxiv-2610.38819.R1.H1.lean](open-math-agents/arxiv-2610.38819.R1.H1.lean) | open | [#242095](https://github.com/lefttosolve2/open-math-agents/pull/242095) |
 | [OeisA253187.conjecture_1.R2.H1.R2.H2.lean](open-math-agents/OeisA253187.conjecture_1.R2.H1.R2.H2.lean) | open | [#242019](https://github.com/lefttosolve2/open-math-agents/pull/242019) |
 | [OeisA160324.conjecture1.R2.H2.lean](open-math-agents/OeisA160324.conjecture1.R2.H2.lean) | open | [#242012](https://github.com/lefttosolve2/open-math-agents/pull/242012) |
