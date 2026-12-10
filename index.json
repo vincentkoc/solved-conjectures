@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-244011",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a317851.R1.H2",
+      "label": "Product-one subsets for Ordowski’s pseudoprimes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a317851.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244011",
+      "pr_number": 244011,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T03:58:56Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a317851.R1.H2.lean"
+      ],
+      "notes": "Proves the finite-group counting step in the OMA reduction of Ordowski’s pseudoprime conjecture. The prime-supply hypothesis remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-243895",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
