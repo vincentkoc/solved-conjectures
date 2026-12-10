@@ -3,7 +3,9 @@
 | [arxiv-2504.17184.R1.H1.lean](open-math-agents/arxiv-2504.17184.R1.H1.lean) | open | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
 | [arxiv-2504.17184.R1.H3.lean](open-math-agents/arxiv-2504.17184.R1.H3.lean) | open | [#250755](https://github.com/lefttosolve2/open-math-agents/pull/250755) |
 | [BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean](open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean) | open | [#250517](https://github.com/lefttosolve2/open-math-agents/pull/250517) |
+| [oeis-a273003.R1.H2.R1.H2.lean](open-math-agents/oeis-a273003.R1.H2.R1.H2.lean) | merged | [#246160](https://github.com/lefttosolve2/open-math-agents/pull/246160) |
 | [opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean](open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean) | open | [#249501](https://github.com/lefttosolve2/open-math-agents/pull/249501) |
+| [oeis-a273003.R1.H2.R1.H3.lean](open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | merged | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
 | [mo-330734.R1.H1.lean](open-math-agents/mo-330734.R1.H1.lean) | open | [#248458](https://github.com/lefttosolve2/open-math-agents/pull/248458) |
 | [oeis-a323748.R1.H4.R1.H2.lean](open-math-agents/oeis-a323748.R1.H4.R1.H2.lean) | open | [#248449](https://github.com/lefttosolve2/open-math-agents/pull/248449) |
 | [oeis-a157656.R1.H2.lean](open-math-agents/oeis-a157656.R1.H2.lean) | open | [#248244](https://github.com/lefttosolve2/open-math-agents/pull/248244) |
@@ -32,11 +34,9 @@
 | [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean) | open | [#246578](https://github.com/lefttosolve2/open-math-agents/pull/246578) |
 | [oeis-a380415.R1.H2.lean](open-math-agents/oeis-a380415.R1.H2.lean) | open | [#246233](https://github.com/lefttosolve2/open-math-agents/pull/246233) |
 | [arxiv-2205.12017.R1.H2.lean](open-math-agents/arxiv-2205.12017.R1.H2.lean) | open | [#246196](https://github.com/lefttosolve2/open-math-agents/pull/246196) |
-| [oeis-a273003.R1.H2.R1.H2.lean](open-math-agents/oeis-a273003.R1.H2.R1.H2.lean) | open | [#246160](https://github.com/lefttosolve2/open-math-agents/pull/246160) |
 | [Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean) | open | [#246068](https://github.com/lefttosolve2/open-math-agents/pull/246068) |
 | [opg-erdos-szekeres-conjecture.R2.H3.lean](open-math-agents/opg-erdos-szekeres-conjecture.R2.H3.lean) | open | [#246022](https://github.com/lefttosolve2/open-math-agents/pull/246022) |
 | [Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean) | open | [#245652](https://github.com/lefttosolve2/open-math-agents/pull/245652) |
-| [oeis-a273003.R1.H2.R1.H3.lean](open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | open | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
 | [oeis-a057905.R1.H1.R1.H1.lean](open-math-agents/oeis-a057905.R1.H1.R1.H1.lean) | open | [#245027](https://github.com/lefttosolve2/open-math-agents/pull/245027) |
 | [oeis-a264946.R1.H1.lean](open-math-agents/oeis-a264946.R1.H1.lean) | open | [#245006](https://github.com/lefttosolve2/open-math-agents/pull/245006) |
 | [oeis-a192628.R1.H1.lean](open-math-agents/oeis-a192628.R1.H1.lean) | open | [#244839](https://github.com/lefttosolve2/open-math-agents/pull/244839) |
