@@ -1,5 +1,9 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [arxiv-2603.17434.R1.H2.R1.H2.R1.H1.lean](open-math-agents/arxiv-2603.17434.R1.H2.R1.H2.R1.H1.lean) | open | [#243895](https://github.com/lefttosolve2/open-math-agents/pull/243895) |
+| [arxiv-2406.01778.R1.H2.lean](open-math-agents/arxiv-2406.01778.R1.H2.lean) | open | [#243799](https://github.com/lefttosolve2/open-math-agents/pull/243799) |
+| [oeis-a078611.R2.H1.R1.H3.lean](open-math-agents/oeis-a078611.R2.H1.R1.H3.lean) | open | [#243632](https://github.com/lefttosolve2/open-math-agents/pull/243632) |
+| [arxiv-2503.08406.R1.H2.R1.H2.R1.H1.lean](open-math-agents/arxiv-2503.08406.R1.H2.R1.H2.R1.H1.lean) | open | [#243585](https://github.com/lefttosolve2/open-math-agents/pull/243585) |
 | [arxiv-2106.14953.R1.H2.lean](open-math-agents/arxiv-2106.14953.R1.H2.lean) | open | [#243357](https://github.com/lefttosolve2/open-math-agents/pull/243357) |
 | [Erdos699.erdos_699.R2.H2.R1.H2.R1.H2.lean](open-math-agents/Erdos699.erdos_699.R2.H2.R1.H2.R1.H2.lean) | open | [#242962](https://github.com/lefttosolve2/open-math-agents/pull/242962) |
 | [arxiv-2210.03789.lean](open-math-agents/arxiv-2210.03789.lean) | open | [#242947](https://github.com/lefttosolve2/open-math-agents/pull/242947) |
