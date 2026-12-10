@@ -2,6 +2,82 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-246196",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2205.12017.R1.H2",
+      "label": "Sequenceability for sets of size four through nine",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2205.12017.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246196",
+      "pr_number": 246196,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T08:44:26Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2205.12017.R1.H2.lean"
+      ],
+      "notes": "For a set of four through nine nonzero elements of an abelian group, there is an ordering with nonzero sum on each nonempty proper contiguous interval. @Typelin supplied the proof and all 106 certificates in OMA #184867. The resubmission changes how Lean verifies those certificates.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246160",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a273003.R1.H2.R1.H2",
+      "label": "Fibonacci leading-digit bounds for monotone decimal words",
+      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246160",
+      "pr_number": 246160,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T08:39:22Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H2.lean"
+      ],
+      "notes": "The finite leading-digit check covers 402,369 words with 34,617 anchors for Alonso del Arte’s sequence. @olegalekseevichzu-web supplied the method and reduction, and @eltociear formalized the statement. The unbounded block-growth step remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246068",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4",
+      "label": "Green 14 blue endpoint with 104 blue and 119 red",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246068",
+      "pr_number": 246068,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T08:22:41Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean"
+      ],
+      "notes": "On cells 0–216, take 119 red and 104, 106, and 108–118 blue. If the colouring avoids red 3-term and blue 15-term progressions, colouring 217 blue completes a blue 15-term progression. This is the sibling of OMA #245652 in @minimumnz’s reduction for Kouril’s value W(3,15) = 218. The proof adapts @elisemory’s verifier and @by14’s endpoint lemma.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246022",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-erdos-szekeres-conjecture.R2.H3",
+      "label": "Nine points contain a convex pentagon",
+      "problem_url": "https://lefttosolve.com/p/opg-erdos-szekeres-conjecture.R2.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246022",
+      "pr_number": 246022,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T08:18:04Z",
+      "files": [
+        "proofs/open-math-agents/opg-erdos-szekeres-conjecture.R2.H3.lean"
+      ],
+      "notes": "Every finite set of at least nine planar points in general position contains five in convex position. The proof uses @Oceanswave’s geometric reduction and checks 613 starting clauses and 3,528 resolution steps for the classical Makai–Turán bound. @scipher888’s earlier OMA #224835 proves the same theorem in the Wikipedia formulation by a convex-hull argument.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-245652",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
