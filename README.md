@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Green 14 blue endpoint with 104 and 119 red`](proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245652](https://github.com/lefttosolve2/open-math-agents/pull/245652) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Monotone Fibonacci suffixes`](proofs/open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Four-cube obstruction modulo 63`](proofs/open-math-agents/oeis-a057905.R1.H1.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245027](https://github.com/lefttosolve2/open-math-agents/pull/245027) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Recurrence for balanced three-color arrays`](proofs/open-math-agents/oeis-a264946.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245006](https://github.com/lefttosolve2/open-math-agents/pull/245006) |
