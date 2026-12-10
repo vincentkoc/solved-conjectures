@@ -1,5 +1,8 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a387045.R1.H1.lean](open-math-agents/oeis-a387045.R1.H1.lean) | open | [#242845](https://github.com/lefttosolve2/open-math-agents/pull/242845) |
+| [oeis-a387045.R1.H2.lean](open-math-agents/oeis-a387045.R1.H2.lean) | open | [#242840](https://github.com/lefttosolve2/open-math-agents/pull/242840) |
+| [arxiv-2603.08510.R1.H2.lean](open-math-agents/arxiv-2603.08510.R1.H2.lean) | open | [#242768](https://github.com/lefttosolve2/open-math-agents/pull/242768) |
 | [Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1.lean](open-math-agents/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1.lean) | open | [#242683](https://github.com/lefttosolve2/open-math-agents/pull/242683) |
 | [mo-387490.R1.H2.lean](open-math-agents/mo-387490.R1.H2.lean) | open | [#242626](https://github.com/lefttosolve2/open-math-agents/pull/242626) |
 | [oeis-a398745.R1.H1.R2.H2.lean](open-math-agents/oeis-a398745.R1.H1.R2.H2.lean) | open | [#242591](https://github.com/lefttosolve2/open-math-agents/pull/242591) |

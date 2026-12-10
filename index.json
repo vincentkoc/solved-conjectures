@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-242845",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a387045.R1.H1",
+      "label": "Three boundary points on a locally largest lattice disk",
+      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242845",
+      "pr_number": 242845,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T02:00:39Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a387045.R1.H1.lean"
+      ],
+      "notes": "Every disk that is locally largest at its interior lattice count has three noncollinear lattice points on its boundary. The proof formalizes Jianqiang Zhao’s perturbation argument for the support premise in @nixhound’s reduction.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242840",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a387045.R1.H2",
+      "label": "Lattice disks with an intermediate point count",
+      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242840",
+      "pr_number": 242840,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:59:24Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a387045.R1.H2.lean"
+      ],
+      "notes": "A small displacement separates all lattice distances. For every t below the original radius, a disk of radius greater than t encloses exactly the requested number of points. This proves the perturbation premise of @nixhound’s reduction of Jianqiang Zhao’s non-MAC conjecture.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-242768",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2603.08510.R1.H2",
+      "label": "Wei’s overpartition congruence modulo 19",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2603.08510.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242768",
+      "pr_number": 242768,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T01:47:39Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2603.08510.R1.H2.lean"
+      ],
+      "notes": "The overpartition count at 4·17²n is divisible by 19 when n ≡ 3 modulo 8 and the Jacobi symbols (n/17) and (n/19) are −1 and 1. Formalizes Theorem 2 of the anonymous paper on Wei’s congruences, with Lean contributions by @apullin and @nanami233333.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-242683",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
