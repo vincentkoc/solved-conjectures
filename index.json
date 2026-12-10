@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-244223",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a130012.R1.H1",
+      "label": "Yang’s distinct-cube minima through 107",
+      "problem_url": "https://lefttosolve.com/p/oeis-a130012.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244223",
+      "pr_number": 244223,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T04:39:54Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a130012.R1.H1.lean"
+      ],
+      "notes": "Verifies the 102 consecutive inequalities a(n) ≤ a(n + 1) for 5 ≤ n < 107. The infinite tail of the monotonicity conjecture remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-244163",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2503.08406.R1.H2.R1.H1",
+      "label": "Frankl’s clique bound for triple systems",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2503.08406.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244163",
+      "pr_number": 244163,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T04:34:12Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2503.08406.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves the clique-range matching bound for uniform triple systems in the Frankl–Wang reduction. The prior rank-three formalization implies this case at k = s + 1.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-244136",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a355330.R1.H2",
+      "label": "Sándor’s reverse Vandiver inequality",
+      "problem_url": "https://lefttosolve.com/p/oeis-a355330.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244136",
+      "pr_number": 244136,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T04:29:56Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a355330.R1.H2.lean"
+      ],
+      "notes": "Proves that V(2^k + 1) < V(2^k − 1) for infinitely many powers of two k. The forward inequality in Sándor’s conjecture remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-244011",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
