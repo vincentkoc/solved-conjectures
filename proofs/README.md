@@ -1,5 +1,10 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [OeisA253187.conjecture_1.R2.H1.R2.H2.lean](open-math-agents/OeisA253187.conjecture_1.R2.H1.R2.H2.lean) | open | [#242019](https://github.com/lefttosolve2/open-math-agents/pull/242019) |
+| [OeisA160324.conjecture1.R2.H2.lean](open-math-agents/OeisA160324.conjecture1.R2.H2.lean) | open | [#242012](https://github.com/lefttosolve2/open-math-agents/pull/242012) |
+| [oeis-a240568.R1.H2.R1.H2.lean](open-math-agents/oeis-a240568.R1.H2.R1.H2.lean) | open | [#241981](https://github.com/lefttosolve2/open-math-agents/pull/241981) |
+| [OeisA253187.conjecture_2.R2.H2.R1.H4.lean](open-math-agents/OeisA253187.conjecture_2.R2.H2.R1.H4.lean) | open | [#241959](https://github.com/lefttosolve2/open-math-agents/pull/241959) |
+| [oeis-a242170.R1.H2.R1.H1.lean](open-math-agents/oeis-a242170.R1.H2.R1.H1.lean) | open | [#241955](https://github.com/lefttosolve2/open-math-agents/pull/241955) |
 | [oeis-a178790.R1.H2.lean](open-math-agents/oeis-a178790.R1.H2.lean) | open | [#241839](https://github.com/lefttosolve2/open-math-agents/pull/241839) |
 | [oeis-a178790.R1.H1.lean](open-math-agents/oeis-a178790.R1.H1.lean) | open | [#241801](https://github.com/lefttosolve2/open-math-agents/pull/241801) |
 | [PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean](open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean) | open | [#241737](https://github.com/lefttosolve2/open-math-agents/pull/241737) |
