@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Monotone Fibonacci suffixes`](proofs/open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Four-cube obstruction modulo 63`](proofs/open-math-agents/oeis-a057905.R1.H1.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245027](https://github.com/lefttosolve2/open-math-agents/pull/245027) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Recurrence for balanced three-color arrays`](proofs/open-math-agents/oeis-a264946.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#245006](https://github.com/lefttosolve2/open-math-agents/pull/245006) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Reciprocal divisor-sum support`](proofs/open-math-agents/oeis-a192628.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#244839](https://github.com/lefttosolve2/open-math-agents/pull/244839) |
