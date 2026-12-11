@@ -2,6 +2,44 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-252117",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a002071.R1.H2",
+      "label": "Lower counts for consecutive smooth integers",
+      "problem_url": "https://lefttosolve.com/p/oeis-a002071.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252117",
+      "pr_number": 252117,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T03:30:44Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a002071.R1.H2.lean"
+      ],
+      "notes": "Certifies the 17 lower counts from the 20th through the 36th prime. The 151-smooth case has 86,125 distinct positive starting values. Uses the published Smooth Twins data of Erik Mulder, Bruno Sterner and Wessel van Woerden. The exact counts also require upper bounds.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252069",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a281146.R1.H4",
+      "label": "Rule 515 axis generating function",
+      "problem_url": "https://lefttosolve.com/p/oeis-a281146.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252069",
+      "pr_number": 252069,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T03:19:55Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a281146.R1.H4.lean"
+      ],
+      "notes": "Proves Colin Barker’s generating-function conjecture for the Rule 515 axis sequence by classifying the cells at each Manhattan distance. The separate recurrence conjunct has a counterexample.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-251975",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
