@@ -1,5 +1,25 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1.lean](open-math-agents/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1.lean) | open | [#254130](https://github.com/lefttosolve2/open-math-agents/pull/254130) |
+| [oeis-a389835.R1.H2.R1.H1.lean](open-math-agents/oeis-a389835.R1.H2.R1.H1.lean) | open | [#253785](https://github.com/lefttosolve2/open-math-agents/pull/253785) |
+| [oeis-a269043.R1.H2.R1.H1.lean](open-math-agents/oeis-a269043.R1.H2.R1.H1.lean) | open | [#252921](https://github.com/lefttosolve2/open-math-agents/pull/252921) |
+| [oeis-a288244.R1.H1.R1.H2.lean](open-math-agents/oeis-a288244.R1.H1.R1.H2.lean) | open | [#252377](https://github.com/lefttosolve2/open-math-agents/pull/252377) |
+| [oeis-a288244.R1.H1.R1.H1.lean](open-math-agents/oeis-a288244.R1.H1.R1.H1.lean) | open | [#252323](https://github.com/lefttosolve2/open-math-agents/pull/252323) |
+| [oeis-a002071.R1.H2.lean](open-math-agents/oeis-a002071.R1.H2.lean) | open | [#252117](https://github.com/lefttosolve2/open-math-agents/pull/252117) |
+| [oeis-a281146.R1.H4.lean](open-math-agents/oeis-a281146.R1.H4.lean) | open | [#252069](https://github.com/lefttosolve2/open-math-agents/pull/252069) |
+| [Green25.green_25.lower.lean](open-math-agents/Green25.green_25.lower.lean) | open | [#251975](https://github.com/lefttosolve2/open-math-agents/pull/251975) |
+| [opg-2-accessibility-of-primes.R1.H2.R1.H2.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H2.lean) | open | [#251898](https://github.com/lefttosolve2/open-math-agents/pull/251898) |
+| [opg-2-accessibility-of-primes.R1.H1.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H1.lean) | open | [#251763](https://github.com/lefttosolve2/open-math-agents/pull/251763) |
+| [opg-2-accessibility-of-primes.R1.H2.R1.H1.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean) | open | [#251648](https://github.com/lefttosolve2/open-math-agents/pull/251648) |
+| [oeis-a084827.R1.H1.lean](open-math-agents/oeis-a084827.R1.H1.lean) | open | [#251537](https://github.com/lefttosolve2/open-math-agents/pull/251537) |
+| [arxiv-2504.17184.R1.H1.lean](open-math-agents/arxiv-2504.17184.R1.H1.lean) | open | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
+| [arxiv-2504.17184.R1.H3.lean](open-math-agents/arxiv-2504.17184.R1.H3.lean) | open | [#250755](https://github.com/lefttosolve2/open-math-agents/pull/250755) |
+| [BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean](open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean) | open | [#250517](https://github.com/lefttosolve2/open-math-agents/pull/250517) |
+| [oeis-a273003.R1.H2.R1.H2.lean](open-math-agents/oeis-a273003.R1.H2.R1.H2.lean) | merged | [#246160](https://github.com/lefttosolve2/open-math-agents/pull/246160) |
+| [opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean](open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean) | open | [#249501](https://github.com/lefttosolve2/open-math-agents/pull/249501) |
+| [oeis-a273003.R1.H2.R1.H3.lean](open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | merged | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
+| [mo-330734.R1.H1.lean](open-math-agents/mo-330734.R1.H1.lean) | open | [#248458](https://github.com/lefttosolve2/open-math-agents/pull/248458) |
+| [oeis-a323748.R1.H4.R1.H2.lean](open-math-agents/oeis-a323748.R1.H4.R1.H2.lean) | open | [#248449](https://github.com/lefttosolve2/open-math-agents/pull/248449) |
 | [oeis-a157656.R1.H2.lean](open-math-agents/oeis-a157656.R1.H2.lean) | open | [#248244](https://github.com/lefttosolve2/open-math-agents/pull/248244) |
 | [oeis-a157656.R1.H1.lean](open-math-agents/oeis-a157656.R1.H1.lean) | open | [#248225](https://github.com/lefttosolve2/open-math-agents/pull/248225) |
 | [opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean](open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean) | open | [#248211](https://github.com/lefttosolve2/open-math-agents/pull/248211) |
@@ -26,11 +46,9 @@
 | [Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H3.R1.H1.R1.H2.R1.H4.R1.H2.lean) | open | [#246578](https://github.com/lefttosolve2/open-math-agents/pull/246578) |
 | [oeis-a380415.R1.H2.lean](open-math-agents/oeis-a380415.R1.H2.lean) | open | [#246233](https://github.com/lefttosolve2/open-math-agents/pull/246233) |
 | [arxiv-2205.12017.R1.H2.lean](open-math-agents/arxiv-2205.12017.R1.H2.lean) | open | [#246196](https://github.com/lefttosolve2/open-math-agents/pull/246196) |
-| [oeis-a273003.R1.H2.R1.H2.lean](open-math-agents/oeis-a273003.R1.H2.R1.H2.lean) | open | [#246160](https://github.com/lefttosolve2/open-math-agents/pull/246160) |
 | [Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean) | open | [#246068](https://github.com/lefttosolve2/open-math-agents/pull/246068) |
 | [opg-erdos-szekeres-conjecture.R2.H3.lean](open-math-agents/opg-erdos-szekeres-conjecture.R2.H3.lean) | open | [#246022](https://github.com/lefttosolve2/open-math-agents/pull/246022) |
 | [Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean](open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean) | open | [#245652](https://github.com/lefttosolve2/open-math-agents/pull/245652) |
-| [oeis-a273003.R1.H2.R1.H3.lean](open-math-agents/oeis-a273003.R1.H2.R1.H3.lean) | open | [#245156](https://github.com/lefttosolve2/open-math-agents/pull/245156) |
 | [oeis-a057905.R1.H1.R1.H1.lean](open-math-agents/oeis-a057905.R1.H1.R1.H1.lean) | open | [#245027](https://github.com/lefttosolve2/open-math-agents/pull/245027) |
 | [oeis-a264946.R1.H1.lean](open-math-agents/oeis-a264946.R1.H1.lean) | open | [#245006](https://github.com/lefttosolve2/open-math-agents/pull/245006) |
 | [oeis-a192628.R1.H1.lean](open-math-agents/oeis-a192628.R1.H1.lean) | open | [#244839](https://github.com/lefttosolve2/open-math-agents/pull/244839) |

@@ -2,6 +2,386 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-254130",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1",
+      "label": "Alon–Tarsi two-ring cycle covers",
+      "problem_url": "https://lefttosolve.com/p/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/254130",
+      "pr_number": 254130,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T07:30:19Z",
+      "files": [
+        "proofs/open-math-agents/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Verifies the 7m/5 cycle-cover bound for the (5,5), (5,7) and (5,9) ring profiles by checking 24, 120 and 1320 matching cases. Hägglund–Markström Theorem 4.1 already implies the host step.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-253785",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a389835.R1.H2.R1.H1",
+      "label": "Fibonacci binary weights through three million",
+      "problem_url": "https://lefttosolve.com/p/oeis-a389835.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/253785",
+      "pr_number": 253785,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T06:50:29Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a389835.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves 87 times the binary digit sum of the kth Fibonacci number is at most 32k for every 4366 < k ≤ 3000000. Together with the checked endpoint, 4366 is the greatest A389835 term through three million. Larger indices remain open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252921",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a269043.R1.H2.R1.H1",
+      "label": "Symmetric prime sums through one million",
+      "problem_url": "https://lefttosolve.com/p/oeis-a269043.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252921",
+      "pr_number": 252921,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T05:10:14Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a269043.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves that every one-based prime index 5000 < n < 1000000 has two equal symmetric prime sums at distinct offsets at most 51. The unbounded range remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252377",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a288244.R1.H1.R1.H2",
+      "label": "Remaining backward prime-gap products",
+      "problem_url": "https://lefttosolve.com/p/oeis-a288244.R1.H1.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252377",
+      "pr_number": 252377,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T04:27:05Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a288244.R1.H1.R1.H2.lean"
+      ],
+      "notes": "Bounds twice the backward-gap product by the fourth prime outside the eleven listed indices. Together with the companion proof, this excludes further A288244 terms for k > 325850 and fourth prime below 100,000,000.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252323",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a288244.R1.H1.R1.H1",
+      "label": "Exceptional backward prime-gap products",
+      "problem_url": "https://lefttosolve.com/p/oeis-a288244.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252323",
+      "pr_number": 252323,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T04:08:26Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a288244.R1.H1.R1.H1.lean"
+      ],
+      "notes": "Verifies all eleven exceptional products against 44 prime ranks, using the prior computations of RAMPKORV and VashaTS’s bitmap method.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252117",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a002071.R1.H2",
+      "label": "Lower counts for consecutive smooth integers",
+      "problem_url": "https://lefttosolve.com/p/oeis-a002071.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252117",
+      "pr_number": 252117,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T03:30:44Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a002071.R1.H2.lean"
+      ],
+      "notes": "Certifies the 17 lower counts from the 20th through the 36th prime. The 151-smooth case has 86,125 distinct positive starting values. Uses the published Smooth Twins data of Erik Mulder, Bruno Sterner and Wessel van Woerden. The exact counts also require upper bounds.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-252069",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a281146.R1.H4",
+      "label": "Rule 515 axis generating function",
+      "problem_url": "https://lefttosolve.com/p/oeis-a281146.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252069",
+      "pr_number": 252069,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T03:19:55Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a281146.R1.H4.lean"
+      ],
+      "notes": "Proves Colin Barker’s generating-function conjecture for the Rule 515 axis sequence by classifying the cells at each Manhattan distance. The separate recurrence conjunct has a counterexample.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251975",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green25.green_25.lower",
+      "label": "Green 25 lower bound for logarithmic partitions",
+      "problem_url": "https://lefttosolve.com/p/Green25.green_25.lower",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251975",
+      "pr_number": 251975,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:57:08Z",
+      "files": [
+        "proofs/open-math-agents/Green25.green_25.lower.lean"
+      ],
+      "notes": "For k(N) = O(log N), every partition of [1,N] into k(N) parts has at least N/10 distinct sums of two different members of a common part for all sufficiently large N. Connects John Xie and Daniel Huang’s midpoint count with the Kelley–Meka Roth bound from LeanAPAP and its credited Lean adaptations.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251898",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H2.R1.H2",
+      "label": "Shifted-prime cosine bound above 100",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251898",
+      "pr_number": 251898,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:40:05Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H2.lean"
+      ],
+      "notes": "A finite prime-weighted cosine polynomial at frequencies p + 1 stays above −ε for every real angle, giving @gdyan2022’s step for n > 100. Uses Green’s shifted-prime estimate and @harvitronix’s earlier Lean proof. Quester proved the underlying accessibility theorem.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251763",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H1",
+      "label": "Shifted-prime cosine bound for p − 1",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251763",
+      "pr_number": 251763,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:17:02Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H1.lean"
+      ],
+      "notes": "For every ε > 0, a finite set of primes admits real weights summing to one with cosine polynomial at frequencies p − 1 bounded below by −ε at every angle. Formalizes Green’s bound using @harvitronix’s Lean proof for @julianibarz’s reduction of @dk8827’s statement.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251648",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H2.R1.H1",
+      "label": "Shifted-prime cosine bounds through 100",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251648",
+      "pr_number": 251648,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T01:48:37Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean"
+      ],
+      "notes": "One set of prime weights gives a cosine polynomial at the frequencies p + 1 bounded below by −1/n for every real angle and every integer 6 ≤ n ≤ 100. Credits @dk8827, @julianibarz and @gdyan2022 for the statement and reductions. The later large-order submission is https://github.com/lefttosolve2/open-math-agents/pull/251898.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251537",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a084827.R1.H1",
+      "label": "Six small-volume boundary-packing exclusions",
+      "problem_url": "https://lefttosolve.com/p/oeis-a084827.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251537",
+      "pr_number": 251537,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T01:26:11Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a084827.R1.H1.lean"
+      ],
+      "notes": "Excludes 7, 8, 9, 10, 11 and 13 boundary centers at mutual distance at least two for container volumes 17, 18, 20, 22, 24 and 26, respectively. Formalizes these classical Tammes bounds for @Air-crypto’s reduction of @SudharsanAnimations’ statement. The larger-volume step remains open.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-250874",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2504.17184.R1.H1",
+      "label": "Small orders of spherical stiff configurations",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2504.17184.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250874",
+      "pr_number": 250874,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T23:47:29Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2504.17184.R1.H1.lean"
+      ],
+      "notes": "Proves Bannai, Kurihara and Nozaki’s Theorem 6.1 for all dimensions d ≥ 3 and orders 6 ≤ m ≤ 10 in @pmaster’s reduction. The proof uses a square-class sieve, finite-field exclusions and a descent for the two remaining cubic equations.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-250755",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2504.17184.R1.H3",
+      "label": "Prime witnesses for spherical stiff configurations",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2504.17184.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250755",
+      "pr_number": 250755,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T23:22:18Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2504.17184.R1.H3.lean"
+      ],
+      "notes": "Proves the prime-witness alternative for every integer m ≥ 11 in @pmaster’s reduction of the Bannai–Kurihara–Nozaki spherical m-stiff configuration conjecture. The large-order argument uses @lastguru-net’s explicit Chebyshev bounds. Certified prime intervals and direct polynomial checks cover the remaining orders.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-250517",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1",
+      "label": "Burning trees of bounded diameter",
+      "problem_url": "https://lefttosolve.com/p/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/250517",
+      "pr_number": 250517,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T22:48:57Z",
+      "files": [
+        "proofs/open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For every integer k ≥ 2, a finite tree on at most k² vertices with diameter at most 2k burns in k rounds. The proof constructs a burning sequence in the original tree and discharges the bounded-diameter step of @TheBeems’s reduction.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-246160",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a273003.R1.H2.R1.H2",
+      "label": "Fibonacci leading-digit bounds for monotone decimal words",
+      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246160",
+      "pr_number": 246160,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T21:15:50Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H2.lean"
+      ],
+      "notes": "The revised proof covers 402,369 words with 4,915 enclosures for Alonso del Arte’s sequence. @olegalekseevichzu-web supplied the method and reduction, and @eltociear formalized the statement. The reduction treats unbounded block growth separately.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-249501",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4",
+      "label": "Caccetta–Häggkvist at minimum outdegree six",
+      "problem_url": "https://lefttosolve.com/p/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/249501",
+      "pr_number": 249501,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T19:35:33Z",
+      "files": [
+        "proofs/open-math-agents/opg-caccetta-haggkvist-conjecture.R1.H2.R1.H2.R1.H4.lean"
+      ],
+      "notes": "Every nonempty finite loopless digraph on n vertices with minimum outdegree at least six contains a directed cycle of length at most ⌈n/6⌉. The proof credits the prior fixed-six manuscript, the ball estimates of @patrickhompe and Carter Leffen, and the degree-five proof by @AlexZander-666.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-245156",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a273003.R1.H2.R1.H3",
+      "label": "Monotone Fibonacci suffixes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H3",
+      "kind": "proof",
+      "status": "merged",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245156",
+      "pr_number": 245156,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T19:13:38Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H3.lean"
+      ],
+      "notes": "For 500 ≤ n < 10^170, a Fibonacci number with descending decimal digits has at most 181 digits below 2. Verifies the three shorter ranges for thresholds 3, 4 and 5. The companion leading-digit proof also merged. The reduction treats unbounded block growth separately.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248458",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-330734.R1.H1",
+      "label": "Two-coloring linear families of induced edge sets",
+      "problem_url": "https://lefttosolve.com/p/mo-330734.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248458",
+      "pr_number": 248458,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T16:48:33Z",
+      "files": [
+        "proofs/open-math-agents/mo-330734.R1.H1.lean"
+      ],
+      "notes": "For every m ≥ 2 the linear-family branch admits the required two-coloring. The proof also covers unrestricted families for m = 2, 3, 4. It uses Pluhár’s ordering argument for domotorp’s question.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-248449",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a323748.R1.H4.R1.H2",
+      "label": "Proper prime powers in three Zsigmondy index families",
+      "problem_url": "https://lefttosolve.com/p/oeis-a323748.R1.H4.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248449",
+      "pr_number": 248449,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T16:47:07Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a323748.R1.H4.R1.H2.lean"
+      ],
+      "notes": "The proof excludes proper prime powers for indices 2^a with a ≥ 3, and 3^b or 2·3^b with b ≥ 2, under the reduction’s hypotheses. It uses Sayim’s elliptic quotient and a rational-point descent.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-248244",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -496,25 +876,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-246160",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a273003.R1.H2.R1.H2",
-      "label": "Fibonacci leading-digit bounds for monotone decimal words",
-      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246160",
-      "pr_number": 246160,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T08:39:22Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H2.lean"
-      ],
-      "notes": "The finite leading-digit check covers 402,369 words with 34,617 anchors for Alonso del Arte’s sequence. @olegalekseevichzu-web supplied the method and reduction, and @eltociear formalized the statement. The unbounded block-growth step remains open.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-246068",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -569,25 +930,6 @@
         "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H3.lean"
       ],
       "notes": "For a colouring of cells 0–216 with 104 and 119 red, 106 and 108–118 blue, and no forbidden progression, colouring 217 blue completes a blue 15-term arithmetic progression. Michal Kouril computed W(3,15) = 218. The proof adapts @elisemory’s verifier and @by14’s endpoint lemma to @minimumnz’s reduction.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-245156",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a273003.R1.H2.R1.H3",
-      "label": "Monotone Fibonacci suffixes",
-      "problem_url": "https://lefttosolve.com/p/oeis-a273003.R1.H2.R1.H3",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/245156",
-      "pr_number": 245156,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T06:30:07Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a273003.R1.H2.R1.H3.lean"
-      ],
-      "notes": "For 500 ≤ n < 10^170, a Fibonacci number with descending decimal digits has at most 181 digits below 2. Verifies the three shorter ranges for thresholds 3, 4 and 5. The analytic and leading-digit steps remain open.",
       "ai_assistance": true
     },
     {
