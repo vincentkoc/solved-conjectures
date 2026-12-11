@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Fibonacci binary weights through three million`](proofs/open-math-agents/oeis-a389835.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#253785](https://github.com/lefttosolve2/open-math-agents/pull/253785) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Symmetric prime sums through one million`](proofs/open-math-agents/oeis-a269043.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252921](https://github.com/lefttosolve2/open-math-agents/pull/252921) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Remaining backward prime-gap products`](proofs/open-math-agents/oeis-a288244.R1.H1.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252377](https://github.com/lefttosolve2/open-math-agents/pull/252377) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Exceptional backward prime-gap products`](proofs/open-math-agents/oeis-a288244.R1.H1.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252323](https://github.com/lefttosolve2/open-math-agents/pull/252323) |

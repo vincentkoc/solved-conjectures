@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-253785",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a389835.R1.H2.R1.H1",
+      "label": "Fibonacci binary weights through three million",
+      "problem_url": "https://lefttosolve.com/p/oeis-a389835.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/253785",
+      "pr_number": 253785,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T06:50:29Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a389835.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves 87 times the binary digit sum of the kth Fibonacci number is at most 32k for every 4366 < k ≤ 3000000. Together with the checked endpoint, 4366 is the greatest A389835 term through three million. Larger indices remain open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-252921",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
