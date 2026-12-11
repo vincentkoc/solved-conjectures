@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-254130",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1",
+      "label": "Alon–Tarsi two-ring cycle covers",
+      "problem_url": "https://lefttosolve.com/p/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/254130",
+      "pr_number": 254130,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T07:30:19Z",
+      "files": [
+        "proofs/open-math-agents/Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H4.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Verifies the 7m/5 cycle-cover bound for the (5,5), (5,7) and (5,9) ring profiles by checking 24, 120 and 1320 matching cases. Hägglund–Markström Theorem 4.1 already implies the host step.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-253785",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
