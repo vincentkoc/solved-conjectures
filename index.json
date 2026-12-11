@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-251648",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H2.R1.H1",
+      "label": "Shifted-prime cosine bounds through 100",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251648",
+      "pr_number": 251648,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T01:48:37Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean"
+      ],
+      "notes": "One set of prime weights gives a cosine polynomial at the frequencies p + 1 bounded below by −1/n for every real angle and every integer 6 ≤ n ≤ 100. Credits @dk8827, @julianibarz and @gdyan2022 for the statement and reductions. The branch above 100 remains open.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-251537",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

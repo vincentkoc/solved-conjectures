@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Shifted-prime cosine bounds through 100`](proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#251648](https://github.com/lefttosolve2/open-math-agents/pull/251648) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Six small-volume boundary-packing exclusions`](proofs/open-math-agents/oeis-a084827.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#251537](https://github.com/lefttosolve2/open-math-agents/pull/251537) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Small orders of spherical stiff configurations`](proofs/open-math-agents/arxiv-2504.17184.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Prime witnesses for spherical stiff configurations`](proofs/open-math-agents/arxiv-2504.17184.R1.H3.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#250755](https://github.com/lefttosolve2/open-math-agents/pull/250755) |
