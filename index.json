@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-252377",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a288244.R1.H1.R1.H2",
+      "label": "Remaining backward prime-gap products",
+      "problem_url": "https://lefttosolve.com/p/oeis-a288244.R1.H1.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252377",
+      "pr_number": 252377,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T04:27:05Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a288244.R1.H1.R1.H2.lean"
+      ],
+      "notes": "Bounds twice the backward-gap product by the fourth prime outside the eleven listed indices. Together with the companion proof, this excludes further A288244 terms for k > 325850 and fourth prime below 100,000,000.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-252323",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
