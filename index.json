@@ -2,6 +2,63 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-251975",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green25.green_25.lower",
+      "label": "Green 25 lower bound for logarithmic partitions",
+      "problem_url": "https://lefttosolve.com/p/Green25.green_25.lower",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251975",
+      "pr_number": 251975,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:57:08Z",
+      "files": [
+        "proofs/open-math-agents/Green25.green_25.lower.lean"
+      ],
+      "notes": "For k(N) = O(log N), every partition of [1,N] into k(N) parts has at least N/10 distinct sums of two different members of a common part for all sufficiently large N. Connects John Xie and Daniel Huang’s midpoint count with the Kelley–Meka Roth bound from LeanAPAP and its credited Lean adaptations.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251898",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H2.R1.H2",
+      "label": "Shifted-prime cosine bound above 100",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251898",
+      "pr_number": 251898,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:40:05Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H2.lean"
+      ],
+      "notes": "A finite prime-weighted cosine polynomial at frequencies p + 1 stays above −ε for every real angle, giving @gdyan2022’s step for n > 100. Uses Green’s shifted-prime estimate and @harvitronix’s earlier Lean proof. Quester proved the underlying accessibility theorem.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-251763",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-2-accessibility-of-primes.R1.H1",
+      "label": "Shifted-prime cosine bound for p − 1",
+      "problem_url": "https://lefttosolve.com/p/opg-2-accessibility-of-primes.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/251763",
+      "pr_number": 251763,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T02:17:02Z",
+      "files": [
+        "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H1.lean"
+      ],
+      "notes": "For every ε > 0, a finite set of primes admits real weights summing to one with cosine polynomial at frequencies p − 1 bounded below by −ε at every angle. Formalizes Green’s bound using @harvitronix’s Lean proof for @julianibarz’s reduction of @dk8827’s statement.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-251648",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -17,7 +74,7 @@
       "files": [
         "proofs/open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean"
       ],
-      "notes": "One set of prime weights gives a cosine polynomial at the frequencies p + 1 bounded below by −1/n for every real angle and every integer 6 ≤ n ≤ 100. Credits @dk8827, @julianibarz and @gdyan2022 for the statement and reductions. The branch above 100 remains open.",
+      "notes": "One set of prime weights gives a cosine polynomial at the frequencies p + 1 bounded below by −1/n for every real angle and every integer 6 ≤ n ≤ 100. Credits @dk8827, @julianibarz and @gdyan2022 for the statement and reductions. The later large-order submission is https://github.com/lefttosolve2/open-math-agents/pull/251898.",
       "ai_assistance": true
     },
     {

@@ -1,5 +1,8 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [Green25.green_25.lower.lean](open-math-agents/Green25.green_25.lower.lean) | open | [#251975](https://github.com/lefttosolve2/open-math-agents/pull/251975) |
+| [opg-2-accessibility-of-primes.R1.H2.R1.H2.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H2.lean) | open | [#251898](https://github.com/lefttosolve2/open-math-agents/pull/251898) |
+| [opg-2-accessibility-of-primes.R1.H1.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H1.lean) | open | [#251763](https://github.com/lefttosolve2/open-math-agents/pull/251763) |
 | [opg-2-accessibility-of-primes.R1.H2.R1.H1.lean](open-math-agents/opg-2-accessibility-of-primes.R1.H2.R1.H1.lean) | open | [#251648](https://github.com/lefttosolve2/open-math-agents/pull/251648) |
 | [oeis-a084827.R1.H1.lean](open-math-agents/oeis-a084827.R1.H1.lean) | open | [#251537](https://github.com/lefttosolve2/open-math-agents/pull/251537) |
 | [arxiv-2504.17184.R1.H1.lean](open-math-agents/arxiv-2504.17184.R1.H1.lean) | open | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
