@@ -1,5 +1,6 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a084827.R1.H1.lean](open-math-agents/oeis-a084827.R1.H1.lean) | open | [#251537](https://github.com/lefttosolve2/open-math-agents/pull/251537) |
 | [arxiv-2504.17184.R1.H1.lean](open-math-agents/arxiv-2504.17184.R1.H1.lean) | open | [#250874](https://github.com/lefttosolve2/open-math-agents/pull/250874) |
 | [arxiv-2504.17184.R1.H3.lean](open-math-agents/arxiv-2504.17184.R1.H3.lean) | open | [#250755](https://github.com/lefttosolve2/open-math-agents/pull/250755) |
 | [BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean](open-math-agents/BurningNumberConjecture.burning_number_conjecture.R1.H2.R1.H1.lean) | open | [#250517](https://github.com/lefttosolve2/open-math-agents/pull/250517) |
