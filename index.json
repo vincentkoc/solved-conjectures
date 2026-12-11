@@ -2,6 +2,25 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-252323",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a288244.R1.H1.R1.H1",
+      "label": "Exceptional backward prime-gap products",
+      "problem_url": "https://lefttosolve.com/p/oeis-a288244.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/252323",
+      "pr_number": 252323,
+      "date": "2026-12-11",
+      "date_utc": "2026-12-11T04:08:26Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a288244.R1.H1.R1.H1.lean"
+      ],
+      "notes": "Verifies all eleven exceptional products against 44 prime ranks, using the prior computations of RAMPKORV and VashaTS’s bitmap method.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-252117",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

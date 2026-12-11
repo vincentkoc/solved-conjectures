@@ -1,5 +1,6 @@
 | Project | Problem/step | Status | PR |
 | --- | --- | --- | --- |
+| [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Exceptional backward prime-gap products`](proofs/open-math-agents/oeis-a288244.R1.H1.R1.H1.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252323](https://github.com/lefttosolve2/open-math-agents/pull/252323) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Lower counts for consecutive smooth integers`](proofs/open-math-agents/oeis-a002071.R1.H2.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252117](https://github.com/lefttosolve2/open-math-agents/pull/252117) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Rule 515 axis generating function`](proofs/open-math-agents/oeis-a281146.R1.H4.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#252069](https://github.com/lefttosolve2/open-math-agents/pull/252069) |
 | [OMA](https://github.com/lefttosolve2/open-math-agents) | [`Green 25 lower bound for logarithmic partitions`](proofs/open-math-agents/Green25.green_25.lower.lean) | <img alt="open" src="https://img.shields.io/badge/open-1f6feb"> | [#251975](https://github.com/lefttosolve2/open-math-agents/pull/251975) |

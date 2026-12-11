@@ -1,5 +1,6 @@
 | Submitted Lean file | Host status | Original submission |
 | --- | --- | --- |
+| [oeis-a288244.R1.H1.R1.H1.lean](open-math-agents/oeis-a288244.R1.H1.R1.H1.lean) | open | [#252323](https://github.com/lefttosolve2/open-math-agents/pull/252323) |
 | [oeis-a002071.R1.H2.lean](open-math-agents/oeis-a002071.R1.H2.lean) | open | [#252117](https://github.com/lefttosolve2/open-math-agents/pull/252117) |
 | [oeis-a281146.R1.H4.lean](open-math-agents/oeis-a281146.R1.H4.lean) | open | [#252069](https://github.com/lefttosolve2/open-math-agents/pull/252069) |
 | [Green25.green_25.lower.lean](open-math-agents/Green25.green_25.lower.lean) | open | [#251975](https://github.com/lefttosolve2/open-math-agents/pull/251975) |
