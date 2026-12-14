@@ -1352,6 +1352,25 @@
       "ai_assistance": true
     },
     {
+      "id": "oma-247868",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "OeisA247824.conjecture_2.R1.H1.R1.H3",
+      "label": "Semiprime correction at the A247824 endpoint",
+      "problem_url": "https://lefttosolve.com/p/OeisA247824.conjecture_2.R1.H1.R1.H3",
+      "kind": "proof",
+      "status": "open",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247868",
+      "pr_number": 247868,
+      "date": "2026-12-10",
+      "date_utc": "2026-12-10T13:53:37Z",
+      "files": [
+        "proofs/open-math-agents/OeisA247824.conjecture_2.R1.H1.R1.H3.lean"
+      ],
+      "notes": "Proves the published semiprime correction for x = 81,744,924,555,066: exactly 1,690,902,959,215 products p·q ≤ x with primes 43,399 < p ≤ q. This supplies the semiprime input to the two prime ranks in the reduction. The PR credits the earlier Meissel reduction and endpoint certificate, and adapts prior segmented-sieve and absolute-rank methods.",
+      "ai_assistance": true
+    },
+    {
       "id": "oma-247815",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",

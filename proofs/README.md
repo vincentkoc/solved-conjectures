@@ -73,6 +73,7 @@
 | [opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean](open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H3.lean) | open | [#248211](https://github.com/lefttosolve2/open-math-agents/pull/248211) |
 | [opg-approximation-ratio-for-k-outerplanar-graphs.R1.H1.lean](open-math-agents/opg-approximation-ratio-for-k-outerplanar-graphs.R1.H1.lean) | open | [#248173](https://github.com/lefttosolve2/open-math-agents/pull/248173) |
 | [oeis-a269043.R1.H2.R1.H1.lean](open-math-agents/oeis-a269043.R1.H2.R1.H1.lean) | open | [#248077](https://github.com/lefttosolve2/open-math-agents/pull/248077) |
+| [OeisA247824.conjecture_2.R1.H1.R1.H3.lean](open-math-agents/OeisA247824.conjecture_2.R1.H1.R1.H3.lean) | open | [#247868](https://github.com/lefttosolve2/open-math-agents/pull/247868) |
 | [oeis-a343419.R2.H1.lean](open-math-agents/oeis-a343419.R2.H1.lean) | open | [#247815](https://github.com/lefttosolve2/open-math-agents/pull/247815) |
 | [wpc-dynamic-optimality.R2.H1.R1.H2.lean](open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H2.lean) | open | [#247769](https://github.com/lefttosolve2/open-math-agents/pull/247769) |
 | [wpc-dynamic-optimality.R2.H1.R1.H1.lean](open-math-agents/wpc-dynamic-optimality.R2.H1.R1.H1.lean) | open | [#247756](https://github.com/lefttosolve2/open-math-agents/pull/247756) |
