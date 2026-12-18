@@ -2,6 +2,775 @@
   "version": 1,
   "entries": [
     {
+      "id": "oma-246196",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2205.12017.R1.H2",
+      "label": "Sequenceability for sets of size four through nine",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2205.12017.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246196",
+      "pr_number": 246196,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:36Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2205.12017.R1.H2.lean"
+      ],
+      "notes": "For a set of four through nine nonzero elements of an abelian group, there is an ordering with nonzero sum on each nonempty proper contiguous interval. @Typelin supplied the proof and all 106 certificates in OMA #184867. The resubmission changes how Lean verifies those certificates.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/261434"
+    },
+    {
+      "id": "oma-246646",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a097588.R1.H2.R1.H1",
+      "label": "Lesser Fortunate numbers for primes through 100",
+      "problem_url": "https://lefttosolve.com/p/oeis-a097588.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246646",
+      "pr_number": 246646,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:35Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a097588.R1.H2.R1.H1.lean"
+      ],
+      "notes": "For each of the 22 primes p from 7 through 100, a prime q strictly between p and 8p makes the primorial of p minus q prime. This certifies the finite interval in Pierre Cami’s lesser Fortunate-number conjecture. The unbounded case remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/253251"
+    },
+    {
+      "id": "oma-247068",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
+      "label": "Green 14 red endpoint with 99, 110 and 133 red",
+      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247068",
+      "pr_number": 247068,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:31Z",
+      "files": [
+        "proofs/open-math-agents/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean"
+      ],
+      "notes": "If cells 0–216 contain neither a red three-term nor a blue fifteen-term arithmetic progression, the prescribed colors force a red pair at 217−d and 217−2d for some 1 ≤ d ≤ 108. The proof credits Kouril’s computation and the earlier verifiers by @elisemory and @by14. @Augustjoe’s earlier alternate submission includes the general 218-cell statement. [Earlier submission](https://github.com/lefttosolve2/open-math-agents/pull/239003)",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/248150"
+    },
+    {
+      "id": "oma-247815",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a343419.R2.H1",
+      "label": "Permutation difference counts through 15",
+      "problem_url": "https://lefttosolve.com/p/oeis-a343419.R2.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247815",
+      "pr_number": 247815,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:30Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a343419.R2.H1.lean"
+      ],
+      "notes": "Verifies the 16 counts of distinct permutation difference sets for sizes 0 through 15, establishing the finite doubling inequality in the reduction. The sequence is due to Baohua Tian, with additional computations by Alois P. Heinz.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/251017"
+    },
+    {
+      "id": "oma-248458",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-330734.R1.H1",
+      "label": "Two-coloring linear families of induced edge sets",
+      "problem_url": "https://lefttosolve.com/p/mo-330734.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248458",
+      "pr_number": 248458,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:29Z",
+      "files": [
+        "proofs/open-math-agents/mo-330734.R1.H1.lean"
+      ],
+      "notes": "For every m ≥ 2 the linear-family branch admits the required two-coloring. The proof also covers unrestricted families for m = 2, 3, 4. It uses Pluhár’s ordering argument for domotorp’s question.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/286642"
+    },
+    {
+      "id": "oma-256424",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-1807.04826.R1.H3",
+      "label": "Covers for intersecting primitive lattice segments",
+      "problem_url": "https://lefttosolve.com/p/arxiv-1807.04826.R1.H3",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256424",
+      "pr_number": 256424,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:25Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-1807.04826.R1.H3.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/260313"
+    },
+    {
+      "id": "oma-256512",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a358339.R1.H1",
+      "label": "Counting one-ply rook mate orbits",
+      "problem_url": "https://lefttosolve.com/p/oeis-a358339.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256512",
+      "pr_number": 256512,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:23Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a358339.R1.H1.lean"
+      ],
+      "notes": "The number of one-ply orbits equals (n−1) times the number of zero-ply orbits for every n ≥ 3.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/267201"
+    },
+    {
+      "id": "oma-256483",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a261280.R2.H1",
+      "label": "Partition-chain counts from Stirling matrix powers",
+      "problem_url": "https://lefttosolve.com/p/oeis-a261280.R2.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256483",
+      "pr_number": 256483,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:22Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a261280.R2.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/270463"
+    },
+    {
+      "id": "oma-257126",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a247895.R1.H1",
+      "label": "Sixteen prime differences in A247895",
+      "problem_url": "https://lefttosolve.com/p/oeis-a247895.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/257126",
+      "pr_number": 257126,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:18Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a247895.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/266072"
+    },
+    {
+      "id": "oma-258139",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2",
+      "label": "Barrucand irreducibility in degrees 151–300",
+      "problem_url": "https://lefttosolve.com/p/oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/258139",
+      "pr_number": 258139,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:16Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/288002"
+    },
+    {
+      "id": "oma-257412",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1",
+      "label": "Four proper Lucas divisors",
+      "problem_url": "https://lefttosolve.com/p/oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/257412",
+      "pr_number": 257412,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:16Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/257419"
+    },
+    {
+      "id": "oma-263702",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-198298.R1.H1",
+      "label": "Bergman’s binomial obstruction in free group algebras",
+      "problem_url": "https://lefttosolve.com/p/mo-198298.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/263702",
+      "pr_number": 263702,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:10Z",
+      "files": [
+        "proofs/open-math-agents/mo-198298.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/285181"
+    },
+    {
+      "id": "oma-262655",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a145300.R1.H1",
+      "label": "Shevelev’s factor-pair square criterion",
+      "problem_url": "https://lefttosolve.com/p/oeis-a145300.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/262655",
+      "pr_number": 262655,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:10Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a145300.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/262678"
+    },
+    {
+      "id": "oma-265783",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-1906.02538.R1.H3",
+      "label": "Hejda–Kala ternary forms at 2, 3 and 5",
+      "problem_url": "https://lefttosolve.com/p/arxiv-1906.02538.R1.H3",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/265783",
+      "pr_number": 265783,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:09Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-1906.02538.R1.H3.lean"
+      ],
+      "notes": "Proves all 17 progression and form rows in the registered small-prime table.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/273513"
+    },
+    {
+      "id": "oma-275338",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a002385.R2.H2.R1.H1",
+      "label": "Seven-digit palindromes at five-digit palindromic prime indices",
+      "problem_url": "https://lefttosolve.com/p/oeis-a002385.R2.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/275338",
+      "pr_number": 275338,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:04Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a002385.R2.H2.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/285680"
+    },
+    {
+      "id": "oma-269063",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a230494.R1.H1.R1.H2",
+      "label": "Positive solutions of Sun’s quartic Pell equation",
+      "problem_url": "https://lefttosolve.com/p/oeis-a230494.R1.H1.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/269063",
+      "pr_number": 269063,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:03Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a230494.R1.H1.R1.H2.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/290317"
+    },
+    {
+      "id": "oma-267502",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2303.12046.R1.H1",
+      "label": "Linear saturation in a random graph family",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2303.12046.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/267502",
+      "pr_number": 267502,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:05:02Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2303.12046.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/267780"
+    },
+    {
+      "id": "oma-195244",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a348429.R1.H1",
+      "label": "A348429 R1.H1 multiples of 10 not palindromes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a348429.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "reason": "solved via LTS r/17465",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/195244",
+      "pr_number": 195244,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:37Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a348429.R1.H1.lean"
+      ],
+      "notes": "A positive multiple of 10 is never a base-10 palindrome, because its units digit is 0 and its leading digit is nonzero. Hypothesis H1 of reduction oeis-a348429.R1. Credits desk notes #1202341, #1218909, #1219329. Submitted head: eb3e78cb11ff9e7e27e6d33ecabc3f1c855d7a3b.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-207435",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a154257.R1.H2.R1.H1",
+      "label": "A154257 R1.H2.R1.H1 range 301-450",
+      "problem_url": "https://lefttosolve.com/p/oeis-a154257.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/207435",
+      "pr_number": 207435,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:36Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a154257.R1.H2.R1.H1.lean"
+      ],
+      "notes": "The merged reduction already proves this hypothesis as H1_holds: every n with 300 < n ≤ 450 is an odd prime plus two Fibonacci numbers, at least one of them odd. Submitted head: 77cb2efffcb9c1abbb18d66e14bd17debb4d5117.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/212960"
+    },
+    {
+      "id": "oma-221007",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
+      "label": "A083382 primes 60-209",
+      "problem_url": "https://lefttosolve.com/p/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/221007",
+      "pr_number": 221007,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:33Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "The merged reduction already proves this hypothesis as H1_holds: every m with 60 <= m <= 209 has a prime strictly between m*m and m*(m+1). Submitted head: 6807bdbb7592727370b07d8f934a1746a6fc8c2e.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/224258"
+    },
+    {
+      "id": "oma-241557",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
+      "label": "Erdős 11 finite reciprocal-order bound",
+      "problem_url": "https://lefttosolve.com/p/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241557",
+      "pr_number": 241557,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:31Z",
+      "files": [
+        "proofs/open-math-agents/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2.lean"
+      ],
+      "notes": "For odd primes p up to 1,048,576, the sum of the reciprocals of the orders of 2 modulo p squared is at most 320725550/1000000000. This proves the finite sum bound in pRizz’s reduction.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/268933"
+    },
+    {
+      "id": "oma-241737",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
+      "label": "Graph pebbling from a balanced move multiset",
+      "problem_url": "https://lefttosolve.com/p/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "reason": "solved via LTS r/74198",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241737",
+      "pr_number": 241737,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:30Z",
+      "files": [
+        "proofs/open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean"
+      ],
+      "notes": "Formalizes the sufficient direction of Watson’s balance criterion. A legal sequence of moves meets the vertex demands in @bgross0’s reduction of the graph pebbling product conjecture.",
+      "ai_assistance": true
+    },
+    {
+      "id": "oma-241801",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a178790.R1.H1",
+      "label": "Apéry sum at primes congruent to 5 or 7 modulo 8",
+      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241801",
+      "pr_number": 241801,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:27Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a178790.R1.H1.lean"
+      ],
+      "notes": "Formalizes the inert-prime case of Chen Wang and Zhi-Wei Sun’s Theorem 2.1 in @KoaOkano’s reduction. For every prime p congruent to 5 or 7 modulo 8, p² divides the sum of the first p Apéry numbers.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/245605"
+    },
+    {
+      "id": "oma-241839",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a178790.R1.H2",
+      "label": "Apéry sum at primes congruent to 1 or 3 modulo 8",
+      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241839",
+      "pr_number": 241839,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:24Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a178790.R1.H2.lean"
+      ],
+      "notes": "Formalizes the split-prime case of Chen Wang and Zhi-Wei Sun’s Apéry congruence. For p > 3 represented by x² + 2y², the sum is congruent to 4x² − 2p modulo p². Adapts the level-two modular-form proof by @neutroxium and @Cameron-Lyons.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/245606"
+    },
+    {
+      "id": "oma-241981",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a240568.R1.H2.R1.H2",
+      "label": "Dusart’s lower bound at prime indices 2–32,767",
+      "problem_url": "https://lefttosolve.com/p/oeis-a240568.R1.H2.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241981",
+      "pr_number": 241981,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:23Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a240568.R1.H2.R1.H2.lean"
+      ],
+      "notes": "Checks Dusart’s lower bound for the nth prime at every index from 2 through 32767. A sieve bounds the prime count on 1010 intervals, and integer power inequalities bound both logarithms.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/285582"
+    },
+    {
+      "id": "oma-242404",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a260554.R1.H2",
+      "label": "Prime-power error for primes of the form x² + 4y²",
+      "problem_url": "https://lefttosolve.com/p/oeis-a260554.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242404",
+      "pr_number": 242404,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:19Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a260554.R1.H2.lean"
+      ],
+      "notes": "Proves that the von Mangoldt weight of the excluded prime-power terms is o(N²) in @survexman’s reduction of the Green–Sawhney theorem. For odd prime coordinates the form is 5 modulo 8, so a composite prime power has exponent at least three. The weighted lower bound is the separate H1 step.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/285240"
+    },
+    {
+      "id": "oma-242947",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2210.03789",
+      "label": "VC dimension of quadratic residues in finite fields",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2210.03789",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242947",
+      "pr_number": 242947,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:16Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2210.03789.lean"
+      ],
+      "notes": "Formalizes Chea Luke Berg’s proof of the McDonald–Sahay–Wyman conjecture on the VC dimension of translates of quadratic residues over odd finite fields, including the outside-witness condition. Reuses the DeepMind PaperLib Stepanov argument and @dynamicwebpaige’s upper bound.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/259894"
+    },
+    {
+      "id": "oma-242845",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a387045.R1.H1",
+      "label": "Three boundary points on a locally largest lattice disk",
+      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242845",
+      "pr_number": 242845,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:16Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a387045.R1.H1.lean"
+      ],
+      "notes": "Every disk that is locally largest at its interior lattice count has three noncollinear lattice points on its boundary. The proof formalizes Jianqiang Zhao’s perturbation argument for the support premise in @nixhound’s reduction.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/271748"
+    },
+    {
+      "id": "oma-243799",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "arxiv-2406.01778.R1.H2",
+      "label": "Lower endpoint of Pólya’s functional for triangles",
+      "problem_url": "https://lefttosolve.com/p/arxiv-2406.01778.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/243799",
+      "pr_number": 243799,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:12Z",
+      "files": [
+        "proofs/open-math-agents/arxiv-2406.01778.R1.H2.lean"
+      ],
+      "notes": "Formalizes the lower endpoint sharpness in Bañuelos–Mariano Theorem 1.2. For every positive ε, a right triangle has its first Dirichlet eigenvalue times its torsional rigidity, divided by its area, below π²/24 + ε. The universal bounds are separate.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/271646"
+    },
+    {
+      "id": "oma-244451",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "mo-374788.R1.H1",
+      "label": "Ordowski’s order-lifting identity through prime 4000",
+      "problem_url": "https://lefttosolve.com/p/mo-374788.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244451",
+      "pr_number": 244451,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:10Z",
+      "files": [
+        "proofs/open-math-agents/mo-374788.R1.H1.lean"
+      ],
+      "notes": "Verifies the order-lifting identity for every odd prime p ≤ 4000 and every exponent k ≥ 2. The reduction’s unbounded prime range remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/249389"
+    },
+    {
+      "id": "oma-244223",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a130012.R1.H1",
+      "label": "Yang’s distinct-cube minima through 107",
+      "problem_url": "https://lefttosolve.com/p/oeis-a130012.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244223",
+      "pr_number": 244223,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:10Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a130012.R1.H1.lean"
+      ],
+      "notes": "Verifies the 102 consecutive inequalities a(n) ≤ a(n + 1) for 5 ≤ n < 107. The infinite tail of the monotonicity conjecture remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/273576"
+    },
+    {
+      "id": "oma-246022",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "opg-erdos-szekeres-conjecture.R2.H3",
+      "label": "Nine points contain a convex pentagon",
+      "problem_url": "https://lefttosolve.com/p/opg-erdos-szekeres-conjecture.R2.H3",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246022",
+      "pr_number": 246022,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:04Z",
+      "files": [
+        "proofs/open-math-agents/opg-erdos-szekeres-conjecture.R2.H3.lean"
+      ],
+      "notes": "Every finite set of at least nine planar points in general position contains five in convex position. The proof uses @Oceanswave’s geometric reduction and checks 613 starting clauses and 3,528 resolution steps for the classical Makai–Turán bound. @scipher888’s earlier OMA #224835 proves the same theorem in the Wikipedia formulation by a convex-hull argument.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/246965"
+    },
+    {
+      "id": "oma-244839",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a192628.R1.H1",
+      "label": "Reciprocal divisor-sum support",
+      "problem_url": "https://lefttosolve.com/p/oeis-a192628.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244839",
+      "pr_number": 244839,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:04Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a192628.R1.H1.lean"
+      ],
+      "notes": "Formalizes Cooper and Riasanovsky’s classification of exponents with nonzero coefficient. The density of the terms congruent to 7 modulo 16 remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/271800"
+    },
+    {
+      "id": "oma-244525",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a381464.R2.H1.R1.H4",
+      "label": "Two exceptional values of A381464",
+      "problem_url": "https://lefttosolve.com/p/oeis-a381464.R2.H1.R1.H4",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244525",
+      "pr_number": 244525,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T07:04:03Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a381464.R2.H1.R1.H4.lean"
+      ],
+      "notes": "Verifies the two sequence values a(3) = 6 and a(12) = 132 identified in the preceding reduction. The statement about all indices remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/247057"
+    },
+    {
+      "id": "oma-242683",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
+      "label": "Green 43, the first case of the prime-window sieve",
+      "problem_url": "https://lefttosolve.com/p/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242683",
+      "pr_number": 242683,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T06:57:47Z",
+      "files": [
+        "proofs/open-math-agents/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1.lean"
+      ],
+      "notes": "Proves the m = 1 step in @josephabickel’s reduction for N^0.51 ≤ p < N^0.52. For every choice of residues, the number C of prime pairs whose classes meet in [1,N] satisfies C²⁵ ≤ N²⁶. The bound also appears in @EN1AK’s proposed reduction. The general sieve estimate remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/283676"
+    },
+    {
+      "id": "oma-242840",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a387045.R1.H2",
+      "label": "Lattice disks with an intermediate point count",
+      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242840",
+      "pr_number": 242840,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T06:57:42Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a387045.R1.H2.lean"
+      ],
+      "notes": "A small displacement separates all lattice distances. For every t below the original radius, a disk of radius greater than t encloses exactly the requested number of points. This proves the perturbation premise of @nixhound’s reduction of Jianqiang Zhao’s non-MAC conjecture.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/246642"
+    },
+    {
+      "id": "oma-243632",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a078611.R2.H1.R1.H3",
+      "label": "Prime endpoints for 6,000 < p ≤ 9,000",
+      "problem_url": "https://lefttosolve.com/p/oeis-a078611.R2.H1.R1.H3",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/243632",
+      "pr_number": 243632,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T06:57:37Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a078611.R2.H1.R1.H3.lean"
+      ],
+      "notes": "Formalizes the third finite band in AaronChapman’s reduction. For every center congruent to 1 modulo 4 in this band, a prime lower endpoint at most 151 gives a prime upper endpoint.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/246613"
+    },
+    {
+      "id": "oma-244011",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a317851.R1.H2",
+      "label": "Product-one subsets for Ordowski’s pseudoprimes",
+      "problem_url": "https://lefttosolve.com/p/oeis-a317851.R1.H2",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244011",
+      "pr_number": 244011,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T06:57:32Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a317851.R1.H2.lean"
+      ],
+      "notes": "Proves the finite-group counting step in the OMA reduction of Ordowski’s pseudoprime conjecture. The prime-supply hypothesis remains open.",
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/286555"
+    },
+    {
+      "id": "oma-273882",
+      "project": "open-math-agents",
+      "project_url": "https://github.com/lefttosolve2/open-math-agents",
+      "problem": "oeis-a344621.R1.H1",
+      "label": "Pythagorean triples of quadratic nonresidues",
+      "problem_url": "https://lefttosolve.com/p/oeis-a344621.R1.H1",
+      "kind": "proof",
+      "status": "superseded",
+      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/273882",
+      "pr_number": 273882,
+      "date": "2026-12-16",
+      "date_utc": "2026-12-16T06:57:25Z",
+      "files": [
+        "proofs/open-math-agents/oeis-a344621.R1.H1.lean"
+      ],
+      "ai_assistance": true,
+      "superseded_by": "https://github.com/lefttosolve2/open-math-agents/pull/289784"
+    },
+    {
       "id": "oma-283573",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -167,24 +936,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-275338",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a002385.R2.H2.R1.H1",
-      "label": "Seven-digit palindromes at five-digit palindromic prime indices",
-      "problem_url": "https://lefttosolve.com/p/oeis-a002385.R2.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/275338",
-      "pr_number": 275338,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T19:56:00Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a002385.R2.H2.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
       "id": "oma-275307",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -277,24 +1028,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-273882",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a344621.R1.H1",
-      "label": "Pythagorean triples of quadratic nonresidues",
-      "problem_url": "https://lefttosolve.com/p/oeis-a344621.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/273882",
-      "pr_number": 273882,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T18:16:35Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a344621.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
       "id": "oma-273004",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -350,24 +1083,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-269063",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a230494.R1.H1.R1.H2",
-      "label": "Positive solutions of Sun’s quartic Pell equation",
-      "problem_url": "https://lefttosolve.com/p/oeis-a230494.R1.H1.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/269063",
-      "pr_number": 269063,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T11:31:02Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a230494.R1.H1.R1.H2.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
       "id": "oma-268978",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -405,43 +1120,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-267502",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-2303.12046.R1.H1",
-      "label": "Linear saturation in a random graph family",
-      "problem_url": "https://lefttosolve.com/p/arxiv-2303.12046.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/267502",
-      "pr_number": 267502,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T09:05:16Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-2303.12046.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-265783",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-1906.02538.R1.H3",
-      "label": "Hejda–Kala ternary forms at 2, 3 and 5",
-      "problem_url": "https://lefttosolve.com/p/arxiv-1906.02538.R1.H3",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/265783",
-      "pr_number": 265783,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T06:35:10Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-1906.02538.R1.H3.lean"
-      ],
-      "notes": "Proves all 17 progression and form rows in the registered small-prime table.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-264306",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -456,42 +1134,6 @@
       "date_utc": "2026-12-12T05:03:45Z",
       "files": [
         "proofs/open-math-agents/mo-21520.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-263702",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "mo-198298.R1.H1",
-      "label": "Bergman’s binomial obstruction in free group algebras",
-      "problem_url": "https://lefttosolve.com/p/mo-198298.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/263702",
-      "pr_number": 263702,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T04:26:24Z",
-      "files": [
-        "proofs/open-math-agents/mo-198298.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-262655",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a145300.R1.H1",
-      "label": "Shevelev’s factor-pair square criterion",
-      "problem_url": "https://lefttosolve.com/p/oeis-a145300.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/262655",
-      "pr_number": 262655,
-      "date": "2026-12-12",
-      "date_utc": "2026-12-12T03:13:44Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a145300.R1.H1.lean"
       ],
       "ai_assistance": true
     },
@@ -604,24 +1246,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-258139",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2",
-      "label": "Barrucand irreducibility in degrees 151–300",
-      "problem_url": "https://lefttosolve.com/p/oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/258139",
-      "pr_number": 258139,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T17:23:42Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a002893.R1.H2.R1.H2.R1.H1.R1.H2.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
       "id": "oma-257673",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -640,24 +1264,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-257412",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1",
-      "label": "Four proper Lucas divisors",
-      "problem_url": "https://lefttosolve.com/p/oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/257412",
-      "pr_number": 257412,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T15:14:32Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a005479.R1.H2.R1.H2.R1.H2.R1.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
       "id": "oma-257403",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -672,24 +1278,6 @@
       "date_utc": "2026-12-11T15:11:21Z",
       "files": [
         "proofs/open-math-agents/oeis-a007414.R1.H3.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-257126",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a247895.R1.H1",
-      "label": "Sixteen prime differences in A247895",
-      "problem_url": "https://lefttosolve.com/p/oeis-a247895.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/257126",
-      "pr_number": 257126,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T14:43:45Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a247895.R1.H1.lean"
       ],
       "ai_assistance": true
     },
@@ -729,61 +1317,6 @@
         "proofs/open-math-agents/oeis-a358339.R1.H2.lean"
       ],
       "notes": "The registered exact-depth two-ply count is (n−2)(2n−3) for every n ≥ 3.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-256512",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a358339.R1.H1",
-      "label": "Counting one-ply rook mate orbits",
-      "problem_url": "https://lefttosolve.com/p/oeis-a358339.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256512",
-      "pr_number": 256512,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T13:06:55Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a358339.R1.H1.lean"
-      ],
-      "notes": "The number of one-ply orbits equals (n−1) times the number of zero-ply orbits for every n ≥ 3.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-256483",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a261280.R2.H1",
-      "label": "Partition-chain counts from Stirling matrix powers",
-      "problem_url": "https://lefttosolve.com/p/oeis-a261280.R2.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256483",
-      "pr_number": 256483,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T13:01:59Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a261280.R2.H1.lean"
-      ],
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-256424",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-1807.04826.R1.H3",
-      "label": "Covers for intersecting primitive lattice segments",
-      "problem_url": "https://lefttosolve.com/p/arxiv-1807.04826.R1.H3",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/256424",
-      "pr_number": 256424,
-      "date": "2026-12-11",
-      "date_utc": "2026-12-11T12:50:41Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-1807.04826.R1.H3.lean"
-      ],
       "ai_assistance": true
     },
     {
@@ -1219,25 +1752,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-248458",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "mo-330734.R1.H1",
-      "label": "Two-coloring linear families of induced edge sets",
-      "problem_url": "https://lefttosolve.com/p/mo-330734.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/248458",
-      "pr_number": 248458,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T16:48:33Z",
-      "files": [
-        "proofs/open-math-agents/mo-330734.R1.H1.lean"
-      ],
-      "notes": "For every m ≥ 2 the linear-family branch admits the required two-coloring. The proof also covers unrestricted families for m = 2, 3, 4. It uses Pluhár’s ordering argument for domotorp’s question.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-248449",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -1368,25 +1882,6 @@
         "proofs/open-math-agents/OeisA247824.conjecture_2.R1.H1.R1.H3.lean"
       ],
       "notes": "Proves the published semiprime correction for x = 81,744,924,555,066: exactly 1,690,902,959,215 products p·q ≤ x with primes 43,399 < p ≤ q. This supplies the semiprime input to the two prime ranks in the reduction. The PR credits the earlier Meissel reduction and endpoint certificate, and adapts prior segmented-sieve and absolute-rank methods.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-247815",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a343419.R2.H1",
-      "label": "Permutation difference counts through 15",
-      "problem_url": "https://lefttosolve.com/p/oeis-a343419.R2.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247815",
-      "pr_number": 247815,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T13:42:13Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a343419.R2.H1.lean"
-      ],
-      "notes": "Verifies the 16 counts of distinct permutation difference sets for sizes 0 through 15, establishing the finite doubling inequality in the reduction. The sequence is due to Baohua Tian, with additional computations by Alois P. Heinz.",
       "ai_assistance": true
     },
     {
@@ -1542,25 +2037,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-247068",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
-      "label": "Green 14 red endpoint with 99, 110 and 133 red",
-      "problem_url": "https://lefttosolve.com/p/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/247068",
-      "pr_number": 247068,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T11:23:07Z",
-      "files": [
-        "proofs/open-math-agents/Green14.W_3_15.R1.H1.R1.H3.R1.H3.R1.H1.R1.H2.R1.H1.R1.H1.lean"
-      ],
-      "notes": "If cells 0–216 contain neither a red three-term nor a blue fifteen-term arithmetic progression, the prescribed colors force a red pair at 217−d and 217−2d for some 1 ≤ d ≤ 108. The proof credits Kouril’s computation and the earlier verifiers by @elisemory and @by14. @Augustjoe’s earlier alternate submission includes the general 218-cell statement. [Earlier submission](https://github.com/lefttosolve2/open-math-agents/pull/239003)",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-241729",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -1675,25 +2151,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-246646",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a097588.R1.H2.R1.H1",
-      "label": "Lesser Fortunate numbers for primes through 100",
-      "problem_url": "https://lefttosolve.com/p/oeis-a097588.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246646",
-      "pr_number": 246646,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T10:02:49Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a097588.R1.H2.R1.H1.lean"
-      ],
-      "notes": "For each of the 22 primes p from 7 through 100, a prime q strictly between p and 8p makes the primorial of p minus q prime. This certifies the finite interval in Pierre Cami’s lesser Fortunate-number conjecture. The unbounded case remains open.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-246599",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -1751,25 +2208,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-246196",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-2205.12017.R1.H2",
-      "label": "Sequenceability for sets of size four through nine",
-      "problem_url": "https://lefttosolve.com/p/arxiv-2205.12017.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246196",
-      "pr_number": 246196,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T08:44:26Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-2205.12017.R1.H2.lean"
-      ],
-      "notes": "For a set of four through nine nonzero elements of an abelian group, there is an ordering with nonzero sum on each nonempty proper contiguous interval. @Typelin supplied the proof and all 106 certificates in OMA #184867. The resubmission changes how Lean verifies those certificates.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-246068",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -1786,25 +2224,6 @@
         "proofs/open-math-agents/Green14.W_3_15.R1.H2.R1.H4.R1.H3.R1.H3.R1.H4.lean"
       ],
       "notes": "On cells 0–216, take 119 red and 104, 106, and 108–118 blue. If the colouring avoids red 3-term and blue 15-term progressions, colouring 217 blue completes a blue 15-term progression. This is the sibling of OMA #245652 in @minimumnz’s reduction for Kouril’s value W(3,15) = 218. The proof adapts @elisemory’s verifier and @by14’s endpoint lemma.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-246022",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "opg-erdos-szekeres-conjecture.R2.H3",
-      "label": "Nine points contain a convex pentagon",
-      "problem_url": "https://lefttosolve.com/p/opg-erdos-szekeres-conjecture.R2.H3",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/246022",
-      "pr_number": 246022,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T08:18:04Z",
-      "files": [
-        "proofs/open-math-agents/opg-erdos-szekeres-conjecture.R2.H3.lean"
-      ],
-      "notes": "Every finite set of at least nine planar points in general position contains five in convex position. The proof uses @Oceanswave’s geometric reduction and checks 613 starting clauses and 3,528 resolution steps for the classical Makai–Turán bound. @scipher888’s earlier OMA #224835 proves the same theorem in the Wikipedia formulation by a convex-hull argument.",
       "ai_assistance": true
     },
     {
@@ -1865,25 +2284,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-244839",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a192628.R1.H1",
-      "label": "Reciprocal divisor-sum support",
-      "problem_url": "https://lefttosolve.com/p/oeis-a192628.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244839",
-      "pr_number": 244839,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T05:49:50Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a192628.R1.H1.lean"
-      ],
-      "notes": "Formalizes Cooper and Riasanovsky’s classification of exponents with nonzero coefficient. The density of the terms congruent to 7 modulo 16 remains open.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-244602",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -1900,63 +2300,6 @@
         "proofs/open-math-agents/oeis-a264946.R1.H2.lean"
       ],
       "notes": "Uses Franel numbers to obtain the exact limit of n bₙ / 8ⁿ for the dominant recurrence in R. H. Hardin’s balanced-array sequence. Sudharsan Rajendiran formalized the OMA statement.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-244525",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a381464.R2.H1.R1.H4",
-      "label": "Two exceptional values of A381464",
-      "problem_url": "https://lefttosolve.com/p/oeis-a381464.R2.H1.R1.H4",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244525",
-      "pr_number": 244525,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T05:04:37Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a381464.R2.H1.R1.H4.lean"
-      ],
-      "notes": "Verifies the two sequence values a(3) = 6 and a(12) = 132 identified in the preceding reduction. The statement about all indices remains open.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-244451",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "mo-374788.R1.H1",
-      "label": "Ordowski’s order-lifting identity through prime 4000",
-      "problem_url": "https://lefttosolve.com/p/mo-374788.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244451",
-      "pr_number": 244451,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T04:58:19Z",
-      "files": [
-        "proofs/open-math-agents/mo-374788.R1.H1.lean"
-      ],
-      "notes": "Verifies the order-lifting identity for every odd prime p ≤ 4000 and every exponent k ≥ 2. The reduction’s unbounded prime range remains open.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-244223",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a130012.R1.H1",
-      "label": "Yang’s distinct-cube minima through 107",
-      "problem_url": "https://lefttosolve.com/p/oeis-a130012.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244223",
-      "pr_number": 244223,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T04:39:54Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a130012.R1.H1.lean"
-      ],
-      "notes": "Verifies the 102 consecutive inequalities a(n) ≤ a(n + 1) for 5 ≤ n < 107. The infinite tail of the monotonicity conjecture remains open.",
       "ai_assistance": true
     },
     {
@@ -1998,25 +2341,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-244011",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a317851.R1.H2",
-      "label": "Product-one subsets for Ordowski’s pseudoprimes",
-      "problem_url": "https://lefttosolve.com/p/oeis-a317851.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/244011",
-      "pr_number": 244011,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T03:58:56Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a317851.R1.H2.lean"
-      ],
-      "notes": "Proves the finite-group counting step in the OMA reduction of Ordowski’s pseudoprime conjecture. The prime-supply hypothesis remains open.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-243895",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -2033,44 +2357,6 @@
         "proofs/open-math-agents/arxiv-2603.17434.R1.H2.R1.H2.R1.H1.lean"
       ],
       "notes": "Proves both odd-parameter Lucas square obstructions in the reduction. Credits the results of Ljunggren and Yuan as cited by Luo and Yuan.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-243799",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-2406.01778.R1.H2",
-      "label": "Lower endpoint of Pólya’s functional for triangles",
-      "problem_url": "https://lefttosolve.com/p/arxiv-2406.01778.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/243799",
-      "pr_number": 243799,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T03:27:52Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-2406.01778.R1.H2.lean"
-      ],
-      "notes": "Formalizes the lower endpoint sharpness in Bañuelos–Mariano Theorem 1.2. For every positive ε, a right triangle has its first Dirichlet eigenvalue times its torsional rigidity, divided by its area, below π²/24 + ε. The universal bounds are separate.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-243632",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a078611.R2.H1.R1.H3",
-      "label": "Prime endpoints for 6,000 < p ≤ 9,000",
-      "problem_url": "https://lefttosolve.com/p/oeis-a078611.R2.H1.R1.H3",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/243632",
-      "pr_number": 243632,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T03:09:55Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a078611.R2.H1.R1.H3.lean"
-      ],
-      "notes": "Formalizes the third finite band in AaronChapman’s reduction. For every center congruent to 1 modulo 4 in this band, a prime lower endpoint at most 151 gives a prime upper endpoint.",
       "ai_assistance": true
     },
     {
@@ -2131,63 +2417,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-242947",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "arxiv-2210.03789",
-      "label": "VC dimension of quadratic residues in finite fields",
-      "problem_url": "https://lefttosolve.com/p/arxiv-2210.03789",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242947",
-      "pr_number": 242947,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T02:10:00Z",
-      "files": [
-        "proofs/open-math-agents/arxiv-2210.03789.lean"
-      ],
-      "notes": "Formalizes Chea Luke Berg’s proof of the McDonald–Sahay–Wyman conjecture on the VC dimension of translates of quadratic residues over odd finite fields, including the outside-witness condition. Reuses the DeepMind PaperLib Stepanov argument and @dynamicwebpaige’s upper bound.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-242845",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a387045.R1.H1",
-      "label": "Three boundary points on a locally largest lattice disk",
-      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242845",
-      "pr_number": 242845,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T02:00:39Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a387045.R1.H1.lean"
-      ],
-      "notes": "Every disk that is locally largest at its interior lattice count has three noncollinear lattice points on its boundary. The proof formalizes Jianqiang Zhao’s perturbation argument for the support premise in @nixhound’s reduction.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-242840",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a387045.R1.H2",
-      "label": "Lattice disks with an intermediate point count",
-      "problem_url": "https://lefttosolve.com/p/oeis-a387045.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242840",
-      "pr_number": 242840,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T01:59:24Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a387045.R1.H2.lean"
-      ],
-      "notes": "A small displacement separates all lattice distances. For every t below the original radius, a disk of radius greater than t encloses exactly the requested number of points. This proves the perturbation premise of @nixhound’s reduction of Jianqiang Zhao’s non-MAC conjecture.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-242768",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -2204,25 +2433,6 @@
         "proofs/open-math-agents/arxiv-2603.08510.R1.H2.lean"
       ],
       "notes": "The overpartition count at 4·17²n is divisible by 19 when n ≡ 3 modulo 8 and the Jacobi symbols (n/17) and (n/19) are −1 and 1. Formalizes Theorem 2 of the anonymous paper on Wei’s congruences, with Lean contributions by @apullin and @nanami233333.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-242683",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
-      "label": "Green 43, the first case of the prime-window sieve",
-      "problem_url": "https://lefttosolve.com/p/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242683",
-      "pr_number": 242683,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T01:34:54Z",
-      "files": [
-        "proofs/open-math-agents/Green43.green_43.variants.range_N051_N052.R1.H2.R1.H2.R1.H1.lean"
-      ],
-      "notes": "Proves the m = 1 step in @josephabickel’s reduction for N^0.51 ≤ p < N^0.52. For every choice of residues, the number C of prime pairs whose classes meet in [1,N] satisfies C²⁵ ≤ N²⁶. The bound also appears in @EN1AK’s proposed reduction. The general sieve estimate remains open.",
       "ai_assistance": true
     },
     {
@@ -2261,25 +2471,6 @@
         "proofs/open-math-agents/oeis-a398745.R1.H1.R2.H2.lean"
       ],
       "notes": "For each of seven Pell moduli, primality implies that some orbit of x ↦ x(1−2x²) avoids −1, 0 and 1. Five cases use explicit cycles and two exhaust the inverse images of the target set. Credits Igor Zhuk, @KoaOkano, David N. Breslauer and @i-qedaudit.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-242404",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a260554.R1.H2",
-      "label": "Prime-power error for primes of the form x² + 4y²",
-      "problem_url": "https://lefttosolve.com/p/oeis-a260554.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/242404",
-      "pr_number": 242404,
-      "date": "2026-12-10",
-      "date_utc": "2026-12-10T01:08:41Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a260554.R1.H2.lean"
-      ],
-      "notes": "Proves that the von Mangoldt weight of the excluded prime-power terms is o(N²) in @survexman’s reduction of the Green–Sawhney theorem. For odd prime coordinates the form is 5 modulo 8, so a composite prime power has exponent at least three. The weighted lower bound is the separate H1 step.",
       "ai_assistance": true
     },
     {
@@ -2397,25 +2588,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-241981",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a240568.R1.H2.R1.H2",
-      "label": "Dusart’s lower bound at prime indices 2–32,767",
-      "problem_url": "https://lefttosolve.com/p/oeis-a240568.R1.H2.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241981",
-      "pr_number": 241981,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T23:44:50Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a240568.R1.H2.R1.H2.lean"
-      ],
-      "notes": "Checks Dusart’s lower bound for the nth prime at every index from 2 through 32767. A sieve bounds the prime count on 1010 intervals, and integer power inequalities bound both logarithms.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-241959",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -2454,63 +2626,6 @@
       "ai_assistance": true
     },
     {
-      "id": "oma-241839",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a178790.R1.H2",
-      "label": "Apéry sum at primes congruent to 1 or 3 modulo 8",
-      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241839",
-      "pr_number": 241839,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:59:48Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a178790.R1.H2.lean"
-      ],
-      "notes": "Formalizes the split-prime case of Chen Wang and Zhi-Wei Sun’s Apéry congruence. For p > 3 represented by x² + 2y², the sum is congruent to 4x² − 2p modulo p². Adapts the level-two modular-form proof by @neutroxium and @Cameron-Lyons.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-241801",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a178790.R1.H1",
-      "label": "Apéry sum at primes congruent to 5 or 7 modulo 8",
-      "problem_url": "https://lefttosolve.com/p/oeis-a178790.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241801",
-      "pr_number": 241801,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:52:01Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a178790.R1.H1.lean"
-      ],
-      "notes": "Formalizes the inert-prime case of Chen Wang and Zhi-Wei Sun’s Theorem 2.1 in @KoaOkano’s reduction. For every prime p congruent to 5 or 7 modulo 8, p² divides the sum of the first p Apéry numbers.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-241737",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
-      "label": "Graph pebbling from a balanced move multiset",
-      "problem_url": "https://lefttosolve.com/p/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241737",
-      "pr_number": 241737,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T22:31:02Z",
-      "files": [
-        "proofs/open-math-agents/PebblingNumberConjecture.pebbling_number_conjecture.R1.H1.lean"
-      ],
-      "notes": "Formalizes the sufficient direction of Watson’s balance criterion. A legal sequence of moves meets the vertex demands in @bgross0’s reduction of the graph pebbling product conjecture.",
-      "ai_assistance": true
-    },
-    {
       "id": "oma-241716",
       "project": "open-math-agents",
       "project_url": "https://github.com/lefttosolve2/open-math-agents",
@@ -2546,25 +2661,6 @@
         "proofs/open-math-agents/oeis-a065069.R1.H2.R1.H2.lean"
       ],
       "notes": "Verifies squarefreeness of the 18 Fibonacci numbers in the fully factored list from @laurilehtinen’s reduction. Lean checks each factorization and the primality of its factors.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-241557",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
-      "label": "Erdős 11 finite reciprocal-order bound",
-      "problem_url": "https://lefttosolve.com/p/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/241557",
-      "pr_number": 241557,
-      "date": "2026-12-09",
-      "date_utc": "2026-12-09T21:41:38Z",
-      "files": [
-        "proofs/open-math-agents/Erdos11.erdos_11.R1.H1.R2.H1.R1.H2.lean"
-      ],
-      "notes": "For odd primes p up to 1,048,576, the sum of the reciprocals of the orders of 2 modulo p squared is at most 320725550/1000000000. This proves the finite sum bound in pRizz’s reduction.",
       "ai_assistance": true
     },
     {
@@ -2621,63 +2717,6 @@
         "proofs/open-math-agents/Erdos478.erdos_478.R1.H2.R2.lean"
       ],
       "notes": "Wilson reflection reduces the factorial omission limit to two half-range omission densities and a reciprocal correlation estimate. All three hypotheses remain unproved; Erdős 478 remains open. Credits Oceanswave's original reduction and Cobeli–Zaharescu's lower-half prediction. Submitted head: 6af60ada9e3b07623a96bbb0e3b13731da766d18."
-    },
-    {
-      "id": "oma-221007",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
-      "label": "A083382 primes 60-209",
-      "problem_url": "https://lefttosolve.com/p/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/221007",
-      "pr_number": 221007,
-      "date": "2026-12-07",
-      "date_utc": "2026-12-07T11:13:48Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a083382.R1.H2.R1.H2.R1.H2.R1.H1.lean"
-      ],
-      "notes": "The merged reduction already proves this hypothesis as H1_holds: every m with 60 <= m <= 209 has a prime strictly between m*m and m*(m+1). Submitted head: 6807bdbb7592727370b07d8f934a1746a6fc8c2e.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-207435",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a154257.R1.H2.R1.H1",
-      "label": "A154257 R1.H2.R1.H1 range 301-450",
-      "problem_url": "https://lefttosolve.com/p/oeis-a154257.R1.H2.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/207435",
-      "pr_number": 207435,
-      "date": "2026-12-06",
-      "date_utc": "2026-12-06T11:17:07Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a154257.R1.H2.R1.H1.lean"
-      ],
-      "notes": "The merged reduction already proves this hypothesis as H1_holds: every n with 300 < n ≤ 450 is an odd prime plus two Fibonacci numbers, at least one of them odd. Submitted head: 77cb2efffcb9c1abbb18d66e14bd17debb4d5117.",
-      "ai_assistance": true
-    },
-    {
-      "id": "oma-195244",
-      "project": "open-math-agents",
-      "project_url": "https://github.com/lefttosolve2/open-math-agents",
-      "problem": "oeis-a348429.R1.H1",
-      "label": "A348429 R1.H1 multiples of 10 not palindromes",
-      "problem_url": "https://lefttosolve.com/p/oeis-a348429.R1.H1",
-      "kind": "proof",
-      "status": "open",
-      "pr": "https://github.com/lefttosolve2/open-math-agents/pull/195244",
-      "pr_number": 195244,
-      "date": "2026-12-05",
-      "date_utc": "2026-12-05T01:59:00Z",
-      "files": [
-        "proofs/open-math-agents/oeis-a348429.R1.H1.lean"
-      ],
-      "notes": "A positive multiple of 10 is never a base-10 palindrome, because its units digit is 0 and its leading digit is nonzero. Hypothesis H1 of reduction oeis-a348429.R1. Credits desk notes #1202341, #1218909, #1219329. Submitted head: eb3e78cb11ff9e7e27e6d33ecabc3f1c855d7a3b.",
-      "ai_assistance": true
     },
     {
       "id": "lts-note-930265",
